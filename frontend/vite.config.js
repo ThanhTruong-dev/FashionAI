@@ -1,0 +1,14 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: true, // Cho phép kết nối từ bên ngoài container Docker
+    port: 3000,
+    watch: {
+      usePolling: true, // Giúp Docker nhận diện thay đổi file khi code
+    },
+  },
+});
