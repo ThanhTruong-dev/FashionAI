@@ -2,7 +2,20 @@
 @import "@fontsource/playfair-display/latin-700.css";
 @import "@fontsource/playfair-display/vietnamese-700.css";
 
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/vietnamese-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/vietnamese-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/vietnamese-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/inter/vietnamese-700.css";
+
 @theme {
+  --font-sans: "Inter", sans-serif;
+  --color-success: #14785f;
+  --color-success-soft: #e8f8f0;
+  --color-danger: #b42318;
   --font-serif: "Playfair Display", serif;
   --color-primary: #68182c;
   --color-primary-soft: #f5ebed;
@@ -19,4 +32,28 @@
   --color-neutral-soft: #f5f2f1;
   --color-neutral: #696260;
   --color-context: #e7d7dd;
+}
+
+:root {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: #1f2937;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* Hide native disclosure markers for notification and help menus. */
+summary::-webkit-details-marker {
+  display: none;
 }
