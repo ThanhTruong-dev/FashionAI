@@ -1,0 +1,22 @@
+﻿@import "tailwindcss";
+@import "@fontsource/playfair-display/latin-700.css";
+@import "@fontsource/playfair-display/vietnamese-700.css";
+
+@theme {
+  --font-serif: "Playfair Display", serif;
+  --color-primary: #68182c;
+  --color-primary-soft: #f5ebed;
+  --color-cream: #fbf8f7;
+  --color-line: #e8e2df;
+  --color-muted: #807977;
+  --color-muted-note: #827b78;
+  --color-ink: #242424;
+  --color-table: #f6f3f2;
+  --color-table-muted: #746c69;
+  --color-divider: #eee8e5;
+  --color-warning-soft: #fff8e7;
+  --color-warning: #9b4907;
+  --color-neutral-soft: #f5f2f1;
+  --color-neutral: #696260;
+  --color-context: #e7d7dd;
+}

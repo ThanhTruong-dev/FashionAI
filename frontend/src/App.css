@@ -1,7 +1,5 @@
-@import "tailwindcss";
-
 :root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
   color: #1f2937;
   background: #f8fafc;
   font-synthesis: none;
@@ -20,4 +18,6 @@ body {
 }
 
 /* Hide native disclosure markers for notification and help menus. */
-summary::-webkit-details-marker { display: none; }
+summary::-webkit-details-marker {
+  display: none;
+}
