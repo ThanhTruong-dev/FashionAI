@@ -1,0 +1,1 @@
+# TODO: Derive supported measurements. Pose keypoints alone do not provide waist width.

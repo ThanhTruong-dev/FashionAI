@@ -1,0 +1,1 @@
+# TODO: Implement CLIP similarity scoring in Sprint 3.

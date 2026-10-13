@@ -6,6 +6,9 @@ frontend/dist/
 frontend/build/
 frontend/.env.local
 frontend/.env.production
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 
 # ==========================================
 # 2. BACKEND (C# / .NET)
@@ -25,3 +28,19 @@ frontend/.env.production
 .idea/
 .vscode/
 *.log
+
+# AI service (Python)
+ai-service/.env
+ai-service/.env.*
+!ai-service/.env.example
+ai-service/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ipynb_checkpoints/
+ai-service/datasets/*
+!ai-service/datasets/README.md
+ai-service/weights/*
+!ai-service/weights/README.md
+ai-service/uploads/*
+!ai-service/uploads/.gitkeep

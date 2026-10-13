@@ -1,0 +1,1 @@
+# TODO: Decode images, apply EXIF rotation and resize safely.

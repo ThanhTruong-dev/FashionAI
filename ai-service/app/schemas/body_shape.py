@@ -1,0 +1,1 @@
+# TODO: Define BodyAnalysisResponse with Pydantic.

@@ -1,67 +1,34 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+﻿import { Link, NavLink } from 'react-router-dom';
 
 export default function Navbar() {
-  const location = useLocation();
-
-  // Hàm kiểm tra trang hiện tại để Highlight menu
-  const isActive = (path) => location.pathname === path;
-
   return (
-    <nav className="bg-white border-b border-gray-100 shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        
-        {/* Logo */}
-        <Link to="/" className="flex items-center space-x-2">
-          <span className="text-2xl font-extrabold text-pink-600">FashionAI</span>
-          <span className="text-xs bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full font-medium">BETA</span>
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link to="/" className="site-brand" aria-label="FashionAI — Trang chủ">
+          FashionAI<span aria-hidden="true">✦</span>
         </Link>
-
-        {/* Menu chính - Dùng Link thay cho thẻ <a> */}
-        <div className="hidden md:flex space-x-8 text-sm font-medium">
-          <Link 
-            to="/" 
-            className={isActive('/') ? "text-pink-600 font-semibold" : "text-gray-600 hover:text-pink-600 transition"}
-          >
-            Trang chủ
-          </Link>
-          <Link 
-            to="/ai-stylist" 
-            className={isActive('/ai-stylist') ? "text-pink-600 font-semibold" : "text-gray-600 hover:text-pink-600 transition"}
-          >
-            AI Stylist
-          </Link>
-          <Link 
-            to="/community" 
-            className={isActive('/community') ? "text-pink-600 font-semibold" : "text-gray-600 hover:text-pink-600 transition"}
-          >
-            Cộng đồng
-          </Link>
-          <Link 
-            to="/merchant" 
-            className={isActive('/merchant') ? "text-pink-600 font-semibold" : "text-gray-600 hover:text-pink-600 transition"}
-          >
-            Merchant Portal
+        <nav className="site-nav" aria-label="Điều hướng chính">
+          <NavLink to="/" end>Khám phá</NavLink>
+          <NavLink to="/ai-stylist">AI Stylist</NavLink>
+          <NavLink to="/community">Cộng đồng</NavLink>
+        </nav>
+        <div className="site-account">
+          <span className="site-credits">✦ 12 lượt AI</span>
+          <details className="site-notifications">
+            <summary aria-label="Thông báo">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" />
+                <path d="M10 21h4" />
+              </svg>
+            </summary>
+            <div className="site-notifications__panel">Chưa có thông báo mới.</div>
+          </details>
+          <Link to="/login" className="site-profile" aria-label="Đăng nhập tài khoản">
+            <span className="site-avatar" aria-hidden="true">M</span>
+            <span>Minh Anh</span>
           </Link>
         </div>
-
-        {/* Nút Đăng nhập / Đăng ký */}
-        <div className="flex items-center space-x-3">
-          <Link 
-            to="/login" 
-            className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-pink-600 transition"
-          >
-            Đăng nhập
-          </Link>
-          <Link 
-            to="/register" 
-            className="px-4 py-2 text-sm font-medium text-white bg-pink-600 hover:bg-pink-700 rounded-lg shadow-sm transition"
-          >
-            Đăng ký
-          </Link>
-        </div>
-
       </div>
-    </nav>
+    </header>
   );
 }

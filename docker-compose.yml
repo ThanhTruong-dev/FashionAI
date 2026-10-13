@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # 1. Cơ sở dữ liệu MySQL
   db:
@@ -31,8 +29,9 @@ services:
     container_name: fashionai_backend
     restart: always
     ports:
-      - "5000:80"
+      - "5000:8080"
     environment:
+      - ASPNETCORE_HTTP_PORTS=8080
       - ConnectionStrings__DefaultConnection=Server=db;Database=fashionai_db;User=fashion_user;Password=fashion_password;
       - Redis__ConnectionString=redis:6379
     depends_on:

@@ -1,0 +1,6 @@
+﻿# API scaffold dependencies. Add model/training packages when implementing inference.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic-settings>=2.0,<3.0
+python-multipart>=0.0.18,<1.0
+Pillow>=11.0,<13.0

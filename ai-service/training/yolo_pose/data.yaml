@@ -1,0 +1,7 @@
+﻿# TODO: Replace these paths with your pose dataset.
+path: ../../datasets/yolo_pose
+train: images/train
+val: images/val
+kpt_shape: [17, 3]
+names:
+  0: person
