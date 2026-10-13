@@ -1,1 +1,23 @@
-﻿/* Shared application styles. Page styling currently uses Tailwind utilities. */
+@import "tailwindcss";
+
+:root {
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2937;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* Hide native disclosure markers for notification and help menus. */
+summary::-webkit-details-marker { display: none; }

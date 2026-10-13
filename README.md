@@ -1,4 +1,4 @@
-﻿# FashionAI
+# FashionAI
 
 Ứng dụng thời trang gồm React frontend và ASP.NET Core API.
 
@@ -45,7 +45,7 @@ Frontend chạy tại http://localhost:3000.
 - `VITE_API_BASE_URL`: mặc định `http://localhost:5000/api/v1`
 - `VITE_API_TIMEOUT`: thời gian chờ API, đơn vị mili giây
 
-Biến `VITE_*` xuất hiện trong bundle trình duyệt, không dùng để lưu bí mật. Tailwind được tích hợp qua plugin Vite và `src/index.css`.
+Biến `VITE_*` xuất hiện trong bundle trình duyệt, không dùng để lưu bí mật. Tailwind được tích hợp qua plugin Vite và `src/App.css`.
 
 ## Chạy backend
 
