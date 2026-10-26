@@ -1,0 +1,1 @@
+# TODO: Load YOLOv8-pose and CLIP once using the FastAPI lifespan.

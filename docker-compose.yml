@@ -1,0 +1,54 @@
+services:
+  # 1. Cơ sở dữ liệu MySQL
+  db:
+    image: mysql:8.0
+    container_name: fashionai_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: fashionai_db
+      MYSQL_USER: fashion_user
+      MYSQL_PASSWORD: fashion_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # 2. Redis Caching & Session Store
+  redis:
+    image: redis:alpine
+    container_name: fashionai_redis
+    ports:
+      - "6379:6379"
+
+  # 3. Backend C# ASP.NET Core API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fashionai_backend
+    restart: always
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__DefaultConnection=Server=db;Database=fashionai_db;User=fashion_user;Password=fashion_password;
+      - Redis__ConnectionString=redis:6379
+    depends_on:
+      - db
+      - redis
+
+  # 4. Frontend React.js (Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fashionai_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

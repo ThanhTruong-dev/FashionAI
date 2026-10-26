@@ -1,0 +1,157 @@
+﻿import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { Sparkles } from "lucide-react";
+import { getFashionProfile } from "../../services/recommendService";
+import { mockFashionProfile } from "../../mocks/recommend";
+import { useAiQuota } from "../../contexts/AiQuotaContext";
+import Card from "../../components/common/Card";
+import Button from "../../components/common/Button";
+import ImageUploadBox from "../../components/recommendation/ImageUploadBox";
+import PreferenceForm from "../../components/recommendation/PreferenceForm";
+import AiQuotaBox from "../../components/recommendation/AiQuotaBox";
+import LoadingAnalysis from "../../components/recommendation/LoadingAnalysis";
+import useGenerateRecommendations from "../../components/recommendation/useGenerateRecommendations";
+
+export default function AIStylist() {
+  const location = useLocation();
+  const criteria = location.state?.criteria;
+  const [values, setValues] = useState(() => ({
+    occasion: criteria?.occasion || "Đi làm",
+    style: criteria?.style || mockFashionProfile.style,
+    budgetMin: criteria?.budgetMin ?? 500000,
+    budgetMax: criteria?.budgetMax ?? 1200000,
+    topN: criteria?.topN ?? 3,
+  }));
+  const [image, setImage] = useState(criteria?.image || null);
+  const [isPrivate, setIsPrivate] = useState(criteria?.isPrivate ?? true);
+  const [imageInvalid, setImageInvalid] = useState(false);
+  const [profile, setProfile] = useState(null);
+  const [profileError, setProfileError] = useState("");
+  const { quota } = useAiQuota();
+  const { generate, loading, error } = useGenerateRecommendations();
+  useEffect(() => {
+    let active = true;
+    getFashionProfile()
+      .then((data) => {
+        if (active) setProfile(data);
+      })
+      .catch(() => {
+        if (active)
+          setProfileError(
+            "Không tải được hồ sơ thời trang. Vui lòng tải lại trang.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const errors = {};
+  if (
+    values.budgetMin === "" ||
+    !Number.isFinite(values.budgetMin) ||
+    values.budgetMin < 0
+  )
+    errors.budgetMin = "Vui lòng nhập ngân sách hợp lệ.";
+  if (
+    values.budgetMax === "" ||
+    !Number.isFinite(values.budgetMax) ||
+    values.budgetMax <= 0
+  )
+    errors.budgetMax = "Ngân sách tối đa phải lớn hơn 0.";
+  if (
+    !errors.budgetMin &&
+    !errors.budgetMax &&
+    values.budgetMin > values.budgetMax
+  )
+    errors.budgetMax = "Ngân sách đến phải lớn hơn hoặc bằng ngân sách từ.";
+  const invalid = Object.keys(errors).length > 0 || imageInvalid;
+  function submit(event) {
+    event.preventDefault();
+    if (invalid || !profile || quota <= 0 || loading) return;
+    generate({ ...values, image, isPrivate });
+  }
+  return (
+    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 lg:py-12">
+      <div className="mb-7">
+        <p className="mb-3 text-xs font-semibold tracking-wide text-primary">
+          PERSONAL STYLE INTELLIGENCE
+        </p>
+        <h1 className="font-serif text-3xl leading-tight font-bold sm:text-4xl">
+          Hôm nay, bạn muốn mặc gì?
+        </h1>
+        <p className="mt-3 text-sm text-muted">
+          Từ hồ sơ của bạn đến những outfit phù hợp — có giải thích, có lựa
+          chọn.
+        </p>
+      </div>
+      <form
+        onSubmit={submit}
+        className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
+        aria-busy={loading}
+      >
+        <div className="min-w-0 space-y-5">
+          <ImageUploadBox
+            image={image}
+            onChange={setImage}
+            isPrivate={isPrivate}
+            onPrivacyChange={setIsPrivate}
+            onValidationChange={setImageInvalid}
+            disabled={loading}
+          />
+          <Card className="flex items-start gap-3">
+            <Sparkles
+              size={18}
+              className="shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <div>
+              <h2 className="text-sm font-semibold">
+                Gợi ý cụ thể, không chỉ một bức ảnh đẹp
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                Mỗi outfit gồm sản phẩm, giá tham khảo và lý do phù hợp với tỷ
+                lệ cơ thể, gu thẩm mỹ, dịp sử dụng và ngân sách.
+              </p>
+            </div>
+          </Card>
+        </div>
+        <Card>
+          <PreferenceForm
+            profile={profile}
+            values={values}
+            onChange={(key, value) =>
+              setValues((previous) => ({ ...previous, [key]: value }))
+            }
+            errors={errors}
+            disabled={loading}
+          />
+          <AiQuotaBox topN={values.topN} />
+          {(error || profileError) && (
+            <p className="mb-4 text-xs text-danger" role="alert">
+              {error || profileError}
+            </p>
+          )}
+          {quota === 0 && (
+            <p className="mb-4 text-xs text-danger" role="status">
+              Bạn đã hết lượt AI.
+            </p>
+          )}
+          <Button
+            type="submit"
+            fullWidth
+            loading={loading}
+            disabled={quota === 0 || invalid || !profile}
+            icon={<Sparkles size={16} aria-hidden="true" />}
+          >
+            Tạo đề xuất · Dùng 1 lượt AI
+          </Button>
+          <p className="mt-4 text-xs leading-relaxed text-muted">
+            Giá và tồn kho có thể thay đổi tại Shopee/Lazada. Gợi ý AI mang tính
+            tham khảo.
+          </p>
+        </Card>
+      </form>
+      {loading && <LoadingAnalysis />}
+    </div>
+  );
+}

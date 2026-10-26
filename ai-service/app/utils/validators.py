@@ -1,0 +1,1 @@
+# TODO: Validate image format, size <= 10 MB and exactly one detected person.

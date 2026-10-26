@@ -1,149 +1,100 @@
-# FashionAI - Trợ lý thời trang AI
 
-Ứng dụng web giúp người dùng tạo và quản lý hồ sơ thời trang cá nhân, với các tính năng AI Stylist.
+# FashionAI
 
-## Tính năng
+Ứng dụng thời trang gồm React frontend và ASP.NET Core API.
 
-- ✨ Giao diện hiện đại, responsive
-- 🏠 Trang chủ với điều hướng
-- 👤 Quản lý hồ sơ thời trang cá nhân
-- 🎨 Chọn phong cách thời trang ưa thích (tối đa 3)
-- 💰 Đặt ngân sách cho outfit
-- 📍 Chọn địa điểm sử dụng thường xuyên
-- 💾 Lưu và cập nhật hồ sơ
-- 🔔 Thông báo khi lưu thành công
+## Cấu trúc
 
-## Cấu trúc dự án
-
-```
-FashionAI/
-├── index.html                      # Trang chủ
-├── pages/                          # Các trang con
-│   ├── 1-ho-so-thoi-trang.html   # Trang hồ sơ thời trang
-│   ├── 2-ai-stylist.html         # Trang AI Stylist
-│   ├── explore.html               # Trang khám phá (placeholder)
-│   └── community.html             # Trang cộng đồng (placeholder)
-├── assets/                         # Tài nguyên
-│   ├── css/
-│   │   ├── common.css             # CSS dùng chung
-│   │   ├── home.css               # CSS trang chủ
-│   │   ├── 1-ho-so-thoi-trang.css # CSS trang profile
-│   │   └── 2-ai-stylist.css       # CSS trang AI Stylist
-│   └── js/
-│       ├── common.js              # JavaScript dùng chung
-│       ├── 1-ho-so-thoi-trang.js  # JavaScript trang profile
-│       └── 2-ai-stylist.js        # JavaScript trang AI Stylist
-└── README.md                       # Tài liệu này
+```text
+frontend/src/
+  assets/images/    Ảnh dùng trong giao diện
+  assets/icons/     Icon dùng trong giao diện
+  components/       Thành phần dùng chung
+  layouts/          Bố cục chung (dành cho các trang sau này)
+  pages/auth/       Trang xác thực
+  pages/user/       Trang người dùng
+  pages/admin/      Trang quản trị
+  pages/merchant/   Trang người bán
+  routes/           Dành cho cấu hình route khi ứng dụng lớn hơn
+  services/         Axios client và các hàm gọi API
+backend/
+  FashionAI.API/              Endpoint, cấu hình ứng dụng
+  FashionAI.Core/             Nghiệp vụ và interface
+  FashionAI.Infrastructure/   Triển khai truy cập dữ liệu và dịch vụ ngoài
 ```
 
-## Cách sử dụng
+Hiện route được khai báo trong `frontend/src/App.jsx`. Chỉ trang chủ và trang 404 đã được triển khai. Các liên kết đến đăng nhập, cộng đồng, AI Stylist và merchant hiện sẽ tới trang 404.
 
-### Chạy dự án
+## Yêu cầu
+
+- Node.js 24 và npm
+- .NET SDK 10
+- Docker Desktop nếu muốn chạy bằng Docker Compose
+
+## Chạy frontend
+
 ```powershell
-# Mở trang chủ
-start index.html
+cd frontend
+npm ci
+Copy-Item .env.example .env
+npm run dev
 ```
 
-### Điều hướng
-- **Trang chủ** (`index.html`): Tổng quan và điều hướng đến các trang khác
-- **Hồ sơ thời trang** (`pages/profile.html`): Quản lý thông tin cá nhân
-- **Các trang khác**: Đang được phát triển
+Chỉ sao chép `.env.example` khi chưa có `.env`, tránh ghi đè cấu hình cá nhân.
+Frontend chạy tại http://localhost:3000.
 
-### Sử dụng trang Hồ sơ
-1. Từ trang chủ, click vào "Hồ sơ thời trang"
-2. Điền thông tin cá nhân:
-   - Chiều cao và cân nặng
-   - Chọn 1-3 phong cách thời trang
-   - Đặt ngân sách từ X đến Y VNĐ
-   - Chọn địa điểm sử dụng (đi làm, đi chơi, sự kiện, du lịch)
-3. Nhấn "Lưu hồ sơ thời trang"
-4. Xem preview hồ sơ cập nhật ở bên phải
+- `VITE_API_BASE_URL`: mặc định `http://localhost:5000/api/v1`
+- `VITE_API_TIMEOUT`: thời gian chờ API, đơn vị mili giây
 
-## Các phong cách có sẵn
+Biến `VITE_*` xuất hiện trong bundle trình duyệt, không dùng để lưu bí mật. Tailwind được tích hợp qua plugin Vite và `src/App.css`.
 
-- Minimalist
-- Smart casual
-- Streetwear
-- Vintage
-- Feminine
-- Sporty
-- Classic
+## Chạy backend
 
-## Công nghệ sử dụng
+Chạy ở terminal khác, tại thư mục gốc:
 
-- HTML5
-- CSS3 (Grid, Flexbox, Animations)
-- Vanilla JavaScript (ES6+)
-- Responsive Design
-
-## Thêm trang mới
-
-### Bước 1: Tạo file HTML mới
-Tạo file trong folder `pages/`, ví dụ `pages/new-page.html`:
-
-```html
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FashionAI - Trang mới</title>
-    <link rel="stylesheet" href="../assets/css/common.css">
-    <link rel="stylesheet" href="../assets/css/new-page.css">
-</head>
-<body>
-    <!-- Copy header từ trang khác -->
-    <!-- Thêm nội dung của bạn -->
-    <!-- Copy footer từ trang khác -->
-    
-    <script src="../assets/js/common.js"></script>
-    <script src="../assets/js/new-page.js"></script>
-</body>
-</html>
+```powershell
+dotnet restore backend/FashionAI.slnx
+dotnet run --project backend/FashionAI.API --launch-profile http
 ```
 
-### Bước 2: Tạo CSS riêng (nếu cần)
-Tạo file `assets/css/new-page.css` với styles riêng cho trang đó.
+API chạy tại http://localhost:5000.
 
-### Bước 3: Tạo JavaScript riêng (nếu cần)
-Tạo file `assets/js/new-page.js` với chức năng riêng cho trang đó.
+- `GET /api/v1/health`: trả về `Healthy` khi ứng dụng hoạt động; chưa kiểm tra MySQL/Redis.
+- `/openapi/v1.json`: mô tả API trong môi trường Development.
+- `Frontend__Origin`: origin được phép gọi API qua CORS, mặc định `http://localhost:3000`.
 
-### Bước 4: Thêm link vào navigation
-Cập nhật menu trong tất cả các trang:
-```html
-<a href="new-page.html" class="nav-link">Trang mới</a>
+Backend hiện chưa có API nghiệp vụ hay kết nối MySQL/Redis. Khi triển khai, đọc `ConnectionStrings__DefaultConnection` và `Redis__ConnectionString` từ cấu hình môi trường. HTTP phục vụ phát triển local; khi triển khai thật cần HTTPS tại reverse proxy.
+
+## Kiểm tra
+
+```powershell
+cd frontend
+npm run build
+npm run lint
 ```
 
-## Tùy chỉnh
+Tại thư mục gốc:
 
-### Thay đổi màu chủ đạo
-Trong file `assets/css/common.css`:
-
-```css
-/* Màu chính (tím) */
-#8b5cf6
-
-/* Màu nút chính (nâu đỏ) */
-#7c2d12
+```powershell
+dotnet build backend/FashionAI.slnx
 ```
 
-### Thay đổi hình ảnh profile
-Trong file `pages/profile.html`, tìm thẻ `<img>` trong `.profile-image` và thay URL:
+## Chạy Docker
 
-```html
-<img src="YOUR_IMAGE_URL" alt="Profile">
+```powershell
+docker compose up --build
 ```
 
-## Trình duyệt hỗ trợ
+- Frontend: http://localhost:3000
+- Backend: http://localhost:5000/api/v1/health
+- MySQL: localhost:3306
+- Redis: localhost:6379
 
-- ✅ Chrome/Edge (phiên bản mới nhất)
-- ✅ Firefox (phiên bản mới nhất)
-- ✅ Safari (phiên bản mới nhất)
+Tài khoản MySQL trong Compose chỉ dành cho phát triển local. Cổng 3000, 5000, 3306 và 6379 cần còn trống. Frontend được build rồi phục vụ bằng Nginx; sau khi sửa code cần build lại image. Biến Vite được đọc lúc build; với cấu hình hiện tại, hãy sửa giá trị mặc định trong `services/api.js` hoặc cấu hình Docker build nếu đổi địa chỉ API.
 
-## Tác giả
+```powershell
+docker compose down
+```
 
-FashionAI © 2026
-
-## License
-
-MIT License
+Lệnh trên giữ lại volume dữ liệu MySQL.
+>>>>>>> a465474399083ad77082e4ff1276857f6f1e3780
