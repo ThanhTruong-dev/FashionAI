@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan Merchant - FashionAI</title>
+    <link rel="stylesheet" href="../assets/css/common.css">
+    <link rel="stylesheet" href="../assets/css/4-tong-quan-merchant.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-wrapper">
+                <div class="logo">
+                    <a href="../index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px;">
+                        <span class="logo-text">FashionAI</span>
+                        <span class="logo-icon">✦</span>
+                    </a>
+                </div>
+                <div class="merchant-badge-header">
+                    <span class="badge-studio">STUDIO NHÀ BÁN HÀNG</span>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn notification-btn">
+                        🔔
+                    </button>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <span>L</span>
+                        </div>
+                        <span class="user-name">Linen Studio</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">KHỞI ĐỘNG GIAN HÀNG BÁN HÀNG</h3>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item active">
+                        <a href="4-tong-quan-merchant.html">
+                            <span class="sidebar-icon">📊</span>
+                            <span>Tổng quan & CTR</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="5-danh-muc-san-pham.html">
+                            <span class="sidebar-icon">📦</span>
+                            <span>Danh mục sản phẩm</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="6-chien-dich-tai-tro-merchant.html">
+                            <span class="sidebar-icon">🎯</span>
+                            <span>Chiến dịch bài họ</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Linen Studio • Đã xác minh</h3>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item">
+                        <span class="sidebar-icon">🏪</span>
+                        Dịch liệu mích hợp
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="sidebar-icon">⚙️</span>
+                        Hướng dẫn bạn giúp
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Page Title -->
+            <div class="page-title-section">
+                <p class="page-breadcrumb">LINEN STUDIO / ANALYTICS</p>
+                <h1 class="page-main-title">Hiểu hiệu quả khám phá sản phẩm</h1>
+                <p class="page-description">Dữ liệu nhận... 01-08/10/2025 • Không giao tiếp bằng các nhỏ vàng với sành nghiệp từng Khối đồng.</p>
+                <button class="build-mode-btn">Kết thúc tạo</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="analytics-tabs">
+                <button class="analytics-tab active">Tổng quan</button>
+                <button class="analytics-tab">Theo sản phẩm</button>
+                <button class="analytics-tab">Theo chiến dịch</button>
+            </div>
+            <div class="date-range-display">01/10 – 08/10/2026 »</div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Lượt hiển thị</div>
+                    <div class="stat-value">48.000</div>
+                    <div class="stat-change">48.000 lần từ 01 10/26 số nhấn</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Người lần của hàng</div>
+                    <div class="stat-value">1.440</div>
+                    <div class="stat-change">Không sinh cử tính tăng</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">CTR tăng</div>
+                    <div class="stat-value">3,00%</div>
+                    <div class="stat-change positive">1,00% | +5% Ơ 1w</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Doanh số của hinh</div>
+                    <div class="stat-value">28,8 triệu đ</div>
+                    <div class="stat-change">Gối âo với tăng, chính tốt 2016</div>
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h2 class="chart-title">Xu hướng tỷ lệ nhấp</h2>
+                    <span class="ctr-badge">CTR theo ngày</span>
+                </div>
+                <div class="chart-container">
+                    <svg class="chart-canvas" viewBox="0 0 800 300" preserveAspectRatio="none">
+                        <!-- Grid lines -->
+                        <line x1="0" y1="50" x2="800" y2="50" stroke="#f0f0f0" stroke-width="1"/>
+                        <line x1="0" y1="100" x2="800" y2="100" stroke="#f0f0f0" stroke-width="1"/>
+                        <line x1="0" y1="150" x2="800" y2="150" stroke="#f0f0f0" stroke-width="1"/>
+                        <line x1="0" y1="200" x2="800" y2="200" stroke="#f0f0f0" stroke-width="1"/>
+                        <line x1="0" y1="250" x2="800" y2="250" stroke="#f0f0f0" stroke-width="1"/>
+                        
+                        <!-- Chart line -->
+                        <polyline
+                            points="0,240 100,220 200,200 300,210 400,180 500,160 600,140 700,100 800,60"
+                            fill="none"
+                            stroke="#2c2c2c"
+                            stroke-width="2"
+                        />
+                        
+                        <!-- Data points -->
+                        <circle cx="0" cy="240" r="4" fill="#2c2c2c"/>
+                        <circle cx="100" cy="220" r="4" fill="#2c2c2c"/>
+                        <circle cx="200" cy="200" r="4" fill="#2c2c2c"/>
+                        <circle cx="300" cy="210" r="4" fill="#2c2c2c"/>
+                        <circle cx="400" cy="180" r="4" fill="#2c2c2c"/>
+                        <circle cx="500" cy="160" r="4" fill="#2c2c2c"/>
+                        <circle cx="600" cy="140" r="4" fill="#2c2c2c"/>
+                        <circle cx="700" cy="100" r="4" fill="#2c2c2c"/>
+                        <circle cx="800" cy="60" r="4" fill="#2c2c2c"/>
+                        
+                        <!-- Y-axis labels -->
+                        <text x="10" y="55" font-size="12" fill="#999">4%</text>
+                        <text x="10" y="105" font-size="12" fill="#999">3%</text>
+                        <text x="10" y="155" font-size="12" fill="#999">2%</text>
+                        <text x="10" y="205" font-size="12" fill="#999">1%</text>
+                        
+                        <!-- X-axis labels -->
+                        <text x="50" y="280" font-size="12" fill="#999">01/10</text>
+                        <text x="250" y="280" font-size="12" fill="#999">03/10</text>
+                        <text x="450" y="280" font-size="12" fill="#999">05/10</text>
+                        <text x="650" y="280" font-size="12" fill="#999">07/10</text>
+                    </svg>
+                </div>
+                <p class="chart-description">
+                    During mỹ hương mên học: CTR công quản được chính thóng lượt xếp / lượng vực miện nọi, những phản trong cuộc các ngày.
+                </p>
+            </div>
+
+            <!-- Performance Insight -->
+            <div class="performance-insight">
+                <div class="insight-header">
+                    <div>
+                        <h2 class="insight-title">Cách cảo doanh số ước tính</h2>
+                    </div>
+                </div>
+                <div class="insight-content">
+                    <div>
+                        <p class="insight-text">1.440 lượt nhấp, = để phụ người với gửi vào 5% – 7,2 đầu gốc năng.</p>
+                        <p class="insight-text">72 + gới từ đầu gửi cho 400,000 đ = 28,800,000 đ</p>
+                        <div class="insight-highlight">
+                            <p class="highlight-text"><strong>Không có cờ chỗu đầu hàng của mình</strong></p>
+                            <p class="highlight-text">FashionAI sớm gửi bạo hiệu các nhập công cầu phòi.</p>
+                            <p class="highlight-text">Không trứng về dấn như may đổi được tốt bạnh đạnh nhật bạo.</p>
+                            <p class="highlight-text">Đi quan: khớn chữa đồn phòng các dress trong ngài, nhát, casual as dấn chúng (ở quan mài núi, thút as chúng chúng hang trế lệp cùng.</p>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+            </div>
+
+            <!-- Product Performance Table -->
+            <div class="table-section">
+                <div class="table-header">
+                    <h2 class="table-title">Hiểu quả sản phẩm</h2>
+                    <span class="table-info">4 sản phẩm - Tổng trong từ 48.000 / 1.440</span>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Hiển thị</th>
+                            <th>Người của hàng</th>
+                            <th>CTR</th>
+                            <th>Nguồn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="product-name">Sơ-mi Cotton Essential</td>
+                            <td>18.000</td>
+                            <td>600</td>
+                            <td class="ctr-value">3,33%</td>
+                            <td><span class="status-badge active">Shopee</span></td>
+                        </tr>
+                        <tr>
+                            <td class="product-name">Quần Tailored Straight</td>
+                            <td>14.000</td>
+                            <td>420</td>
+                            <td class="ctr-value">3,00%</td>
+                            <td><span class="status-badge active">Lazada</span></td>
+                        </tr>
+                        <tr>
+                            <td class="product-name">Blazer Linen Sand</td>
+                            <td>10.000</td>
+                            <td>280</td>
+                            <td class="ctr-value">2,80%</td>
+                            <td><span class="status-badge active">Shopee</span></td>
+                        </tr>
+                        <tr>
+                            <td class="product-name">Loafer Classic</td>
+                            <td>6.000</td>
+                            <td>140</td>
+                            <td class="ctr-value">2,33%</td>
+                            <td><span class="status-badge active">Shopee</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Channel Distribution -->
+            <div class="table-section channel-table">
+                <div class="table-header">
+                    <h2 class="table-title">Phân bổ theo chiến dịch / nguồn</h2>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Chiến dịch / Nguồn</th>
+                            <th>Hiển thị</th>
+                            <th>Nhấp</th>
+                            <th>CTR</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="product-name">Linen đỉ làm - Trending</td>
+                            <td>28.800</td>
+                            <td>1.008</td>
+                            <td class="ctr-value">3,50%</td>
+                            <td><span class="status-badge active">Đang chạy</span></td>
+                        </tr>
+                        <tr>
+                            <td class="product-name">Nội dụng có mềm</td>
+                            <td>19.200</td>
+                            <td>432</td>
+                            <td class="ctr-value">2,25%</td>
+                            <td><span class="status-badge pending">Đờphòng dữ hợp</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>© 2026 FashionAI • Thiết bị giao diện minh họa</p>
+                <div class="footer-links">
+                    <a href="#">Quyền riêng tư</a>
+                    <a href="#">Trợ giúp</a>
+                    <a href="#">Tiếng Việt</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+    <script src="../assets/js/4-tong-quan-merchant.js"></script>
+</body>
+</html>

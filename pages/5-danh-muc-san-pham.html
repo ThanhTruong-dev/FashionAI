@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh mục sản phẩm - FashionAI</title>
+    <link rel="stylesheet" href="../assets/css/common.css">
+    <link rel="stylesheet" href="../assets/css/5-danh-muc-san-pham.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-wrapper">
+                <div class="logo">
+                    <a href="../index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px;">
+                        <span class="logo-text">FashionAI</span>
+                        <span class="logo-icon">✦</span>
+                    </a>
+                </div>
+                <div class="merchant-badge-header">
+                    <span class="badge-studio">STUDIO NHÀ BÁN HÀNG</span>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn notification-btn">
+                        🔔
+                    </button>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <span>L</span>
+                        </div>
+                        <span class="user-name">Linen Studio</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">KHỞI ĐỘNG GIAN HÀNG BÁN HÀNG</h3>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item">
+                        <a href="4-tong-quan-merchant.html">
+                            <span class="sidebar-icon">📊</span>
+                            <span>Tổng quan & CTR</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item active">
+                        <a href="5-danh-muc-san-pham.html">
+                            <span class="sidebar-icon">📦</span>
+                            <span>Danh mục sản phẩm</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="6-chien-dich-tai-tro-merchant.html">
+                            <span class="sidebar-icon">🎯</span>
+                            <span>Chiến dịch bài họ</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Linen Studio • Đã xác minh</h3>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item">
+                        <span class="sidebar-icon">🏪</span>
+                        <span></span>Dịch liệu mích hợp</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="sidebar-icon">⚙️</span>
+                        <span>Hướng dẫn bạn giúp</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Page Title -->
+            <!-- Page Title -->
+            <div class="page-title-section">
+                <p class="page-breadcrumb">LINEN STUDIO / CATALOG</p>
+                <h1 class="page-main-title">Danh mục sản phẩm</h1>
+                <div class="title-row-product">
+                    <p class="page-description">6 sản phẩm • Giá của 6/6 • Nguồn: 2 giao diện và từ website của mình.</p>
+                    <button class="btn-add-product" id="btn-add-product">
+                        <span>+</span> Thêm sản phẩm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="product-filter-bar">
+                <div class="filter-tabs">
+                    <button class="filter-tab active">Tất cả sản phẩm</button>
+                    <button class="filter-tab">Đang hoạt động</button>
+                    <button class="filter-tab">Ngưng hoạt động</button>
+                </div>
+                <div class="filter-actions">
+                    <input type="text" placeholder="Tìm sản phẩm..." class="search-input" id="search-input">
+                    <select class="filter-select">
+                        <option value="">Tất cả</option>
+                        <option value="minimalist">Minimalist</option>
+                        <option value="casual">Casual</option>
+                        <option value="classic">Classic</option>
+                    </select>
+                    <select class="filter-select">
+                        <option value="">Phong cách</option>
+                        <option value="shirt">Áo sơ mi</option>
+                        <option value="pants">Quần</option>
+                        <option value="shoes">Giày</option>
+                    </select>
+                    <select class="filter-select">
+                        <option value="">Thao tác</option>
+                        <option value="export">Xuất dữ liệu</option>
+                        <option value="import">Nhập dữ liệu</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="products-table-section">
+                <table class="products-table" id="products-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="select-all">
+                            </th>
+                            <th>Ảnh</th>
+                            <th>Sản phẩm</th>
+                            <th>Giá</th>
+                            <th>Phong cách</th>
+                            <th>URL của hàng/shop</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-tbody">
+                        <!-- Products will be dynamically inserted here -->
+                    </tbody>
+                </table>
+                <div class="table-footer">
+                    <span class="table-info">Hiện 1-6 từ 6 sản phẩm</span>
+                    <div class="pagination">
+                        <button class="pagination-btn" disabled>« Trước</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>Sau »</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <p class="modal-breadcrumb">THIẾT KỆ CHỈNH SỬA - Sửa sản phẩm theo yêu cầu</p>
+                    <h2 class="modal-title" id="modal-title">Sơ-mi Cotton Essential</h2>
+                </div>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <!-- Left Column - Image -->
+                    <div class="product-image-section">
+                        <div class="product-image-preview" id="image-preview">
+                            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&h=500&fit=crop" alt="Product" id="preview-img">
+                        </div>
+                        <div class="image-upload-section">
+                            <p class="section-label">Thay ảnh chính</p>
+                            <input type="file" id="image-input" accept="image/*" style="display: none;">
+                            <button class="upload-image-btn" id="upload-image-btn">
+                                📷 Chọn ảnh từ máy tính
+                            </button>
+                            <p class="upload-hint">Kéo một ảnh vào, chỉ công của URL cho mở web (png, jpg, jpeg, hoặc chỉ chịch khoản).hoặc gởi cho mở bên đang một trang cách shop.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Form -->
+                    <div class="product-form-section">
+                        <!-- Product Name -->
+                        <div class="form-field">
+                            <label class="field-label">Tên sản phẩm *</label>
+                            <input type="text" class="field-input" id="product-name" placeholder="VD: Sơ-mi Cotton Essential">
+                        </div>
+
+                        <!-- Price -->
+                        <div class="form-field">
+                            <label class="field-label">Giá sản phẩm *</label>
+                            <input type="text" class="field-input" id="product-price" placeholder="VD: 329,000">
+                            <p class="field-hint">Giá trước thuế</p>
+                        </div>
+
+                        <!-- Style -->
+                        <div class="form-field">
+                            <label class="field-label">Phong cách phối</label>
+                            <div class="style-tags" id="style-tags">
+                                <button class="style-tag" data-style="minimalist">Minimalist</button>
+                                <button class="style-tag" data-style="smart-casual">Smart casual</button>
+                                <button class="style-tag" data-style="classic">Classic</button>
+                                <button class="style-tag" data-style="vintage">Vintage</button>
+                            </div>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="form-field">
+                            <label class="field-label">Nhóm sóng kháng</label>
+                            <select class="field-input" id="product-category">
+                                <option value="">Chọn</option>
+                                <option value="shirt">Áo sơ mi</option>
+                                <option value="tshirt">Áo thun</option>
+                                <option value="pants">Quần</option>
+                                <option value="shoes">Giày</option>
+                                <option value="accessories">Phụ kiện</option>
+                            </select>
+                        </div>
+
+                        <!-- Shop URL -->
+                        <div class="form-field">
+                            <label class="field-label">URL của hàng</label>
+                            <input type="url" class="field-input" id="product-url" placeholder="https://shopee.vn/...">
+                        </div>
+
+                        <!-- Link Shop -->
+                        <div class="form-field">
+                            <p class="field-label" style="margin-bottom: 8px;">Link của hàng</p>
+                            <p class="link-display" id="link-display">
+                                https://shopee.vn/somicottonessential
+                            </p>
+                            <p class="field-hint">Đường sẽ khoãn nối tạo sẽ hoạch luận các shop của mình hoặc tài trợ link website của bạn.</p>
+                        </div>
+
+                        <!-- Status Checkbox -->
+                        <div class="form-field">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="product-active" checked>
+                                <span>Xuất hữu sản phẩm chính dịch AI FashionAI</span>
+                            </label>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="modal-actions">
+                            <button class="btn-cancel" id="btn-cancel">Hủy</button>
+                            <button class="btn-save" id="btn-save">
+                                <span>💾</span> Lưu thay đổi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>© 2026 FashionAI • Thiết bị giao diện minh họa</p>
+                <div class="footer-links">
+                    <a href="#">Quyền riêng tư</a>
+                    <a href="#">Trợ giúp</a>
+                    <a href="#">Tiếng Việt</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+    <script src="../assets/js/5-danh-muc-san-pham.js"></script>
+</body>
+</html>

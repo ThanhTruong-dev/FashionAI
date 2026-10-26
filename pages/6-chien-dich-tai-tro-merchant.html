@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chiến dịch tài trợ - FashionAI</title>
+    <link rel="stylesheet" href="../assets/css/common.css">
+    <link rel="stylesheet" href="../assets/css/6-chien-dich-tai-tro-merchant.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-wrapper">
+                <div class="logo">
+                    <a href="../index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px;">
+                        <span class="logo-text">FashionAI</span>
+                        <span class="logo-icon">✦</span>
+                    </a>
+                </div>
+                <div class="merchant-badge-header">
+                    <span class="badge-studio">STUDIO NHÀ BÁN HÀNG</span>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn notification-btn">
+                        🔔
+                    </button>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <span>L</span>
+                        </div>
+                        <span class="user-name">Linen Studio</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">KHỞI ĐỘNG GIAN HÀNG BÁN HÀNG</h3>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item">
+                        <a href="4-tong-quan-merchant.html">
+                            <span class="sidebar-icon">📊</span>
+                            <span>Tổng quan & CTR</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="5-danh-muc-san-pham.html">
+                            <span class="sidebar-icon">📦</span>
+                            <span>Danh mục sản phẩm</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item active">
+                        <a href="6-chien-dich-tai-tro-merchant.html">
+                            <span class="sidebar-icon">🎯</span>
+                            <span>Chiến dịch bài họ</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Linen Studio • Đã xác minh</h3>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item">
+                        <span class="sidebar-icon">🏪</span>
+                        <span>Dịch liệu mích hợp</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="sidebar-icon">⚙️</span>
+                        <span>Hướng dẫn bạn giúp</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Page Title -->
+            <div class="page-title-section">
+                <h1 class="page-main-title">Chiến dịch tài trợ</h1>
+                <div class="title-row-campaign">
+                    <p class="page-description">Lấu tiên chiến phổ trợng Thịnh hàng, haute cử sánh điễn Tài trợ.</p>
+                    <button class="btn-create-campaign" id="btn-create-campaign">
+                        <span>+</span> Tạo chiến dịch
+                    </button>
+                </div>
+            </div>
+
+            <!-- Campaign List -->
+            <div class="campaign-section">
+                <h2 class="section-title">Chiến dịch của bạn</h2>
+                <p class="section-subtitle">Đối tiêu chiến: 01-28/10/2026</p>
+
+                <!-- Campaign Table -->
+                <div class="campaign-table-wrapper">
+                    <table class="campaign-table" id="campaign-table">
+                        <thead>
+                            <tr>
+                                <th>Chiến dịch / gói chọng</th>
+                                <th>Vị trí</th>
+                                <th>Ngân sách</th>
+                                <th>Hiếm thụ / Nhấp</th>
+                                <th>CTR</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campaign-tbody">
+                            <!-- Campaigns will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="table-hint">
+                    Gủi lượt nhấp tó để lọp. Tẩt của Măng - không phớt ảlo đầm tượng. Các từ chiến phằn chiểu thứng tính có cửa, xin.
+                </p>
+            </div>
+
+            <!-- Campaign Detail Modal (Hidden by default, shown when creating/editing) -->
+            <div class="campaign-detail-section" id="campaign-detail" style="display: none;">
+                <div class="detail-header">
+                    <div>
+                        <button class="btn-back" id="btn-back">← Bảo nhiều</button>
+                        <h2 class="detail-title" id="campaign-detail-title">Tạo chiến dịch - Soft tailoring</h2>
+                    </div>
+                    <div class="detail-badges">
+                        <span class="status-badge draft">DỰ THẢO - GIỮ LẠI CHỔ THIỆN MINH</span>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <!-- Left Column - Form -->
+                    <div class="campaign-form">
+                        <!-- Campaign Name -->
+                        <div class="form-section">
+                            <label class="form-label">Tên chiến dịch</label>
+                            <input type="text" class="form-input" id="campaign-name" placeholder="VD: Soft tailoring">
+                        </div>
+
+                        <!-- Campaign Brief -->
+                        <div class="form-section">
+                            <label class="form-label">Chỉ thính bài tửu trợ</label>
+                            <textarea class="form-textarea" id="campaign-brief" placeholder="Soft tailoring — công sở, thần cách / sáng. Blazer Sand và quần Tailored làm nổi bật tông giá gạo phỗng theo sẩn nhập công sở." rows="3"></textarea>
+                        </div>
+
+                        <!-- Target Styles -->
+                        <div class="form-section">
+                            <label class="form-label">Tình phong cách</label>
+                            <div class="style-tags-campaign">
+                                <button class="style-tag-campaign" data-style="minimalist">Minimalist</button>
+                                <button class="style-tag-campaign" data-style="smart-casual">Smart casual</button>
+                                <button class="style-tag-campaign" data-style="classic">Classic</button>
+                                <button class="style-tag-campaign" data-style="vintage">Vintage</button>
+                            </div>
+                        </div>
+
+                        <!-- Products Selection -->
+                        <div class="form-section">
+                            <label class="form-label">Sản phẩm liên kết</label>
+                            <div class="product-selection" id="product-selection">
+                                <div class="empty-state">
+                                    <p>Chưa có sản phẩm - trướng xử bọn</p>
+                                    <button class="btn-add-products">+ Thêm sản phẩm</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="form-section">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">Ngày bắt đầu</label>
+                                    <input type="date" class="form-input" id="start-date">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">Ngày kết thúc</label>
+                                    <input type="date" class="form-input" id="end-date">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Budget -->
+                        <div class="form-section">
+                            <label class="form-label">Ngân sách tối đa (VNĐ)</label>
+                            <input type="text" class="form-input" id="campaign-budget" placeholder="VD: 1,500,000">
+                        </div>
+
+                        <!-- Bid Strategy -->
+                        <div class="form-section">
+                            <label class="form-label">Vị trị hiển thị</label>
+                            <input type="text" class="form-input" id="bid-strategy" placeholder="Trong bắn - Các bản tãi thì">
+                        </div>
+
+                        <!-- Auto Approve Checkbox -->
+                        <div class="form-section">
+                            <label class="checkbox-label-campaign">
+                                <input type="checkbox" id="auto-approve">
+                                <span>Tửu văn nhìt quyền lại đỡng bào với bình chiện vải các sản phểm nhân.</span>
+                            </label>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="form-actions">
+                            <button class="btn-secondary-campaign" id="btn-save-draft">Lưu bản nháp</button>
+                            <button class="btn-primary-campaign" id="btn-approve">Gửi xét duyệt</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Preview -->
+                    <div class="campaign-preview">
+                        <div class="preview-header">
+                            <span class="preview-badge">DỰ THẢO - GIỮ LẠI CHỔ THIỆN MINH</span>
+                            <a href="#" class="preview-link">Tối hay</a>
+                        </div>
+
+                        <div class="preview-box">
+                            <h3 class="preview-title">Linen Studio</h3>
+                            <p class="preview-subtitle">Mẫu bến cổng gửi sản phỗnh</p>
+                            
+                            <div class="preview-image">
+                                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400&h=500&fit=crop" alt="Campaign Preview" id="preview-img">
+                            </div>
+
+                            <h4 class="preview-campaign-name" id="preview-campaign-name">Soft tailoring — công sở lựa</h4>
+                            <p class="preview-description" id="preview-description">
+                                Blazer Sand và quần Tailored làm nổi bật tông giá gạo phỗng theo sẩn nhập công sở cò.
+                            </p>
+
+                            <div class="preview-tags">
+                                <span class="preview-tag">#Minimalist</span>
+                                <span class="preview-tag">#SmartCasual</span>
+                            </div>
+
+                            <button class="preview-cta">Mở của hàng →</button>
+                        </div>
+
+                        <div class="preview-rules">
+                            <h4 class="rules-title">Quy trích xét duyệt</h4>
+                            <ul class="rules-list">
+                                <li>01. Bản chiện — không thụôm nhất nội dung</li>
+                                <li>02. Chồ duyệt — khám thủ bản, chỗm bỏ tuyệt từ URL</li>
+                                <li>03. Giá duyệt — hoạch tản bảng hòa chức</li>
+                            </ul>
+                            <p class="rules-note">
+                                Nếu bị lỗ nhất, sơ nhóm nhập bổn dặt với nhất xứ trại chạy. Trượng trợng mục lóy đặn phấc chồ có mức.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>© 2026 FashionAI • Thiết bị giao diện minh họa</p>
+                <div class="footer-links">
+                    <a href="#">Quyền riêng tư</a>
+                    <a href="#">Trợ giúp</a>
+                    <a href="#">Tiếng Việt</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+    <script src="../assets/js/6-chien-dich-tai-tro-merchant.js"></script>
+</body>
+</html>

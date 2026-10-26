@@ -1,0 +1,406 @@
+/* AI Stylist Page Specific Styles */
+
+.ai-stylist-hero {
+    padding: 48px 0 32px;
+}
+
+.breadcrumb-text {
+    color: #8b5cf6;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.hero-title {
+    font-size: 40px;
+    font-weight: 700;
+    color: #2c2c2c;
+    margin-bottom: 8px;
+}
+
+.hero-subtitle {
+    font-size: 15px;
+    color: #666;
+}
+
+/* Steps Layout */
+.steps-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 32px;
+    margin-bottom: 48px;
+}
+
+.step-card {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.step-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2c2c2c;
+}
+
+.step-number {
+    background: #f3f0ff;
+    color: #8b5cf6;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Upload Area */
+.upload-area {
+    background: #faf6f3;
+    border: 2px dashed #e5e5e5;
+    border-radius: 12px;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.upload-area:hover {
+    border-color: #8b5cf6;
+    background: #f9f5ff;
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+}
+
+.upload-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2c2c2c;
+    margin-bottom: 8px;
+}
+
+.upload-formats {
+    font-size: 13px;
+    color: #999;
+}
+
+.upload-action-btn {
+    background: white;
+    border: 1px solid #e5e5e5;
+    padding: 10px 20px;
+    border-radius: 8px;
+    margin-top: 16px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.upload-action-btn:hover {
+    border-color: #8b5cf6;
+    color: #8b5cf6;
+}
+
+.upload-hint {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+    margin-top: 16px;
+}
+
+/* Feature List */
+.feature-list {
+    margin-top: 24px;
+}
+
+.feature-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+}
+
+.feature-icon-box {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: white;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.feature-content h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c2c2c;
+    margin-bottom: 4px;
+}
+
+.feature-content p {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+}
+
+/* Form Section */
+.form-section-ai {
+    margin-bottom: 24px;
+}
+
+.section-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c2c2c;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.radio-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.radio-option {
+    flex: 1;
+    min-width: 120px;
+}
+
+.radio-option input {
+    display: none;
+}
+
+.radio-label {
+    display: block;
+    padding: 10px 16px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    color: #666;
+}
+
+.radio-option input:checked + .radio-label {
+    background: #f3f0ff;
+    border-color: #8b5cf6;
+    color: #8b5cf6;
+    font-weight: 600;
+}
+
+.radio-label:hover {
+    border-color: #8b5cf6;
+}
+
+/* Gender Buttons */
+.gender-hint {
+    font-size: 13px;
+    color: #999;
+    margin-top: 8px;
+}
+
+/* Occasion Checkboxes */
+.checkbox-list {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.checkbox-option {
+    flex: 1;
+    min-width: 120px;
+}
+
+.checkbox-option input {
+    display: none;
+}
+
+.checkbox-label {
+    display: block;
+    padding: 10px 16px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    color: #666;
+}
+
+.checkbox-option input:checked + .checkbox-label {
+    background: #f3f0ff;
+    border-color: #8b5cf6;
+    color: #8b5cf6;
+    font-weight: 600;
+}
+
+.checkbox-label:hover {
+    border-color: #8b5cf6;
+}
+
+/* Style Dropdown */
+.select-dropdown {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #666;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.select-dropdown:focus {
+    outline: none;
+    border-color: #8b5cf6;
+}
+
+/* Budget Range */
+.budget-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.budget-field label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 6px;
+}
+
+.budget-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.budget-field input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+}
+
+/* Outfit Count */
+.outfit-hint {
+    font-size: 13px;
+    color: #666;
+    margin-top: 8px;
+}
+
+/* AI Credits Box */
+.ai-credits-box {
+    background: #faf6f3;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.credits-label {
+    font-size: 14px;
+    color: #666;
+}
+
+.credits-amount {
+    font-size: 24px;
+    font-weight: 700;
+    color: #8b5cf6;
+}
+
+/* Generate Button */
+.generate-btn {
+    width: 100%;
+    background: #7c2d12;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.generate-btn:hover {
+    background: #991b1b;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(124, 45, 18, 0.3);
+}
+
+.generate-btn:active {
+    transform: translateY(0);
+}
+
+.terms-text {
+    font-size: 12px;
+    color: #999;
+    text-align: center;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.terms-text a {
+    color: #8b5cf6;
+    text-decoration: none;
+}
+
+.terms-text a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+    .steps-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero-title {
+        font-size: 28px;
+    }
+    
+    .budget-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .radio-group,
+    .checkbox-list {
+        flex-direction: column;
+    }
+    
+    .radio-option,
+    .checkbox-option {
+        min-width: 100%;
+    }
+}

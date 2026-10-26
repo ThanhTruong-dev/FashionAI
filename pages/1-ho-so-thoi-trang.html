@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FashionAI - Hồ sơ thời trang của bạn</title>
+    <link rel="stylesheet" href="../assets/css/common.css">
+    <link rel="stylesheet" href="../assets/css/1-ho-so-thoi-trang.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-wrapper">
+                <div class="logo">
+                    <a href="../index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px;">
+                        <span class="logo-text">FashionAI</span>
+                        <span class="logo-icon">✦</span>
+                    </a>
+                </div>
+                <nav class="nav-menu">
+                    <a href="../index.html" class="nav-link">Trang chủ</a>
+                    <a href="explore.html" class="nav-link">Khám phá</a>
+                    <a href="2-ai-stylist.html" class="nav-link">AI Stylist</a>
+                    <a href="community.html" class="nav-link">Cộng đồng</a>
+                </nav>
+                <div class="nav-actions">
+                    <button class="btn-secondary">
+                        <span class="icon">✦</span> 12 lượt AI
+                    </button>
+                    <button class="icon-btn">
+                        <span class="bell-icon">🔔</span>
+                    </button>
+                    <div class="user-avatar">
+                        <span>M</span>
+                    </div>
+                    <span class="user-name">Minh Anh</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Title -->
+            <div class="page-header">
+                <p class="breadcrumb">THIẾT LẬP DỮ CẢ NHÂN</p>
+                <div class="title-row">
+                    <h1 class="page-title">Hồ sơ thời trang của bạn</h1>
+                    <button class="btn-primary">Lưu hồ sơ</button>
+                </div>
+                <p class="subtitle">Gợi ý tốt hơn bắt đầu từ những điều rõ ràng của bạn.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn">Thông tin cá nhân</button>
+                <button class="tab-btn active">Hồ sơ thời trang</button>
+                <button class="tab-btn">Thông báo & bảo mật</button>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid">
+                <!-- Left Column - Form -->
+                <div class="form-section">
+                    <!-- Thông số & sở thích -->
+                    <div class="form-group">
+                        <h2 class="section-title">Thông số & sở thích</h2>
+                        <div class="input-row">
+                            <div class="input-field">
+                                <label>Chiều cao (cm)</label>
+                                <input type="number" placeholder="Nhập chiều cao" class="input" id="height-input">
+                            </div>
+                            <div class="input-field">
+                                <label>Cân nặng (kg)</label>
+                                <input type="number" placeholder="Nhập cân nặng" class="input" id="weight-input">
+                            </div>
+                        </div>
+                        <p class="hint" id="size-code-hint">Mã gốc: --</p>
+                        <p class="description">Thông số hỗ trợ gợi ý về trang phục, không thay thế bằng sóc của nhà bán hàng.</p>
+                    </div>
+
+                    <!-- Phong cách thẩm mỹ ưa thích -->
+                    <div class="form-group">
+                        <h3 class="subsection-title">Phong cách thẩm mỹ ưa thích</h3>
+                        <div class="tag-grid">
+                            <label class="tag-checkbox">
+                                <input type="checkbox" data-style="minimalist">
+                                <span>○ Minimalist</span>
+                            </label>
+                            <label class="tag-checkbox">
+                                <input type="checkbox" data-style="smart-casual">
+                                <span>○ Smart casual</span>
+                            </label>
+                            <label class="tag-checkbox">
+                                <input type="checkbox" data-style="streetwear">
+                                <span>○ Streetwear</span>
+                            </label>
+                            <label class="tag-checkbox">
+                                <input type="checkbox" data-style="vintage">
+                                <span>○ Vintage</span>
+                            </label>
+                            <label class="tag-checkbox">
+                                <input type="checkbox" data-style="feminine">
+                                <span>○ Feminine</span>
+                            </label>
+                            <label class="tag-checkbox">
+                                <input type="checkbox" data-style="sporty">
+                                <span>○ Sporty</span>
+                            </label>
+                            <label class="tag-checkbox">
+                                <input type="checkbox" data-style="classic">
+                                <span>○ Classic</span>
+                            </label>
+                        </div>
+                        <p class="hint">Chọn tối đa 3 phong cách để gợi ý ít lần trang. <span id="style-count">(0/3 đã chọn)</span></p>
+                    </div>
+
+                    <!-- Ngân sách cho một outfit -->
+                    <div class="form-group">
+                        <h3 class="subsection-title">Ngân sách cho một outfit</h3>
+                        <div class="input-row">
+                            <div class="input-field">
+                                <label>Từ (VNĐ)</label>
+                                <input type="text" placeholder="VD: 500,000" class="input budget-input" id="budget-from">
+                            </div>
+                            <div class="input-field">
+                                <label>Đến (VNĐ)</label>
+                                <input type="text" placeholder="VD: 1,200,000" class="input budget-input" id="budget-to">
+                            </div>
+                        </div>
+                        <p class="hint">Tổng giá thành thấp của sản phẩm, chưa gồm giá vận chuyển.</p>
+                    </div>
+
+                    <!-- Địa chỉ dùng thường xuyên -->
+                    <div class="form-group">
+                        <h3 class="subsection-title">Địa chỉ dùng thường xuyên</h3>
+                        <div class="checkbox-row">
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-occasion="work">
+                                <span>☐ Đi làm</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-occasion="casual">
+                                <span>☐ Đi chơi</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-occasion="event">
+                                <span>☐ Sự kiện</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" data-occasion="travel">
+                                <span>☐ Du lịch</span>
+                            </label>
+                        </div>
+                        <p class="update-date" id="last-update">Chưa có cập nhật</p>
+                    </div>
+
+                    <button class="btn-primary full-width">Lưu hồ sơ thời trang</button>
+                </div>
+
+                <!-- Right Column - Profile Card -->
+                <div class="profile-card">
+                    <div class="profile-image">
+                        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&h=600&fit=crop" alt="Minh Anh Profile">
+                    </div>
+                    <div class="profile-info">
+                        <h3 class="profile-name" id="profile-user-name">Gu của Minh Anh</h3>
+                        <div class="profile-tags" id="profile-tags-display">
+                            <span class="tag-placeholder">Chưa có thông tin</span>
+                        </div>
+                        <div class="profile-stats" id="profile-stats-display">
+                            <span class="stat-item">Chưa chọn địa điểm</span>
+                            <span class="stat-range">--</span>
+                        </div>
+                        <p class="profile-desc">Điền thông tin để xem preview hồ sơ của bạn. Đây là định xuất phát cho AI Stylist của bạn.</p>
+                    </div>
+                    <div class="profile-footer">
+                        <h4 class="footer-title">Thông tin do bạn kiểm soát</h4>
+                        <p class="footer-desc">Dữ liệu về bạn sẽ chỉ được dùng để gợi ý. Bạn có thể cập nhật hoặc xóa thông tin bất cứ lúc nào.</p>
+                        <a href="2-ai-stylist.html" class="footer-link">Đến AI Stylist →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>© 2026 FashionAI • Thiết bị giao diện minh họa</p>
+                <div class="footer-links">
+                    <a href="#">Quyền riêng tư</a>
+                    <a href="#">Trợ giúp</a>
+                    <a href="#">Tiếng Việt</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+    <script src="../assets/js/1-ho-so-thoi-trang.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Stylist - Đề xuất trang phục</title>
+    <link rel="stylesheet" href="../assets/css/common.css">
+    <link rel="stylesheet" href="../assets/css/2-ai-stylist.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-wrapper">
+                <div class="logo">
+                    <a href="../index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px;">
+                        <span class="logo-text">FashionAI</span>
+                        <span class="logo-icon">✦</span>
+                    </a>
+                </div>
+                <nav class="nav-menu">
+                    <a href="../index.html" class="nav-link">Trang chủ</a>
+                    <a href="explore.html" class="nav-link">Khám phá</a>
+                    <a href="2-ai-stylist.html" class="nav-link active">AI Stylist</a>
+                    <a href="community.html" class="nav-link">Cộng đồng</a>
+                </nav>
+                <div class="nav-actions">
+                    <button class="btn-secondary">
+                        <span class="icon">✦</span> 12 lượt AI
+                    </button>
+                    <button class="icon-btn">
+                        <span class="bell-icon">🔔</span>
+                    </button>
+                    <div class="user-avatar">
+                        <span>M</span>
+                    </div>
+                    <span class="user-name">Minh Anh</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="ai-stylist-hero">
+        <div class="container">
+            <!-- Hero Section -->
+            <div class="page-header">
+                <p class="breadcrumb-text">PERSONAL STYLE INTELLIGENCE</p>
+                <h1 class="hero-title">Hôm nay, bạn muốn mặc gì?</h1>
+                <p class="hero-subtitle">Từ hội tối thiểu gym clothing outfit giữa họp — cơ giải quyết, cả lấp lấnh.</p>
+            </div>
+
+            <!-- Steps Container -->
+            <div class="steps-container">
+                <!-- Step 1: Add Reference -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <h2 class="step-title">01. Thêm ảnh tham khảo</h2>
+                        <span class="step-number">Tùy chọn</span>
+                    </div>
+
+                    <div class="upload-area">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Kéo thả ảnh trang phục vào đây</div>
+                        <div class="upload-formats">.JPG, .PNG, .JPEG • Tối đa 10 MB</div>
+                        <button class="upload-action-btn">
+                            <span>+</span> Chọn ảnh từ máy tính
+                        </button>
+                    </div>
+
+                    <p class="upload-hint" id="upload-status">
+                        Chọn cơ ảnh mẫu tối đa, cho sẵn cấu trúc hay bắn giữ outfit mong muốn chọn từ đầu (ảnh công chúng hoặc ảnh nhân, gợi ý tốt hơn).
+                    </p>
+
+                    <!-- Feature List -->
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-icon-box">🎯</div>
+                            <div class="feature-content">
+                                <h4>Phong cách đồn ảnh kem riêng đồng</h4>
+                                <p>Kéo AI phân tục gợi ý trong mẫu về trang đồng, không cần khắng đặn check sản phẩm thắt bình chắt.</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon-box">🎨</div>
+                            <div class="feature-content">
+                                <h4>Gợi ý cụ thể, không chọ mặt liên ảnh này</h4>
+                                <p>Kéo outfit giai sự giật chiếm sản minh với mẫu bắp nào hẳn sặc còn (tất thông, xế íu chắc đếp đại chọ khắng nơi gũi)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Provide Information -->
+                <div class="step-card">
+                    <div class="step-header">
+                        <h2 class="step-title">02. Cá nhân hóa đề xuất</h2>
+                    </div>
+
+                    <!-- Gender Selection -->
+                    <div class="form-section-ai">
+                        <label class="section-label">Bạn đang tìm mẫu trang *</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="gender" id="female" value="female">
+                                <label for="female" class="radio-label">Nữ</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="gender" id="male" value="male">
+                                <label for="male" class="radio-label">Nam</label>
+                            </div>
+                        </div>
+                        <p class="gender-hint">Chính phụ bộ cơ *</p>
+                    </div>
+
+                    <!-- Occasion Selection -->
+                    <div class="form-section-ai">
+                        <label class="section-label">Địa điểm dùng *</label>
+                        <div class="checkbox-list">
+                            <div class="checkbox-option">
+                                <input type="radio" name="occasion" id="work" value="work">
+                                <label for="work" class="checkbox-label">Đi làm</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="radio" name="occasion" id="casual" value="casual">
+                                <label for="casual" class="checkbox-label">Đi chơi</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="radio" name="occasion" id="event" value="event">
+                                <label for="event" class="checkbox-label">Sự kiện</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="radio" name="occasion" id="travel" value="travel">
+                                <label for="travel" class="checkbox-label">Du lịch</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Style Selection -->
+                    <div class="form-section-ai">
+                        <label class="section-label">Phong cách</label>
+                        <select class="select-dropdown" id="style-select">
+                            <option value="">-- Chọn phong cách --</option>
+                            <option value="minimalist">Minimalist</option>
+                            <option value="smart-casual">Smart Casual</option>
+                            <option value="streetwear">Streetwear</option>
+                            <option value="vintage">Vintage</option>
+                            <option value="feminine">Feminine</option>
+                            <option value="sporty">Sporty</option>
+                            <option value="classic">Classic</option>
+                        </select>
+                    </div>
+
+                    <!-- Budget Range -->
+                    <div class="form-section-ai">
+                        <label class="section-label">Ngân sách cho outfit</label>
+                        <div class="budget-row">
+                            <div class="budget-field">
+                                <label>Từ (VNĐ)</label>
+                                <input type="text" placeholder="VD: 500,000" id="ai-budget-from" class="budget-input-ai">
+                            </div>
+                            <div class="budget-field">
+                                <label>Đến (VNĐ)</label>
+                                <input type="text" placeholder="VD: 1,200,000" id="ai-budget-to" class="budget-input-ai">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Outfit Count -->
+                    <div class="form-section-ai">
+                        <label class="section-label">Số outfit đề xuất (mỗi lựa) *</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="outfit-count" id="count-3" value="3">
+                                <label for="count-3" class="radio-label">3 outfit</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="outfit-count" id="count-5" value="5">
+                                <label for="count-5" class="radio-label">5 outfit</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="outfit-count" id="count-10" value="10">
+                                <label for="count-10" class="radio-label">10 outfit</label>
+                            </div>
+                        </div>
+                        <p class="outfit-hint">Từ 3-5 outfit với bộ lựa. <span id="outfit-count-display">(Chưa chọn)</span></p>
+                    </div>
+
+                    <!-- AI Credits Display -->
+                    <div class="ai-credits-box">
+                        <span class="credits-label">Số lượt AI dùng cho lần này</span>
+                        <span class="credits-amount" id="credits-needed">-- lượt</span>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button class="generate-btn">
+                        <span>✨</span> Tạo gợi ý
+                    </button>
+
+                    <p class="terms-text">
+                        Cấu gợi ý do sắt sai trong sút trữ thuộng chỗ bên tối. Gọi ý AI mang hỗ mạch lục.<br>
+                        thành dữ.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>© 2026 FashionAI • Thiết bị giao diện minh họa</p>
+                <div class="footer-links">
+                    <a href="#">Quyền riêng tư</a>
+                    <a href="#">Trợ giúp</a>
+                    <a href="#">Tiếng Việt</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+    <script src="../assets/js/2-ai-stylist.js"></script>
+</body>
+</html>
