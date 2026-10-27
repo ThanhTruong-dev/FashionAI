@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 
 const navigation = [
   [LayoutDashboard, "Tổng quan & CTR", "/merchant/analytics"],
-  [ShoppingBag, "Danh mục sản phẩm", "#"],
+  [ShoppingBag, "Danh mục sản phẩm", "/merchant/products"],
   [Megaphone, "Chiến dịch tài trợ", "/merchant/campaigns"],
 ];
 
@@ -18,8 +18,7 @@ export default function MerchantSidebar({ open, onClose, onToggle }) {
         </div>
         <nav aria-label="Điều hướng nhà bán hàng" className="grid gap-1.5">
           {navigation.map(([Icon, label, to]) => (
-            to === "#" ? <a key={label} href="#" onClick={(event) => event.preventDefault()} className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[11px] text-muted transition hover:bg-neutral-soft"><Icon size={16} />{label}</a> :
-              <NavLink key={label} to={to} end={to === "/merchant/analytics"} onClick={onClose} className={({ isActive }) => `flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[11px] transition ${isActive ? "bg-primary-soft font-semibold text-primary" : "text-muted hover:bg-neutral-soft"}`}><Icon size={16} />{label}</NavLink>
+            <NavLink key={label} to={to} end onClick={onClose} className={({ isActive }) => `flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[11px] transition ${isActive ? "bg-primary-soft font-semibold text-primary" : "text-muted hover:bg-neutral-soft"}`}><Icon size={16} />{label}</NavLink>
           ))}
         </nav>
         <div className="mt-auto border-t border-line py-4 text-[10px] text-muted">
