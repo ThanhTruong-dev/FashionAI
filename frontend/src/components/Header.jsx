@@ -1,76 +1,53 @@
-﻿import { Link, NavLink } from "react-router-dom";
-import { Bell } from "lucide-react";
-import { useAiQuota } from "../contexts/AiQuotaContext";
-import Badge from "./common/Badge";
+﻿import React from 'react';
+import { Link } from 'react-router-dom';
+import { Bell, Sparkles } from 'lucide-react';
 
-const focus =
-  "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4";
 export default function Header() {
-  const { quota } = useAiQuota();
-  return (
-    <header className="border-b border-line bg-white">
-      <div className="mx-auto flex min-h-18 max-w-[1440px] flex-wrap items-center gap-4 px-5 py-4 sm:px-8 md:flex-nowrap md:gap-9">
-        <Link
-          to="/"
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap font-serif text-2xl font-bold ${focus}`}
-          aria-label="FashionAI — Trang chủ"
-        >
-          FashionAI
-          <span aria-hidden="true" className="text-primary">
-            ✦
-          </span>
-        </Link>
-        <nav
-          className="order-3 flex w-full items-center gap-6 text-sm md:order-none md:w-auto md:gap-7"
-          aria-label="Điều hướng chính"
-        >
-          {[
-            ["/", "Khám phá"],
-            ["/ai-stylist", "AI Stylist"],
-            ["/community", "Cộng đồng"],
-          ].map(([to, label]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              className={({ isActive }) =>
-                `whitespace-nowrap py-2 hover:text-primary ${focus} ${isActive ? "font-semibold text-primary" : "text-ink"}`
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-3 md:gap-5">
-          <Badge variant="primary" className="whitespace-nowrap">
-            ✦ {quota} lượt AI
-          </Badge>
-          <details className="relative">
-            <summary
-              className={`cursor-pointer list-none p-1.5 ${focus}`}
-              aria-label="Thông báo"
-            >
-              <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
-            </summary>
-            <div className="absolute top-full right-0 z-20 mt-3 w-56 rounded-lg border border-line bg-white p-5 text-xs text-muted shadow-lg">
-              Chưa có thông báo mới.
-            </div>
-          </details>
-          <Link
-            to="/login"
-            className={`flex items-center gap-3 whitespace-nowrap ${focus}`}
-            aria-label="Đăng nhập tài khoản"
-          >
-            <span
-              className="grid size-8 place-items-center rounded-full border border-line bg-neutral-soft font-serif text-neutral"
-              aria-hidden="true"
-            >
-              M
-            </span>
-            <span className="hidden text-sm md:inline">Minh Anh</span>
+    const userName = localStorage.getItem('userName') || 'User';
+
+    return (
+        <header className="w-full bg-white border-b border-gray-100 py-4 px-8 flex items-center justify-between sticky top-0 z-40">
+            {/* Logo & Menu Điều Hướng */}
+            <div className="flex items-center gap-10">
+                <Link to="/home" className="text-2xl font-bold tracking-wider text-gray-900 flex items-center gap-1">
+                    FashionAI <span className="text-rose-600 text-xs">✦</span>
+                </Link>
+
+                <nav className="flex items-center gap-8 text-sm font-medium text-gray-600">
+                    {/* CHÚ Ý: Dùng <Link to="/home"> để không bị reload nhảy về Đăng nhập */}
+                    <Link to="/home" className="hover:text-rose-600 transition">
+                        Khám phá
           </Link>
-        </div>
-      </div>
-    </header>
-  );
+
+                    {/* Dùng <Link to="/ai-stylist"> để mở giao diện AI Stylist đã làm */}
+                    <Link to="/ai-stylist" className="hover:text-rose-600 transition">
+                        AI Stylist
+          </Link>
+
+                    <Link to="/community" className="hover:text-rose-600 transition">
+                        Cộng đồng
+          </Link>
+                </nav>
+            </div>
+
+            {/* Thông tin User & Lượt dùng AI */}
+            <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5 bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-xs font-semibold">
+                    <Sparkles size={14} />
+                    <span>+ 12 lượt AI</span>
+                </div>
+
+                <button className="p-2 text-gray-500 hover:text-gray-700">
+                    <Bell size={18} />
+                </button>
+
+                <div className="flex items-center gap-2 border-l pl-4 border-gray-200">
+                    <div className="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-gray-600 text-xs">
+                        {userName.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">{userName}</span>
+                </div>
+            </div>
+        </header>
+    );
 }

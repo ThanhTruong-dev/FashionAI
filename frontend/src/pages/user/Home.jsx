@@ -1,10 +1,10 @@
 import React from 'react';
 import Navbar from '../../components/Navbar';
-
+import { useNavigate } from 'react-router-dom';
 export default function Home() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-gray-800">
-      <Navbar />
+    
  
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-pink-50 via-white to-purple-50 py-20 px-4 sm:px-6 lg:px-8 text-center">
