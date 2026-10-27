@@ -1,54 +1,55 @@
 services:
-  # 1. Cơ sở dữ liệu MySQL
-  db:
-    image: mysql:8.0
-    container_name: fashionai_db
-    restart: always
+  # SQL Server 2022 for local development. Set MSSQL_SA_PASSWORD to override the sample.
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: fashionai_sqlserver
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: fashionai_db
-      MYSQL_USER: fashion_user
-      MYSQL_PASSWORD: fashion_password
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-FashionAI_Local_Dev_Only_ChangeMe!2026}"
     ports:
-      - "3306:3306"
+      - "1433:1433"
     volumes:
-      - db_data:/var/lib/mysql
+      - sqlserver_data:/var/opt/mssql
 
-  # 2. Redis Caching & Session Store
+  # Redis Caching & Session Store
   redis:
     image: redis:alpine
     container_name: fashionai_redis
     ports:
       - "6379:6379"
 
-  # 3. Backend C# ASP.NET Core API
+  # Backend C# ASP.NET Core API
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: fashionai_backend
-    restart: always
+    restart: unless-stopped
     ports:
       - "5000:8080"
     environment:
-      - ASPNETCORE_HTTP_PORTS=8080
-      - ConnectionStrings__DefaultConnection=Server=db;Database=fashionai_db;User=fashion_user;Password=fashion_password;
-      - Redis__ConnectionString=redis:6379
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=fashionai_db;User Id=sa;Password=${MSSQL_SA_PASSWORD:-FashionAI_Local_Dev_Only_ChangeMe!2026};Encrypt=True;TrustServerCertificate=True;"
+      Redis__ConnectionString: redis:6379
     depends_on:
-      - db
+      - sqlserver
       - redis
 
-  # 4. Frontend React.js (Vite)
+  # React.js frontend
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: fashionai_frontend
-    restart: always
+    restart: unless-stopped
     ports:
       - "3000:3000"
     depends_on:
       - backend
 
 volumes:
+  sqlserver_data:
+  # Keep the existing MySQL volume declared and untouched; SQL Server uses a new volume.
   db_data:
