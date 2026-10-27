@@ -11,6 +11,10 @@ import AIStylistResult from "./pages/user/AIStylistResult";
 import MerchantLayout from "./layouts/MerchantLayout";
 import MerchantCampaignsPage from "./pages/admin/MerchantCampaignsPage";
 import MerchantAnalyticsPage from "./pages/merchant/MerchantAnalyticsPage";
+import CommunityPage from "./pages/user/CommunityPage";
+import CommunityPostDetail from "./pages/user/CommunityPostDetail";
+import CommunityCreatePost from "./pages/user/CommunityCreatePost";
+import AdminModerationPage from "./pages/admin/AdminModerationPage";
 
 export default function App() {
   return (
@@ -24,13 +28,16 @@ export default function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="accounts" element={<AdminAccountsPage />} />
+            <Route path="moderation" element={<AdminModerationPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route element={<UserLayout />}>
             <Route index element={<Home />} />
             <Route path="ai-stylist" element={<AIStylist />} />
             <Route path="ai-stylist/result" element={<AIStylistResult />} />
-            {/* Thêm các trang user khác ở đây để dùng chung layout. */}
+            <Route path="community" element={<CommunityPage />} />
+            <Route path="community/create" element={<CommunityCreatePost />} />
+            <Route path="community/:postId" element={<CommunityPostDetail />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

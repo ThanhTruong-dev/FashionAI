@@ -1,6 +1,7 @@
 ﻿import { Outlet } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import { CommunityProvider } from "../contexts/CommunityContext";
 
 export default function UserLayout() {
   return (
@@ -13,7 +14,9 @@ export default function UserLayout() {
       </a>
       <Header />
       <main id="page-content" className="w-full flex-1" tabIndex={-1}>
-        <Outlet />
+        <CommunityProvider>
+          <Outlet />
+        </CommunityProvider>
       </main>
       <Footer />
     </div>

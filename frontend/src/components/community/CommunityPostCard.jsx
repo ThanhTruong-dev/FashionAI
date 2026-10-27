@@ -1,0 +1,175 @@
+import { Link } from "react-router-dom";
+import {
+  Bookmark,
+  Heart,
+  MessageCircle,
+  Store,
+  UserRoundPlus,
+} from "lucide-react";
+import Badge from "../common/Badge";
+import Button from "../common/Button";
+import Card from "../common/Card";
+import { useCommunity } from "../../contexts/CommunityContext";
+
+const formatPrice = (price) =>
+  new Intl.NumberFormat("vi-VN").format(price) + " ₫";
+
+export function ProductTile({ product }) {
+  return (
+    <a
+      href={product.shopUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="flex min-w-0 items-center gap-3 rounded-lg border border-line p-2.5 transition hover:border-primary"
+    >
+      <img
+        src={product.image}
+        alt=""
+        className="size-14 shrink-0 rounded-md object-cover"
+        loading="lazy"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs font-medium text-ink">
+          {product.name}
+        </span>
+        <span className="mt-1 block text-xs font-semibold text-primary">
+          {formatPrice(product.price)}
+        </span>
+        <span className="mt-0.5 block truncate text-[11px] text-muted">
+          {product.shopName}
+        </span>
+      </span>
+      <Store size={15} className="shrink-0 text-muted" aria-hidden="true" />
+    </a>
+  );
+}
+
+export default function CommunityPostCard({ post, creator, compact = false }) {
+  const {
+    followingIds,
+    likedIds,
+    savedIds,
+    toggleFollow,
+    toggleLike,
+    toggleSave,
+  } = useCommunity();
+  const isFollowing = followingIds.includes(creator.id);
+  const isLiked = likedIds.includes(post.id);
+  const isSaved = savedIds.includes(post.id);
+
+  return (
+    <Card className="overflow-hidden p-0">
+      <div className="flex items-center gap-3 px-5 pt-5">
+        <img
+          src={creator.avatar}
+          alt=""
+          className="size-10 rounded-full object-cover"
+          loading="lazy"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-ink">
+            {creator.name}
+          </p>
+          <p className="text-xs text-muted">
+            {creator.handle} ·{" "}
+            {new Intl.DateTimeFormat("vi-VN", {
+              day: "numeric",
+              month: "short",
+            }).format(new Date(post.createdAt))}
+          </p>
+        </div>
+        {creator.id !== "current-user" && (
+          <Button
+            variant={isFollowing ? "outline" : "ghost"}
+            size="sm"
+            icon={<UserRoundPlus size={14} aria-hidden="true" />}
+            onClick={() => toggleFollow(creator.id)}
+            aria-label={`${isFollowing ? "Bỏ theo dõi" : "Theo dõi"} ${creator.name}`}
+          >
+            {isFollowing ? "Đang theo dõi" : "Theo dõi"}
+          </Button>
+        )}
+      </div>
+
+      <Link
+        to={`/community/${post.id}`}
+        className={`group mt-4 block overflow-hidden bg-neutral-soft ${compact ? "aspect-[16/8]" : "aspect-[4/3] sm:aspect-[16/10]"}`}
+        aria-label={`Mở bài viết: ${post.title}`}
+      >
+        <img
+          src={post.image}
+          alt={post.title}
+          className="size-full object-cover transition duration-300 group-hover:scale-[1.02]"
+          loading="lazy"
+        />
+      </Link>
+
+      <div className="space-y-3 px-5 py-4">
+        <div>
+          <Link
+            to={`/community/${post.id}`}
+            className="font-serif text-lg font-bold text-ink hover:text-primary"
+          >
+            {post.title}
+          </Link>
+          <p className="mt-1.5 text-sm leading-6 text-muted">{post.caption}</p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {post.hashtags.map((tag) => (
+            <Badge key={tag} variant="neutral">
+              #{tag}
+            </Badge>
+          ))}
+        </div>
+
+        {post.products.length > 0 && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {post.products.map((product) => (
+              <ProductTile key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={
+                <Heart size={16} fill={isLiked ? "currentColor" : "none"} />
+              }
+              onClick={() => toggleLike(post.id)}
+              aria-pressed={isLiked}
+              aria-label={isLiked ? "Bỏ thích bài viết" : "Thích bài viết"}
+              className={isLiked ? "text-primary" : ""}
+            >
+              {post.likeCount}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<MessageCircle size={16} />}
+              to={`/community/${post.id}#comments`}
+              aria-label="Mở bình luận"
+            >
+              {post.commentCount}
+            </Button>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={
+              <Bookmark size={16} fill={isSaved ? "currentColor" : "none"} />
+            }
+            onClick={() => toggleSave(post.id)}
+            aria-pressed={isSaved}
+            className={isSaved ? "text-primary" : ""}
+          >
+            {isSaved ? "Đã lưu" : "Lưu bài viết"}
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
