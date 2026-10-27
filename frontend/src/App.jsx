@@ -11,6 +11,7 @@ import AIStylistResult from "./pages/user/AIStylistResult";
 import MerchantLayout from "./layouts/MerchantLayout";
 import MerchantCampaignsPage from "./pages/admin/MerchantCampaignsPage";
 import MerchantAnalyticsPage from "./pages/merchant/MerchantAnalyticsPage";
+import MerchantProductsPage from "./pages/merchant/MerchantProductsPage";
 import CommunityPage from "./pages/user/CommunityPage";
 import CommunityPostDetail from "./pages/user/CommunityPostDetail";
 import CommunityCreatePost from "./pages/user/CommunityCreatePost";
@@ -23,6 +24,7 @@ export default function App() {
         <Routes>
           <Route path="/merchant" element={<MerchantLayout />}>
             <Route path="analytics" element={<MerchantAnalyticsPage />} />
+            <Route path="products" element={<MerchantProductsPage />} />
             <Route path="campaigns" element={<MerchantCampaignsPage />} />
           </Route>
           <Route path="/admin" element={<AdminLayout />}>
