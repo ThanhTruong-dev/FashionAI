@@ -33,7 +33,16 @@ export default function AIStylist() {
     let active = true;
     getFashionProfile()
       .then((data) => {
-        if (active) setProfile(data);
+        if (active) {
+          setProfile(data);
+          setValues((current) => ({
+            ...current,
+            occasion: criteria?.occasion || data.occasions?.[0] || current.occasion,
+            style: criteria?.style || data.styles?.[0] || data.style || current.style,
+            budgetMin: criteria?.budgetMin ?? data.budgetMin ?? current.budgetMin,
+            budgetMax: criteria?.budgetMax ?? data.budgetMax ?? current.budgetMax,
+          }));
+        }
       })
       .catch(() => {
         if (active)
@@ -44,7 +53,7 @@ export default function AIStylist() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [criteria?.budgetMax, criteria?.budgetMin, criteria?.occasion, criteria?.style]);
   const errors = {};
   if (
     values.budgetMin === "" ||

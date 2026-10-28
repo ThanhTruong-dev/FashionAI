@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import UserLayout from "./layouts/UserLayout";
 import Home from "./pages/user/Home";
@@ -16,12 +17,25 @@ import CommunityPage from "./pages/user/CommunityPage";
 import CommunityPostDetail from "./pages/user/CommunityPostDetail";
 import CommunityCreatePost from "./pages/user/CommunityCreatePost";
 import AdminModerationPage from "./pages/admin/AdminModerationPage";
+import AuthLayout from "./layouts/AuthLayout";
+import LoginPage from "./pages/auth/LoginPage";
+import RegisterPage from "./pages/auth/RegisterPage";
+import { AuthProvider } from "./contexts/AuthContext";
+
+const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
 
 export default function App() {
   return (
     <BrowserRouter>
-      <AiQuotaProvider>
-        <Routes>
+      <AuthProvider>
+        <AiQuotaProvider>
+          <Routes>
+          {/* Auth routes */}
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
           <Route path="/merchant" element={<MerchantLayout />}>
             <Route path="analytics" element={<MerchantAnalyticsPage />} />
             <Route path="products" element={<MerchantProductsPage />} />
@@ -40,10 +54,12 @@ export default function App() {
             <Route path="community" element={<CommunityPage />} />
             <Route path="community/create" element={<CommunityCreatePost />} />
             <Route path="community/:postId" element={<CommunityPostDetail />} />
+            <Route path="profile" element={<Suspense fallback={<p className="mx-auto max-w-6xl px-5 py-12 text-sm text-muted">Đang tải tài khoản…</p>}><UserProfilePage /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Route>
-        </Routes>
-      </AiQuotaProvider>
+          </Routes>
+        </AiQuotaProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

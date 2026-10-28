@@ -2,22 +2,26 @@
   height: 160,
   weight: 50,
   style: "Minimalist",
+  styles: ["Minimalist"],
+  budgetMin: 500000,
+  budgetMax: 1200000,
+  occasions: ["Đi làm"],
+  updatedAt: "2026-10-08",
 };
 export const occasions = [
   "Đi làm",
   "Đi chơi",
-  "Hẹn hò",
-  "Dự tiệc",
+  "Sự kiện",
   "Du lịch",
-  "Thể thao",
 ];
 export const styles = [
   "Minimalist",
-  "Vintage",
+  "Smart casual",
   "Streetwear",
-  "Thanh lịch",
-  "Năng động",
-  "Nữ tính",
+  "Vintage",
+  "Feminine",
+  "Sporty",
+  "Classic",
 ];
 
 // TODO: Replace illustrative product details/reasons with the second design image.

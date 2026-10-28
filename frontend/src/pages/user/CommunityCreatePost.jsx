@@ -17,6 +17,7 @@ import Card from "../../components/common/Card";
 import Input from "../../components/common/Input";
 import { ProductTile } from "../../components/community/CommunityPostCard";
 import { useCommunity } from "../../contexts/CommunityContext";
+import { useAuth } from "../../hooks/useAuth";
 import {
   communityCreators,
   communityStyles,
@@ -38,9 +39,7 @@ const productCatalog = [
 const hashtagSuggestions = [
   ...new Set(mockCommunityPosts.flatMap((post) => post.hashtags)),
 ];
-const currentCreator = communityCreators.find(
-  (creator) => creator.id === "current-user",
-);
+const defaultCurrentCreator = communityCreators.find((creator) => creator.id === "current-user");
 
 function getPostTitle(caption) {
   const firstLine = caption
@@ -102,6 +101,7 @@ async function compressImage(file) {
 }
 
 function PreviewContent({
+  currentCreator,
   photos,
   coverPhotoId,
   caption,
@@ -194,9 +194,16 @@ function PreviewContent({
 
 export default function CommunityCreatePost() {
   const navigate = useNavigate();
+  const { session } = useAuth();
   const { status, error, draft, addPost, saveDraft, clearDraft } =
     useCommunity();
   const fileInputRef = useRef(null);
+  const currentCreator = useMemo(() => ({
+    ...defaultCurrentCreator,
+    name: session?.name || defaultCurrentCreator.name,
+    handle: session?.username ? `@${session.username}` : defaultCurrentCreator.handle,
+    avatar: session?.avatar || defaultCurrentCreator.avatar,
+  }), [session]);
   const [photos, setPhotos] = useState([]);
   const [coverPhotoId, setCoverPhotoId] = useState("");
   const [caption, setCaption] = useState("");
@@ -437,6 +444,7 @@ export default function CommunityCreatePost() {
   }
 
   const previewProps = {
+    currentCreator,
     photos,
     coverPhotoId,
     caption,
