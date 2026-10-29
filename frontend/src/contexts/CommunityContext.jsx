@@ -11,6 +11,7 @@ import {
   readCommunityState,
   writeCommunityState,
 } from "../services/communityStateService";
+import { useAuth } from "../hooks/useAuth";
 const CommunityContext = createContext(null);
 
 function updateCommentTree(comments, commentId, isLiked) {
@@ -31,6 +32,7 @@ function updateCommentTree(comments, commentId, isLiked) {
 }
 
 export function CommunityProvider({ children }) {
+  const { session } = useAuth();
   const [community, setCommunity] = useState({
     posts: [],
     creators: [],
@@ -230,9 +232,22 @@ export function CommunityProvider({ children }) {
     });
   }, []);
 
+  const creators = useMemo(() => community.creators.map((creator) => (
+    creator.id === "current-user" && session
+      ? {
+          ...creator,
+          name: session.name || creator.name,
+          handle: session.username ? `@${session.username}` : creator.handle,
+          avatar: session.avatar || creator.avatar,
+          bio: session.bio || creator.bio,
+        }
+      : creator
+  )), [community.creators, session]);
+
   const value = useMemo(
     () => ({
       ...community,
+      creators,
       status,
       error,
       toggleFollow,
@@ -247,6 +262,7 @@ export function CommunityProvider({ children }) {
     }),
     [
       community,
+      creators,
       status,
       error,
       toggleFollow,
