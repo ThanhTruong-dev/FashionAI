@@ -44,3 +44,6 @@ ai-service/weights/*
 !ai-service/weights/README.md
 ai-service/uploads/*
 !ai-service/uploads/.gitkeep
+# FashionNet - Kaggle trained model
+ai-service/models/*.npy
+ai-service/models/products.csv

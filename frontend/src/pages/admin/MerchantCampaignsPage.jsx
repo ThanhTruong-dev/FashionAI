@@ -20,16 +20,22 @@ const initialForm = {
 
 export default function MerchantCampaignsPage() {
   const [campaigns, setCampaigns] = useState(initialMerchantCampaigns);
+  const [campaignId, setCampaignId] = useState("soft-tailoring");
   const [form, setForm] = useState(initialForm);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const formRef = useRef(null);
-  const savedCampaign = campaigns.find((campaign) => campaign.id === "soft-tailoring");
+  const savedCampaign = campaigns.find((campaign) => campaign.id === campaignId);
   const reviewStatus = savedCampaign?.status || "Bản nháp";
 
-  const focusForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    document.getElementById("campaign-name")?.focus({ preventScroll: true });
+  const startCampaign = () => {
+    setCampaignId(`campaign-${crypto.randomUUID()}`);
+    setForm({ ...initialForm, name: "", caption: "", tags: [], productIds: [] });
+    setMessage("");
+    window.setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("campaign-name")?.focus({ preventScroll: true });
+    }, 0);
   };
 
   const saveCampaign = (status, setImageError = () => {}) => {
@@ -59,7 +65,7 @@ export default function MerchantCampaignsPage() {
 
     setSubmitting(true);
     const nextCampaign = {
-      id: "soft-tailoring",
+      id: campaignId,
       name: form.name.trim(),
       startDate: form.startDate,
       endDate: form.endDate,
@@ -79,11 +85,11 @@ export default function MerchantCampaignsPage() {
     <>
       <div className="mb-4 flex items-end justify-between gap-4 max-[550px]:items-start">
         <div><p className="mb-1.5 text-[9px] font-bold tracking-wide text-primary">LINEN STUDIO / NỘI DUNG TÀI TRỢ</p><h1 className="font-serif text-[27px] leading-tight font-bold max-[500px]:text-[23px]">Chiến dịch tài trợ</h1><p className="mt-1 text-[11px] text-muted">Ưu tiên khám phá trong Thịnh hành, luồng cá nhân hóa.</p></div>
-        <button onClick={focusForm} className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-[10px] font-semibold text-white hover:bg-[#501020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[550px]:mt-4"><Plus size={14} /> Tạo chiến dịch</button>
+        <button onClick={startCampaign} disabled={submitting} className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-[10px] font-semibold text-white hover:bg-[#501020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 max-[550px]:mt-4"><Plus size={14} /> Tạo chiến dịch</button>
       </div>
       <CampaignTable campaigns={campaigns} />
       <div className="merchant-campaign-grid">
-        <CampaignForm form={form} setForm={setForm} onSave={() => saveCampaign("Bản nháp")} onSubmit={(setImageError) => saveCampaign("Chờ duyệt", setImageError)} submitting={submitting} formRef={formRef} message={message} />
+        <CampaignForm key={campaignId} form={form} setForm={setForm} onSave={() => saveCampaign("Bản nháp")} onSubmit={(setImageError) => saveCampaign("Chờ duyệt", setImageError)} submitting={submitting} formRef={formRef} message={message} />
         <CampaignPreview form={form} reviewStatus={reviewStatus} />
       </div>
       <p className="mt-4 text-[9px] text-muted">Mọi số liệu và trạng thái chiến dịch trên trang này là dữ liệu minh họa cục bộ.</p>

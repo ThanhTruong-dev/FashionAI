@@ -1,3 +1,5 @@
+import formatPrice from "../../utils/formatPrice";
+import MerchantFooter from "../../components/merchant/MerchantFooter";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import Badge from "../../components/common/Badge";
@@ -9,7 +11,6 @@ import MerchantProductEditor from "../../components/merchant/MerchantProductEdit
 import { merchantProducts } from "../../mocks/merchantCampaigns";
 
 const PAGE_SIZE = 5;
-const currency = new Intl.NumberFormat("vi-VN");
 const statusOptions = [
   { value: "", label: "Tất cả trạng thái" },
   { value: "Đang bán", label: "Đang bán" },
@@ -108,7 +109,7 @@ export default function MerchantProductsPage() {
                 <tr key={product.id} className={`border-t border-divider transition hover:bg-cream ${selectedId === product.id && !isAdding ? "bg-primary-soft/30" : "bg-white"}`}>
                   <td className="px-3 py-2"><img src={product.imageUrl} alt="" className="size-9 rounded border border-line object-cover" /></td>
                   <th scope="row" className="max-w-[190px] px-3 py-2 font-medium text-ink"><span className="block truncate">{product.name}</span><span className="mt-0.5 block text-[9px] font-normal text-muted">SKU: {product.sku}</span></th>
-                  <td className="whitespace-nowrap px-3 py-2">{currency.format(product.price)} ₫</td>
+                  <td className="whitespace-nowrap px-3 py-2">{formatPrice(product.price)}</td>
                   <td className="whitespace-nowrap px-3 py-2">{product.style}</td>
                   <td className="max-w-[170px] px-3 py-2"><a href={product.storeUrl} target="_blank" rel="noreferrer" className="block truncate text-primary hover:underline" title={product.storeUrl}>{product.marketplace} · {new URL(product.storeUrl).hostname}</a></td>
                   <td className="px-3 py-2"><Badge variant={product.status === "Đang bán" ? "success" : "neutral"} className="whitespace-nowrap text-[9px]">{product.status}</Badge></td>
@@ -138,10 +139,7 @@ export default function MerchantProductsPage() {
         <Card className="text-center text-xs text-muted">Danh mục chưa có sản phẩm. Chọn “Thêm sản phẩm” để bắt đầu.</Card>
       )}
 
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-divider py-4 text-[9px] text-muted">
-        <span>© 2026 FashionAI • Thiết kế giao diện minh họa</span>
-        <nav aria-label="Thông tin cuối trang" className="flex items-center gap-2"><span>Quyền riêng tư</span><span>·</span><span>Trợ giúp</span><span>·</span><span>Tiếng Việt</span></nav>
-      </footer>
+      <MerchantFooter spacing="mt-6" />
     </div>
   );
 }

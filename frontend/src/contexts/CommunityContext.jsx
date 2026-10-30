@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { getCommunityData } from "../services/communityService";
@@ -44,6 +45,7 @@ export function CommunityProvider({ children }) {
   });
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
+  const persistedCommunity = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -79,9 +81,10 @@ export function CommunityProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (status !== "ready") return;
+    if (status !== "ready" || persistedCommunity.current === community) return;
     try {
       writeCommunityState(community);
+      persistedCommunity.current = community;
     } catch (storageError) {
       // Persistence failures must be surfaced to the user from this synchronization effect.
       // oxlint-disable-next-line react/set-state-in-effect
@@ -133,15 +136,20 @@ export function CommunityProvider({ children }) {
   }, []);
 
   const saveDraft = useCallback((draftInput) => {
-    setCommunity((current) => ({
-      ...current,
+    const nextCommunity = {
+      ...community,
       draft: {
         ...draftInput,
-        id: current.draft?.id || `draft-${crypto.randomUUID()}`,
+        id: community.draft?.id || `draft-${crypto.randomUUID()}`,
         updatedAt: new Date().toISOString(),
       },
-    }));
-  }, []);
+    };
+    // Commit storage before accepting the draft or letting the form report success.
+    // A failed write leaves the previous draft and the editor available for retry.
+    writeCommunityState(nextCommunity);
+    persistedCommunity.current = nextCommunity;
+    setCommunity(nextCommunity);
+  }, [community]);
 
   const clearDraft = useCallback(() => {
     setCommunity((current) => ({ ...current, draft: null }));

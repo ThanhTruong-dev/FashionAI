@@ -11,8 +11,7 @@ import Button from "../common/Button";
 import Card from "../common/Card";
 import { useCommunity } from "../../contexts/CommunityContext";
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat("vi-VN").format(price) + " ₫";
+import formatPrice from "../../utils/formatPrice";
 
 export function ProductTile({ product }) {
   return (

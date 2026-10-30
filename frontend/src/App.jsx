@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import UserLayout from "./layouts/UserLayout";
 import Home from "./pages/user/Home";
 import NotFound from "./pages/NotFound";
@@ -21,6 +21,7 @@ import AuthLayout from "./layouts/AuthLayout";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import { AuthProvider } from "./contexts/AuthContext";
+import RequireRole from "./components/auth/RequireRole";
 
 const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
 
@@ -36,12 +37,13 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
           </Route>
 
-          <Route path="/merchant" element={<MerchantLayout />}>
+          <Route path="/merchant" element={<RequireRole role="merchant"><MerchantLayout /></RequireRole>}>
+            <Route index element={<Navigate to="analytics" replace />} />
             <Route path="analytics" element={<MerchantAnalyticsPage />} />
             <Route path="products" element={<MerchantProductsPage />} />
             <Route path="campaigns" element={<MerchantCampaignsPage />} />
           </Route>
-          <Route path="/admin" element={<AdminLayout />}>
+          <Route path="/admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
             <Route index element={<AdminDashboard />} />
             <Route path="accounts" element={<AdminAccountsPage />} />
             <Route path="moderation" element={<AdminModerationPage />} />

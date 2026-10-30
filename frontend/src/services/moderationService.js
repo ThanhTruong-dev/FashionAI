@@ -67,7 +67,8 @@ export function submitModerationReport(reportInput) {
   const report = {
     ...reportInput,
     id: `report-${crypto.randomUUID()}`,
-    reporterName: reportInput.reporterName || "Minh Anh",
+    reporterId: reportInput.reporterId || null,
+    reporterName: reportInput.reporterName?.trim() || "Chưa xác định",
     status: "Chờ xử lý",
     createdAt: new Date().toISOString(),
   };
@@ -77,6 +78,13 @@ export function submitModerationReport(reportInput) {
   );
   window.dispatchEvent(new Event("fashionai-moderation-reports-updated"));
   return report;
+}
+
+export function getReportReporterName(report) {
+  // Older reports may contain the former default name, with no identity source.
+  // Keep their stored data intact, but do not present that name as verified.
+  if (!Object.hasOwn(report, "reporterId")) return "Chưa xác định (báo cáo cũ)";
+  return report.reporterName?.trim() || "Chưa xác định";
 }
 
 export function updateModerationReport(reportId, updates) {

@@ -164,12 +164,12 @@ export default function AdminDashboard() {
                     {group.count} · Đang hoạt động
                   </small>
                 </div>
-                <Link
-                  className="ml-auto whitespace-nowrap text-[11px] text-primary hover:underline"
-                  to="/admin/master-data"
+                <span
+                  className="ml-auto whitespace-nowrap text-[11px] text-muted"
+                  title="Master Data chưa được triển khai trong bản demo."
                 >
-                  Quản lý →
-                </Link>
+                  Chưa triển khai
+                </span>
               </div>
             ))}
           </div>

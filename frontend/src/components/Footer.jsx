@@ -1,7 +1,4 @@
-﻿import { Link } from "react-router-dom";
 const currentYear = new Date().getFullYear();
-const linkClass =
-  "hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4";
 
 export default function Footer() {
   return (
@@ -11,13 +8,13 @@ export default function Footer() {
         className="flex flex-wrap items-center gap-3"
         aria-label="Thông tin website"
       >
-        <Link className={linkClass} to="/privacy">
+        <span title="Trang quyền riêng tư chưa có trong bản demo.">
           Quyền riêng tư
-        </Link>
+        </span>
         <span aria-hidden="true">·</span>
-        <Link className={linkClass} to="/help">
+        <span title="Trang trợ giúp chưa có trong bản demo.">
           Trợ giúp
-        </Link>
+        </span>
         <span aria-hidden="true">·</span>
         <span lang="vi">Tiếng Việt</span>
       </nav>

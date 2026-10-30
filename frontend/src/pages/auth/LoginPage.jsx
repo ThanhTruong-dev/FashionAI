@@ -1,9 +1,10 @@
 import { useState, useId } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, ArrowRight, LoaderCircle } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Input from "../../components/common/Input";
 import AuthIntro from "../../components/auth/AuthIntro";
+import PasswordField from "../../components/common/PasswordField";
 
 /* ─── helpers ─── */
 function validateEmail(v) {
@@ -23,46 +24,10 @@ function Label({ htmlFor, children }) {
   );
 }
 
-function PasswordInput({ id, value, onChange, placeholder, disabled, error }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div>
-      <div className="relative">
-        <input
-          id={id}
-          type={show ? "text" : "password"}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          disabled={disabled}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full rounded-md border bg-white px-3 py-2.5 pr-10 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft disabled:opacity-60 ${
-            error ? "border-danger" : "border-line"
-          }`}
-        />
-        <button
-          type="button"
-          onClick={() => setShow((s) => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-          aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-          tabIndex={0}
-        >
-          {show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-        </button>
-      </div>
-      {error && (
-        <p id={`${id}-error`} className="mt-1 text-xs text-danger" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /* ─── Main Page ─── */
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, loading, error: authError, setError } = useAuth();
   const emailId = useId();
   const passwordId = useId();
@@ -113,7 +78,9 @@ export default function LoginPage() {
     });
     if (res.ok) {
       setSuccess(true);
-      window.setTimeout(() => navigate("/"), 500);
+      const from = location.state?.from;
+      const destination = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+      window.setTimeout(() => navigate(destination, { replace: true }), 500);
     }
   }
 
@@ -177,7 +144,9 @@ export default function LoginPage() {
             {/* Password */}
             <div>
               <Label htmlFor={passwordId}>Mật khẩu</Label>
-              <PasswordInput
+              <PasswordField
+                toggleClassName="focus-visible:outline-offset-2"
+                toggleTabIndex={0}
                 id={passwordId}
                 value={form.password}
                 onChange={(e) =>
@@ -274,13 +243,13 @@ export default function LoginPage() {
             </p>
             <p className="mt-3 text-[11px] text-muted">
               © 2026 FashionAI •{" "}
-              <Link to="/terms" className="hover:text-primary hover:underline">
+              <span title="Trang điều khoản chưa có trong bản demo.">
                 Điều khoản
-              </Link>{" "}
+              </span>{" "}
               •{" "}
-              <Link to="/privacy" className="hover:text-primary hover:underline">
+              <span title="Trang quyền riêng tư chưa có trong bản demo.">
                 Quyền riêng tư
-              </Link>
+              </span>
             </p>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import AdminCard from "../../components/admin/AdminCard";
 import StatCard from "../../components/admin/StatCard";
 import AccountTable from "../../components/admin/accounts/AccountTable";
@@ -10,11 +11,13 @@ import { initialAdminAccounts } from "../../mocks/adminAccounts";
 const formatNumber = new Intl.NumberFormat("vi-VN");
 
 export default function AdminAccountsPage() {
+  const [searchParams] = useSearchParams();
+  const merchantQuery = searchParams.get("merchant")?.trim() || "";
   const [accounts, setAccounts] = useState(initialAdminAccounts);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [selectedAccountId, setSelectedAccountId] = useState("moc-wear");
+  const [selection, setSelection] = useState({ query: "", id: "moc-wear" });
   const [lockAccountId, setLockAccountId] = useState("tuan-huy");
   const [unlockAccountId, setUnlockAccountId] = useState("urban-demo");
   const [pendingMerchantCount, setPendingMerchantCount] = useState(6);
@@ -35,7 +38,12 @@ export default function AdminAccountsPage() {
     });
   }, [accounts, roleFilter, search, statusFilter]);
 
-  const selectedAccount = accounts.find((account) => account.id === selectedAccountId) || accounts[0];
+  const requestedMerchant = accounts.find((account) => account.role === "Merchant"
+    && [account.id, account.name, account.businessName].includes(merchantQuery));
+  const selectedAccountId = selection.query === merchantQuery
+    ? selection.id
+    : merchantQuery ? requestedMerchant?.id : "moc-wear";
+  const selectedAccount = accounts.find((account) => account.id === selectedAccountId);
   const lockAccount = accounts.find((account) => account.id === lockAccountId) || accounts[0];
   const unlockAccount = accounts.find((account) => account.id === unlockAccountId) || accounts[0];
   const summary = [
@@ -52,12 +60,12 @@ export default function AdminAccountsPage() {
   };
 
   const viewAccount = (account) => {
-    setSelectedAccountId(account.id);
+    setSelection({ query: merchantQuery, id: account.id });
     focusPanel(verificationRef);
   };
 
   const reviewMerchant = (account) => {
-    setSelectedAccountId(account.id);
+    setSelection({ query: merchantQuery, id: account.id });
     focusPanel(verificationRef, "verification-note");
   };
 
@@ -133,7 +141,13 @@ export default function AdminAccountsPage() {
       </AdminCard>
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 max-[900px]:grid-cols-1">
-        <div ref={verificationRef} className="min-w-0 scroll-mt-5"><MerchantVerificationPanel key={selectedAccount.id} account={selectedAccount} onApprove={approveMerchant} onRequestMore={requestMoreEvidence} /></div>
+        <div ref={verificationRef} className="min-w-0 scroll-mt-5">
+          {selectedAccount ? <MerchantVerificationPanel key={selectedAccount.id} account={selectedAccount} onApprove={approveMerchant} onRequestMore={requestMoreEvidence} /> : (
+            <AdminCard title="Hồ sơ merchant">
+              <p role="status" className="text-[10px] leading-4 text-muted">Không tìm thấy hồ sơ merchant “{merchantQuery}” trong dữ liệu minh họa. Hãy chọn một tài khoản có trong danh sách để xem.</p>
+            </AdminCard>
+          )}
+        </div>
         <div className="grid min-w-0 gap-4">
           <div ref={lockRef} className="scroll-mt-5"><LockAccountPanel key={lockAccount.id} account={lockAccount} onConfirm={confirmLock} /></div>
           <div ref={unlockRef} className="scroll-mt-5"><UnlockAccountPanel key={unlockAccount.id} account={unlockAccount} onConfirm={confirmUnlock} /></div>

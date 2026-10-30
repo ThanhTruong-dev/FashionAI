@@ -1,3 +1,4 @@
+import MerchantFooter from "../../components/merchant/MerchantFooter";
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import AnalyticsMetricCard from "../../components/merchant/analytics/AnalyticsMetricCard";
@@ -94,10 +95,7 @@ export default function MerchantAnalyticsPage() {
       <section id="analytics-panel-products" role="tabpanel" tabIndex={0} aria-labelledby="analytics-tab-products" className={`${activeTab === "products" ? "" : "hidden"} mt-5`}><ProductPerformanceTable /></section>
       <section id="analytics-panel-campaigns" role="tabpanel" tabIndex={0} aria-labelledby="analytics-tab-campaigns" className={`${activeTab === "campaigns" ? "" : "hidden"} mt-5`}><CampaignAttributionTable /></section>
 
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-divider py-4 text-[9px] text-muted">
-        <span>© 2026 FashionAI • Thiết kế giao diện minh họa</span>
-        <nav aria-label="Thông tin cuối trang" className="flex items-center gap-2"><span>Quyền riêng tư</span><span>·</span><span>Trợ giúp</span><span>·</span><span>Tiếng Việt</span></nav>
-      </footer>
+      <MerchantFooter spacing="mt-8" />
     </div>
   );
 }

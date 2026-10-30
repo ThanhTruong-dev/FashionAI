@@ -1,3 +1,4 @@
+import formatPrice from "../../utils/formatPrice";
 import { useState } from "react";
 import { ImagePlus, UploadCloud } from "lucide-react";
 import Badge from "../common/Badge";
@@ -9,7 +10,6 @@ import Select from "../common/Select";
 const categories = ["Áo sơ mi", "Áo thun", "Áo khoác", "Quần dài", "Đầm", "Giày dép", "Phụ kiện"];
 const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"];
 const marketplaces = ["Shopee", "Lazada", "TikTok Shop", "Khác"];
-const money = new Intl.NumberFormat("vi-VN");
 
 function toDraft(product) {
   return {
@@ -167,7 +167,7 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
         <div className="mt-4 flex flex-wrap gap-2">
           <Button type="submit" size="sm" loading={readingImage}>Lưu thay đổi</Button>
           <Button type="button" variant="outline" size="sm" onClick={cancel}>Hủy</Button>
-          <span className="self-center text-[10px] text-muted">Giá hiện tại: {draft.price ? `${money.format(Number(draft.price) || 0)} ₫` : "—"}</span>
+          <span className="self-center text-[10px] text-muted">Giá hiện tại: {draft.price ? formatPrice(Number(draft.price) || 0) : "—"}</span>
         </div>
       </form>
     </Card>
