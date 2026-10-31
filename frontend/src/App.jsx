@@ -24,6 +24,8 @@ import { AuthProvider } from "./contexts/AuthContext";
 import RequireRole from "./components/auth/RequireRole";
 
 const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
+const AdminMasterDataPage = lazy(() => import("./pages/admin/AdminMasterDataPage"));
+const AdminFinancialAnalyticsPage = lazy(() => import("./pages/admin/AdminFinancialAnalyticsPage"));
 
 export default function App() {
   return (
@@ -47,6 +49,8 @@ export default function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="accounts" element={<AdminAccountsPage />} />
             <Route path="moderation" element={<AdminModerationPage />} />
+            <Route path="financial-analytics" element={<Suspense fallback={<p className="px-4 py-8 text-xs text-muted">Đang tải báo cáo tài chính…</p>}><AdminFinancialAnalyticsPage /></Suspense>} />
+            <Route path="master-data" element={<Suspense fallback={<p className="px-4 py-8 text-xs text-muted">Đang tải dữ liệu nền…</p>}><AdminMasterDataPage /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route element={<UserLayout />}>

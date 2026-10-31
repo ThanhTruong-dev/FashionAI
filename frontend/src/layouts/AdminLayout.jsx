@@ -5,7 +5,8 @@ const navigation = [
   ['/admin', 'grid', 'Tổng quan'],
   ['/admin/accounts', 'users', 'Người dùng & nhà bán hàng'],
   ['/admin/moderation', 'shield', 'Kiểm duyệt nội dung'],
-  [null, 'database', 'Master Data'],
+  ['/admin/financial-analytics', 'chart', 'Phân tích tài chính'],
+  ['/admin/master-data', 'database', 'Master Data'],
 ];
 
 export default function AdminLayout() {
@@ -28,9 +29,7 @@ export default function AdminLayout() {
         <aside className="border-r border-[#e8e2df] bg-white px-3 py-[26px] [&_nav]:grid [&_nav]:gap-2.5 [&_nav_a]:flex [&_nav_a]:items-start [&_nav_a]:gap-2.5 [&_nav_a]:rounded-[5px] [&_nav_a]:p-2.5 [&_nav_a]:text-[11px] [&_nav_svg]:shrink-0 [&_nav_a.active]:bg-[#f5ebed] [&_nav_a.active]:font-bold [&_nav_a.active]:text-[#68182c] [&_nav_a:hover]:bg-[#faf5f6] max-[700px]:border-r-0 max-[700px]:border-b max-[700px]:p-3 max-[700px]:[&_nav]:flex max-[700px]:[&_nav]:gap-1.5 max-[700px]:[&_nav]:overflow-x-auto max-[700px]:[&_nav_a]:items-center max-[700px]:[&_nav_a]:whitespace-nowrap">
           <p className="mb-2.5 text-[10px] text-[#807977] max-[700px]:hidden">VẬN HÀNH NỀN TẢNG</p>
           <nav aria-label="Điều hướng quản trị">
-            {navigation.map(([to, icon, label]) => to
-              ? <NavLink key={label} to={to} end={to === '/admin'}><AdminIcon name={icon} /><span>{label}</span></NavLink>
-              : <span key={label} aria-disabled="true" title="Master Data chưa được triển khai trong bản demo." className="flex items-start gap-2.5 rounded-[5px] p-2.5 text-[11px] text-[#807977] max-[700px]:items-center max-[700px]:whitespace-nowrap"><AdminIcon name={icon} /><span>{label}</span></span>)}
+            {navigation.map(([to, icon, label]) => <NavLink key={label} to={to} end={to === '/admin'}><AdminIcon name={icon} /><span>{label}</span></NavLink>)}
           </nav>
           <div className="mt-[18px] border-t border-[#e8e2df] pt-2.5 text-[10px] text-[#827a78] [&_p]:mb-2 [&_details]:mt-3 [&_summary]:cursor-pointer [&_summary]:list-none max-[700px]:hidden">
             <p>Quyền quản trị • Nội bộ</p>
