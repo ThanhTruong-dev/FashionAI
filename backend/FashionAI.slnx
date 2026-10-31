@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="FashionAI.API/FashionAI.API.csproj" />
   <Project Path="FashionAI.Core/FashionAI.Core.csproj" />
+  <Project Path="FashionAI.DatabaseTools/FashionAI.DatabaseTools.csproj" />
   <Project Path="FashionAI.Infrastructure/FashionAI.Infrastructure.csproj" />
 </Solution>

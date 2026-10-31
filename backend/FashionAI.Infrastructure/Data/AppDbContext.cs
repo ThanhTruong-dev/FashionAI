@@ -6,124 +6,67 @@ namespace FashionAI.Infrastructure.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<FashionProfile> FashionProfiles => Set<FashionProfile>();
-    public DbSet<Product> Products => Set<Product>();
+    public DbSet<FashionProfileStyle> FashionProfileStyles => Set<FashionProfileStyle>();
+    public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<Post> Posts => Set<Post>();
-    public DbSet<PostTag> PostTags => Set<PostTag>();
-    public DbSet<ClickLog> ClickLogs => Set<ClickLog>();
+    public DbSet<PostProduct> PostProducts => Set<PostProduct>();
+    public DbSet<PostSave> PostSaves => Set<PostSave>();
+    public DbSet<PostLike> PostLikes => Set<PostLike>();
+    public DbSet<Comment> Comments => Set<Comment>();
+    public DbSet<PostImage> PostImages => Set<PostImage>();
+    public DbSet<Hashtag> Hashtags => Set<Hashtag>();
+    public DbSet<PostHashtag> PostHashtags => Set<PostHashtag>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<VipPlan> VipPlans => Set<VipPlan>();
+    public DbSet<VipSubscription> VipSubscriptions => Set<VipSubscription>();
+    public DbSet<AiCreditTransaction> AiCreditTransactions => Set<AiCreditTransaction>();
+    public DbSet<Merchant> Merchants => Set<Merchant>();
+    public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
+    public DbSet<CampaignProduct> CampaignProducts => Set<CampaignProduct>();
+    public DbSet<CampaignImpression> CampaignImpressions => Set<CampaignImpression>();
+    public DbSet<CampaignClick> CampaignClicks => Set<CampaignClick>();
+    public DbSet<AiAnalysisRequest> AiAnalysisRequests => Set<AiAnalysisRequest>();
+    public DbSet<AiRecommendationRun> AiRecommendationRuns => Set<AiRecommendationRun>();
+    public DbSet<AiRecommendationItem> AiRecommendationItems => Set<AiRecommendationItem>();
+    public DbSet<AiFeedback> AiFeedback => Set<AiFeedback>();
+    public DbSet<SavedOutfit> SavedOutfits => Set<SavedOutfit>();
+    public DbSet<Style> Styles => Set<Style>();
+    public DbSet<AdminModerationAction> AdminModerationActions => Set<AdminModerationAction>();
+    public DbSet<ExternalProduct> ExternalProducts => Set<ExternalProduct>();
+    public DbSet<AiRecommendationEvent> AiRecommendationEvents => Set<AiRecommendationEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        FashionModelConfiguration.Configure(modelBuilder);
+    }
 
-        modelBuilder.Entity<User>(entity =>
-        {
-            entity.ToTable("Users");
-            entity.HasKey(user => user.Id);
-            entity.Property(user => user.FullName).HasMaxLength(150).IsRequired();
-            entity.Property(user => user.Username).HasMaxLength(100).IsRequired();
-            entity.Property(user => user.Email).HasMaxLength(254).IsRequired();
-            entity.Property(user => user.PasswordHash).HasMaxLength(512).IsRequired();
-            entity.Property(user => user.Role).HasMaxLength(32).HasDefaultValue("Shopper").IsRequired();
-            entity.Property(user => user.IsMerchantVerified).HasDefaultValue(false);
-            entity.Property(user => user.CreatedAt).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
-            entity.HasIndex(user => user.Username).IsUnique();
-            entity.HasIndex(user => user.Email).IsUnique();
-        });
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        SetProductUpdateTimes();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
 
-        modelBuilder.Entity<FashionProfile>(entity =>
-        {
-            entity.ToTable("FashionProfiles");
-            entity.HasKey(profile => profile.Id);
-            entity.Property(profile => profile.PreferredStyles).HasMaxLength(500).IsRequired();
-            entity.Property(profile => profile.BudgetFrom).HasPrecision(18, 2);
-            entity.Property(profile => profile.BudgetTo).HasPrecision(18, 2);
-            entity.Property(profile => profile.PrimaryOccasion).HasMaxLength(120).IsRequired();
-            entity.HasIndex(profile => profile.UserId).IsUnique();
-            entity.HasOne(profile => profile.User).WithOne(user => user.FashionProfile)
-                .HasForeignKey<FashionProfile>(profile => profile.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        SetProductUpdateTimes();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
 
-        modelBuilder.Entity<Product>(entity =>
-        {
-            entity.ToTable("Products");
-            entity.HasKey(product => product.Id);
-            entity.Property(product => product.Name).HasMaxLength(200).IsRequired();
-            entity.Property(product => product.Price).HasPrecision(18, 2);
-            entity.Property(product => product.ImageUrl).HasMaxLength(2048).IsRequired();
-            entity.Property(product => product.StoreUrl).HasMaxLength(2048).IsRequired();
-            entity.Property(product => product.StyleTag).HasMaxLength(120).IsRequired();
-            entity.Property(product => product.IsPublished).HasDefaultValue(true);
-            entity.Property(product => product.IsBoosted).HasDefaultValue(false);
-            entity.Property(product => product.CreatedAt).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
-            entity.HasIndex(product => product.MerchantId);
-            entity.HasIndex(product => product.IsPublished);
-            entity.HasOne(product => product.Merchant).WithMany(user => user.Products)
-                .HasForeignKey(product => product.MerchantId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<Post>(entity =>
-        {
-            entity.ToTable("Posts");
-            entity.HasKey(post => post.Id);
-            entity.Property(post => post.ImageUrl).HasMaxLength(2048).IsRequired();
-            entity.Property(post => post.Caption).IsRequired();
-            entity.Property(post => post.IsSponsored).HasDefaultValue(false);
-            entity.Property(post => post.CreatedAt).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
-            entity.HasIndex(post => post.AuthorId);
-            entity.HasOne(post => post.Author).WithMany(user => user.Posts)
-                .HasForeignKey(post => post.AuthorId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<PostTag>(entity =>
-        {
-            entity.ToTable("PostTags");
-            entity.HasKey(tag => tag.Id);
-            entity.HasIndex(tag => tag.PostId);
-            entity.HasIndex(tag => tag.ProductId);
-            entity.HasOne(tag => tag.Post).WithMany(post => post.Tags)
-                .HasForeignKey(tag => tag.PostId)
-                .OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne(tag => tag.Product).WithMany()
-                .HasForeignKey(tag => tag.ProductId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<ClickLog>(entity =>
-        {
-            entity.ToTable("ClickLogs");
-            entity.HasKey(log => log.Id);
-            entity.Property(log => log.IpAddress).HasMaxLength(45).IsRequired();
-            entity.Property(log => log.ClickedAt).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
-            entity.HasIndex(log => log.ProductId);
-            entity.HasIndex(log => log.UserId);
-            entity.HasIndex(log => log.ClickedAt);
-            entity.HasOne(log => log.Product).WithMany(product => product.ClickLogs)
-                .HasForeignKey(log => log.ProductId)
-                .OnDelete(DeleteBehavior.Restrict);
-            entity.HasOne<User>().WithMany().HasForeignKey(log => log.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
-        });
-
-        modelBuilder.Entity<Campaign>(entity =>
-        {
-            entity.ToTable("Campaigns");
-            entity.HasKey(campaign => campaign.Id);
-            entity.Property(campaign => campaign.Title).HasMaxLength(200).IsRequired();
-            entity.Property(campaign => campaign.Budget).HasPrecision(18, 2);
-            entity.Property(campaign => campaign.Status).HasMaxLength(32).HasDefaultValue("Running").IsRequired();
-            entity.Property(campaign => campaign.StartDate).HasColumnType("datetime2");
-            entity.Property(campaign => campaign.EndDate).HasColumnType("datetime2");
-            entity.HasIndex(campaign => campaign.MerchantId);
-            entity.HasIndex(campaign => campaign.Status);
-            entity.HasIndex(campaign => new { campaign.StartDate, campaign.EndDate });
-            entity.HasOne(campaign => campaign.Merchant).WithMany()
-                .HasForeignKey(campaign => campaign.MerchantId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+    private void SetProductUpdateTimes()
+    {
+        var now = DateTime.UtcNow;
+        foreach (var entry in ChangeTracker.Entries<Product>().Where(e => e.State == EntityState.Modified))
+            entry.Entity.UpdatedAt = now;
+        foreach (var entry in ChangeTracker.Entries<ExternalProduct>().Where(e => e.State == EntityState.Modified))
+            entry.Entity.UpdatedAt = now;
     }
 }
