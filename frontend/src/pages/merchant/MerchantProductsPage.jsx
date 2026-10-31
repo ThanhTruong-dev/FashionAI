@@ -1,7 +1,7 @@
 import formatPrice from "../../utils/formatPrice";
 import MerchantFooter from "../../components/merchant/MerchantFooter";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search, Trash2 } from "lucide-react";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
@@ -67,6 +67,23 @@ export default function MerchantProductsPage() {
     }
   };
 
+  const deleteProduct = (product) => {
+    if (!window.confirm(`Bạn có chắc muốn xóa sản phẩm “${product.name}” không?`)) return;
+    const remaining = products.filter((item) => item.id !== product.id);
+    setProducts(remaining);
+    if (selectedId === product.id) {
+      setSelectedId(remaining[0]?.id);
+      setIsAdding(false);
+    }
+    const query = search.trim().toLocaleLowerCase("vi-VN");
+    const remainingFiltered = remaining.filter((item) => {
+      const matchesQuery = !query || `${item.name} ${item.sku}`.toLocaleLowerCase("vi-VN").includes(query);
+      return matchesQuery && (!statusFilter || item.status === statusFilter) && (!styleFilter || item.style === styleFilter);
+    });
+    setPage((current) => Math.max(1, Math.min(current, Math.ceil(remainingFiltered.length / PAGE_SIZE) || 1)));
+    setNotice({ type: "success", text: `Đã xóa sản phẩm “${product.name}”.` });
+  };
+
   const changeFilter = (setter, value) => {
     setter(value);
     setPage(1);
@@ -113,7 +130,7 @@ export default function MerchantProductsPage() {
                   <td className="whitespace-nowrap px-3 py-2">{product.style}</td>
                   <td className="max-w-[170px] px-3 py-2"><a href={product.storeUrl} target="_blank" rel="noreferrer" className="block truncate text-primary hover:underline" title={product.storeUrl}>{product.marketplace} · {new URL(product.storeUrl).hostname}</a></td>
                   <td className="px-3 py-2"><Badge variant={product.status === "Đang bán" ? "success" : "neutral"} className="whitespace-nowrap text-[9px]">{product.status}</Badge></td>
-                  <td className="px-3 py-2"><button type="button" onClick={() => { setSelectedId(product.id); setIsAdding(false); setNotice(null); }} className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Sửa</button></td>
+                  <td className="px-3 py-2"><div className="flex items-center gap-3"><button type="button" onClick={() => { setSelectedId(product.id); setIsAdding(false); setNotice(null); }} className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Sửa</button><button type="button" onClick={() => deleteProduct(product)} className="inline-flex items-center gap-1 font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-danger" aria-label={`Xóa ${product.name}`}><Trash2 size={12} aria-hidden="true" />Xóa</button></div></td>
                 </tr>
               ))}
               {!visibleProducts.length && <tr><td colSpan="7" className="px-4 py-10 text-center text-xs text-muted">Không tìm thấy sản phẩm phù hợp.</td></tr>}
@@ -134,7 +151,7 @@ export default function MerchantProductsPage() {
       {isAdding ? (
         <MerchantProductEditor key="new-product" isAdding products={products} onSave={saveProduct} onCancel={cancelEdit} />
       ) : selectedProduct ? (
-        <MerchantProductEditor key={selectedProduct.id} product={selectedProduct} isAdding={false} products={products} onSave={saveProduct} onCancel={cancelEdit} />
+        <MerchantProductEditor key={selectedProduct.id} product={selectedProduct} isAdding={false} products={products} onSave={saveProduct} onCancel={cancelEdit} onDelete={deleteProduct} />
       ) : (
         <Card className="text-center text-xs text-muted">Danh mục chưa có sản phẩm. Chọn “Thêm sản phẩm” để bắt đầu.</Card>
       )}

@@ -20,6 +20,9 @@ import AdminModerationPage from "./pages/admin/AdminModerationPage";
 import AuthLayout from "./layouts/AuthLayout";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
+import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import VipPlansPage from "./pages/user/VipPlansPage";
+import VipCheckoutPage from "./pages/user/VipCheckoutPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import RequireRole from "./components/auth/RequireRole";
 
@@ -37,6 +40,7 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
 
           <Route path="/merchant" element={<RequireRole role="merchant"><MerchantLayout /></RequireRole>}>
@@ -55,6 +59,8 @@ export default function App() {
           </Route>
           <Route element={<UserLayout />}>
             <Route index element={<Home />} />
+            <Route path="vip" element={<VipPlansPage />} />
+            <Route path="vip/checkout" element={<VipCheckoutPage />} />
             <Route path="ai-stylist" element={<AIStylist />} />
             <Route path="ai-stylist/result" element={<AIStylistResult />} />
             <Route path="community" element={<CommunityPage />} />

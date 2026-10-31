@@ -1,6 +1,6 @@
 import formatPrice from "../../utils/formatPrice";
 import { useState } from "react";
-import { ImagePlus, UploadCloud } from "lucide-react";
+import { ImagePlus, Trash2, UploadCloud } from "lucide-react";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
 import Card from "../common/Card";
@@ -30,7 +30,7 @@ function makeOptions(values, placeholder) {
   return [{ value: "", label: placeholder }, ...values.map((value) => ({ value, label: value }))];
 }
 
-export default function MerchantProductEditor({ product, isAdding, products, onSave, onCancel }) {
+export default function MerchantProductEditor({ product, isAdding, products, onSave, onCancel, onDelete }) {
   const [draft, setDraft] = useState(() => toDraft(product));
   const [errors, setErrors] = useState({});
   const [imageError, setImageError] = useState("");
@@ -166,6 +166,7 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
 
         <div className="mt-4 flex flex-wrap gap-2">
           <Button type="submit" size="sm" loading={readingImage}>Lưu thay đổi</Button>
+          {!isAdding && <Button type="button" variant="ghost" size="sm" onClick={() => onDelete?.(product)} icon={<Trash2 size={14} aria-hidden="true" />} className="text-danger hover:bg-danger/5">Xóa</Button>}
           <Button type="button" variant="outline" size="sm" onClick={cancel}>Hủy</Button>
           <span className="self-center text-[10px] text-muted">Giá hiện tại: {draft.price ? formatPrice(Number(draft.price) || 0) : "—"}</span>
         </div>
