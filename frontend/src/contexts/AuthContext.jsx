@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
         (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item._demoPassword === password,
       );
       if (!user) {
-        const message = "Email hoặc mật khẩu không đúng. Thử: demo@fashionai.example / Demo@1234";
+        const message = "Email hoặc mật khẩu không đúng. Tài khoản demo: demo@fashionai.example / Demo@1234 · Admin demo: admin@fashionai.example / Admin@1234";
         setError(message);
         return { ok: false, error: message };
       }
