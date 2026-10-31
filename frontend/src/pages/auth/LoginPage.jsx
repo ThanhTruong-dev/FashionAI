@@ -70,7 +70,6 @@ export default function LoginPage() {
   });
   const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
-  const [forgotMessage, setForgotMessage] = useState("");
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
@@ -78,7 +77,6 @@ export default function LoginPage() {
     // clear field error on change
     if (fieldErrors[name]) setFieldErrors((fe) => ({ ...fe, [name]: "" }));
     if (authError) setError(null);
-    if (forgotMessage) setForgotMessage("");
   }
 
   function validate() {
@@ -188,7 +186,6 @@ export default function LoginPage() {
             </div>
 
             {/* Remember + Forgot */}
-            {forgotMessage && <p role="status" className="text-xs text-muted">{forgotMessage}</p>}
             <div className="flex items-center justify-between gap-2">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-ink select-none">
                 <input
@@ -201,13 +198,12 @@ export default function LoginPage() {
                 />
                 Ghi nhớ đăng nhập
               </label>
-              <button
-                type="button"
-                onClick={() => setForgotMessage("Chức năng đặt lại mật khẩu chưa được cấu hình trong bản demo. Không có email nào được gửi.")}
+              <Link
+                to="/reset-password"
                 className="text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
                 Quên mật khẩu?
-              </button>
+              </Link>
             </div>
 
             {/* Submit */}
