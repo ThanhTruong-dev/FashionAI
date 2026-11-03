@@ -21,15 +21,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.ToTable("Users");
             entity.HasKey(user => user.Id);
+            entity.Property(user => user.PublicId).HasDefaultValueSql("NEWID()").IsRequired();
             entity.Property(user => user.FullName).HasMaxLength(150).IsRequired();
             entity.Property(user => user.Username).HasMaxLength(100).IsRequired();
             entity.Property(user => user.Email).HasMaxLength(254).IsRequired();
             entity.Property(user => user.PasswordHash).HasMaxLength(512).IsRequired();
             entity.Property(user => user.Role).HasMaxLength(32).HasDefaultValue("Shopper").IsRequired();
+            entity.Property(user => user.AvatarUrl).HasMaxLength(2048);
+            entity.Property(user => user.IsActive).HasDefaultValue(true).IsRequired();
             entity.Property(user => user.IsMerchantVerified).HasDefaultValue(false);
             entity.Property(user => user.CreatedAt).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasIndex(user => user.Username).IsUnique();
             entity.HasIndex(user => user.Email).IsUnique();
+            entity.HasIndex(user => user.PublicId).IsUnique();
         });
 
         modelBuilder.Entity<FashionProfile>(entity =>
