@@ -68,7 +68,7 @@ internal static class DevelopmentDatabase
         if (actual.SequenceEqual(expected))
         {
             if (!applied.SequenceEqual(db.Database.GetMigrations()))
-                throw new InvalidOperationException("The 37-table database has unexpected migration history; no changes made.");
+                throw new InvalidOperationException("The 38-table database has unexpected migration history; no changes made.");
             Console.WriteLine("Current schema already exists; no reset performed.");
             return;
         }
