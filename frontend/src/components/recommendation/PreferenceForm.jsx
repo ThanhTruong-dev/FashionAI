@@ -1,4 +1,5 @@
-﻿import Badge from "../common/Badge";
+﻿import formatPrice from "../../utils/formatPrice";
+import Badge from "../common/Badge";
 import Select from "../common/Select";
 import Input from "../common/Input";
 import { Link } from "react-router-dom";
@@ -13,7 +14,7 @@ export default function PreferenceForm({
   disabled,
 }) {
   const budgetValue = (value) =>
-    value === "" ? "" : new Intl.NumberFormat("vi-VN").format(value);
+    value === "" ? "" : formatPrice(value).replace(" ₫", "");
   const updateBudget = (key, value) =>
     onChange(key, value === "" ? "" : Number(value.replace(/\D/g, "")));
   return (

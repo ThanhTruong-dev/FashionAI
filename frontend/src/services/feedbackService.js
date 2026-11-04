@@ -1,0 +1,69 @@
+import apiClient from "./api";
+import { isRealApi } from "../config/features";
+
+/**
+ * Gửi đánh giá sao (1-5) và nhận xét cho kết quả gợi ý AI.
+ * @param {object} payload
+ * @param {number} payload.runId
+ * @param {number} [payload.itemId]
+ * @param {number} payload.rating - 1 đến 5 sao
+ * @param {string} [payload.comment]
+ */
+export async function submitAiFeedback(payload) {
+  if (!isRealApi("FEEDBACK_API")) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return {
+      id: Date.now(),
+      run_id: payload.runId,
+      item_id: payload.itemId || null,
+      rating: payload.rating,
+      comment: payload.comment || "",
+      isMock: true,
+    };
+  }
+
+  // GỌI API THẬT
+  const body = {
+    run_id: Number(payload.runId),
+    item_id: payload.itemId ? Number(payload.itemId) : null,
+    rating: Number(payload.rating),
+    comment: payload.comment || null,
+  };
+
+  const response = await apiClient.post("/recommendations/feedback", body);
+  return { ...response.data, isMock: false };
+}
+
+/**
+ * Ghi nhận sự kiện telemetry (impression, click, save, dismiss) để phục vụ AI recommendation retraining.
+ * @param {object} payload
+ * @param {number} payload.runId
+ * @param {number} [payload.itemId]
+ * @param {'impression' | 'click' | 'save' | 'dismiss'} payload.eventType
+ * @param {string} [payload.sessionId]
+ * @param {object} [payload.metadata]
+ */
+export async function recordRecommendationEvent(payload) {
+  if (!isRealApi("FEEDBACK_API")) {
+    // Chế độ mock: chỉ log console nhẹ nhàng
+    return { recorded: true, isMock: true };
+  }
+
+  try {
+    const body = {
+      run_id: Number(payload.runId),
+      item_id: payload.itemId ? Number(payload.itemId) : null,
+      event_type: payload.eventType,
+      session_id: payload.sessionId || null,
+      metadata: payload.metadata || {},
+    };
+
+    const response = await apiClient.post("/recommendations/events", body);
+    return { ...response.data, isMock: false };
+  } catch (err) {
+    // Telemetry events không nên làm gián đoạn trải nghiệm người dùng nếu mạng chậm
+    console.warn("[Telemetry Event Error]:", err.message);
+    return { recorded: false, error: err.message };
+  }
+}
+
