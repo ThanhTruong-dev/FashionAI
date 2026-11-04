@@ -1,0 +1,56 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace FashionAI.Core.DTOs.Campaigns;
+
+public sealed class CreateCampaignRequest : IValidatableObject
+{
+    [Required]
+    [StringLength(200, MinimumLength = 1)]
+    public string CampaignName { get; init; } = string.Empty;
+
+    [Required]
+    [MinLength(1)]
+    public List<int> ProductIds { get; init; } = [];
+
+    [Required]
+    [StringLength(100, MinimumLength = 1)]
+    public string PlacementLocation { get; init; } = string.Empty;
+
+    public DateTime StartAt { get; init; }
+    public DateTime EndAt { get; init; }
+
+    [Range(typeof(decimal), "0.01", "9999999999999999.99")]
+    public decimal MaxBudget { get; init; }
+
+    [Required]
+    [Url]
+    [StringLength(2048)]
+    public string ImageUrl { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(4000, MinimumLength = 1)]
+    public string Caption { get; init; } = string.Empty;
+
+    public List<int> StyleTagIds { get; init; } = [];
+    public bool IsDraft { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (StartAt == default)
+            yield return new ValidationResult("StartAt is required.", [nameof(StartAt)]);
+
+        if (EndAt == default)
+            yield return new ValidationResult("EndAt is required.", [nameof(EndAt)]);
+        else if (StartAt != default && EndAt <= StartAt)
+            yield return new ValidationResult("EndAt must be later than StartAt.", [nameof(EndAt)]);
+
+        if (ProductIds is not null && ProductIds.Count != ProductIds.Distinct().Count())
+            yield return new ValidationResult("ProductIds must not contain duplicates.", [nameof(ProductIds)]);
+
+        if (StyleTagIds is not null && StyleTagIds.Count != StyleTagIds.Distinct().Count())
+            yield return new ValidationResult("StyleTagIds must not contain duplicates.", [nameof(StyleTagIds)]);
+
+        if (!Uri.TryCreate(ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps)
+            yield return new ValidationResult("ImageUrl must be an absolute HTTPS URL.", [nameof(ImageUrl)]);
+    }
+}

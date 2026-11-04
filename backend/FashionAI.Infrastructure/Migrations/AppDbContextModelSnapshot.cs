@@ -381,9 +381,32 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)")
+                        .HasColumnName("caption");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
                     b.Property<DateTime>("EndAt")
                         .HasColumnType("datetime2")
                         .HasColumnName("end_at");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)")
+                        .HasColumnName("image_url");
+
+                    b.Property<decimal>("MaxBudget")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("max_budget");
 
                     b.Property<int>("MerchantId")
                         .HasColumnType("int")
@@ -394,6 +417,12 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("name");
+
+                    b.Property<string>("PlacementLocation")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("placement_location");
 
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime2")
@@ -415,6 +444,8 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.ToTable("campaigns", "dbo", t =>
                         {
+                            t.HasCheckConstraint("CK_campaigns_budget", "[max_budget] > 0");
+
                             t.HasCheckConstraint("CK_campaigns_dates", "[end_at] > [start_at]");
                         });
                 });
@@ -516,6 +547,23 @@ namespace FashionAI.Infrastructure.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("campaign_products", "dbo");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CampaignStyleTag", b =>
+                {
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("int")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<int>("StyleId")
+                        .HasColumnType("int")
+                        .HasColumnName("style_id");
+
+                    b.HasKey("CampaignId", "StyleId");
+
+                    b.HasIndex("StyleId");
+
+                    b.ToTable("campaign_style_tags", "dbo");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.Comment", b =>
@@ -1942,6 +1990,25 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Campaign");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CampaignStyleTag", b =>
+                {
+                    b.HasOne("FashionAI.Core.Entities.Campaign", "Campaign")
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("FashionAI.Core.Entities.Style", "Style")
+                        .WithMany()
+                        .HasForeignKey("StyleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Campaign");
+
+                    b.Navigation("Style");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.Comment", b =>
