@@ -1,3 +1,6 @@
+import getCommentTime from "../../utils/getCommentTime";
+import formatPrice from "../../utils/formatPrice";
+import CommentItem from "../../components/community/CommentItem";
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import {
@@ -22,6 +25,7 @@ import Select from "../../components/common/Select";
 import { ProductTile } from "../../components/community/CommunityPostCard";
 import { useCommunity } from "../../contexts/CommunityContext";
 import { submitModerationReport } from "../../services/moderationService";
+import { useAuth } from "../../hooks/useAuth";
 
 const reportReasons = [
   "Spam hoặc nội dung gây hiểu lầm",
@@ -31,148 +35,9 @@ const reportReasons = [
   "Khác",
 ];
 
-const formatPrice = (price) => new Intl.NumberFormat("vi-VN").format(price);
-
-function getCommentTime(dateValue) {
-  const minutes = Math.max(
-    0,
-    Math.floor((Date.now() - new Date(dateValue).getTime()) / 60000),
-  );
-  if (minutes < 1) return "Vừa xong";
-  if (minutes < 60) return `${minutes} phút trước`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} giờ trước`;
-  return new Intl.DateTimeFormat("vi-VN", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(dateValue));
-}
-
-function CommentItem({
-  comment,
-  creators,
-  likedCommentIds,
-  toggleCommentLike,
-  onReply,
-  onReport,
-  depth = 0,
-}) {
-  const [replying, setReplying] = useState(false);
-  const [replyText, setReplyText] = useState("");
-  const author = creators.find((creator) => creator.id === comment.authorId);
-  if (!author) return null;
-
-  function submitReply(event) {
-    event.preventDefault();
-    const text = replyText.trim();
-    if (!text) return;
-    onReply(comment.id, text);
-    setReplyText("");
-    setReplying(false);
-  }
-
-  const isLiked = likedCommentIds.includes(comment.id);
-
-  return (
-    <article className={depth ? "ml-8 border-l border-line pl-3 sm:ml-10" : ""}>
-      <div className="flex items-start gap-2.5 py-3">
-        <img
-          src={author.avatar}
-          alt=""
-          className="size-8 shrink-0 rounded-full object-cover"
-          loading="lazy"
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <p className="text-xs font-semibold text-ink">
-              {author.name}
-              {author.id === "current-user" && (
-                <span className="font-normal text-muted"> · Tác giả</span>
-              )}
-            </p>
-            <time className="text-[10px] text-muted">
-              {getCommentTime(comment.createdAt)}
-            </time>
-          </div>
-          <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-ink">
-            {comment.text}
-          </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[10px]">
-            <button
-              type="button"
-              onClick={() => toggleCommentLike(comment.id)}
-              aria-pressed={isLiked}
-              aria-label={isLiked ? "Bỏ thích bình luận" : "Thích bình luận"}
-              className={`inline-flex items-center gap-1 hover:text-primary ${isLiked ? "font-semibold text-primary" : "text-muted"}`}
-            >
-              <Heart
-                size={12}
-                fill={isLiked ? "currentColor" : "none"}
-                aria-hidden="true"
-              />
-              {isLiked ? "Đã thích" : "Thích"}
-              {comment.likeCount ? ` · ${comment.likeCount}` : ""}
-            </button>
-            {!depth && (
-              <button
-                type="button"
-                onClick={() => setReplying((current) => !current)}
-                className="text-muted hover:text-primary"
-              >
-                Trả lời
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onReport(comment)}
-              className="text-muted hover:text-danger"
-            >
-              Báo cáo
-            </button>
-          </div>
-          {replying && (
-            <form
-              onSubmit={submitReply}
-              className="mt-3 flex items-start gap-2"
-            >
-              <Input
-                label={`Trả lời ${author.name}`}
-                placeholder="Viết câu trả lời…"
-                value={replyText}
-                onChange={(event) => setReplyText(event.target.value)}
-                maxLength={500}
-              />
-              <Button
-                type="submit"
-                size="sm"
-                className="mt-6 shrink-0"
-                icon={<Send size={13} aria-hidden="true" />}
-                aria-label="Gửi trả lời"
-              >
-                Gửi
-              </Button>
-            </form>
-          )}
-        </div>
-      </div>
-      {Array.isArray(comment.replies) &&
-        comment.replies.map((reply) => (
-          <CommentItem
-            key={reply.id}
-            comment={reply}
-            creators={creators}
-            likedCommentIds={likedCommentIds}
-            toggleCommentLike={toggleCommentLike}
-            onReply={onReply}
-            onReport={onReport}
-            depth={depth + 1}
-          />
-        ))}
-    </article>
-  );
-}
 
 function ReportDialog({ reportTarget, onClose, onSubmitted }) {
+  const { session } = useAuth();
   const [reason, setReason] = useState(reportReasons[0]);
   const [details, setDetails] = useState("");
   const [error, setError] = useState("");
@@ -184,6 +49,8 @@ function ReportDialog({ reportTarget, onClose, onSubmitted }) {
     setError("");
     try {
       submitModerationReport({
+        reporterId: session?.id || null,
+        reporterName: session?.name?.trim() || (session ? "Tài khoản demo chưa có tên" : "Khách (chưa đăng nhập)"),
         targetType: reportTarget.targetType,
         targetId: reportTarget.targetId,
         targetText: reportTarget.targetText,
@@ -504,7 +371,7 @@ export default function CommunityPostDetail() {
                       >
                         <Store size={12} className="shrink-0 text-primary" />
                         <span className="min-w-0 truncate">
-                          {product.name} · {formatPrice(product.price)} ₫
+                          {product.name} · {formatPrice(product.price)}
                         </span>
                       </button>
                       {active && (
@@ -737,7 +604,7 @@ export default function CommunityPostDetail() {
                 <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs">
                   <span className="font-semibold">Tổng giá tham khảo</span>
                   <span className="font-bold text-ink">
-                    {formatPrice(totalProducts)} ₫
+                    {formatPrice(totalProducts)}
                   </span>
                 </div>
                 <p className="mt-2 text-[10px] leading-4 text-muted">

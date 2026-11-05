@@ -1,13 +1,39 @@
 import { useState, useId } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, ArrowRight, LoaderCircle } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Input from "../../components/common/Input";
 import AuthIntro from "../../components/auth/AuthIntro";
+import PasswordField from "../../components/common/PasswordField";
 
 /* ─── helpers ─── */
 function validateEmail(v) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+}
+
+function getRoleHome(role) {
+  const normalizedRole = String(role || "").trim().toLowerCase();
+  if (normalizedRole === "admin") return "/admin";
+  if (normalizedRole === "merchant") return "/merchant/analytics";
+  return "/";
+}
+
+function getPostLoginDestination(role, requestedPath) {
+  const roleHome = getRoleHome(role);
+  const normalizedRole = String(role || "").trim().toLowerCase();
+  if (normalizedRole === "admin") return roleHome;
+
+  if (typeof requestedPath !== "string" || !requestedPath.startsWith("/") || requestedPath.startsWith("//")) {
+    return roleHome;
+  }
+
+  const targetRole = requestedPath === "/admin" || requestedPath.startsWith("/admin/")
+    ? "admin"
+    : requestedPath === "/merchant" || requestedPath.startsWith("/merchant/")
+      ? "merchant"
+      : null;
+
+  return targetRole && targetRole !== normalizedRole ? roleHome : requestedPath;
 }
 
 /* ─── small sub-components ─── */
@@ -23,46 +49,10 @@ function Label({ htmlFor, children }) {
   );
 }
 
-function PasswordInput({ id, value, onChange, placeholder, disabled, error }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div>
-      <div className="relative">
-        <input
-          id={id}
-          type={show ? "text" : "password"}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          disabled={disabled}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full rounded-md border bg-white px-3 py-2.5 pr-10 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft disabled:opacity-60 ${
-            error ? "border-danger" : "border-line"
-          }`}
-        />
-        <button
-          type="button"
-          onClick={() => setShow((s) => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-          aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-          tabIndex={0}
-        >
-          {show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-        </button>
-      </div>
-      {error && (
-        <p id={`${id}-error`} className="mt-1 text-xs text-danger" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /* ─── Main Page ─── */
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, loading, error: authError, setError } = useAuth();
   const emailId = useId();
   const passwordId = useId();
@@ -80,7 +70,6 @@ export default function LoginPage() {
   });
   const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
-  const [forgotMessage, setForgotMessage] = useState("");
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
@@ -88,7 +77,6 @@ export default function LoginPage() {
     // clear field error on change
     if (fieldErrors[name]) setFieldErrors((fe) => ({ ...fe, [name]: "" }));
     if (authError) setError(null);
-    if (forgotMessage) setForgotMessage("");
   }
 
   function validate() {
@@ -113,7 +101,8 @@ export default function LoginPage() {
     });
     if (res.ok) {
       setSuccess(true);
-      window.setTimeout(() => navigate("/"), 500);
+      const destination = getPostLoginDestination(res.user?.role, location.state?.from);
+      window.setTimeout(() => navigate(destination, { replace: true }), 500);
     }
   }
 
@@ -177,7 +166,9 @@ export default function LoginPage() {
             {/* Password */}
             <div>
               <Label htmlFor={passwordId}>Mật khẩu</Label>
-              <PasswordInput
+              <PasswordField
+                toggleClassName="focus-visible:outline-offset-2"
+                toggleTabIndex={0}
                 id={passwordId}
                 value={form.password}
                 onChange={(e) =>
@@ -195,7 +186,6 @@ export default function LoginPage() {
             </div>
 
             {/* Remember + Forgot */}
-            {forgotMessage && <p role="status" className="text-xs text-muted">{forgotMessage}</p>}
             <div className="flex items-center justify-between gap-2">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-ink select-none">
                 <input
@@ -208,13 +198,12 @@ export default function LoginPage() {
                 />
                 Ghi nhớ đăng nhập
               </label>
-              <button
-                type="button"
-                onClick={() => setForgotMessage("Chức năng đặt lại mật khẩu chưa được cấu hình trong bản demo. Không có email nào được gửi.")}
+              <Link
+                to="/reset-password"
                 className="text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
                 Quên mật khẩu?
-              </button>
+              </Link>
             </div>
 
             {/* Submit */}
@@ -255,7 +244,7 @@ export default function LoginPage() {
 
           {/* ── Disclaimer ── */}
           <p className="mt-4 text-[11px] leading-relaxed text-muted">
-            Đây là đăng nhập mô phỏng phía trình duyệt, không phải xác thực an toàn. Dùng <span className="font-medium text-ink">demo@fashionai.example</span> / <span className="font-medium text-ink">Demo@1234</span> để trải nghiệm.
+            Đây là đăng nhập mô phỏng phía trình duyệt, không phải xác thực an toàn. Tài khoản demo: <span className="font-medium text-ink">demo@fashionai.example / Demo@1234</span>. Tài khoản Admin: <span className="font-medium text-ink">admin@fashionai.example / Admin@1234</span>.
           </p>
 
           {/* ── Footer note ── */}
@@ -274,13 +263,13 @@ export default function LoginPage() {
             </p>
             <p className="mt-3 text-[11px] text-muted">
               © 2026 FashionAI •{" "}
-              <Link to="/terms" className="hover:text-primary hover:underline">
+              <span title="Trang điều khoản chưa có trong bản demo.">
                 Điều khoản
-              </Link>{" "}
+              </span>{" "}
               •{" "}
-              <Link to="/privacy" className="hover:text-primary hover:underline">
+              <span title="Trang quyền riêng tư chưa có trong bản demo.">
                 Quyền riêng tư
-              </Link>
+              </span>
             </p>
           </div>
         </section>

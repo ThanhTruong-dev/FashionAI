@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import UserLayout from "./layouts/UserLayout";
 import Home from "./pages/user/Home";
 import NotFound from "./pages/NotFound";
@@ -20,9 +20,15 @@ import AdminModerationPage from "./pages/admin/AdminModerationPage";
 import AuthLayout from "./layouts/AuthLayout";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
+import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import VipPlansPage from "./pages/user/VipPlansPage";
+import VipCheckoutPage from "./pages/user/VipCheckoutPage";
 import { AuthProvider } from "./contexts/AuthContext";
+import RequireRole from "./components/auth/RequireRole";
 
 const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
+const AdminMasterDataPage = lazy(() => import("./pages/admin/AdminMasterDataPage"));
+const AdminFinancialAnalyticsPage = lazy(() => import("./pages/admin/AdminFinancialAnalyticsPage"));
 
 export default function App() {
   return (
@@ -34,21 +40,27 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
 
-          <Route path="/merchant" element={<MerchantLayout />}>
+          <Route path="/merchant" element={<RequireRole role="merchant"><MerchantLayout /></RequireRole>}>
+            <Route index element={<Navigate to="analytics" replace />} />
             <Route path="analytics" element={<MerchantAnalyticsPage />} />
             <Route path="products" element={<MerchantProductsPage />} />
             <Route path="campaigns" element={<MerchantCampaignsPage />} />
           </Route>
-          <Route path="/admin" element={<AdminLayout />}>
+          <Route path="/admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
             <Route index element={<AdminDashboard />} />
             <Route path="accounts" element={<AdminAccountsPage />} />
             <Route path="moderation" element={<AdminModerationPage />} />
+            <Route path="financial-analytics" element={<Suspense fallback={<p className="px-4 py-8 text-xs text-muted">Đang tải báo cáo tài chính…</p>}><AdminFinancialAnalyticsPage /></Suspense>} />
+            <Route path="master-data" element={<Suspense fallback={<p className="px-4 py-8 text-xs text-muted">Đang tải dữ liệu nền…</p>}><AdminMasterDataPage /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route element={<UserLayout />}>
             <Route index element={<Home />} />
+            <Route path="vip" element={<VipPlansPage />} />
+            <Route path="vip/checkout" element={<VipCheckoutPage />} />
             <Route path="ai-stylist" element={<AIStylist />} />
             <Route path="ai-stylist/result" element={<AIStylistResult />} />
             <Route path="community" element={<CommunityPage />} />

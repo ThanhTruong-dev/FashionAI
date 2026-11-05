@@ -1,3 +1,4 @@
+import formatPrice from "../../utils/formatPrice";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -272,7 +273,7 @@ export default function CommunityPage() {
               <p className="text-xs text-muted">{sponsoredProduct.brand}</p>
               <h3 className="text-sm font-semibold">{sponsoredProduct.name}</h3>
               <p className="font-semibold text-primary">
-                {new Intl.NumberFormat("vi-VN").format(sponsoredProduct.price)} ₫
+                {formatPrice(sponsoredProduct.price)}
               </p>
               <a
                 href={sponsoredProduct.shopUrl}

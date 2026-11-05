@@ -1,10 +1,9 @@
+import ResolvedDecision from "../../components/admin/ResolvedDecision";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
   ArrowUpRight,
-  CheckCircle2,
-  Clock3,
   FileSearch,
   ShieldCheck,
   Trash2,
@@ -21,6 +20,7 @@ import { communityCreators } from "../../mocks/communityData";
 import { readCommunityState } from "../../services/communityStateService";
 import {
   getModerationReports,
+  getReportReporterName,
   resolveModerationReport,
   updateModerationReport,
 } from "../../services/moderationService";
@@ -189,7 +189,7 @@ export default function AdminModerationPage() {
     if (!normalizedSearch) return true;
     const searchable = [
       report.id,
-      report.reporterName,
+      getReportReporterName(report),
       report.reporterHandle,
       report.authorName,
       report.targetText,
@@ -224,7 +224,7 @@ export default function AdminModerationPage() {
     {
       key: "reporterName",
       label: "Người báo cáo",
-      render: (report) => report.reporterName || "Minh Anh",
+      render: (report) => getReportReporterName(report),
     },
     {
       key: "createdAt",
@@ -572,7 +572,7 @@ export default function AdminModerationPage() {
                     <li>Đọc nội dung bị báo cáo cùng ngữ cảnh liên quan.</li>
                     <li>Đối chiếu lý do báo cáo với quy định cộng đồng.</li>
                     <li>
-                      Người báo cáo: {selectedReport.reporterName || "Minh Anh"}
+                      Người báo cáo: {getReportReporterName(selectedReport)}
                       {selectedReport.reporterHandle
                         ? ` · ${selectedReport.reporterHandle}`
                         : ""}
@@ -606,7 +606,7 @@ export default function AdminModerationPage() {
               <div className="space-y-4">
                 <AdminCard title="Quyết định kiểm duyệt">
                   {selectedReport.status === "Đã xử lý" ? (
-                    <ResolvedDecision report={selectedReport} />
+                    <ResolvedDecision report={selectedReport} dateTimeFormat={dateTimeFormat} />
                   ) : (
                     <>
                       <label
@@ -742,41 +742,13 @@ export default function AdminModerationPage() {
 
                 {selectedReport.status === "Đã xử lý" && (
                   <AdminCard title="Trạng thái thay thế sau quyết định">
-                    <ResolvedDecision report={selectedReport} />
+                    <ResolvedDecision report={selectedReport} dateTimeFormat={dateTimeFormat} />
                   </AdminCard>
                 )}
               </div>
             </div>
           )}
         </>
-      )}
-    </div>
-  );
-}
-
-function ResolvedDecision({ report }) {
-  return (
-    <div className="rounded-md border border-success/20 bg-success-soft p-3">
-      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-success">
-        <CheckCircle2 size={14} aria-hidden="true" />
-        Trạng thái thay thế · đã xử lý
-      </p>
-      <p className="mt-2 text-xs font-semibold text-ink">
-        {report.decisionLabel || "Đã xử lý báo cáo"}
-      </p>
-      <p className="mt-1 text-[10px] leading-4 text-muted">
-        {report.id} · Lý do: {report.reason}
-      </p>
-      {report.moderatorNotes && (
-        <p className="mt-2 text-[10px] leading-5 text-ink">
-          {report.moderatorNotes}
-        </p>
-      )}
-      {report.resolvedAt && (
-        <p className="mt-2 flex items-center gap-1 text-[9px] text-muted">
-          <Clock3 size={11} aria-hidden="true" />
-          {dateTimeFormat.format(new Date(report.resolvedAt))}
-        </p>
       )}
     </div>
   );

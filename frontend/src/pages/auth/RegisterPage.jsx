@@ -1,45 +1,13 @@
 import { useState, useId } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import AuthIntro from "../../components/auth/AuthIntro";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
+import PasswordField from "../../components/common/PasswordField";
 
 const STYLE_OPTIONS = ["Minimalist", "Casual", "Thanh lịch", "Nữ tính", "Streetwear", "Vintage"];
-
-function PasswordField({ id, label, name, value, onChange, placeholder, error, disabled, autoComplete }) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-xs font-semibold text-ink">{label}</label>
-      <div className="relative">
-        <input
-          id={id}
-          name={name}
-          type={visible ? "text" : "password"}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          disabled={disabled}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : name === "password" ? `${id}-hint` : undefined}
-          className={`w-full rounded-md border bg-white px-3 py-2.5 pr-10 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft disabled:opacity-60 ${error ? "border-danger" : "border-line"}`}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible((current) => !current)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
-          aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-        >
-          {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-        </button>
-      </div>
-      {error ? <p id={`${id}-error`} role="alert" className="mt-1 text-xs text-danger">{error}</p> : name === "password" ? <p id={`${id}-hint`} className="mt-1 text-[11px] text-muted">Tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và số.</p> : null}
-    </div>
-  );
-}
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -62,10 +30,14 @@ export default function RegisterPage() {
   }
 
   function toggleStyle(style) {
-    setForm((current) => ({
-      ...current,
-      styles: current.styles.includes(style) ? current.styles.filter((item) => item !== style) : [...current.styles, style],
-    }));
+    setForm((current) => {
+      const selected = current.styles.includes(style);
+      if (!selected && current.styles.length >= 3) return current;
+      return {
+        ...current,
+        styles: selected ? current.styles.filter((item) => item !== style) : [...current.styles, style],
+      };
+    });
   }
 
   function validate() {
@@ -99,7 +71,7 @@ export default function RegisterPage() {
       styleProfile: form.styles.join(", "),
     });
     if (!result.ok) {
-      setErrors((current) => ({ ...current, [result.field]: result.error }));
+      if (result.field) setErrors((current) => ({ ...current, [result.field]: result.error }));
       return;
     }
     setSuccess(true);
@@ -125,7 +97,7 @@ export default function RegisterPage() {
             </div>
             <Input id={emailId} label="Email" name="email" type="email" placeholder="Nhập email của bạn" value={form.email} onChange={change} error={errors.email} disabled={loading || success} autoComplete="email" />
             <div className="grid gap-3 sm:grid-cols-2">
-              <PasswordField id={passwordId} label="Mật khẩu" name="password" value={form.password} onChange={change} placeholder="Tạo mật khẩu" error={errors.password} disabled={loading || success} autoComplete="new-password" />
+              <PasswordField hint="Tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và số." id={passwordId} label="Mật khẩu" name="password" value={form.password} onChange={change} placeholder="Tạo mật khẩu" error={errors.password} disabled={loading || success} autoComplete="new-password" />
               <PasswordField id={confirmId} label="Xác nhận mật khẩu" name="confirmPassword" value={form.confirmPassword} onChange={change} placeholder="Nhập lại mật khẩu" error={errors.confirmPassword} disabled={loading || success} autoComplete="new-password" />
             </div>
 
@@ -143,11 +115,11 @@ export default function RegisterPage() {
             </fieldset>
 
             <fieldset>
-              <legend className="mb-2 text-xs font-semibold text-ink">Phong cách bạn yêu thích <span className="font-normal text-muted">(có thể chọn nhiều)</span></legend>
+              <legend className="mb-2 text-xs font-semibold text-ink">Phong cách bạn yêu thích <span className="font-normal text-muted">(tối đa 3 · đã chọn {form.styles.length}/3)</span></legend>
               <div className="flex flex-wrap gap-2">
                 {STYLE_OPTIONS.map((style) => {
                   const selected = form.styles.includes(style);
-                  return <button key={style} type="button" aria-pressed={selected} disabled={loading || success} onClick={() => toggleStyle(style)} className={`rounded-full border px-3 py-1.5 text-[11px] transition ${selected ? "border-primary bg-primary text-white" : "border-line bg-white text-ink hover:border-primary hover:text-primary"}`}>{style}</button>;
+                  return <button key={style} type="button" aria-pressed={selected} disabled={loading || success || (!selected && form.styles.length >= 3)} onClick={() => toggleStyle(style)} className={`rounded-full border px-3 py-1.5 text-[11px] transition disabled:cursor-not-allowed ${selected ? "border-primary bg-primary text-white" : "border-line bg-white text-ink hover:border-primary hover:text-primary disabled:opacity-50"}`}>{style}</button>;
                 })}
               </div>
             </fieldset>
@@ -155,7 +127,7 @@ export default function RegisterPage() {
             <div>
               <label htmlFor={termsId} className="flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-ink">
                 <input id={termsId} type="checkbox" name="terms" checked={form.terms} onChange={change} disabled={loading || success} className="mt-0.5 size-3.5 shrink-0 accent-primary" />
-                <span>Tôi đồng ý với <Link to="/terms" className="font-medium text-primary hover:underline">Điều khoản sử dụng</Link> và <Link to="/privacy" className="font-medium text-primary hover:underline">Chính sách quyền riêng tư</Link>.</span>
+                <span>Tôi đồng ý với <span className="font-medium text-primary" title="Trang điều khoản chưa có trong bản demo.">Điều khoản sử dụng</span> và <span className="font-medium text-primary" title="Trang quyền riêng tư chưa có trong bản demo.">Chính sách quyền riêng tư</span>.</span>
               </label>
               {errors.terms && <p role="alert" className="mt-1 text-xs text-danger">{errors.terms}</p>}
             </div>
@@ -168,7 +140,7 @@ export default function RegisterPage() {
 
           <div className="mt-6 border-t border-line pt-4">
             <p className="text-[11px] leading-relaxed text-muted">Thông tin của bạn được bảo vệ. Không chia sẻ mật khẩu hoặc mã xác thực với bất kỳ ai. Cần trợ giúp? <a href="mailto:support@fashionai.example" className="text-primary hover:underline">support@fashionai.example</a></p>
-            <p className="mt-3 text-[11px] text-muted">© 2026 FashionAI • <Link to="/terms" className="hover:text-primary hover:underline">Điều khoản</Link> • <Link to="/privacy" className="hover:text-primary hover:underline">Quyền riêng tư</Link></p>
+            <p className="mt-3 text-[11px] text-muted">© 2026 FashionAI • <span title="Trang điều khoản chưa có trong bản demo.">Điều khoản</span> • <span title="Trang quyền riêng tư chưa có trong bản demo.">Quyền riêng tư</span></p>
             <p className="mt-3 text-[10px] leading-relaxed text-muted">Đăng ký này chỉ tạo dữ liệu demo trong phiên hiện tại. Email chưa được xác minh; mật khẩu không được lưu vào trình duyệt.</p>
           </div>
         </section>

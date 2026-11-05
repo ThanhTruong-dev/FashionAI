@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { merchantProducts } from "../../mocks/merchantCampaigns";
 
-const money = (value) => new Intl.NumberFormat("vi-VN").format(value || 0) + " ₫";
+import formatPrice from "../../utils/formatPrice";
 
 function ReviewWorkflowCard({ reviewStatus }) {
   return (
@@ -22,7 +22,7 @@ export default function CampaignPreview({ form, reviewStatus }) {
         <div className="mb-2 aspect-[4/5] overflow-hidden rounded bg-[#eee8df]">{form.imageUrl ? <img src={form.imageUrl} alt="Xem trước ảnh chiến dịch" className="size-full object-cover" /> : <div className="grid size-full place-items-center text-center text-[10px] text-muted"><div><Sparkles className="mx-auto mb-2 text-primary" />Xem trước ảnh outfit</div></div>}</div>
         <p className="text-[11px] font-semibold leading-4">{form.caption.split(/[.!?]/)[0] || form.name}</p><p className="mt-1 text-[10px] leading-4 text-muted">{form.caption}</p>
         <div className="mt-2 flex flex-wrap gap-1">{form.tags.map((tag) => <span key={tag} className="text-[9px] text-primary">#{tag.replaceAll(" ", "")}</span>)}</div>
-        {selectedProducts.length > 0 && <div className="mt-2 grid gap-1 border-t border-divider pt-2">{selectedProducts.map((product) => <div key={product.id} className="flex justify-between text-[9px]"><span>{product.name}</span><span className="text-muted">{money(product.price)}</span></div>)}</div>}
+        {selectedProducts.length > 0 && <div className="mt-2 grid gap-1 border-t border-divider pt-2">{selectedProducts.map((product) => <div key={product.id} className="flex justify-between text-[9px]"><span>{product.name}</span><span className="text-muted">{formatPrice(product.price || 0)}</span></div>)}</div>}
         <button type="button" className="mt-3 rounded border border-line px-2.5 py-1.5 text-[9px] font-medium text-primary">Mở cửa hàng ↗</button><p className="mt-2 text-[8px] text-muted">Nội dung quảng cáo · Liên kết affiliate minh họa</p>
       </section>
       <ReviewWorkflowCard reviewStatus={reviewStatus} />

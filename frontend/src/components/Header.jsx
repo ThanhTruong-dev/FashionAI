@@ -1,5 +1,5 @@
 ﻿import { Link, NavLink } from "react-router-dom";
-import { Bell } from "lucide-react";
+import { Bell, ShieldCheck, Store } from "lucide-react";
 import { useAiQuota } from "../contexts/AiQuotaContext";
 import Badge from "./common/Badge";
 import { useAuth } from "../hooks/useAuth";
@@ -9,6 +9,13 @@ const focus =
 export default function Header() {
   const { quota } = useAiQuota();
   const { session } = useAuth();
+  const role = String(session?.role || "").trim().toLowerCase();
+  const roleLink = role === "admin"
+    ? { to: "/admin", label: "Trang quản trị", Icon: ShieldCheck }
+    : role === "merchant"
+      ? { to: "/merchant/analytics", label: "Kênh nhà bán hàng", Icon: Store }
+      : null;
+
   return (
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex min-h-18 max-w-[1440px] flex-wrap items-center gap-4 px-5 py-4 sm:px-8 md:flex-nowrap md:gap-9">
@@ -44,9 +51,22 @@ export default function Header() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3 md:gap-5">
-          <Badge variant="primary" className="whitespace-nowrap">
-            ✦ {quota} lượt AI
-          </Badge>
+          {roleLink && (
+            <Link
+              to={roleLink.to}
+              aria-label={roleLink.label}
+              title={roleLink.label}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-white px-2.5 py-2 text-[10px] font-semibold text-primary transition hover:border-primary hover:bg-primary-soft ${focus}`}
+            >
+              <roleLink.Icon size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">{roleLink.label}</span>
+            </Link>
+          )}
+          <Link to="/vip" aria-label={`Nâng cấp lượt AI, hiện có ${quota} lượt`} className={focus}>
+            <Badge variant="primary" className="whitespace-nowrap hover:bg-primary/10">
+              ✦ {quota} lượt AI
+            </Badge>
+          </Link>
           <details className="relative">
             <summary
               className={`cursor-pointer list-none p-1.5 ${focus}`}

@@ -11,6 +11,8 @@ import {
 // oxlint-disable-next-line react/only-export-components
 export const AuthContext = createContext(null);
 
+const SESSION_ERROR = "Không thể lưu phiên demo. Vui lòng cho phép lưu trữ của trình duyệt hoặc giải phóng dung lượng rồi thử lại.";
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => getDemoSession());
   const [loading, setLoading] = useState(false);
@@ -19,39 +21,54 @@ export function AuthProvider({ children }) {
   const login = useCallback(async ({ email, password, remember }) => {
     setLoading(true);
     setError(null);
-    await new Promise((resolve) => setTimeout(resolve, 650));
-    const user = MOCK_USERS.find(
-      (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item._demoPassword === password,
-    );
-    if (!user) {
-      const message = "Email hoặc mật khẩu không đúng. Thử: demo@fashionai.example / Demo@1234";
-      setError(message);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 650));
+      const user = MOCK_USERS.find(
+        (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item._demoPassword === password,
+      );
+      if (!user) {
+        const message = "Email hoặc mật khẩu không đúng. Tài khoản demo: demo@fashionai.example / Demo@1234 · Admin demo: admin@fashionai.example / Admin@1234";
+        setError(message);
+        return { ok: false, error: message };
+      }
+      const safe = setDemoSession(user);
+      if (remember) {
+        try { localStorage.setItem("fashionai_remember_email", user.email); } catch { /* Storage may be unavailable. */ }
+      }
+      setSession(safe);
+      return { ok: true, user: safe };
+    } catch {
+      setError(SESSION_ERROR);
+      return { ok: false, error: SESSION_ERROR };
+    } finally {
       setLoading(false);
-      return { ok: false, error: message };
     }
-    const safe = setDemoSession(user);
-    if (remember) {
-      try { localStorage.setItem("fashionai_remember_email", user.email); } catch { /* Storage may be unavailable. */ }
-    }
-    setSession(safe);
-    setLoading(false);
-    return { ok: true, user: safe };
   }, []);
 
   const register = useCallback(async (form) => {
     setLoading(true);
     setError(null);
-    await new Promise((resolve) => setTimeout(resolve, 550));
-    const result = registerDemoUser(form);
-    if (!result.ok) {
-      if (!result.field) setError(result.error);
+    let createdUser = null;
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 550));
+      const result = registerDemoUser(form);
+      if (!result.ok) {
+        if (!result.field) setError(result.error);
+        return result;
+      }
+      createdUser = result.user;
+      const safe = setDemoSession(createdUser);
+      setSession(safe);
+      return { ok: true, user: safe };
+    } catch {
+      // Roll back only this failed attempt, so retrying won't hit a duplicate account.
+      const index = MOCK_USERS.indexOf(createdUser);
+      if (index !== -1) MOCK_USERS.splice(index, 1);
+      setError(SESSION_ERROR);
+      return { ok: false, error: SESSION_ERROR };
+    } finally {
       setLoading(false);
-      return result;
     }
-    const safe = setDemoSession(result.user);
-    setSession(safe);
-    setLoading(false);
-    return { ok: true, user: safe };
   }, []);
 
   const updateProfile = useCallback((updates) => {

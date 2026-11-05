@@ -4,5 +4,11 @@ namespace FashionAI.Core.Interfaces;
 
 public interface IAuthRepository
 {
-    Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken);
+    Task<AuthUser?> FindByEmailAsync(string email, CancellationToken cancellationToken);
+    Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken);
+    Task<bool> UsernameExistsAsync(string username, CancellationToken cancellationToken);
+    Task<Role?> FindRoleByCodeAsync(string roleCode, CancellationToken cancellationToken);
+    Task<bool> CreateAccountAsync(User user, UserProfile profile, int roleId, bool createMerchantProfile, CancellationToken cancellationToken);
 }
+
+public sealed record AuthUser(int Id, Guid PublicId, string Email, string PasswordHash, string Status, string FullName, string? AvatarUrl, string Role);
