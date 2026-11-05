@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\FashionAI.Core\FashionAI.Core.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
   </ItemGroup>
 
   <PropertyGroup>
