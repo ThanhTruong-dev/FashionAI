@@ -78,6 +78,7 @@ builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
 builder.Services.AddScoped<IFashionProfileRepository, FashionProfileRepository>();
+builder.Services.AddScoped<IMasterDataRepository, MasterDataRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountManagementService, AccountManagementService>();
 builder.Services.AddScoped<IFashionProfileService, FashionProfileService>();
@@ -113,6 +114,7 @@ builder.Services.AddRateLimiter(options =>
     };
 });
 // Accept both teams' configuration keys while issuing and validating one token contract.
+builder.Services.AddScoped<IMasterDataService, MasterDataService>();
 var jwtSecret = builder.Configuration["Auth:JwtSecret"];
 if (string.IsNullOrWhiteSpace(jwtSecret))
     jwtSecret = builder.Configuration["Jwt:SigningKey"];

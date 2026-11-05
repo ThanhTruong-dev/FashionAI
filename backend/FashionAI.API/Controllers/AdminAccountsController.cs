@@ -81,7 +81,7 @@ public sealed class AdminAccountsController(IAdminAccountManagementService admin
 
     private bool TryGetAdminUserId(out int adminUserId)
     {
-        var claim = User.FindFirst("UserId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var claim = User.FindFirst("user_id")?.Value ?? User.FindFirst("UserId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         return int.TryParse(claim, out adminUserId);
     }
 

@@ -58,7 +58,7 @@ public sealed class MerchantMarketingAnalyticsController(IMerchantMarketingAnaly
 
     private bool TryGetUserId(out int userId)
     {
-        var claim = User.FindFirst("UserId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var claim = User.FindFirst("user_id")?.Value ?? User.FindFirst("UserId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         return int.TryParse(claim, out userId);
     }
 }

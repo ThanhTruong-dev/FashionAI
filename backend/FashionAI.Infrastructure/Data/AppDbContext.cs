@@ -44,6 +44,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AiFeedback> AiFeedback => Set<AiFeedback>();
     public DbSet<SavedOutfit> SavedOutfits => Set<SavedOutfit>();
     public DbSet<Style> Styles => Set<Style>();
+    public DbSet<Occasion> Occasions => Set<Occasion>();
     public DbSet<AdminModerationAction> AdminModerationActions => Set<AdminModerationAction>();
     public DbSet<ExternalProduct> ExternalProducts => Set<ExternalProduct>();
     public DbSet<AiRecommendationEvent> AiRecommendationEvents => Set<AiRecommendationEvent>();
