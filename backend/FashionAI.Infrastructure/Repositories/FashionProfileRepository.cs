@@ -25,7 +25,21 @@ public sealed class FashionProfileRepository(AppDbContext dbContext) : IFashionP
 
         var normalizedNames = styleNames.Select(name => name.ToLower()).ToArray();
         return await dbContext.Styles
-            .Where(style => style.IsActive && normalizedNames.Contains(style.Name.ToLower()))
+            .Where(style => style.IsActive && (normalizedNames.Contains(style.Name.ToLower()) || normalizedNames.Contains(style.Code.ToLower())))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Occasion>> GetActiveOccasionsAsync(IReadOnlyCollection<string> occasions, CancellationToken cancellationToken)
+    {
+        if (occasions.Count == 0)
+        {
+            return [];
+        }
+
+        var normalizedValues = occasions.Select(value => value.ToLower()).ToArray();
+        return await dbContext.Occasions
+            .Where(occasion => occasion.IsActive &&
+                (normalizedValues.Contains(occasion.Code.ToLower()) || normalizedValues.Contains(occasion.DisplayName.ToLower())))
             .ToListAsync(cancellationToken);
     }
 

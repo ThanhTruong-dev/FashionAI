@@ -6,11 +6,6 @@ namespace FashionAI.Infrastructure.Services;
 
 public sealed class FashionProfileService(IFashionProfileRepository repository) : IFashionProfileService
 {
-    private static readonly string[] SupportedStyles =
-    ["Minimalist", "Smart Casual", "Streetwear", "Vintage", "Feminine", "Sporty", "Classic"];
-
-    private static readonly string[] SupportedOccasions = ["Work", "Casual", "Event", "Travel"];
-
     public async Task<FashionProfileResult<FashionProfileDto>> GetAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await repository.FindUserByPublicIdAsync(userId, cancellationToken);
@@ -27,16 +22,24 @@ public sealed class FashionProfileService(IFashionProfileRepository repository) 
 
     public async Task<FashionProfileResult<FashionProfileDto>> UpdateAsync(Guid userId, UpdateFashionProfileDto request, CancellationToken cancellationToken)
     {
-        var styleNames = NormalizeChoices(request.FavoriteStyles, SupportedStyles, nameof(request.FavoriteStyles), out var styleError);
+        var styleNames = NormalizeChoices(request.FavoriteStyles, out var styleError);
         if (styleError is not null)
         {
             return Failure<FashionProfileDto>(400, "Danh sách phong cách không hợp lệ.", nameof(request.FavoriteStyles), styleError);
         }
+        if (styleNames.Count > 3)
+        {
+            return Failure<FashionProfileDto>(400, "Chỉ được chọn tối đa 3 phong cách.", nameof(request.FavoriteStyles), "Hãy bỏ bớt lựa chọn.");
+        }
 
-        var occasions = NormalizeChoices(request.PreferredOccasions, SupportedOccasions, nameof(request.PreferredOccasions), out var occasionError);
+        var occasionValues = NormalizeChoices(request.PreferredOccasions, out var occasionError);
         if (occasionError is not null)
         {
             return Failure<FashionProfileDto>(400, "Danh sách mục đích sử dụng không hợp lệ.", nameof(request.PreferredOccasions), occasionError);
+        }
+        if (occasionValues.Count == 0)
+        {
+            return Failure<FashionProfileDto>(400, "Hãy chọn ít nhất một mục đích sử dụng.", nameof(request.PreferredOccasions), "Danh sách không được để trống.");
         }
 
         if (request.MaxBudget < request.MinBudget)
@@ -53,7 +56,12 @@ public sealed class FashionProfileService(IFashionProfileRepository repository) 
         var styles = await repository.GetActiveStylesByNamesAsync(styleNames, cancellationToken);
         if (styles.Count != styleNames.Count)
         {
-            return Failure<FashionProfileDto>(500, "Danh mục phong cách chưa được cấu hình đầy đủ.");
+            return Failure<FashionProfileDto>(400, "Có phong cách không tồn tại hoặc đã ngừng sử dụng.", nameof(request.FavoriteStyles), "Chỉ chọn phong cách đang hoạt động.");
+        }
+        var occasions = await repository.GetActiveOccasionsAsync(occasionValues, cancellationToken);
+        if (occasions.Count != occasionValues.Count)
+        {
+            return Failure<FashionProfileDto>(400, "Có dịp sử dụng không tồn tại hoặc đã ngừng sử dụng.", nameof(request.PreferredOccasions), "Chỉ chọn dịp đang hoạt động.");
         }
 
         var profile = await repository.FindByUserIdAsync(user.Id, cancellationToken) ?? new FashionProfile { UserId = user.Id };
@@ -61,7 +69,7 @@ public sealed class FashionProfileService(IFashionProfileRepository repository) 
         profile.Weight = request.Weight;
         profile.BudgetMin = request.MinBudget;
         profile.BudgetMax = request.MaxBudget;
-        profile.Occasion = string.Join(',', occasions);
+        profile.Occasion = string.Join(',', occasions.OrderBy(occasion => occasion.DisplayOrder).Select(occasion => occasion.Code));
         profile.LastUpdatedAt = DateTime.UtcNow;
 
         var savedProfile = await repository.SaveAsync(profile, styles, cancellationToken);
@@ -109,8 +117,9 @@ public sealed class FashionProfileService(IFashionProfileRepository repository) 
         Weight = profile.Weight,
         FavoriteStyles = profile.Styles
             .Where(link => link.Style is not null)
+            .OrderBy(link => link.Style.DisplayOrder)
+            .ThenBy(link => link.Style.Name, StringComparer.OrdinalIgnoreCase)
             .Select(link => link.Style.Name)
-            .OrderBy(name => Array.IndexOf(SupportedStyles, name))
             .ToArray(),
         MinBudget = profile.BudgetMin,
         MaxBudget = profile.BudgetMax,
@@ -122,17 +131,10 @@ public sealed class FashionProfileService(IFashionProfileRepository repository) 
         string.IsNullOrWhiteSpace(value)
             ? []
             : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Where(occasion => SupportedOccasions.Contains(occasion, StringComparer.OrdinalIgnoreCase))
-                .Select(occasion => SupportedOccasions.First(item => string.Equals(item, occasion, StringComparison.OrdinalIgnoreCase)))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(occasion => Array.IndexOf(SupportedOccasions, occasion))
                 .ToArray();
 
-    private static IReadOnlyList<string> NormalizeChoices(
-        IReadOnlyCollection<string>? values,
-        IReadOnlyList<string> supportedValues,
-        string fieldName,
-        out string? error)
+    private static IReadOnlyList<string> NormalizeChoices(IReadOnlyCollection<string>? values, out string? error)
     {
         error = null;
         if (values is null)
@@ -144,30 +146,20 @@ public sealed class FashionProfileService(IFashionProfileRepository repository) 
         var normalized = new List<string>();
         foreach (var value in values)
         {
-            var canonical = supportedValues.FirstOrDefault(item => string.Equals(item, value?.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (canonical is null)
+            var normalizedValue = value?.Trim();
+            if (string.IsNullOrWhiteSpace(normalizedValue))
             {
-                error = $"Có lựa chọn không được hỗ trợ trong {fieldName}.";
+                error = "Lựa chọn không được để trống.";
                 return [];
             }
 
-            if (normalized.Contains(canonical, StringComparer.OrdinalIgnoreCase))
+            if (normalized.Contains(normalizedValue, StringComparer.OrdinalIgnoreCase))
             {
                 error = "Danh sách không được chứa lựa chọn trùng lặp.";
                 return [];
             }
 
-            normalized.Add(canonical);
-        }
-
-        if (fieldName == nameof(UpdateFashionProfileDto.FavoriteStyles) && normalized.Count > 3)
-        {
-            error = "Chỉ được chọn tối đa 3 phong cách.";
-        }
-
-        if (fieldName == nameof(UpdateFashionProfileDto.PreferredOccasions) && normalized.Count == 0)
-        {
-            error = "Hãy chọn ít nhất một mục đích sử dụng.";
+            normalized.Add(normalizedValue);
         }
 
         return normalized;
