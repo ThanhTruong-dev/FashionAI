@@ -42,6 +42,12 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
         return new BadRequestObjectResult(ApiResponse<object>.Fail("Vui lòng kiểm tra lại dữ liệu gửi lên.", errors));
     };
 });
+builder.Services.AddScoped<IMerchantMarketingAnalyticsRepository, MerchantMarketingAnalyticsRepository>();
+builder.Services.AddScoped<IMerchantMarketingAnalyticsService, MerchantMarketingAnalyticsService>();
+builder.Services.AddScoped<IAdminAccountManagementRepository, AdminAccountManagementRepository>();
+builder.Services.AddScoped<IAdminAccountManagementService, AdminAccountManagementService>();
+builder.Services.AddScoped<IAdminFinancialAnalyticsRepository, AdminFinancialAnalyticsRepository>();
+builder.Services.AddScoped<IAdminFinancialAnalyticsService, AdminFinancialAnalyticsService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString) && builder.Environment.IsDevelopment())
 {

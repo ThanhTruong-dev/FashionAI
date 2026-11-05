@@ -52,6 +52,11 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasColumnName("merchant_id");
 
+                    b.Property<string>("Reason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("reason");
+
                     b.Property<int?>("ReportId")
                         .HasColumnType("int")
                         .HasColumnName("report_id");

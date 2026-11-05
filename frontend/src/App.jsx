@@ -25,6 +25,7 @@ import VipPlansPage from "./pages/user/VipPlansPage";
 import VipCheckoutPage from "./pages/user/VipCheckoutPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import RequireRole from "./components/auth/RequireRole";
+import RequireAuth from "./components/auth/RequireAuth";
 
 const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
 const AdminMasterDataPage = lazy(() => import("./pages/admin/AdminMasterDataPage"));
@@ -59,13 +60,13 @@ export default function App() {
           </Route>
           <Route element={<UserLayout />}>
             <Route index element={<Home />} />
-            <Route path="vip" element={<VipPlansPage />} />
-            <Route path="vip/checkout" element={<VipCheckoutPage />} />
-            <Route path="ai-stylist" element={<AIStylist />} />
-            <Route path="ai-stylist/result" element={<AIStylistResult />} />
-            <Route path="community" element={<CommunityPage />} />
-            <Route path="community/create" element={<CommunityCreatePost />} />
-            <Route path="community/:postId" element={<CommunityPostDetail />} />
+            <Route path="vip" element={<RequireAuth><VipPlansPage /></RequireAuth>} />
+            <Route path="vip/checkout" element={<RequireAuth><VipCheckoutPage /></RequireAuth>} />
+            <Route path="ai-stylist" element={<RequireAuth><AIStylist /></RequireAuth>} />
+            <Route path="ai-stylist/result" element={<RequireAuth><AIStylistResult /></RequireAuth>} />
+            <Route path="community" element={<RequireAuth><CommunityPage /></RequireAuth>} />
+            <Route path="community/create" element={<RequireAuth><CommunityCreatePost /></RequireAuth>} />
+            <Route path="community/:postId" element={<RequireAuth><CommunityPostDetail /></RequireAuth>} />
             <Route path="profile" element={<Suspense fallback={<p className="mx-auto max-w-6xl px-5 py-12 text-sm text-muted">Đang tải tài khoản…</p>}><UserProfilePage /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Route>
