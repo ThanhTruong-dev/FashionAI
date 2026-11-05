@@ -28,4 +28,8 @@ public sealed class ApiResponse<T>
         Message = message,
         Errors = errors.ToList()
     };
+
+    public static ApiResponse<T> Fail(string message, string error, params string[] additionalErrors) =>
+        Fail(message, new[] { error }.Concat(additionalErrors));
+
 }

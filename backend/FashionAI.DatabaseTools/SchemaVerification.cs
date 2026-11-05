@@ -12,7 +12,7 @@ internal static class SchemaVerification
     internal static readonly string[] ExpectedTables = """
         users roles user_roles password_reset_tokens user_profiles fashion_profiles fashion_profile_styles
         user_sessions data_export_requests account_deletion_requests
-        follows posts post_products post_saves post_likes comments post_images hashtags post_hashtags reports
+        follows posts post_products post_saves post_likes comments post_images post_product_tags hashtags post_hashtags reports
         vip_plans vip_subscriptions ai_credit_transactions
         merchants product_categories products product_images campaigns campaign_products campaign_style_tags campaign_impressions campaign_clicks
         ai_analysis_requests ai_recommendation_runs ai_recommendation_items ai_feedback saved_outfits
@@ -23,7 +23,7 @@ internal static class SchemaVerification
     {
         var entities = db.Model.GetEntityTypes().ToArray();
         var names = entities.Select(e => e.GetTableName()!).Order().ToArray();
-        Require(entities.Length == 41 && names.SequenceEqual(ExpectedTables.Order()), "Model must contain exactly the 41 specified business tables.");
+        Require(entities.Length == 42 && names.SequenceEqual(ExpectedTables.Order()), "Model must contain exactly the 42 specified business tables.");
         Require(entities.All(e => e.FindPrimaryKey() != null), "Every table needs a primary key.");
         Require(entities.All(e => !e.GetProperties().Any(p => p.IsShadowProperty())), "Unexpected shadow column/relationship detected.");
         Require(entities.SelectMany(e => e.GetForeignKeys()).All(f => f.DeleteBehavior == DeleteBehavior.NoAction), "Unexpected cascading delete.");
@@ -41,8 +41,8 @@ internal static class SchemaVerification
     {
         var tables = await DevelopmentDatabase.GetTablesAsync(db);
         var business = tables.Where(t => t.Name != "__EFMigrationsHistory").ToArray();
-        Require(business.Length == 41 && business.All(t => t.Schema == "dbo") &&
-            business.Select(t => t.Name).Order().SequenceEqual(ExpectedTables.Order()), "Actual database does not contain exactly the expected 41 business tables.");
+        Require(business.Length == 42 && business.All(t => t.Schema == "dbo") &&
+            business.Select(t => t.Name).Order().SequenceEqual(ExpectedTables.Order()), "Actual database does not contain exactly the expected 42 business tables.");
         Require(!(await db.Database.GetPendingMigrationsAsync()).Any(), "Pending migrations remain.");
         var relational = db.GetService<IDesignTimeModel>().Model.GetRelationalModel();
         var expectedColumns = new HashSet<string>();
@@ -113,7 +113,7 @@ internal static class SchemaVerification
         Compare(expectedChecks, await ReadSetAsync(db, "SELECT t.name,c.name FROM sys.check_constraints c JOIN sys.tables t ON t.object_id=c.parent_object_id"), "check constraints");
         var disabled = await ReadSetAsync(db, "SELECT name FROM sys.foreign_keys WHERE is_disabled=1 OR is_not_trusted=1 UNION ALL SELECT name FROM sys.check_constraints WHERE is_disabled=1 OR is_not_trusted=1");
         Require(disabled.Count == 0, "Disabled or untrusted constraints found.");
-        Console.WriteLine($"PASS: 41 tables, {expectedColumns.Count} columns, {expectedPrimaryKeys.Count} PKs, {expectedForeignKeys.Count} FKs, {expectedIndexes.Count} indexes, {expectedAlternateKeys.Count} alternate keys, {expectedChecks.Count} CHECK constraints match SQL Server.");
+        Console.WriteLine($"PASS: 42 tables, {expectedColumns.Count} columns, {expectedPrimaryKeys.Count} PKs, {expectedForeignKeys.Count} FKs, {expectedIndexes.Count} indexes, {expectedAlternateKeys.Count} alternate keys, {expectedChecks.Count} CHECK constraints match SQL Server.");
     }
 
     internal static async Task<HashSet<string>> ReadSetAsync(AppDbContext db, string sql)

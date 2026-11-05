@@ -1,0 +1,195 @@
+using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
+using FashionAI.Core.Abstractions;
+using FashionAI.Core.DTOs;
+using FashionAI.Core.DTOs.Community;
+using FashionAI.Core.DTOs.Posts;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FashionAI.API.Controllers;
+
+[ApiController]
+[Route("api/v1/posts")]
+public sealed class PostsController(IPostService postService, IEngagementService engagementService) : ControllerBase
+{
+    [HttpPost]
+    [Authorize(Roles = "Shopper,Merchant")]
+    public async Task<IActionResult> Create([FromBody] CreatePostRequest request, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<PostResponse>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        try
+        {
+            var post = await postService.CreateAsync(userId, request, cancellationToken);
+            return StatusCode(StatusCodes.Status201Created, ApiResponse<PostResponse>.Ok(post, "Post created."));
+        }
+        catch (PostValidationException exception)
+        {
+            return BadRequest(ApiResponse<PostResponse>.Fail("Invalid post data.", exception.Message));
+        }
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPage([FromQuery, Range(1, 1_000_000)] int page = 1, [FromQuery, Range(1, 50)] int pageSize = 20, CancellationToken cancellationToken = default)
+    {
+        var result = await postService.GetPageAsync(page, pageSize, cancellationToken);
+        return Ok(ApiResponse<PagedPostsResponse>.Ok(result, "Posts retrieved."));
+    }
+
+    [HttpGet("{postId:int}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetById(int postId, CancellationToken cancellationToken)
+    {
+        var post = await postService.GetByIdAsync(postId, cancellationToken);
+        return post is null
+            ? NotFound(ApiResponse<PostResponse>.Fail("Post not found.", "The post does not exist or is not publicly available."))
+            : Ok(ApiResponse<PostResponse>.Ok(post, "Post retrieved."));
+    }
+
+    [HttpPost("{postId:int}/tags")]
+    [Authorize(Roles = "Shopper,Merchant")]
+    public async Task<IActionResult> AddTag(int postId, [FromBody] AddProductTagRequest request, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<ProductTagResponse>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        try
+        {
+            var tag = await postService.AddTagAsync(userId, postId, request, cancellationToken);
+            return tag is null
+                ? NotFound(ApiResponse<ProductTagResponse>.Fail("Post not found.", "The post does not exist."))
+                : StatusCode(StatusCodes.Status201Created, ApiResponse<ProductTagResponse>.Ok(tag, "Product tag added."));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<ProductTagResponse>.Fail("Forbidden.", "Only the post owner can add product tags."));
+        }
+        catch (PostValidationException exception)
+        {
+            return BadRequest(ApiResponse<ProductTagResponse>.Fail("Invalid product tag.", exception.Message));
+        }
+    }
+
+    [HttpGet("{postId:int}/tags")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetTags(int postId, CancellationToken cancellationToken)
+    {
+        var tags = await postService.GetTagsAsync(postId, cancellationToken);
+        return tags is null
+            ? NotFound(ApiResponse<IReadOnlyList<ProductTagResponse>>.Fail("Post not found.", "The post does not exist or is not publicly available."))
+            : Ok(ApiResponse<IReadOnlyList<ProductTagResponse>>.Ok(tags, "Product tags retrieved."));
+    }
+
+    [HttpDelete("{postId:int}/tags/{tagId:int}")]
+    [Authorize(Roles = "Shopper,Merchant")]
+    public async Task<IActionResult> DeleteTag(int postId, int tagId, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<object>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        var result = await postService.DeleteTagAsync(userId, postId, tagId, cancellationToken);
+        if (!result.Found) return NotFound(ApiResponse<object>.Fail("Tag not found.", "The post or tag does not exist."));
+        if (result.Forbidden) return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<object>.Fail("Forbidden.", "Only the post owner can delete product tags."));
+        return Ok(ApiResponse<object>.Ok(new { }, "Product tag deleted."));
+    }
+
+    private bool TryGetUserId(out int userId)
+    {
+        var claim = User.FindFirstValue("user_id") ?? User.FindFirstValue("UserId") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(claim, out userId) && userId > 0;
+    }
+
+    [HttpPost("{postId:int}/likes")]
+    [Authorize]
+    public async Task<IActionResult> Like(int postId, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<PostLikeResponse>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        try
+        {
+            var result = await engagementService.LikePostAsync(userId, postId, cancellationToken);
+            return result is null
+                ? NotFound(ApiResponse<PostLikeResponse>.Fail("Post not found.", "The post does not exist or is not publicly available."))
+                : Ok(ApiResponse<PostLikeResponse>.Ok(result, "Post liked."));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(ApiResponse<PostLikeResponse>.Fail("Account unavailable.", "The authenticated account is not active."));
+        }
+    }
+
+    [HttpDelete("{postId:int}/likes")]
+    [Authorize]
+    public async Task<IActionResult> Unlike(int postId, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<PostLikeResponse>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        try
+        {
+            var result = await engagementService.UnlikePostAsync(userId, postId, cancellationToken);
+            return result is null
+                ? NotFound(ApiResponse<PostLikeResponse>.Fail("Post not found.", "The post does not exist or is not publicly available."))
+                : Ok(ApiResponse<PostLikeResponse>.Ok(result, "Post unliked."));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(ApiResponse<PostLikeResponse>.Fail("Account unavailable.", "The authenticated account is not active."));
+        }
+    }
+
+    [HttpGet("{postId:int}/likes/status")]
+    [Authorize]
+    public async Task<IActionResult> GetLikeStatus(int postId, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<PostLikeResponse>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        try
+        {
+            var result = await engagementService.GetLikeStatusAsync(userId, postId, cancellationToken);
+            return result is null
+                ? NotFound(ApiResponse<PostLikeResponse>.Fail("Post not found.", "The post does not exist or is not publicly available."))
+                : Ok(ApiResponse<PostLikeResponse>.Ok(result, "Like status retrieved."));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(ApiResponse<PostLikeResponse>.Fail("Account unavailable.", "The authenticated account is not active."));
+        }
+    }
+
+    [HttpGet("{postId:int}/comments")]
+    [Authorize]
+    public async Task<IActionResult> GetComments(int postId, [FromQuery, Range(1, 1_000_000)] int page = 1, [FromQuery, Range(1, 100)] int pageSize = 20, CancellationToken cancellationToken = default)
+    {
+        var result = await engagementService.GetCommentsAsync(postId, page, pageSize, cancellationToken);
+        return result is null
+            ? NotFound(ApiResponse<PagedCommentsResponse>.Fail("Post not found.", "The post does not exist or is not publicly available."))
+            : Ok(ApiResponse<PagedCommentsResponse>.Ok(result, "Comments retrieved."));
+    }
+
+    [HttpPost("{postId:int}/comments")]
+    [Authorize]
+    public async Task<IActionResult> AddComment(int postId, [FromBody] CreateCommentRequest request, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<CommentResponse>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        try
+        {
+            var result = await engagementService.AddCommentAsync(userId, postId, request.Content, cancellationToken);
+            return result is null
+                ? NotFound(ApiResponse<CommentResponse>.Fail("Post not found.", "The post does not exist or is not publicly available."))
+                : StatusCode(StatusCodes.Status201Created, ApiResponse<CommentResponse>.Ok(result, "Comment created."));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(ApiResponse<CommentResponse>.Fail("Account unavailable.", "The authenticated account is not active."));
+        }
+        catch (CommunityValidationException exception)
+        {
+            return BadRequest(ApiResponse<CommentResponse>.Fail("Invalid comment.", exception.Message));
+        }
+    }
+
+    [HttpDelete("{postId:int}/comments/{commentId:int}")]
+    [Authorize]
+    public async Task<IActionResult> DeleteComment(int postId, int commentId, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized(ApiResponse<object>.Fail("Invalid user identity.", "The authenticated token has no valid UserId claim."));
+        var result = await engagementService.DeleteCommentAsync(userId, User.IsInRole("Admin"), postId, commentId, cancellationToken);
+        if (!result.Found) return NotFound(ApiResponse<object>.Fail("Comment not found.", "The comment or publicly available post does not exist."));
+        if (result.Forbidden) return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<object>.Fail("Forbidden.", "Only the comment owner or an Admin can delete this comment."));
+        return Ok(ApiResponse<object>.Ok(new { }, "Comment deleted."));
+    }
+}

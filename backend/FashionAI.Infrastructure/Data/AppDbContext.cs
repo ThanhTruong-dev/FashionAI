@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostProduct> PostProducts => Set<PostProduct>();
+    public DbSet<PostProductTag> PostProductTags => Set<PostProductTag>();
     public DbSet<PostSave> PostSaves => Set<PostSave>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<Comment> Comments => Set<Comment>();

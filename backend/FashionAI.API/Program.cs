@@ -19,6 +19,9 @@ using System.Text;
 using System.Text.Json;
 using System.Security.Claims;
 using System.Globalization;
+using System.Threading.RateLimiting;
+using FashionAI.Core.Abstractions;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -74,6 +77,35 @@ builder.Services.AddScoped<IAccountManagementService, AccountManagementService>(
 builder.Services.AddScoped<IFashionProfileService, FashionProfileService>();
 builder.Services.AddScoped<ICampaignRepository, CampaignRepository>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddScoped<IPostService, PostService>();
+builder.Services.AddScoped<IEngagementService, EngagementService>();
+builder.Services.AddScoped<IAdminPostService, AdminPostService>();
+builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
+builder.Services.AddScoped<IPasswordResetEmailSender, SmtpPasswordResetEmailSender>();
+builder.Services.AddSingleton<PasswordResetEmailQueue>();
+builder.Services.AddSingleton<IPasswordResetEmailQueue>(services => services.GetRequiredService<PasswordResetEmailQueue>());
+builder.Services.AddHostedService(services => services.GetRequiredService<PasswordResetEmailQueue>());
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("forgot-password", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            ApiResponse<object>.Fail("Too many requests.", "Please wait before requesting another password reset."),
+            cancellationToken);
+    };
+});
 // Accept both teams' configuration keys while issuing and validating one token contract.
 var jwtSecret = builder.Configuration["Auth:JwtSecret"];
 if (string.IsNullOrWhiteSpace(jwtSecret))
@@ -113,6 +145,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 if (context.Principal?.FindFirst("token_type")?.Value != "access")
                 {
                     context.Fail("Invalid access token.");
+                    return;
+                }
+
+                var email = context.Principal.FindFirst("Email")?.Value;
+                var role = context.Principal.FindFirst("Role")?.Value;
+                if (string.IsNullOrWhiteSpace(email) || role is not ("Shopper" or "Merchant" or "Admin"))
+                {
+                    context.Fail("The token must contain valid Email and Role claims.");
                     return;
                 }
 
@@ -201,6 +241,7 @@ app.UseCors("Frontend");
 app.UseMiddleware<ApiExceptionMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapHealthChecks("/api/v1/health");
 app.MapRecommendationProducts();
 app.MapAiRecommendations();
