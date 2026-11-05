@@ -72,6 +72,10 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ICampaignRepository, CampaignRepository>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddScoped<IMerchantMarketingAnalyticsRepository, MerchantMarketingAnalyticsRepository>();
+builder.Services.AddScoped<IMerchantMarketingAnalyticsService, MerchantMarketingAnalyticsService>();
+builder.Services.AddScoped<IAdminAccountManagementRepository, AdminAccountManagementRepository>();
+builder.Services.AddScoped<IAdminAccountManagementService, AdminAccountManagementService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
 {

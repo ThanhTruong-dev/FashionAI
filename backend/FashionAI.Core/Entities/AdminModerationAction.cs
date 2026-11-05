@@ -8,6 +8,7 @@ public class AdminModerationAction
     public int? TargetUserId { get; set; }
     public int? MerchantId { get; set; }
     public string Action { get; set; } = "";
+    public string? Reason { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public User AdminUser { get; set; } = null!;

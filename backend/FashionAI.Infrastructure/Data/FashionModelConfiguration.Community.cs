@@ -142,6 +142,7 @@ internal static partial class FashionModelConfiguration
             entity.HasOne(x => x.TargetUser).WithMany().HasForeignKey(x => x.TargetUserId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Merchant).WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Action).HasMaxLength(100);
+            entity.Property(x => x.Reason).HasMaxLength(2000);
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.AdminUserId, x.CreatedAt });
