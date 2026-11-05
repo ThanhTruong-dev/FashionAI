@@ -145,18 +145,42 @@ internal static partial class FashionModelConfiguration
             {
             });
             entity.Property(x => x.Name).HasMaxLength(100);
+            entity.Property(x => x.Code).HasMaxLength(100).IsRequired();
             entity.Property(x => x.Description).HasMaxLength(2000);
             entity.Property(x => x.IsActive).HasDefaultValue(true);
+            entity.Property(x => x.DisplayOrder).HasDefaultValue(0);
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => x.Name).IsUnique();
+            entity.HasIndex(x => x.Code).IsUnique();
             entity.HasData(
-                new Style { Id = 1, Name = "Minimalist", IsActive = true },
-                new Style { Id = 2, Name = "Smart Casual", IsActive = true },
-                new Style { Id = 3, Name = "Streetwear", IsActive = true },
-                new Style { Id = 4, Name = "Vintage", IsActive = true },
-                new Style { Id = 5, Name = "Feminine", IsActive = true },
-                new Style { Id = 6, Name = "Sporty", IsActive = true },
-                new Style { Id = 7, Name = "Classic", IsActive = true });
+                new Style { Id = 1, Name = "Minimalist", Code = "minimalist", DisplayOrder = 1, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Style { Id = 2, Name = "Smart Casual", Code = "smart-casual", DisplayOrder = 2, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Style { Id = 3, Name = "Streetwear", Code = "streetwear", DisplayOrder = 3, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Style { Id = 4, Name = "Vintage", Code = "vintage", DisplayOrder = 4, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Style { Id = 5, Name = "Feminine", Code = "feminine", DisplayOrder = 5, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Style { Id = 6, Name = "Sporty", Code = "sporty", DisplayOrder = 6, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Style { Id = 7, Name = "Classic", Code = "classic", DisplayOrder = 7, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) });
+        });
+
+        modelBuilder.Entity<Occasion>(entity =>
+        {
+            entity.ToTable("occasions");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.DisplayName).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Code).HasMaxLength(24).IsRequired();
+            entity.Property(x => x.Description).HasMaxLength(2000);
+            entity.Property(x => x.DisplayOrder).HasDefaultValue(0);
+            entity.Property(x => x.IsActive).HasDefaultValue(true);
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.HasIndex(x => x.Code).IsUnique();
+            entity.HasData(
+                new Occasion { Id = 1, DisplayName = "Đi làm", Code = "work", DisplayOrder = 1, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Occasion { Id = 2, DisplayName = "Đi chơi", Code = "casual", DisplayOrder = 2, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Occasion { Id = 3, DisplayName = "Sự kiện", Code = "event", DisplayOrder = 3, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+                new Occasion { Id = 4, DisplayName = "Du lịch", Code = "travel", DisplayOrder = 4, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) });
         });
 
     }

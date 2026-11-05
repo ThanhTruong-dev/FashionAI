@@ -22,6 +22,5 @@ public sealed class UpdateFashionProfileDto
 
     [Required]
     [MinLength(1)]
-    [MaxLength(4)]
     public required List<string> PreferredOccasions { get; init; }
 }
