@@ -138,11 +138,17 @@ internal static partial class FashionModelConfiguration
             entity.ToTable("campaigns", table =>
             {
                 table.HasCheckConstraint("CK_campaigns_dates", "[end_at] > [start_at]");
+                table.HasCheckConstraint("CK_campaigns_budget", "[max_budget] > 0");
             });
             entity.HasOne(x => x.Merchant).WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Name).HasMaxLength(200);
             entity.Property(x => x.Status).HasMaxLength(32);
             entity.Property(x => x.Status).HasDefaultValue("draft");
+            entity.Property(x => x.PlacementLocation).HasMaxLength(100);
+            entity.Property(x => x.MaxBudget).HasPrecision(18, 2);
+            entity.Property(x => x.ImageUrl).HasMaxLength(2048);
+            entity.Property(x => x.Caption).HasMaxLength(4000);
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.Status, x.StartAt, x.EndAt });
         });
@@ -155,6 +161,14 @@ internal static partial class FashionModelConfiguration
             entity.HasOne(x => x.Campaign).WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.NoAction);
             entity.HasKey(x => new { x.CampaignId, x.ProductId });
+        });
+
+        modelBuilder.Entity<CampaignStyleTag>(entity =>
+        {
+            entity.ToTable("campaign_style_tags");
+            entity.HasOne(x => x.Campaign).WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(x => x.Style).WithMany().HasForeignKey(x => x.StyleId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasKey(x => new { x.CampaignId, x.StyleId });
         });
 
         modelBuilder.Entity<CampaignImpression>(entity =>

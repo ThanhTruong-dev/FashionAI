@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Text.Json;
 using System.Security.Claims;
 using System.Globalization;
 
@@ -71,14 +72,23 @@ builder.Services.AddScoped<IFashionProfileRepository, FashionProfileRepository>(
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountManagementService, AccountManagementService>();
 builder.Services.AddScoped<IFashionProfileService, FashionProfileService>();
+builder.Services.AddScoped<ICampaignRepository, CampaignRepository>();
+builder.Services.AddScoped<ICampaignService, CampaignService>();
+// Accept both teams' configuration keys while issuing and validating one token contract.
 var jwtSecret = builder.Configuration["Auth:JwtSecret"];
+if (string.IsNullOrWhiteSpace(jwtSecret))
+    jwtSecret = builder.Configuration["Jwt:SigningKey"];
 if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
 {
     throw new InvalidOperationException("Auth:JwtSecret must be configured with at least 32 bytes.");
 }
 
-var jwtIssuer = builder.Configuration["Auth:Issuer"] ?? "FashionAI";
-var jwtAudience = builder.Configuration["Auth:Audience"] ?? "FashionAI.Client";
+var jwtIssuer = builder.Configuration["Auth:Issuer"] ?? builder.Configuration["Jwt:Issuer"] ?? "FashionAI";
+var jwtAudience = builder.Configuration["Auth:Audience"] ?? builder.Configuration["Jwt:Audience"] ?? "FashionAI.Client";
+// AuthService reads Auth:*; keep login issuance aligned with bearer validation.
+builder.Configuration["Auth:JwtSecret"] = jwtSecret;
+builder.Configuration["Auth:Issuer"] = jwtIssuer;
+builder.Configuration["Auth:Audience"] = jwtAudience;
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -93,6 +103,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
             ValidateLifetime = true,
             RoleClaimType = "Role",
+            NameClaimType = "Email",
             ClockSkew = TimeSpan.FromMinutes(1)
         };
         options.Events = new JwtBearerEvents
@@ -198,6 +209,13 @@ app.MapSavedOutfits();
 app.MapAiFeedback();
 app.MapAdminDashboard();
 app.MapControllers();
+app.MapFallback(async context =>
+{
+    context.Response.StatusCode = StatusCodes.Status404NotFound;
+    await context.Response.WriteAsJsonAsync(
+        ApiResponse<object>.Fail("Resource not found.", ["No API endpoint matches this request."]),
+        JsonSerializerOptions.Web);
+});
 
 app.Run();
 

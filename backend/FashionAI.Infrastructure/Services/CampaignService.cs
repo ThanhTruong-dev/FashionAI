@@ -1,0 +1,37 @@
+using FashionAI.Core.DTOs.Campaigns;
+using FashionAI.Core.Interfaces;
+
+namespace FashionAI.Infrastructure.Services;
+
+public sealed class CampaignService(ICampaignRepository campaignRepository) : ICampaignService
+{
+    public async Task<CampaignCreationResult> CreateAsync(
+        int userId,
+        CreateCampaignRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.ProductIds is null || request.ProductIds.Count == 0)
+            return new CampaignCreationResult(null, "Select at least one product.");
+        if (request.StyleTagIds is null)
+            return new CampaignCreationResult(null, "StyleTagIds cannot be null.");
+        if (request.StartAt == default || request.EndAt <= request.StartAt)
+            return new CampaignCreationResult(null, "EndAt must be later than a valid StartAt.");
+        if (request.MaxBudget <= 0)
+            return new CampaignCreationResult(null, "MaxBudget must be greater than zero.");
+        if (!Uri.TryCreate(request.ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps)
+            return new CampaignCreationResult(null, "ImageUrl must be an absolute HTTPS URL.");
+
+        var merchantId = await campaignRepository.FindMerchantIdByOwnerAsync(userId, cancellationToken);
+        if (merchantId is null)
+            return new CampaignCreationResult(null, "No merchant profile is associated with the authenticated user.", true);
+
+        if (!await campaignRepository.MerchantOwnsProductsAsync(merchantId.Value, request.ProductIds, cancellationToken))
+            return new CampaignCreationResult(null, "One or more selected products do not belong to this merchant.");
+
+        if (!await campaignRepository.StylesExistAsync(request.StyleTagIds, cancellationToken))
+            return new CampaignCreationResult(null, "One or more selected style tags are missing or inactive.");
+
+        var campaign = await campaignRepository.CreateAsync(request, merchantId.Value, cancellationToken);
+        return new CampaignCreationResult(campaign, null);
+    }
+}
