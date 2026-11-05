@@ -1,4 +1,3 @@
-global using FashionAI.Core.Common;
 global using FashionAI.Core.Contracts.Admin;
 global using FashionAI.Core.Contracts.Catalog;
 global using FashionAI.Core.Contracts.Feedback;

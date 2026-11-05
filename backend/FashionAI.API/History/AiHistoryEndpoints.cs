@@ -93,13 +93,16 @@ public static class AiHistoryEndpoints
     public static int? GetAuthenticatedUserId(HttpContext context)
     {
         // 1. Standard claims-based identity
-        var claimValue = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-            ?? context.User.FindFirst("sub")?.Value
-            ?? context.User.FindFirst("user_id")?.Value;
-
-        if (int.TryParse(claimValue, out var claimUserId) && claimUserId > 0)
+        var claimValues = new[]
         {
-            return claimUserId;
+            context.User.FindFirst("user_id")?.Value,
+            context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+            context.User.FindFirst("sub")?.Value
+        };
+        foreach (var claimValue in claimValues)
+        {
+            if (int.TryParse(claimValue, out var claimUserId) && claimUserId > 0)
+                return claimUserId;
         }
 
         // 2. In Development mode, support X-User-Id header for testing
