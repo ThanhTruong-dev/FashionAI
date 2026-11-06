@@ -1,3 +1,5 @@
+import { isRealApi } from "../config/features";
+import api from "./api";
 import {
   COMMUNITY_STORAGE_KEY,
   readCommunityState,
@@ -62,7 +64,15 @@ export function getModerationReports() {
   return parsedReports;
 }
 
-export function submitModerationReport(reportInput) {
+export async function submitModerationReport(reportInput) {
+  if (isRealApi("COMMUNITY_API")) {
+    const response = await api.post("/reports", {
+      targetType: reportInput.targetType,
+      targetId: Number(reportInput.targetId),
+      reason: reportInput.reason,
+    });
+    return response.data;
+  }
   const reports = getModerationReports();
   const report = {
     ...reportInput,

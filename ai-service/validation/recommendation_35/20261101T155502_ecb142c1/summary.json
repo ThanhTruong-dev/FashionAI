@@ -1,0 +1,312 @@
+{
+  "checks_passed": 37,
+  "cases": [
+    {
+      "case": "mixed_catalog",
+      "http_status": 200
+    },
+    {
+      "case": "openapi",
+      "http_status": 200
+    },
+    {
+      "case": "shape_policy_apple",
+      "http_status": 200
+    },
+    {
+      "case": "shape_policy_pear",
+      "http_status": 200
+    },
+    {
+      "case": "shape_policy_hourglass",
+      "http_status": 200
+    },
+    {
+      "case": "shape_policy_rectangle",
+      "http_status": 200
+    },
+    {
+      "case": "shape_policy_inverted_triangle",
+      "http_status": 200
+    },
+    {
+      "case": "missing_products",
+      "http_status": 422
+    },
+    {
+      "case": "empty_products",
+      "http_status": 200
+    },
+    {
+      "case": "external_failure_discards_stale_external",
+      "http_status": 200
+    },
+    {
+      "case": "both_sources_failed",
+      "http_status": 200
+    },
+    {
+      "case": "all_out_of_stock",
+      "http_status": 200
+    },
+    {
+      "case": "unknown_stock_excluded",
+      "http_status": 200
+    },
+    {
+      "case": "nonfinite_price",
+      "http_status": 422
+    },
+    {
+      "case": "too_many_products",
+      "http_status": 422
+    },
+    {
+      "case": "missing_image",
+      "http_status": 422
+    },
+    {
+      "case": "invalid_image",
+      "http_status": 422
+    },
+    {
+      "case": "unsupported_mime",
+      "http_status": 415
+    },
+    {
+      "case": "oversized_image",
+      "http_status": 413
+    },
+    {
+      "case": "missing_products_with_image",
+      "http_status": 422
+    },
+    {
+      "case": "catalog_field_too_large",
+      "http_status": 413
+    },
+    {
+      "case": "malformed_products_json",
+      "http_status": 422
+    },
+    {
+      "case": "real_model_repeat_1",
+      "http_status": 200
+    },
+    {
+      "case": "real_model_repeat_2",
+      "http_status": 200
+    },
+    {
+      "case": "real_model_repeat_3",
+      "http_status": 200
+    },
+    {
+      "case": "health_during_inference",
+      "http_status": 200
+    },
+    {
+      "case": "concurrent_real_inference_1",
+      "http_status": 200
+    },
+    {
+      "case": "concurrent_real_inference_2",
+      "http_status": 200
+    },
+    {
+      "case": "real_model_no_person.png",
+      "http_status": 200
+    },
+    {
+      "case": "real_model_upper_body.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "real_model_bus.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "image_with_empty_catalog",
+      "http_status": 200
+    },
+    {
+      "case": "legacy_real_inference",
+      "http_status": 200
+    },
+    {
+      "case": "legacy_missing_image",
+      "http_status": 422
+    },
+    {
+      "case": "legacy_analyze_body",
+      "http_status": 501
+    },
+    {
+      "case": "legacy_clip_score",
+      "http_status": 501
+    },
+    {
+      "case": "health_after",
+      "http_status": 200
+    }
+  ],
+  "real_model_inference": true,
+  "five_shape_coverage": "HTTP user-selected shape policies; not five verified image labels",
+  "stability": [
+    {
+      "case": "repeat",
+      "seconds": 13.965669599994726,
+      "predicted_shape": "rectangle",
+      "confidence": 0.5480589270591736,
+      "reliability_level": "low"
+    },
+    {
+      "case": "repeat",
+      "seconds": 0.9812655999994604,
+      "predicted_shape": "rectangle",
+      "confidence": 0.5480589270591736,
+      "reliability_level": "low"
+    },
+    {
+      "case": "repeat",
+      "seconds": 0.9073761000036029,
+      "predicted_shape": "rectangle",
+      "confidence": 0.5480589270591736,
+      "reliability_level": "low"
+    },
+    {
+      "case": "concurrent",
+      "seconds": 1.9470950000031735
+    },
+    {
+      "case": "concurrent",
+      "seconds": 1.0068299999984447
+    },
+    {
+      "case": "no_person.png",
+      "seconds": 0.5707698999976856,
+      "analysis": {
+        "predicted_shape": "unknown",
+        "confidence": null,
+        "reliability_level": "low",
+        "prediction_kind": "unknown",
+        "shape_verified": false,
+        "confidence_is_accuracy": false,
+        "image_processing": {
+          "status": "input_rejected",
+          "rgb_invoked": false,
+          "reasons": [
+            "no_person"
+          ]
+        },
+        "warnings": [
+          "Đây là dự đoán tham khảo, chưa xác nhận dáng người thật.",
+          "Softmax và high/medium/low chưa được hiệu chỉnh thành xác suất dự đoán đúng.",
+          "Nhãn train chưa xác minh bằng số đo; baseline đã có dấu hiệu overfitting.",
+          "Chưa xác minh độ ôm trang phục hoặc đường viền cơ thể thật; quần áo rộng có thể làm model nhầm.",
+          "Chưa đủ bằng chứng tối thiểu về người/vùng thân/phần dưới cơ thể hoặc chất lượng ảnh."
+        ],
+        "warning_codes": [
+          "clothing_fit_and_true_body_contour_not_verified",
+          "clothing_fit_unconfirmed",
+          "observability_rgb_minimum_evidence_missing",
+          "reference_prediction_not_verified_anatomy",
+          "reference_training_labels_unverified_and_model_overfitting_reported",
+          "segmentation_unavailable_RGB_admission_uses_pose",
+          "severe_occlusion_not_reliably_verified_automatically",
+          "softmax_is_not_real_accuracy",
+          "view_unconfirmed_no_fixed_pose_required_for_RGB"
+        ],
+        "unknown_reasons": [
+          "no_person"
+        ]
+      }
+    },
+    {
+      "case": "upper_body.jpg",
+      "seconds": 0.5334574000007706,
+      "analysis": {
+        "predicted_shape": "unknown",
+        "confidence": null,
+        "reliability_level": "low",
+        "prediction_kind": "unknown",
+        "shape_verified": false,
+        "confidence_is_accuracy": false,
+        "image_processing": {
+          "status": "input_rejected",
+          "rgb_invoked": false,
+          "reasons": [
+            "insufficient_lower_body_evidence"
+          ]
+        },
+        "warnings": [
+          "Đây là dự đoán tham khảo, chưa xác nhận dáng người thật.",
+          "Softmax và high/medium/low chưa được hiệu chỉnh thành xác suất dự đoán đúng.",
+          "Nhãn train chưa xác minh bằng số đo; baseline đã có dấu hiệu overfitting.",
+          "Chưa xác minh độ ôm trang phục hoặc đường viền cơ thể thật; quần áo rộng có thể làm model nhầm.",
+          "Chưa đủ bằng chứng tối thiểu về người/vùng thân/phần dưới cơ thể hoặc chất lượng ảnh."
+        ],
+        "warning_codes": [
+          "clothing_fit_and_true_body_contour_not_verified",
+          "clothing_fit_unconfirmed",
+          "feet_missing_or_uncertain_RGB_can_still_be_attempted",
+          "observability_rgb_minimum_evidence_missing",
+          "reference_prediction_not_verified_anatomy",
+          "reference_training_labels_unverified_and_model_overfitting_reported",
+          "severe_occlusion_not_reliably_verified_automatically",
+          "softmax_is_not_real_accuracy",
+          "view_unconfirmed_no_fixed_pose_required_for_RGB"
+        ],
+        "unknown_reasons": [
+          "insufficient_lower_body_evidence"
+        ]
+      }
+    },
+    {
+      "case": "bus.jpg",
+      "seconds": 1.0378363999989233,
+      "analysis": {
+        "predicted_shape": "unknown",
+        "confidence": null,
+        "reliability_level": "low",
+        "prediction_kind": "unknown",
+        "shape_verified": false,
+        "confidence_is_accuracy": false,
+        "image_processing": {
+          "status": "input_rejected",
+          "rgb_invoked": false,
+          "reasons": [
+            "ambiguous_people",
+            "segmentation_multiple_people_no_main_subject"
+          ]
+        },
+        "warnings": [
+          "Đây là dự đoán tham khảo, chưa xác nhận dáng người thật.",
+          "Softmax và high/medium/low chưa được hiệu chỉnh thành xác suất dự đoán đúng.",
+          "Nhãn train chưa xác minh bằng số đo; baseline đã có dấu hiệu overfitting.",
+          "Chưa xác minh độ ôm trang phục hoặc đường viền cơ thể thật; quần áo rộng có thể làm model nhầm.",
+          "Chưa đủ bằng chứng tối thiểu về người/vùng thân/phần dưới cơ thể hoặc chất lượng ảnh."
+        ],
+        "warning_codes": [
+          "clothing_fit_and_true_body_contour_not_verified",
+          "clothing_fit_unconfirmed",
+          "observability_rgb_minimum_evidence_missing",
+          "reference_prediction_not_verified_anatomy",
+          "reference_training_labels_unverified_and_model_overfitting_reported",
+          "severe_occlusion_not_reliably_verified_automatically",
+          "softmax_is_not_real_accuracy",
+          "view_unconfirmed_no_fixed_pose_required_for_RGB"
+        ],
+        "unknown_reasons": [
+          "ambiguous_people",
+          "segmentation_multiple_people_no_main_subject"
+        ]
+      }
+    }
+  ],
+  "temporary_directories_cleaned": true,
+  "protected_artifact_metadata_unchanged": 19837,
+  "accuracy_computed": false,
+  "training_performed": false,
+  "external_api_called": false
+}

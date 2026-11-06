@@ -1,0 +1,1005 @@
+{
+  "purpose": "paired_human_recommendation_ratings_not_automatic_quality_score",
+  "compared_images": 25,
+  "rated_image_reviewer_pairs": 0,
+  "unique_reviewed_images": 0,
+  "reviewers": 0,
+  "pending_entries": 25,
+  "dimensions": {
+    "preference_fit": {
+      "rated_pairs": 0,
+      "mean_before": null,
+      "mean_after": null,
+      "mean_difference_after_minus_before": null,
+      "not_assessable_or_unpaired": 0
+    },
+    "shape_fit": {
+      "rated_pairs": 0,
+      "mean_before": null,
+      "mean_after": null,
+      "mean_difference_after_minus_before": null,
+      "not_assessable_or_unpaired": 0
+    },
+    "diversity": {
+      "rated_pairs": 0,
+      "mean_before": null,
+      "mean_after": null,
+      "mean_difference_after_minus_before": null,
+      "not_assessable_or_unpaired": 0
+    },
+    "explanation_quality": {
+      "rated_pairs": 0,
+      "mean_before": null,
+      "mean_after": null,
+      "mean_difference_after_minus_before": null,
+      "not_assessable_or_unpaired": 0
+    }
+  },
+  "status": "not_evaluated_no_human_ratings",
+  "objective_proxy_by_image": [
+    {
+      "case_id": "03591afe2f7e1ccb13671af4854a4739f29626e2fe4522f7830be60be6062623",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "06da7982f795c71f9204301ef370374e4a9408bba0605c7fe0f11c8c68fcb149",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "071e5d53c78125ff7a33612b29173240a4dfcc2976abcac241fe1ed130d33536",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "09e4a50593e8d929f8913e46ebf6bcac1e407d729fc8b425a9060f8da3288186",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "0bb20479faf29658bd5e7da650d8081f0dc0af52db0bec83c247f668d60c5217",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "0c5606bc723bdda1a6480f859da112473322fe0af1fbd817ec590a9743d50375",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "0ed738c48bb024aa66b428cb2e132a90c16a7086b7e57a4487ea092b17afe4a3",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "142b2e91e52505706c30134185009e9a84e417e28591c05e26179a1a4813fa96",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7668424629946885,
+          "mean_pair_cosine": 0.32110211968415947,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 3,
+            "Dress": 7
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7668424629946885,
+          "mean_pair_cosine": 0.32110211968415947,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 3,
+            "Dress": 7
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "240205c2dab54f853f02c4bb66abe3d6e8ffa772c0e37d06fb9a8a53659db0dc",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "2b308ea622e8315c940aab772e6b20cf66f3a10efa37b0f625396abe558ff458",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "3269bbebf8720921c6f9a1f64083ee5dfb06292ee1f50de9b3eadbb6116a3f49",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "39c09c0fa3d79588381ca31a4365b8ebd87a88b54afe7bff1448fc95c153691f",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "4af0b37122653d959291d8ed44358a9a3e607b913e9e78261e5271a82ed78a7b",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "4f1f3defc405760020bd63343947e4027ef524ed7e6c13f7b4e10f39a83c62a6",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "8c3fd3dbfebaa1d42f460c32a54445959392e7c0367548aa05a75206c13f1786",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "905aff677135a90a0f30499f4e847a296180e277d7e80ce8cf0608484c983944",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "9899c70c507698311110d52b03280a17494027832bd38ad4cce8433c065a9d20",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "a8cc9f07ea759a806db93d2735dea340bde0ccaf9fa00331921767abf5d10ed3",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "accf1c24c1c01c76c4c226a4d7c48442094a04fe07c592729d137f3b17481859",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "b079e5c7d55fa3c24f1c90cd3922040b0c4b584547cb50f48518f70b88f6bddb",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "b154635cadb919f10b74c422f415bdbd00ec659e3c4eaa387ee0f62b04e65ced",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "c3682a4221581309170bb7f8c292403d2b090d0b00f2ff04b00cd66a0fb6a785",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "cf1099aaaa04a0ff5463199900314a1294c49f3693f289f83f440e7ad791c2fe",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    },
+    {
+      "case_id": "fc331f7523c63e22de9deea07e2c25594313e90f4fa1e3789eb7ba7f3ff774c4",
+      "before": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      },
+      "after": {
+        "catalog_products_validated": 10,
+        "diversity_proxy": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "mean_weighted_preference_match": 1.0,
+        "meaning": "Description/embedding checks only, NOT human preference, shape suitability or recommendation quality."
+      }
+    }
+  ],
+  "limitations": [
+    "A/B labels conceal version names in the form, not from someone inspecting source files.",
+    "Only matched before/after ratings from the same reviewer/image enter each mean difference.",
+    "Shape suitability uses human reference labels when available, never the model prediction.",
+    "Embedding similarity/attribute matches are proxies, not human satisfaction or anatomical correctness.",
+    "No statistical significance or population-level quality improvement is inferred."
+  ]
+}

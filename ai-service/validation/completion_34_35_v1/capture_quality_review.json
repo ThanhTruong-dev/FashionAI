@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "purpose": "visual_quality_review_only_not_ground_truth_body_labels",
+  "images": [
+    {
+      "image_path": "../../uploads/FashionAI_15_anh_test/images/14_ao_rong_oversize.jpg",
+      "sha256": "142b2e91e52505706c30134185009e9a84e417e28591c05e26179a1a4813fa96",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_quality_review_2026_10_26_NOT_shape_ground_truth",
+      "view": "unknown",
+      "clothing": "loose",
+      "occlusion": "unknown",
+      "shape_visibility": "insufficient",
+      "notes": "Quan sát trực tiếp: áo hoodie rộng và quần rộng không cho thấy rõ đường viền eo/hông. Ảnh đọc được và đủ người, nhưng chưa đủ thông tin hình thể để đưa nhãn 5 dáng. Không có số đo hoặc nhãn cơ thể thật.",
+      "reviewed_at": "2026-10-27T04:12:50.810381+00:00",
+      "pose_detail": "unknown"
+    },
+    {
+      "image_path": "../../uploads/FashionAI_15_anh_test/images/15_vay_rong.jpg",
+      "sha256": "06da7982f795c71f9204301ef370374e4a9408bba0605c7fe0f11c8c68fcb149",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_quality_review_2026_10_26_NOT_shape_ground_truth",
+      "view": "unknown",
+      "clothing": "loose",
+      "occlusion": "unknown",
+      "shape_visibility": "insufficient",
+      "notes": "Quan sát trực tiếp: váy xòe được kéo sang hai bên che đường viền eo/hông; không vẽ lại phần bị che. Ảnh đọc được, nhưng thiếu thông tin phân loại hình thể. Không có số đo hoặc nhãn cơ thể thật.",
+      "reviewed_at": "2026-10-27T04:12:50.811382+00:00",
+      "pose_detail": "unknown"
+    }
+  ]
+}

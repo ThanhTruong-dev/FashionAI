@@ -1,4 +1,5 @@
-﻿import Badge from "../common/Badge";
+﻿import formatPrice from "../../utils/formatPrice";
+import Badge from "../common/Badge";
 import Select from "../common/Select";
 import Input from "../common/Input";
 import { Link } from "react-router-dom";
@@ -13,7 +14,7 @@ export default function PreferenceForm({
   disabled,
 }) {
   const budgetValue = (value) =>
-    value === "" ? "" : new Intl.NumberFormat("vi-VN").format(value);
+    value === "" ? "" : formatPrice(value).replace(" ₫", "");
   const updateBudget = (key, value) =>
     onChange(key, value === "" ? "" : Number(value.replace(/\D/g, "")));
   return (
@@ -23,10 +24,12 @@ export default function PreferenceForm({
         <>
           <Badge variant="success">✓ Đã dùng hồ sơ thời trang</Badge>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Badge>
-              {formatHeight(profile.height)} / {profile.weight}kg
-            </Badge>
-            <Badge variant="primary">{profile.style}</Badge>
+            {profile.height && profile.weight ? (
+              <Badge>{formatHeight(profile.height)} / {profile.weight}kg</Badge>
+            ) : (
+              <Badge>Chưa có chiều cao/cân nặng trong hồ sơ</Badge>
+            )}
+            {profile.style && <Badge variant="primary">{profile.style}</Badge>}
           </div>
         </>
       ) : (

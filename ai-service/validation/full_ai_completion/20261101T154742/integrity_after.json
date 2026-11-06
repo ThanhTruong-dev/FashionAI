@@ -1,0 +1,404 @@
+{
+  "checked_preexisting_files": 19834,
+  "missing": [],
+  "metadata_changed": [],
+  "model_weight_catalog_hash_checks": [
+    {
+      "file": "models/body_shape_baseline/.gitignore",
+      "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/benchmark_v1/benchmark.json",
+      "sha256": "99073d32fd974177e165ba830c5f1d39242d6e4dc92dd5842e0260a50050f679",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/benchmark_v1/preflight.json",
+      "sha256": "fa8be55566379a25a4cb8f777583ce88a5abe41e0f77c4ade00362727259371f",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/benchmark_v2/benchmark.json",
+      "sha256": "48b5c1940b0652de0ecb57c6aa11b5cc9a73c3e58e2b6cbd901a57a4a1643c39",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/benchmark_v2/preflight.json",
+      "sha256": "e1e4b866cb12ad35a9c3dc90ef5c888cd7d039d40978593e1bfdaa524e166c97",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/.matplotlib/fontlist-v3.11.0.json",
+      "sha256": "05e624594bcd87036bee08ec3f0f0f87b095ffa0dc77e8da061dd88d78ad75fe",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/best.pt",
+      "sha256": "6805bc3c9b6fbfda822b537258f80369e8e6b119a510e6296691224b0ff9f6fa",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/best_head.pt",
+      "sha256": "583792ac18735dcf376d962ef0ed2775903821ed42cb3a8a2b2dac9b7a86154d",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/config.json",
+      "sha256": "a4e41a69a5cfcf8d64191da5b4e372dd751d0c6553a655aa18c393bed6b4c2fe",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/confusion_matrix.png",
+      "sha256": "5fc880001dd8a42bb5dcbd42f224c24a962f8fb1c23e474f71601e10af01e8b0",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/history.json",
+      "sha256": "5bd4c95e850ca2bf69231a086a1089af11c9828f693015cc4ad164f57f316280",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/label_mapping.json",
+      "sha256": "34773dbbf2860a4e431d30a777de44fff9970c969396d672fc1462998b344f46",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/model_selection.json",
+      "sha256": "3753ed94770019352ed8d9dae133438068e35abb5597a191cfd507a104270f83",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/provenance.json",
+      "sha256": "0c9767dd61b7c120100e9366539d8d5fa33d5f4d7c7ac19690b7fab43eebb9b0",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/REPORT.md",
+      "sha256": "bcb8faa20b803df5281fa0594a9d13bf7c50e4754c318a1ee03ce9c05dae2fd7",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/run_status.json",
+      "sha256": "defd6eace686debe8ffa2f4960d31dfc563059ff9fa5edb979a60f5e64350f25",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/stage2_validation_gate.json",
+      "sha256": "6e9ba6ff298bc7d3254101a29d889fffba841576d617aff8a72ed16e7ec9d253",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/summary.json",
+      "sha256": "f47e0b30c932c5de74b3d8f09b0a36da0320411cd569a45a754f001af6099441",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/test_evaluation_once.json",
+      "sha256": "16a459d18396c4f1fae7248c69ba7f723e441e68884cfc399b99ed2772781e1a",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/test_metrics.json",
+      "sha256": "4773b267461526eb86d4dc4b5f3e502ce49200e8e90ac9fc3f3925783d983738",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/test_predictions.json",
+      "sha256": "8a2bc1d793b041f54506e884e18e6d7523f3b505310d7c2b4a4a59ffe3958f25",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/training_curves.png",
+      "sha256": "2ee852dcc89c686aacb964f14fd4035f8e1ba6b63d5249266441d720a8ba35f2",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/resnet18_v1/validation_majority_baseline.json",
+      "sha256": "0a706cf49e48087b5f646a6e9d5fa2c0d72ed3647b06e2d66e4703e6a94d8971",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_01.jpg",
+      "sha256": "fd8d837ee2732d0c45571919fb96ab91935e826fed9859be9344ea90e3b78d0a",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_02.jpg",
+      "sha256": "4c75d8ca49dfdd33339eda8ad5876728c76bb04a686c46cf0eb094d6853dac12",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_03.jpg",
+      "sha256": "a39d5a9d2150101f0afd78a3a4c8488337b6f1521f18b111de67a7051c5b6e16",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_04.jpg",
+      "sha256": "6c2380984ab823d3d541a270ff53dd578e923c6ad6b867f375da41fe4efc5d8d",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_05.jpg",
+      "sha256": "699a6f161928ddbd5372ceca253e9e0a4efc872ea888cd7b8bc8a457cb712565",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_06.jpg",
+      "sha256": "2e6d3a3acfa0e4415b033737df597f4d6cef7cc1f7742e6554bac5ede692e7b1",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_07.jpg",
+      "sha256": "0b15e6ab8a3fe76a2028beb02b8402c631383a4570dbba14d3d1478bd656deca",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_08.jpg",
+      "sha256": "1135836cf9f0284d5485ac0bbea0d685bd3d55ef4b0a0fe673d33e97e6f08ce0",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_09.jpg",
+      "sha256": "fceb2a513c79825f18cb8f3aed87a59f70e4c4dd28805965cacb51e74a9d4861",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_10.jpg",
+      "sha256": "cdca51c6fb8927a7e21aee39f51a3d87eaa904ae541b4c4a1b48f08e16712ec6",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_11.jpg",
+      "sha256": "9ee934b22194a4da4bcee3e7635512b3e76f1690143e47c58822f035640f0374",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_12.jpg",
+      "sha256": "71ae442d51386864308314c5d93b39c301dd075129bf6303ca44f437e2c5e668",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_13.jpg",
+      "sha256": "540242ed2d76f942da30d97da36b2d98f6bbd3fb13e9cd3042fc5e6dd2316700",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/queue_14.jpg",
+      "sha256": "fc8092db467bb3b13293bf8e763420975139eef3b39fc99dcd561c0c39ad3f62",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/test_correct_01.jpg",
+      "sha256": "57bf6b29d743cf16bd097839a82cb6d5c4fcd701ecd062c765a3d4852f472134",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/contact_sheets/test_wrong_01.jpg",
+      "sha256": "061992e50ae8ad2809a766ae6d813957d42a4c2fc4125e502ef263dd5896f1bb",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/index.html",
+      "sha256": "d0f0c5f4a3b6e8140f1bc3eecdbd11117b9c39cb2b4e7de2cf939fb4f0f423a8",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/integrity.json",
+      "sha256": "914580d21f7f2072584ca91a9c1a41ae080527eb41e9c1a5182b70a08370ba44",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/records.json",
+      "sha256": "d0797921e7111994e8374f86f3c49432a7f90383f56f5ded13e4980dbbdde244",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/REPORT.md",
+      "sha256": "66cd88ce64738bb005a933382a7dfd6e9dea0990bf3ef6285c9e853cdca4a974",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/review_v1/summary.json",
+      "sha256": "32c2c32d8f810da7e366e02af2da410f5c0c8dba22d209808d5c8e1094ea6fac",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/smoke_v1/preprocessing_preview.jpg",
+      "sha256": "17299e06bc4e8cc7284083d044d236925182ec74291770ea8f1749de2ec99613",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/body_shape_baseline/smoke_v1/smoke.json",
+      "sha256": "a54eab0f352ca256129c1f1c8639b46e5aadd6777e2cba82baae729da93d2ab7",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/artifact_validation.json",
+      "sha256": "f7a6825cc4e5ea5dae1099f65dd5f758285983d499e3c7297c4ce4adc63dcd42",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/best.pt",
+      "sha256": "be194dcfccca2cbb23fac05477372a0a07f18b4ffffbf1d0c5454a2463e648bf",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/best_head.pt",
+      "sha256": "2af5d2568425623c5f914674670a354e2292019696023868d3ffaf3b325998c5",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/calibration_intervals.json",
+      "sha256": "d24104bac3a2455fe6427b461e7bc678af35955671be179d5e8babd58c10cd63",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/calibration_predictions.csv",
+      "sha256": "a048af672ba54cb38c76ea66fc3ca2030a0fe48f623891fdd4a1f2282826d7be",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/config.json",
+      "sha256": "261dd58c445a3718fd83324baa58afc54d099832e14695db989f6386c5d486fa",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/environment.json",
+      "sha256": "aa05633ebe9dc2f83497f64764189a7144cdb5d825e382c1be192c85a554cd45",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/history.csv",
+      "sha256": "8ae8e1b875c072cff3ef122ed30a7f663822325b541ed11123857a99b2cfa52e",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/history.json",
+      "sha256": "04eb5e7aa9afcd91c9e68932e4c62c7263a897093710923d5bd7701e43e1afe6",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/input_verification.json",
+      "sha256": "65e9a6889d37bd5072c29335ceb9ff85c2f60499e521362463cc05bb8190b6ab",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/integrity.json",
+      "sha256": "c9d02800213673729f500b1db5abc6683339ffc803045a3c8971565f620366f4",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/loss_mae.png",
+      "sha256": "e6bb582b4fe0e4b0ac934a9c4f4c68543676b1a89225e7257f59f2c2c0f5f258",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/manifest_locked.jsonl",
+      "sha256": "ec02f875e9567b4a090f562e1fc596df7705d43d71a8850ecb3f280aec54a7fc",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/matplotlib_cache/fontlist-v3.11.0.json",
+      "sha256": "3ade45a614a6cd23602173f1b71bd5be412e8f641e4be050f922e44df7de1ae2",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/metrics.json",
+      "sha256": "bbb65f080e81e6d074545ece68ffec1f37b2bed010ca8c175b250bfe06df5c93",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/model_selection_locked.json",
+      "sha256": "33638ff7ad46f53680f60449f3d5760db5d8b287803d6fb4228f2e0943fa2bb5",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/protected_inputs_before.json",
+      "sha256": "2a87acff572bdcc7ac1b31b7ab8fb85b5d0988d09ddc1ffa1f3312c5d89adbe2",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/REPORT_VI.md",
+      "sha256": "3786fc1155bababfcd50af1045f5741cc9b0f632a05375ee13a7a87840ddbfc4",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/run_complete.json",
+      "sha256": "a53129f85f4f5d1f3f9ba6ebd578edcce3c43cc28265d95858f27bb4c83ddcd6",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/split_lock.json",
+      "sha256": "ea3243ea16d5b1846f6b1c617c5b125a9dea02b385fde43dad548bf611269735",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/target_scaler.json",
+      "sha256": "364d44a82053dc2be33e3b593b37472cc36ff69554d738ccc2cfc08b50918e21",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/train_median_baseline.json",
+      "sha256": "8a7b96ea1b238a828e8042bfafbca1cb2bb32f57d05ba58e4b9ca5c71a7a9a58",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/validation_predictions.csv",
+      "sha256": "0141a845e519530de76dcefcf1852f8fb405149cae65e8498108b2c2376715d0",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/bodym_ratio_baseline/mobilenetv3_small_v1/validation_scatter.png",
+      "sha256": "b94767e840096d60607a9f0a1bbe376deb54dcc10a8cebfc5f358373c066f786",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/fashionnet.pt",
+      "sha256": "5ec1dc4c19a93973a0aa41970e1a380827773c90ba87a561a3ab547e6783547d",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/fashionnet_history.json",
+      "sha256": "e08a84eb28fb46b970fd8faf769a138903180a70e7a5be4c0a405d9b6b961205",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/product_emb.npy",
+      "sha256": "eb5e4f478cf689ee9509903276dbdae4113eba2cba8821bdad396c72a1c5ef2b",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "models/products.csv",
+      "sha256": "731f50dcc905f677afcc913ed0230df09186e7b37b6d2ea2a75b99c0fbd28136",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "weights/README.md",
+      "sha256": "7f6b9b3736c796696904095c81bd6994f0f84f4ab41087f939c53819adc63fc5",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "weights/resnet18-f37072fd.pth",
+      "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "weights/resnet18-f37072fd.source.json",
+      "sha256": "3c91af2bcd5f38df20fb234fee733bc8fae0bf6de3d1439c99f0c89ada1fa1ad",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "weights/yolov8n-pose.pt",
+      "sha256": "c6fa93dd1ee4a2c18c900a45c1d864a1c6f7aba75d84f91648a30b7fb641d212",
+      "matches_previous_snapshot": true
+    },
+    {
+      "file": "weights/yolov8n-seg.pt",
+      "sha256": "a7cd8f929e1903d78a12a48efecab430209f18dc46cb96c3599a5980c63c423c",
+      "matches_previous_snapshot": true
+    }
+  ],
+  "all_model_weight_catalog_hashes_match_previous_snapshot": true,
+  "project_training_performed": false
+}

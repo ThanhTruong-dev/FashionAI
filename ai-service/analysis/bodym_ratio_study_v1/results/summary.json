@@ -1,0 +1,56 @@
+{
+  "created_at": "2026-10-21T12:29:46.420901+00:00",
+  "source_train_subjects": 2018,
+  "analysis_train_subjects": 2005,
+  "hard_held_train_subjects_not_analyzed": 13,
+  "gender_counts": {
+    "male": 1212,
+    "female": 793
+  },
+  "statistical_flag_subjects_retained": 118,
+  "unknown_reasons_existing_40": {
+    "near_hypothesis_boundary": 11,
+    "no_rule_match": 7,
+    "population_protocol_not_validated": 10
+  },
+  "near_boundaries_existing_40_cells": {
+    "pear:hip_chest": 5,
+    "rectangle:chest_hip_relative_difference": 4,
+    "rectangle:waist_min_chest_hip": 2,
+    "pear:waist_hip": 1,
+    "inverted_triangle:chest_hip": 1,
+    "inverted_triangle:waist_chest": 1
+  },
+  "ratios_computed_once_per_subject": true,
+  "shape_rules_applied_to_train_population": false,
+  "eligible_train_png_objects_both_variants": 12196,
+  "mask_objects_structurally_inspected": 6098,
+  "existing_frame_flags_by_variant": {
+    "mask": 109,
+    "mask_left": 1573
+  },
+  "structural_flag_counts": {
+    "main_component_within_1pct_frame": 162,
+    "more_than_2pct_foreground_outside_main_component": 16
+  },
+  "mask_objects_passing_structural_checks": 5923,
+  "subjects_with_one_provisional_image": 1981,
+  "provisional_images_by_gender": {
+    "male": 1208,
+    "female": 773
+  },
+  "subjects_without_structurally_clean_mask_candidate": 24,
+  "visual_sample_count": 24,
+  "officially_verified_front_images": 0,
+  "split_proposal_counts": {
+    "fit": 1604,
+    "validation": 200,
+    "calibration": 201
+  },
+  "split_subject_ids_overlap": false,
+  "heldout_image_files_opened": 0,
+  "heldout_ratios_analyzed": 0,
+  "labels_accepted": 0,
+  "models_loaded": 0,
+  "training_performed": false
+}

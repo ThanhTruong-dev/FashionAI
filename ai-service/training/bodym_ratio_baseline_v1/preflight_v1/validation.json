@@ -1,0 +1,15 @@
+{
+  "review_subjects": 48,
+  "PNG_image_links": 104,
+  "all_local_links_exist": true,
+  "JS_syntax": "passed",
+  "sample_balanced_24_female_24_male": true,
+  "only_source_train_sampled": true,
+  "no_views_or_training_approvals_invented": true,
+  "input_smoke_passed": true,
+  "finetuning_smoke_run": false,
+  "source_files_checked_unchanged": 51,
+  "checkpoint_created": false,
+  "training_performed": false,
+  "browser_render_checked": false
+}

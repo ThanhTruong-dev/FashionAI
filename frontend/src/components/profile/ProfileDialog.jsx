@@ -2,6 +2,8 @@ import Input from "../common/Input";
 import Button from "../common/Button";
 
 export default function ProfileDialog({
+  live = false,
+  saving = false,
   modal,
   modalValues,
   modalError,
@@ -26,7 +28,7 @@ export default function ProfileDialog({
           id="profile-modal-title"
           className="font-serif text-lg font-bold text-ink"
         >
-          {modal === "email"
+          {modal === "export" ? "Yêu cầu xuất dữ liệu" : modal === "email"
             ? "Thay đổi email"
             : modal === "password"
               ? "Đổi mật khẩu"
@@ -35,6 +37,10 @@ export default function ProfileDialog({
                 : "Yêu cầu xóa tài khoản?"}
         </h2>
         <form onSubmit={submitModal} className="mt-4 space-y-3">
+          {live && ["email", "delete", "export"].includes(modal) && <Input label="Mật khẩu tài khoản" type="password" value={modalValues.currentPassword} onChange={(event) => setModalField("currentPassword", event.target.value)} autoComplete="current-password" />}
+          {live && modalError && <p role="alert" className="text-xs text-danger">{modalError}</p>}
+          {live && modal === "delete" && <p className="text-xs">Xác nhận gửi yêu cầu xóa tài khoản đến máy chủ.</p>}
+          {live && modal === "export" && <p className="text-xs">Gửi yêu cầu xuất dữ liệu. Hệ thống sẽ trả mã yêu cầu và trạng thái xử lý.</p>}
           {modal === "email" && (
             <>
               <p className="text-xs leading-5 text-muted">
@@ -53,10 +59,16 @@ export default function ProfileDialog({
           )}
           {modal === "password" && (
             <>
-              <p className="text-xs leading-5 text-muted">
-                Biểu mẫu chỉ kiểm tra dữ liệu và cập nhật mốc thay đổi demo. Mật
-                khẩu máy chủ không thay đổi.
-              </p>
+              {!live ? (
+                <p className="text-xs leading-5 text-muted">
+                  Biểu mẫu chỉ kiểm tra dữ liệu và cập nhật mốc thay đổi demo. Mật
+                  khẩu máy chủ không thay đổi.
+                </p>
+              ) : (
+                <p className="text-xs leading-5 text-muted">
+                  Mật khẩu mới tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và chữ số.
+                </p>
+              )}
               <Input
                 label="Mật khẩu hiện tại"
                 type="password"
@@ -91,13 +103,13 @@ export default function ProfileDialog({
               )}
             </>
           )}
-          {modal === "devices" && (
+          {modal === "devices" && !live && (
             <p className="text-xs leading-5 text-muted">
               Thao tác sẽ chỉ hiển thị trạng thái mô phỏng. Phiên máy chủ và các
               thiết bị thật không bị tác động.
             </p>
           )}
-          {modal === "delete" && (
+          {modal === "delete" && !live && (
             <p className="text-xs leading-5 text-muted">
               Đây chỉ là xác nhận demo. Tài khoản và dữ liệu của bạn sẽ không bị
               xóa.
@@ -109,15 +121,18 @@ export default function ProfileDialog({
             </Button>
             <Button
               type="submit"
+              loading={saving}
               variant={modal === "delete" ? "ghost" : "primary"}
             >
               {modal === "email"
-                ? "Cập nhật email demo"
+                ? (live ? "Cập nhật email" : "Cập nhật email demo")
                 : modal === "password"
-                  ? "Lưu trạng thái demo"
+                  ? "Đổi mật khẩu"
                   : modal === "devices"
-                    ? "Xác nhận mô phỏng"
-                    : "Mô phỏng yêu cầu"}
+                    ? (live ? "Đăng xuất thiết bị khác" : "Xác nhận mô phỏng")
+                    : modal === "export"
+                      ? "Gửi yêu cầu xuất"
+                      : (live ? "Xác nhận xóa tài khoản" : "Mô phỏng yêu cầu")}
             </Button>
           </div>
         </form>

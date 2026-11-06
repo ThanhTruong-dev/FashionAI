@@ -1,4 +1,4 @@
-using FashionAI.Core.DTOs;
+﻿using FashionAI.Core.DTOs;
 using FashionAI.Core.Entities;
 using FashionAI.Core.Interfaces;
 using FashionAI.Infrastructure.Data;
@@ -97,7 +97,7 @@ public sealed class MasterDataRepository(AppDbContext dbContext) : IMasterDataRe
         "StyleTag" => dbContext.Styles.AsNoTracking().AnyAsync(style => style.Code.ToLower() == code.ToLower() && (!exceptId.HasValue || style.Id != exceptId.Value), cancellationToken),
         "Occasion" => dbContext.Occasions.AsNoTracking().AnyAsync(occasion => occasion.Code.ToLower() == code.ToLower() && (!exceptId.HasValue || occasion.Id != exceptId.Value), cancellationToken),
         "ProductCategory" => dbContext.ProductCategories.AsNoTracking().AnyAsync(category => category.Code.ToLower() == code.ToLower() && (!exceptId.HasValue || category.Id != exceptId.Value), cancellationToken),
-        _ => false
+        _ => Task.FromResult(false)
     };
 
     public async Task<bool> IsOccasionCodeInUseAsync(string code, CancellationToken cancellationToken)

@@ -1,0 +1,802 @@
+[
+  {
+    "key": "train/mask/ad3f481969f36e63071d9df5391be58f.png",
+    "subject_key": "BodyM:train:qKH6FInPqriy3flix8U2ftN-0-jcGKl24kiwk9ZTZwM",
+    "local_path": "images/train/mask/ad3f481969f36e63071d9df5391be58f.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "7e3e0962aa5f5a0fe0ee086c2379bed00139b0c751514e73e22bad0ef3c86d9f",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 147429,
+    "main_component_bbox_xywh": [
+      86,
+      54,
+      502,
+      830
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.05625,
+    "main_margins_normalized": {
+      "left": 0.11944444444444445,
+      "top": 0.05625,
+      "right": 0.18333333333333332,
+      "bottom": 0.07916666666666666
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/435d224b3b8118a15bc2ca9b81080867.png",
+    "subject_key": "BodyM:train:l6-GeBGVeOEiQXIVpFg1JdGUeQFiZmjSiDr0ThLKCFQ",
+    "local_path": "images/train/mask/435d224b3b8118a15bc2ca9b81080867.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "c5781e39ed13b3c4b13caa3f7998a2de92ac116f36f8c0b01a255b7cecfee9d4",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 126489,
+    "main_component_bbox_xywh": [
+      177,
+      54,
+      373,
+      865
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.042708333333333334,
+    "main_margins_normalized": {
+      "left": 0.24583333333333332,
+      "top": 0.05625,
+      "right": 0.2361111111111111,
+      "bottom": 0.042708333333333334
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/87f4677800eaba74572d2c189853bcba.png",
+    "subject_key": "BodyM:train:FtkKahQT8PBxplm9wrVH-dSoQTvozlx_jTfWxbcWQnA",
+    "local_path": "images/train/mask/87f4677800eaba74572d2c189853bcba.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "300bbc34909c61bde2a3afadda6037e16b76b153fafff9bf86ca0e759227a483",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 98665,
+    "main_component_bbox_xywh": [
+      195,
+      107,
+      323,
+      764
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.09270833333333334,
+    "main_margins_normalized": {
+      "left": 0.2708333333333333,
+      "top": 0.11145833333333334,
+      "right": 0.28055555555555556,
+      "bottom": 0.09270833333333334
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/dd0118b88a6fc731f151c0f79172a0fa.png",
+    "subject_key": "BodyM:train:f2UZJQyHw_NOKUw53m3X4NjIFZRCHcWTZ5MQZwdgCQ4",
+    "local_path": "images/train/mask/dd0118b88a6fc731f151c0f79172a0fa.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "be33288596d3acda7bac81de6c3de86777097351a05a477843ba5d507a3c6fe6",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 122523,
+    "main_component_bbox_xywh": [
+      132,
+      75,
+      555,
+      816
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.04583333333333333,
+    "main_margins_normalized": {
+      "left": 0.18333333333333332,
+      "top": 0.078125,
+      "right": 0.04583333333333333,
+      "bottom": 0.071875
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/6aee65481a16cba252a324e4e2fb87d7.png",
+    "subject_key": "BodyM:train:59bc2770681516389ccf48fb",
+    "local_path": "images/train/mask/6aee65481a16cba252a324e4e2fb87d7.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "1f30b3c5f938647d108999b40e0fcbb3bcc4d2d7b6fd83868c52946fd70c1f9d",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 127541,
+    "main_component_bbox_xywh": [
+      157,
+      37,
+      427,
+      888
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.036458333333333336,
+    "main_margins_normalized": {
+      "left": 0.21805555555555556,
+      "top": 0.03854166666666667,
+      "right": 0.18888888888888888,
+      "bottom": 0.036458333333333336
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/50d25cb316c56e53e92030b7d06f1f10.png",
+    "subject_key": "BodyM:train:g9j8ZQyw5DBZuJAB5unfmqJDFczHNCsOvSMI1LdWaOU",
+    "local_path": "images/train/mask/50d25cb316c56e53e92030b7d06f1f10.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "24bb4e58289a5cc7157eb7bd9a3e58592947b996820106d79b31504b6ebfd465",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 114457,
+    "main_component_bbox_xywh": [
+      166,
+      93,
+      401,
+      819
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.05,
+    "main_margins_normalized": {
+      "left": 0.23055555555555557,
+      "top": 0.096875,
+      "right": 0.2125,
+      "bottom": 0.05
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/cdb0f6fc0c67e62425e51b9bdc641ee6.png",
+    "subject_key": "BodyM:train:78aFkOzy-pjbj9lmsp4uyrbotokRlchqTKpxs3K6npU",
+    "local_path": "images/train/mask/cdb0f6fc0c67e62425e51b9bdc641ee6.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "b7d1e1f80224546d99abda816825eb56e0e99b0e5ba042bd1c1f18e5538bea8b",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 144714,
+    "main_component_bbox_xywh": [
+      149,
+      60,
+      484,
+      876
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.025,
+    "main_margins_normalized": {
+      "left": 0.20694444444444443,
+      "top": 0.0625,
+      "right": 0.12083333333333333,
+      "bottom": 0.025
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/7f99ec79ca315eb2466600f954853533.png",
+    "subject_key": "BodyM:train:YdgaL6W4QcBWv68YQvn23Gf_BRFXHfgIhuabwIVr6fE",
+    "local_path": "images/train/mask/7f99ec79ca315eb2466600f954853533.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "b983159b59aecb642e6c59d0d2bbfb061e88e912d9374be667ab39833c648f5d",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 103859,
+    "main_component_bbox_xywh": [
+      154,
+      121,
+      398,
+      769
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.07291666666666667,
+    "main_margins_normalized": {
+      "left": 0.21388888888888888,
+      "top": 0.12604166666666666,
+      "right": 0.23333333333333334,
+      "bottom": 0.07291666666666667
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "female"
+  },
+  {
+    "key": "train/mask/296f1686cabf63c5522484c285c7b603.png",
+    "subject_key": "BodyM:train:peqbN0eHFV0JIsHpIDwxcN9iRKDbQRyZj8Z9LX12cO0",
+    "local_path": "images/train/mask/296f1686cabf63c5522484c285c7b603.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "ce8b70d93b7793c6660293a67c8fa4334a4d4035f80e8a85ea52cfbc0bf22784",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 138786,
+    "main_component_bbox_xywh": [
+      124,
+      60,
+      445,
+      841
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.06145833333333333,
+    "main_margins_normalized": {
+      "left": 0.17222222222222222,
+      "top": 0.0625,
+      "right": 0.20972222222222223,
+      "bottom": 0.06145833333333333
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/d7c30d947cd18be93c9e1a54a5c3c243.png",
+    "subject_key": "BodyM:train:Ch6e6Z9FIyS6tVflcxYh8mvH-bpXl_wjt47fAAVvo9w",
+    "local_path": "images/train/mask/d7c30d947cd18be93c9e1a54a5c3c243.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "0b104cee1e9e3fc58274a0339e591b4db1375b29dffac01678199cf2da4a0beb",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 104423,
+    "main_component_bbox_xywh": [
+      187,
+      96,
+      370,
+      759
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.1,
+    "main_margins_normalized": {
+      "left": 0.25972222222222224,
+      "top": 0.1,
+      "right": 0.2263888888888889,
+      "bottom": 0.109375
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/dd19edf480f822cc3cc1348090842050.png",
+    "subject_key": "BodyM:train:yQJHEnCXuh-Rkejoihhlb5cQH_Px67F8YR5GqeEs2Sw",
+    "local_path": "images/train/mask/dd19edf480f822cc3cc1348090842050.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "c0df6d42d732a7826ebef836318ab6f90d1296fb3fe422d277cf60f9ac7b3eb3",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 123308,
+    "main_component_bbox_xywh": [
+      105,
+      52,
+      496,
+      833
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.05416666666666667,
+    "main_margins_normalized": {
+      "left": 0.14583333333333334,
+      "top": 0.05416666666666667,
+      "right": 0.16527777777777777,
+      "bottom": 0.078125
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/e8b1b1aa09ae91274b66d18c3c8bc27f.png",
+    "subject_key": "BodyM:train:Xvtc1yn6vhpXIvF6FClUiuuE0lTTIgw6qR807od8xgo",
+    "local_path": "images/train/mask/e8b1b1aa09ae91274b66d18c3c8bc27f.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "f085971642d47650cbb6c0abbd330ad7e988986459fdadf8fd0635fccd9b1441",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 108094,
+    "main_component_bbox_xywh": [
+      152,
+      90,
+      432,
+      766
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.09375,
+    "main_margins_normalized": {
+      "left": 0.2111111111111111,
+      "top": 0.09375,
+      "right": 0.18888888888888888,
+      "bottom": 0.10833333333333334
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/04842d3a2f339b05d9efa296d2e0ea21.png",
+    "subject_key": "BodyM:train:imr_d2YgYcSBs3v8LjlBHqG0HS9ACezVaKNvEk9esgI",
+    "local_path": "images/train/mask/04842d3a2f339b05d9efa296d2e0ea21.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "aa86d2d84b6dbaa73f7198c11daa77e1976d7691bc227556f6805e005efaf027",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 107918,
+    "main_component_bbox_xywh": [
+      129,
+      85,
+      454,
+      807
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.07083333333333333,
+    "main_margins_normalized": {
+      "left": 0.17916666666666667,
+      "top": 0.08854166666666667,
+      "right": 0.19027777777777777,
+      "bottom": 0.07083333333333333
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/fb4e13859fcf096a1d35f6a7c42c02b0.png",
+    "subject_key": "BodyM:train:MmRBl84BUdcDlTs0CEh8xV-h9eSBn5T8Tza1cLdxxdQ",
+    "local_path": "images/train/mask/fb4e13859fcf096a1d35f6a7c42c02b0.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "bb3744e9f240269c30be212c7cd3c37b511b444bb59ea7db64c31b074f3823c8",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 107391,
+    "main_component_bbox_xywh": [
+      161,
+      101,
+      423,
+      770
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.09270833333333334,
+    "main_margins_normalized": {
+      "left": 0.22361111111111112,
+      "top": 0.10520833333333333,
+      "right": 0.18888888888888888,
+      "bottom": 0.09270833333333334
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/56e20bb395a5a1cf75d01bd9894f85d5.png",
+    "subject_key": "BodyM:train:q7AXDs_MHxY00kv_zS7RiWNhO5PT44Dq9WdTIg4vJOQ",
+    "local_path": "images/train/mask/56e20bb395a5a1cf75d01bd9894f85d5.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "bce13b9c78f0676e0ab6b3904df022408c3a29caa13fa4f814f8a24ff87929a2",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 113346,
+    "main_component_bbox_xywh": [
+      173,
+      56,
+      407,
+      829
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.058333333333333334,
+    "main_margins_normalized": {
+      "left": 0.24027777777777778,
+      "top": 0.058333333333333334,
+      "right": 0.19444444444444445,
+      "bottom": 0.078125
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/b5ea2294a2d7160b1975631e2e8a3d97.png",
+    "subject_key": "BodyM:train:8irviJf2nJFtk3DCSB3zQ_iMByLhMZTcEHZC8AF9JtU",
+    "local_path": "images/train/mask/b5ea2294a2d7160b1975631e2e8a3d97.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "a3d69b06acdb391484237c1a51e0ad594b37499f9f74077d430a7dfab30f7fc2",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 103401,
+    "main_component_bbox_xywh": [
+      138,
+      91,
+      422,
+      772
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.09479166666666666,
+    "main_margins_normalized": {
+      "left": 0.19166666666666668,
+      "top": 0.09479166666666666,
+      "right": 0.2222222222222222,
+      "bottom": 0.10104166666666667
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "structural_candidate",
+    "gender_from_metadata": "male"
+  },
+  {
+    "key": "train/mask/007ec205cc5dd598e68659994b7fc508.png",
+    "subject_key": "BodyM:train:DzFVefVg0qyZwV68DGxNR7jyM4H3ZrNzeyrpBHnXeJo",
+    "local_path": "images/train/mask/007ec205cc5dd598e68659994b7fc508.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "8a4d31911b42cca3265101f0c8139d9ccce1745c3328ff6cc52c183a5e9c98be",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 130992,
+    "main_component_bbox_xywh": [
+      154,
+      64,
+      403,
+      895
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.0010416666666666667,
+    "main_margins_normalized": {
+      "left": 0.21388888888888888,
+      "top": 0.06666666666666667,
+      "right": 0.2263888888888889,
+      "bottom": 0.0010416666666666667
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  },
+  {
+    "key": "train/mask/05fcda51734c28ea92ca15cb3017ce14.png",
+    "subject_key": "BodyM:train:kJbq4rY7KCtD0ik0QWdzgPTcAAt4SXHnOOMEstRxGQw",
+    "local_path": "images/train/mask/05fcda51734c28ea92ca15cb3017ce14.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "431a5d677df9fb92ad1cd0fe7183d387b94ea7b6ca6a69826868ebb9871fb671",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 145878,
+    "main_component_bbox_xywh": [
+      176,
+      98,
+      377,
+      856
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.00625,
+    "main_margins_normalized": {
+      "left": 0.24444444444444444,
+      "top": 0.10208333333333333,
+      "right": 0.23194444444444445,
+      "bottom": 0.00625
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  },
+  {
+    "key": "train/mask/080acc8fe1b480a6e78cc7e12b2b0674.png",
+    "subject_key": "BodyM:train:59bc2758681516389ccf4071",
+    "local_path": "images/train/mask/080acc8fe1b480a6e78cc7e12b2b0674.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "423344bfbc668dc03173fe8385b8391d4f594f375c84b06c98430b5b2c689553",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 178594,
+    "main_component_bbox_xywh": [
+      80,
+      56,
+      640,
+      841
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.0,
+    "main_margins_normalized": {
+      "left": 0.1111111111111111,
+      "top": 0.058333333333333334,
+      "right": 0.0,
+      "bottom": 0.065625
+    },
+    "source_any_foreground_touches_frame": true,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  },
+  {
+    "key": "train/mask/08c91bdf0901111efbac55765a74b3a1.png",
+    "subject_key": "BodyM:train:me6W9DDi6oFf_-XnSWBG6DodoIp9UmCyc4sX73d9NUk",
+    "local_path": "images/train/mask/08c91bdf0901111efbac55765a74b3a1.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "c05ad4921b0c40c8e3ce49ae090f4f602057f66bcfff69de666f586e97fd8bfa",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 138843,
+    "main_component_bbox_xywh": [
+      171,
+      0,
+      403,
+      878
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.0,
+    "main_margins_normalized": {
+      "left": 0.2375,
+      "top": 0.0,
+      "right": 0.20277777777777778,
+      "bottom": 0.08541666666666667
+    },
+    "source_any_foreground_touches_frame": true,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  },
+  {
+    "key": "train/mask/097f4ea5aa26fd8b4d7ebd3fb73bd8c0.png",
+    "subject_key": "BodyM:train:ZbNyhEtasd8OZKHhyFQOwXZGPEo3glRq_b3xc1asgkQ",
+    "local_path": "images/train/mask/097f4ea5aa26fd8b4d7ebd3fb73bd8c0.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "bedb1a82f91d2e54f8945d4af1de1dfb2e61e9a8c2f711adaa9bfafd0115ffb6",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 130739,
+    "main_component_bbox_xywh": [
+      211,
+      76,
+      309,
+      884
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.0,
+    "main_margins_normalized": {
+      "left": 0.29305555555555557,
+      "top": 0.07916666666666666,
+      "right": 0.2777777777777778,
+      "bottom": 0.0
+    },
+    "source_any_foreground_touches_frame": true,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  },
+  {
+    "key": "train/mask/0a1bc69ee91c46b9f25c214c432554e5.png",
+    "subject_key": "BodyM:train:_ToIEVbMdssywyK_y8n5Cx3IR8U2zzLK93pBjdJ7Y-8",
+    "local_path": "images/train/mask/0a1bc69ee91c46b9f25c214c432554e5.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "1896bf560bfe1964e994c7295d665ccb115708f4420d07eeed386340b9ce8913",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 132847,
+    "main_component_bbox_xywh": [
+      184,
+      0,
+      368,
+      859
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.0,
+    "main_margins_normalized": {
+      "left": 0.25555555555555554,
+      "top": 0.0,
+      "right": 0.23333333333333334,
+      "bottom": 0.10520833333333333
+    },
+    "source_any_foreground_touches_frame": true,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  },
+  {
+    "key": "train/mask/0d22d63a7f682ac90f5a92949786d43c.png",
+    "subject_key": "BodyM:train:oxkxGp4O5kRM_yq45ZJMHouX_gxIjQnW3X0DzFAgbx0",
+    "local_path": "images/train/mask/0d22d63a7f682ac90f5a92949786d43c.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "f6cf23538e42d0dbdc6a2f490f1b5504453e2c0acede3e751421183dd5814815",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 129294,
+    "main_component_bbox_xywh": [
+      190,
+      0,
+      367,
+      885
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.0,
+    "main_margins_normalized": {
+      "left": 0.2638888888888889,
+      "top": 0.0,
+      "right": 0.2263888888888889,
+      "bottom": 0.078125
+    },
+    "source_any_foreground_touches_frame": true,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  },
+  {
+    "key": "train/mask/0debd935032066628001f5a0cd8ecba7.png",
+    "subject_key": "BodyM:train:2Q1z0YAxR5KlamR3g5E3v9P6MYZkNHS5Jc3oReJhaAA",
+    "local_path": "images/train/mask/0debd935032066628001f5a0cd8ecba7.png",
+    "source_split": "train",
+    "source_variant": "mask",
+    "decoded_pixels_sha256": "9f2aac4f6d7850ac58c570aa95cdb67a1dde69f45a8d7d76e4aff06ebf7fab28",
+    "width": 720,
+    "height": 960,
+    "component_count": 1,
+    "foreground_pixels": 139500,
+    "main_component_bbox_xywh": [
+      181,
+      7,
+      357,
+      892
+    ],
+    "main_area_share": 1.0,
+    "minimum_main_margin_fraction": 0.007291666666666667,
+    "main_margins_normalized": {
+      "left": 0.2513888888888889,
+      "top": 0.007291666666666667,
+      "right": 0.25277777777777777,
+      "bottom": 0.06354166666666666
+    },
+    "source_any_foreground_touches_frame": false,
+    "quality_flags": [
+      "main_component_within_1pct_frame"
+    ],
+    "official_view": "unknown",
+    "pose_and_clothing_verified": false,
+    "precheck_meaning": "Engineering triage only; not proof of one complete front-facing person or anatomical outline",
+    "sample_role": "flagged_example"
+  }
+]

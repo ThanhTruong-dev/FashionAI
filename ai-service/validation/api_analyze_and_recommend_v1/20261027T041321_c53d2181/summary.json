@@ -1,0 +1,58 @@
+{
+  "checks_passed": 12,
+  "cases": [
+    {
+      "case": "health_before_inference",
+      "http_status": 200
+    },
+    {
+      "case": "real_rgb_low_confidence_with_preferences",
+      "http_status": 200
+    },
+    {
+      "case": "real_no_person_unknown_preferences_fallback",
+      "http_status": 200
+    },
+    {
+      "case": "real_rgb_without_preferences",
+      "http_status": 200
+    },
+    {
+      "case": "invalid_image_bytes",
+      "http_status": 422
+    },
+    {
+      "case": "unsupported_mime",
+      "http_status": 415
+    },
+    {
+      "case": "invalid_preferences_json",
+      "http_status": 422
+    },
+    {
+      "case": "oversized_file",
+      "http_status": 413
+    },
+    {
+      "case": "server_path_not_accepted",
+      "http_status": 422
+    },
+    {
+      "case": "legacy_analyze_body_preserved",
+      "http_status": 501
+    },
+    {
+      "case": "legacy_clip_score_preserved",
+      "http_status": 501
+    },
+    {
+      "case": "health_after_inference",
+      "http_status": 200
+    }
+  ],
+  "api_temporary_directories_cleaned": true,
+  "server": "http://127.0.0.1:8011",
+  "real_model_inference": true,
+  "accuracy_computed": false,
+  "response": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\validation\\api_analyze_and_recommend_v1\\20261027T041321_c53d2181\\actual_response.json"
+}

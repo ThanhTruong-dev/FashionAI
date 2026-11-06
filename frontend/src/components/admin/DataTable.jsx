@@ -1,10 +1,11 @@
 export default function DataTable({
-  columns,
-  rows,
+  columns = [],
+  rows = [],
   rowKey = "id",
   onRowClick,
   selectedRowKey,
 }) {
+  const safeRows = Array.isArray(rows) ? rows : [];
   return (
     <div className="overflow-x-auto rounded-[7px] border border-line">
       <table className="w-full border-collapse text-left text-[10px] max-[450px]:min-w-[470px]">
@@ -22,9 +23,9 @@ export default function DataTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, index) => (
+          {safeRows.map((row, index) => (
             <tr
-              key={row[rowKey]}
+              key={row[rowKey] ?? index}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               onKeyDown={
                 onRowClick

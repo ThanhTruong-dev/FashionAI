@@ -10,6 +10,8 @@ import Badge from "../common/Badge";
 import Button from "../common/Button";
 import Card from "../common/Card";
 import { useCommunity } from "../../contexts/CommunityContext";
+import { useAuth } from "../../hooks/useAuth";
+import { emptyImage } from "../../services/communityService";
 
 import formatPrice from "../../utils/formatPrice";
 
@@ -22,17 +24,18 @@ export function ProductTile({ product }) {
       className="flex min-w-0 items-center gap-3 rounded-lg border border-line p-2.5 transition hover:border-primary"
     >
       <img
-        src={product.image}
+        src={product.image || emptyImage}
         alt=""
         className="size-14 shrink-0 rounded-md object-cover"
         loading="lazy"
+        onError={(e) => { e.currentTarget.src = emptyImage; }}
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-medium text-ink">
           {product.name}
         </span>
         <span className="mt-1 block text-xs font-semibold text-primary">
-          {formatPrice(product.price)}
+          {product.price == null ? "Chưa có giá" : formatPrice(product.price)}
         </span>
         <span className="mt-0.5 block truncate text-[11px] text-muted">
           {product.shopName}
@@ -44,6 +47,7 @@ export function ProductTile({ product }) {
 }
 
 export default function CommunityPostCard({ post, creator, compact = false }) {
+  const { session } = useAuth();
   const {
     followingIds,
     likedIds,
@@ -55,15 +59,17 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
   const isFollowing = followingIds.includes(creator.id);
   const isLiked = likedIds.includes(post.id);
   const isSaved = savedIds.includes(post.id);
+  const isSelf = creator.id === "current-user" || String(creator.id) === String(session?.id || session?.userId);
 
   return (
     <Card className="overflow-hidden p-0">
       <div className="flex items-center gap-3 px-5 pt-5">
         <img
-          src={creator.avatar}
+          src={creator.avatar || emptyImage}
           alt=""
           className="size-10 rounded-full object-cover"
           loading="lazy"
+          onError={(e) => { e.currentTarget.src = emptyImage; }}
         />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink">
@@ -77,7 +83,7 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
             }).format(new Date(post.createdAt))}
           </p>
         </div>
-        {creator.id !== "current-user" && (
+        {!isSelf && (
           <Button
             variant={isFollowing ? "outline" : "ghost"}
             size="sm"
@@ -96,10 +102,11 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
         aria-label={`Mở bài viết: ${post.title}`}
       >
         <img
-          src={post.image}
+          src={post.image || emptyImage}
           alt={post.title}
           className="size-full object-cover transition duration-300 group-hover:scale-[1.02]"
           loading="lazy"
+          onError={(e) => { e.currentTarget.src = emptyImage; }}
         />
       </Link>
 

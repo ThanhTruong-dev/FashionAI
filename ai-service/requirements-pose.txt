@@ -1,0 +1,4 @@
+# Standalone Model 2 inference. No FastAPI or training packages required.
+# Pin OpenCV to avoid changing the existing NumPy for FashionNet.
+ultralytics==8.3.235
+opencv-python==4.11.0.86

@@ -1,0 +1,12 @@
+{
+  "checked_existing_files": 19953,
+  "changed_existing_files": [
+    "evaluate_body_shape_rgb.py"
+  ],
+  "missing_existing_files": [],
+  "models_weights_catalog_datasets_runtime_pipeline_unchanged": true,
+  "regression_tests_passed": 191,
+  "real_http_checks_passed": 12,
+  "form_logic_checks_passed": 10,
+  "elapsed_seconds": 27.198378299995966
+}

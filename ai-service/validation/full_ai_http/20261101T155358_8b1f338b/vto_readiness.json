@@ -1,0 +1,27 @@
+{
+  "status": "blocked",
+  "model_id": "catvton_sd15",
+  "available": false,
+  "blockers": [
+    "cuda_runtime_unavailable",
+    "license_review_missing",
+    "missing_vto_dependencies",
+    "model_assets_not_configured"
+  ],
+  "missing_dependencies": [
+    "diffusers",
+    "transformers",
+    "accelerate",
+    "safetensors",
+    "huggingface_hub"
+  ],
+  "cuda_available": false,
+  "gpu_vram_gib": null,
+  "usage_scope": "noncommercial_research",
+  "real_inference_verified": false,
+  "garment_mask_required": true,
+  "warnings": [
+    "Generated previews do not predict physical fit or garment size.",
+    "CatVTON CC BY-NC-SA 4.0 is not a commercial deployment authorization."
+  ]
+}

@@ -1,22 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Sparkles } from "lucide-react";
 import { useAiQuota } from "../../contexts/AiQuotaContext";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
-
-const PACKAGES = [
-  { id: "starter", name: "Khởi đầu", credits: 10, price: 29000, perCredit: "2.900 ₫ / lượt", detail: "Dành cho trải nghiệm AI đầu tiên" },
-  { id: "inspiration", name: "Cảm hứng", credits: 30, price: 59000, perCredit: "Tiết kiệm 33% / lượt", detail: "Gói được yêu thích nhất", popular: true },
-  { id: "creator", name: "Tủ đồ sáng tạo", credits: 80, price: 129000, perCredit: "Chỉ 1.612 ₫ / lượt", detail: "Cho những ngày luôn muốn làm mới" },
-];
+import { getVipPlans } from "../../services/vipService";
+import { errorMessage } from "../../services/apiErrors";
 
 const formatMoney = (amount) => `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
 
 export default function VipPlansPage() {
   const { quota } = useAiQuota();
-  const [selected, setSelected] = useState("inspiration");
-  const chosen = PACKAGES.find((item) => item.id === selected);
+  const [packages, setPackages] = useState([]);
+  const [selected, setSelected] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    getVipPlans()
+      .then((data) => {
+        const list = Array.isArray(data) ? data : (data?.plans || []);
+        setPackages(list);
+        setSelected((current) => current || list.find((item) => item.isPopular)?.code || list[0]?.code || "");
+      })
+      .catch((failure) => setError(errorMessage(failure)));
+  }, []);
+  const chosen = packages.find((item) => item.code === selected);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 lg:py-10">
@@ -28,22 +35,22 @@ export default function VipPlansPage() {
 
       <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 py-4">
         <div><h2 className="text-xs font-bold text-ink">Số dư của bạn</h2><p className="mt-1 text-[10px] text-muted">1 lần tạo outfit tiêu tốn 1 lượt AI · Không phụ thuộc số outfit Top-N (1–5).</p></div>
-        <p className="text-xl font-bold text-primary">{quota} lượt AI</p>
+        <p className="text-xl font-bold text-primary">{quota ?? "—"} lượt AI</p>
       </Card>
 
       <div className="grid items-stretch gap-4 md:grid-cols-3">
-        {PACKAGES.map((item) => {
-          const active = selected === item.id;
+        {packages.map((item) => {
+          const active = selected === item.code;
           return <Card key={item.id} className={`relative flex flex-col p-4 transition ${active ? "border-primary ring-1 ring-primary/20" : "hover:border-primary/40"}`}>
-            {item.popular && <Badge variant="primary" className="absolute top-4 right-4">Đề xuất</Badge>}
+            {item.isPopular && <Badge variant="primary" className="absolute top-4 right-4">Đề xuất</Badge>}
             <h2 className="text-xs font-bold text-ink">{item.name}</h2>
             <p className="mt-3 text-2xl font-bold text-ink">{item.credits} lượt AI</p>
             <p className="mt-3 text-base font-semibold text-ink">{formatMoney(item.price)}</p>
-            <p className="mt-2 text-[10px] text-muted">{item.perCredit}</p>
+            <p className="mt-2 text-[10px] text-muted">{item.perCreditNote}</p>
             <ul className="my-4 space-y-2 border-t border-line pt-3 text-[10px] text-muted">
               {[item.detail, "Gợi ý Top-1 đến Top-5 mỗi lần tạo", "Giải thích và lựa chọn thay thế", "Không tự động gia hạn"].map((text) => <li key={text} className="flex gap-1.5"><Check size={12} className="shrink-0 text-success" aria-hidden="true" />{text}</li>)}
             </ul>
-            <Button type="button" variant={active ? "primary" : "outline"} size="sm" className="mt-auto self-start" onClick={() => setSelected(item.id)} aria-pressed={active}>
+            <Button type="button" variant={active ? "primary" : "outline"} size="sm" className="mt-auto self-start" onClick={() => setSelected(item.code)} aria-pressed={active}>
               {active ? "Đang chọn gói" : "Chọn gói"}
             </Button>
           </Card>;
@@ -59,10 +66,11 @@ export default function VipPlansPage() {
         </Card>
         <Card>
           <h2 className="text-xs font-bold text-ink">Tóm tắt mua hàng</h2>
-          <div className="mt-3 flex justify-between text-[10px] text-muted"><span>Gói {chosen.name}</span><span>{chosen.credits} lượt</span></div>
-          <div className="mt-2 flex justify-between text-[10px] text-muted"><span>Hiện có / Sau khi xác nhận</span><span>{quota} / {quota + chosen.credits} lượt</span></div>
+          {error && <p role="alert" className="text-[10px] text-danger">{error}</p>}
+          {chosen && <><div className="mt-3 flex justify-between text-[10px] text-muted"><span>Gói {chosen.name}</span><span>{chosen.credits} lượt</span></div>
+          <div className="mt-2 flex justify-between text-[10px] text-muted"><span>Hiện có / Sau khi xác nhận</span><span>{quota ?? "—"} / {quota == null ? "—" : quota + chosen.credits} lượt</span></div>
           <div className="my-3 flex justify-between border-t border-line pt-3 text-xs font-bold text-ink"><span>Tổng thanh toán</span><span>{formatMoney(chosen.price)}</span></div>
-          <Button to="/vip/checkout" state={{ packageId: chosen.id }} fullWidth size="sm" icon={<Sparkles size={14} aria-hidden="true" />}>Tiếp tục thanh toán</Button>
+          <Button to="/vip/checkout" state={{ packageId: chosen.code, package: chosen }} fullWidth size="sm" icon={<Sparkles size={14} aria-hidden="true" />}>Tiếp tục thanh toán</Button></>}
           <p className="mt-2 text-[9px] leading-relaxed text-muted">Không phát sinh phí ẩn. Lượt AI sẽ được cộng sau khi xác nhận thanh toán.</p>
         </Card>
       </div>

@@ -1,0 +1,37 @@
+{
+  "image_id": "",
+  "image_path": "",
+  "include": true,
+  "image_kind": "unknown",
+  "subject_id": "",
+  "split": "development",
+  "group": "eligible",
+  "duplicate_review": "pending",
+  "source": {
+    "kind": "unknown",
+    "reference": "",
+    "rights_status": "pending",
+    "usage_note": "",
+    "evidence_path": ""
+  },
+  "capture": {
+    "view": "unknown",
+    "pose": "unknown",
+    "full_body": "uncertain",
+    "occlusion": "uncertain",
+    "arms": "uncertain",
+    "clothing_fit": "unknown",
+    "clothing_type": ""
+  },
+  "manual_review": {
+    "status": "pending",
+    "reviewer_id": "",
+    "reviewed_at": "",
+    "expected": "uncertain",
+    "reason_notes": "",
+    "second_reviewer_id": "",
+    "second_review": "pending"
+  },
+  "annotation_path": "",
+  "notes": ""
+}

@@ -1,4 +1,4 @@
-﻿import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Bell, ShieldCheck, Store } from "lucide-react";
 import { useAiQuota } from "../contexts/AiQuotaContext";
 import Badge from "./common/Badge";
@@ -10,7 +10,7 @@ export default function Header() {
   const { quota } = useAiQuota();
   const { session } = useAuth();
   const role = String(session?.role || "").trim().toLowerCase();
-  const roleLink = role === "admin"
+  const roleLink = (role === "admin" || role === "administrator")
     ? { to: "/admin", label: "Trang quản trị", Icon: ShieldCheck }
     : role === "merchant"
       ? { to: "/merchant/analytics", label: "Kênh nhà bán hàng", Icon: Store }

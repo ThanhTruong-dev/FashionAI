@@ -1,0 +1,146 @@
+{
+  "checks_passed": 32,
+  "cases": [
+    {
+      "case": "real_fashionnet_product",
+      "http_status": 200
+    },
+    {
+      "case": "real_fashionnet_repeat",
+      "http_status": 200
+    },
+    {
+      "case": "real_pose_no_person.png",
+      "http_status": 200
+    },
+    {
+      "case": "real_pose_single_person.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "real_pose_upper_body.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "real_pose_bus.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "real_segmentation_no_person.png",
+      "http_status": 200
+    },
+    {
+      "case": "real_segmentation_single_person.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "real_segmentation_upper_body.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "real_segmentation_bus.jpg",
+      "http_status": 200
+    },
+    {
+      "case": "segmentation_metadata_default",
+      "http_status": 200
+    },
+    {
+      "case": "real_fashionnet_bodyshape_unified_recommendation",
+      "http_status": 200
+    },
+    {
+      "case": "legacy_analysis_still_works",
+      "http_status": 200
+    },
+    {
+      "case": "/v1/fashionnet/analyze_missing",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/fashionnet/analyze_bad_image",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/fashionnet/analyze_mime_mismatch",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/pose_missing",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/pose_bad_image",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/pose_mime_mismatch",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/segment_missing",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/segment_bad_image",
+      "http_status": 422
+    },
+    {
+      "case": "/v1/segment_mime_mismatch",
+      "http_status": 422
+    },
+    {
+      "case": "vto_readiness_actual_environment",
+      "http_status": 200
+    },
+    {
+      "case": "vto_valid_structural_request_no_fake_preview",
+      "http_status": 503
+    },
+    {
+      "case": "vto_missing_fields",
+      "http_status": 422
+    },
+    {
+      "case": "vto_bad_steps",
+      "http_status": 422
+    },
+    {
+      "case": "vto_bad_mask",
+      "http_status": 422
+    },
+    {
+      "case": "health_during_vision",
+      "http_status": 200
+    },
+    {
+      "case": "concurrent_vision_0",
+      "http_status": 200
+    },
+    {
+      "case": "concurrent_vision_1",
+      "http_status": 200
+    },
+    {
+      "case": "openapi_all_stages",
+      "http_status": 200
+    },
+    {
+      "case": "health_after",
+      "http_status": 200
+    }
+  ],
+  "real_model_stages": [
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5"
+  ],
+  "virtual_tryon": "blocked_prerequisites_no_generated_output",
+  "mock_catalog_only": true,
+  "software_mask_is_not_quality_ground_truth": true,
+  "training_performed": false,
+  "accuracy_evaluated": false,
+  "temporary_directories_cleaned": true
+}

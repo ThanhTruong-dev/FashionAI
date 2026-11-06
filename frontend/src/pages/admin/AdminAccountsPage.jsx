@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import AdminCard from "../../components/admin/AdminCard";
@@ -6,26 +6,60 @@ import StatCard from "../../components/admin/StatCard";
 import AccountTable from "../../components/admin/accounts/AccountTable";
 import { LockAccountPanel, UnlockAccountPanel } from "../../components/admin/accounts/AccountActionPanels";
 import MerchantVerificationPanel from "../../components/admin/accounts/MerchantVerificationPanel";
-import { initialAdminAccounts } from "../../mocks/adminAccounts";
+import { errorMessage } from "../../services/apiErrors";
+import { changeAdminAccountStatus, getAdminAccountDetails, getAdminAccounts, reviewMerchantVerification } from "../../services/adminAccountsService";
 
 const formatNumber = new Intl.NumberFormat("vi-VN");
+const mapAccount = (item) => ({
+  id: String(item.userId), userId: item.userId, merchantId: item.merchantId,
+  name: item.displayName, email: item.email,
+  role: item.roles?.includes("Admin") ? "Admin" : item.roles?.includes("Merchant") ? "Merchant" : "Shopper",
+  status: item.merchantStatus === "pending" ? "Chờ xác minh" : item.userStatus === "locked" ? "Đang khóa" : "Hoạt động",
+  verification: ({ pending: "Chờ xét duyệt", verified: "Đã xác minh", needs_more_info: "Cần bổ sung" })[item.merchantStatus] || "—",
+  businessName: item.shopName || "—",
+  registrationId: "—",
+  storeUrl: "",
+  submittedAt: item.createdAt || null,
+});
 
 export default function AdminAccountsPage() {
   const [searchParams] = useSearchParams();
   const merchantQuery = searchParams.get("merchant")?.trim() || "";
-  const [accounts, setAccounts] = useState(initialAdminAccounts);
+  const [accounts, setAccounts] = useState([]);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [selection, setSelection] = useState({ query: "", id: "moc-wear" });
-  const [lockAccountId, setLockAccountId] = useState("tuan-huy");
-  const [unlockAccountId, setUnlockAccountId] = useState("urban-demo");
-  const [pendingMerchantCount, setPendingMerchantCount] = useState(6);
-  const [lockedAccountCount, setLockedAccountCount] = useState(18);
+  const [page, setPage] = useState(1);
+  const [pageInfo, setPageInfo] = useState({ page: 1, pageSize: 20, totalCount: 0 });
+  const [selection, setSelection] = useState({ query: "", id: null });
+  const [lockAccountId, setLockAccountId] = useState(null);
+  const [unlockAccountId, setUnlockAccountId] = useState(null);
+  const [summaryData, setSummaryData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [tableMessage, setTableMessage] = useState("");
   const verificationRef = useRef(null);
   const lockRef = useRef(null);
   const unlockRef = useRef(null);
+
+  const loadAccounts = async () => {
+    setLoading(true); setLoadError("");
+    try {
+      const data = await getAdminAccounts({
+        search, role: roleFilter,
+        userStatus: statusFilter === "Đang khóa" ? "locked" : statusFilter === "Hoạt động" ? "active" : undefined,
+        merchantStatus: statusFilter === "Chờ xác minh" ? "pending" : undefined, page,
+      });
+      const items = (data?.items || []).map(mapAccount);
+      setAccounts(items); setSummaryData(data?.summary || null); setPageInfo({ page: data?.page || 1, pageSize: data?.pageSize || 20, totalCount: data?.totalCount || 0 });
+      setSelection((current) => current.id ? current : { query: "", id: items.find((item) => item.role === "Merchant")?.id || null });
+      setLockAccountId((current) => current || items.find((item) => item.status !== "Đang khóa")?.id || null);
+      setUnlockAccountId((current) => current || items.find((item) => item.status === "Đang khóa")?.id || null);
+    } catch (error) { setAccounts([]); setLoadError(errorMessage(error)); }
+    finally { setLoading(false); }
+  };
+
+  useEffect(() => { const timer = window.setTimeout(loadAccounts, 250); return () => window.clearTimeout(timer); }, [search, roleFilter, statusFilter, page]);
 
   const filteredAccounts = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("vi-VN");
@@ -42,14 +76,14 @@ export default function AdminAccountsPage() {
     && [account.id, account.name, account.businessName].includes(merchantQuery));
   const selectedAccountId = selection.query === merchantQuery
     ? selection.id
-    : merchantQuery ? requestedMerchant?.id : "moc-wear";
+    : merchantQuery ? requestedMerchant?.id : selection.id;
   const selectedAccount = accounts.find((account) => account.id === selectedAccountId);
-  const lockAccount = accounts.find((account) => account.id === lockAccountId) || accounts[0];
-  const unlockAccount = accounts.find((account) => account.id === unlockAccountId) || accounts[0];
+  const lockAccount = accounts.find((account) => account.id === lockAccountId) || accounts[0] || null;
+  const unlockAccount = accounts.find((account) => account.id === unlockAccountId) || accounts[0] || null;
   const summary = [
-    { label: "Tổng tài khoản", value: "1.328", note: "1.260 shopper · 60 merchant · 8 admin" },
-    { label: "Merchant chờ xác minh", value: formatNumber.format(pendingMerchantCount), note: "Cần kiểm tra hồ sơ thương hiệu" },
-    { label: "Tài khoản đang khóa", value: formatNumber.format(lockedAccountCount), note: "16 shopper · 2 merchant · Dữ liệu mẫu" },
+    { label: "Tổng tài khoản", value: formatNumber.format(summaryData?.totalAccountsCount ?? 0), note: `${summaryData?.shopperCount ?? 0} shopper · ${summaryData?.merchantCount ?? 0} merchant · ${summaryData?.adminCount ?? 0} admin` },
+    { label: "Merchant chờ xác minh", value: formatNumber.format(summaryData?.pendingMerchantVerificationCount ?? 0), note: "Cần kiểm tra hồ sơ thương hiệu" },
+    { label: "Tài khoản đang khóa", value: formatNumber.format(summaryData?.lockedAccountsCount ?? 0), note: `${summaryData?.lockedShopperCount ?? 0} shopper · ${summaryData?.lockedMerchantCount ?? 0} merchant` },
   ];
 
   const focusPanel = (ref, controlId) => {
@@ -59,9 +93,20 @@ export default function AdminAccountsPage() {
     }, 0);
   };
 
-  const viewAccount = (account) => {
+  const viewAccount = async (account) => {
     setSelection({ query: merchantQuery, id: account.id });
     focusPanel(verificationRef);
+    try {
+      const details = await getAdminAccountDetails(account.userId);
+      setAccounts((current) => current.map((item) => item.id === account.id ? {
+        ...item,
+        merchantId: details?.merchantVerification?.merchantId ?? item.merchantId,
+        businessName: details?.merchantVerification?.shopName ?? item.businessName,
+        verification: ({ pending: "Chờ xét duyệt", verified: "Đã xác minh", needs_more_info: "Cần bổ sung" })[details?.merchantVerification?.status] ?? item.verification,
+      } : item));
+    } catch (error) {
+      setTableMessage(errorMessage(error));
+    }
   };
 
   const reviewMerchant = (account) => {
@@ -79,35 +124,24 @@ export default function AdminAccountsPage() {
     focusPanel(unlockRef, "unlock-reason");
   };
 
-  const approveMerchant = (account) => {
-    setAccounts((current) => current.map((item) => item.id === account.id
-      ? { ...item, verification: "Đã xác minh", status: "Hoạt động" }
-      : item));
-    setPendingMerchantCount((count) => Math.max(0, count - 1));
-    setTableMessage(`Đã duyệt ${account.name} trong dữ liệu minh họa cục bộ.`);
+  const approveMerchant = async (account) => {
+    try { await reviewMerchantVerification(account.merchantId, "approve"); await loadAccounts(); setTableMessage(`Đã duyệt ${account.name}.`); return true; }
+    catch (error) { setTableMessage(errorMessage(error)); return false; }
   };
 
-  const requestMoreEvidence = (account, note) => {
-    setAccounts((current) => current.map((item) => item.id === account.id
-      ? { ...item, verification: "Cần bổ sung", reviewNote: note }
-      : item));
-    setTableMessage(`Đã ghi nhận yêu cầu bổ sung cho ${account.name} trong dữ liệu minh họa cục bộ.`);
+  const requestMoreEvidence = async (account, note) => {
+    try { await reviewMerchantVerification(account.merchantId, "request_changes", note); await loadAccounts(); setTableMessage(`Đã yêu cầu bổ sung cho ${account.name}.`); return true; }
+    catch (error) { setTableMessage(errorMessage(error)); return false; }
   };
 
-  const confirmLock = (account, reason) => {
-    if (account.status !== "Đang khóa") setLockedAccountCount((count) => count + 1);
-    setAccounts((current) => current.map((item) => item.id === account.id
-      ? { ...item, status: "Đang khóa", lockReason: reason }
-      : item));
-    setTableMessage(`Đã cập nhật trạng thái ${account.name} trong dữ liệu minh họa cục bộ.`);
+  const confirmLock = async (account, reason) => {
+    try { await changeAdminAccountStatus(account.userId, "lock", reason, true); await loadAccounts(); setTableMessage(`Đã khóa ${account.name}.`); return true; }
+    catch (error) { setTableMessage(errorMessage(error)); return false; }
   };
 
-  const confirmUnlock = (account, reason) => {
-    if (account.status === "Đang khóa") setLockedAccountCount((count) => Math.max(0, count - 1));
-    setAccounts((current) => current.map((item) => item.id === account.id
-      ? { ...item, status: "Hoạt động", unlockReason: reason }
-      : item));
-    setTableMessage(`Đã cập nhật trạng thái ${account.name} trong dữ liệu minh họa cục bộ.`);
+  const confirmUnlock = async (account, reason) => {
+    try { await changeAdminAccountStatus(account.userId, "unlock", reason, true); await loadAccounts(); setTableMessage(`Đã mở khóa ${account.name}.`); return true; }
+    catch (error) { setTableMessage(errorMessage(error)); return false; }
   };
 
   return (
@@ -115,7 +149,7 @@ export default function AdminAccountsPage() {
       <header className="mb-[18px]">
         <p className="mb-1.5 text-[9px] font-bold tracking-wide text-primary">QUẢN TRỊ / TÀI KHOẢN</p>
         <h1 className="font-serif text-[27px] leading-tight font-bold max-[500px]:text-[23px]">Người dùng &amp; nhà bán hàng</h1>
-        <p className="mt-1.5 text-[10px] leading-4 text-muted">Dữ liệu minh họa · Xét duyệt thương hiệu và kiểm soát trạng thái tài khoản.</p>
+        <p className="mt-1.5 text-[10px] leading-4 text-muted">Xét duyệt thương hiệu và kiểm soát trạng thái tài khoản.</p>
       </header>
 
       <section className="mb-4 grid grid-cols-3 gap-3.5 max-[800px]:grid-cols-2 max-[480px]:grid-cols-1" aria-label="Tổng quan tài khoản">
@@ -125,18 +159,19 @@ export default function AdminAccountsPage() {
       <section className="mb-4 grid grid-cols-[minmax(0,1.15fr)_minmax(160px,1fr)_minmax(160px,1fr)] items-end gap-3 max-[800px]:grid-cols-2 max-[520px]:grid-cols-1" aria-label="Lọc tài khoản">
         <div>
           <label htmlFor="account-search" className="mb-1.5 block text-[10px] font-semibold">Tìm kiếm</label>
-          <div className="relative"><Search size={13} className="pointer-events-none absolute top-2.5 left-2.5 text-muted" aria-hidden="true" /><input id="account-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tên, email hoặc thương hiệu" className="w-full rounded-[5px] border border-line bg-white py-2 pr-3 pl-8 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft" /></div>
+          <div className="relative"><Search size={13} className="pointer-events-none absolute top-2.5 left-2.5 text-muted" aria-hidden="true" /><input id="account-search" type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Tên, email hoặc thương hiệu" className="w-full rounded-[5px] border border-line bg-white py-2 pr-3 pl-8 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft" /></div>
         </div>
-        <div><label htmlFor="account-role" className="mb-1.5 block text-[10px] font-semibold">Vai trò</label><select id="account-role" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="w-full cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-2 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"><option value="all">Tất cả vai trò</option><option value="Shopper">Shopper</option><option value="Merchant">Merchant</option><option value="Admin">Admin</option></select></div>
-        <div><label htmlFor="account-status" className="mb-1.5 block text-[10px] font-semibold">Trạng thái</label><select id="account-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="w-full cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-2 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"><option value="all">Tất cả trạng thái</option><option value="Hoạt động">Hoạt động</option><option value="Chờ xác minh">Chờ xác minh</option><option value="Đang khóa">Đang khóa</option></select></div>
+        <div><label htmlFor="account-role" className="mb-1.5 block text-[10px] font-semibold">Vai trò</label><select id="account-role" value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value); setPage(1); }} className="w-full cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-2 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"><option value="all">Tất cả vai trò</option><option value="Shopper">Shopper</option><option value="Merchant">Merchant</option><option value="Admin">Admin</option></select></div>
+        <div><label htmlFor="account-status" className="mb-1.5 block text-[10px] font-semibold">Trạng thái</label><select id="account-status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="w-full cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-2 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"><option value="all">Tất cả trạng thái</option><option value="Hoạt động">Hoạt động</option><option value="Chờ xác minh">Chờ xác minh</option><option value="Đang khóa">Đang khóa</option></select></div>
       </section>
 
       <AdminCard title="Danh sách tài khoản">
         {tableMessage && <p className="mb-3 rounded-md bg-primary-soft px-3 py-2 text-[10px] text-primary" role="status">{tableMessage}</p>}
-        {filteredAccounts.length ? <AccountTable accounts={filteredAccounts} onView={viewAccount} onReview={reviewMerchant} onLock={chooseLockTarget} onUnlock={chooseUnlockTarget} /> : <div className="rounded-md border border-dashed border-line px-4 py-8 text-center text-[11px] text-muted">Không tìm thấy tài khoản phù hợp với bộ lọc.</div>}
+        {loadError && <p className="mb-3 rounded-md bg-danger/10 px-3 py-2 text-[10px] text-danger" role="alert">{loadError}</p>}
+        {loading ? <div className="rounded-md border border-dashed border-line px-4 py-8 text-center text-[11px] text-muted">Đang tải tài khoản…</div> : filteredAccounts.length ? <AccountTable accounts={filteredAccounts} onView={viewAccount} onReview={reviewMerchant} onLock={chooseLockTarget} onUnlock={chooseUnlockTarget} /> : <div className="rounded-md border border-dashed border-line px-4 py-8 text-center text-[11px] text-muted">Không tìm thấy tài khoản phù hợp với bộ lọc.</div>}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[9px] text-muted">
-          <p>{formatNumber.format(filteredAccounts.length)} / 1.328 tài khoản · Dữ liệu mẫu</p>
-          <nav aria-label="Phân trang dữ liệu minh họa" className="flex items-center gap-1"><button type="button" disabled aria-label="Trang trước" className="rounded px-1.5 py-1 disabled:opacity-40">←</button><button type="button" aria-current="page" className="rounded bg-primary-soft px-1.5 py-1 font-semibold text-primary">1</button><button type="button" disabled aria-label="Trang sau, dữ liệu mẫu chỉ có một trang" className="rounded px-1.5 py-1 disabled:opacity-40">→</button><span className="ml-1">Trang mẫu 1/1</span></nav>
+          <p>{pageInfo.totalCount ? `${(pageInfo.page - 1) * pageInfo.pageSize + 1}–${Math.min(pageInfo.page * pageInfo.pageSize, pageInfo.totalCount)} / ${formatNumber.format(pageInfo.totalCount)}` : "0"} tài khoản</p>
+          <nav aria-label="Phân trang tài khoản" className="flex items-center gap-1"><button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Trang trước" className="rounded px-1.5 py-1 disabled:opacity-40">←</button><button type="button" aria-current="page" className="rounded bg-primary-soft px-1.5 py-1 font-semibold text-primary">{page}</button><button type="button" disabled={page * pageInfo.pageSize >= pageInfo.totalCount} onClick={() => setPage((current) => current + 1)} aria-label="Trang sau" className="rounded px-1.5 py-1 disabled:opacity-40">→</button><span className="ml-1">Trang {page}</span></nav>
         </div>
       </AdminCard>
 
@@ -149,11 +184,11 @@ export default function AdminAccountsPage() {
           )}
         </div>
         <div className="grid min-w-0 gap-4">
-          <div ref={lockRef} className="scroll-mt-5"><LockAccountPanel key={lockAccount.id} account={lockAccount} onConfirm={confirmLock} /></div>
-          <div ref={unlockRef} className="scroll-mt-5"><UnlockAccountPanel key={unlockAccount.id} account={unlockAccount} onConfirm={confirmUnlock} /></div>
+          <div ref={lockRef} className="scroll-mt-5">{lockAccount ? <LockAccountPanel key={lockAccount.id} account={lockAccount} onConfirm={confirmLock} /> : null}</div>
+          <div ref={unlockRef} className="scroll-mt-5">{unlockAccount ? <UnlockAccountPanel key={unlockAccount.id} account={unlockAccount} onConfirm={confirmUnlock} /> : null}</div>
         </div>
       </div>
-      <p className="mt-3 text-[9px] text-muted">Các thao tác trên trang này chỉ cập nhật dữ liệu minh họa cục bộ; chưa kết nối dịch vụ tài khoản.</p>
+      <p className="mt-3 text-[9px] text-muted">Dữ liệu và các thao tác quản trị được đồng bộ với dịch vụ tài khoản.</p>
     </div>
   );
 }

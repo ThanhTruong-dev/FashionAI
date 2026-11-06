@@ -1,0 +1,151 @@
+{
+  "purpose": "agreement_with_human_supplied_unverified_references",
+  "results_sha256": "96d8104333fc01f75d0b2d947e3ce1318dfca89ff33a6327eb30059fc5668de3",
+  "references_sha256": "7ba280cc7aa7e611d4c98d09e0c1cf2b7ad5a7817a2e40b8b9e526c5056eb29d",
+  "manual_reference_metrics": {
+    "status": "no_valid_human_references",
+    "samples": 0,
+    "coverage": null,
+    "abstentions": 0,
+    "macro_f1_all_five_classes": null,
+    "macro_f1_evaluated_classes_only": null,
+    "missing_classes": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle"
+    ],
+    "per_class": {
+      "apple": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "pear": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "hourglass": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "rectangle": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "inverted_triangle": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "truth_order": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle"
+    ],
+    "prediction_order": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle",
+      "unknown"
+    ],
+    "reference_agreement": null,
+    "accepted_only_agreement": null
+  },
+  "trusted_anatomical_accuracy": null,
+  "reference_labels_measurement_verified": false,
+  "subjects": 0,
+  "excluded_references": [
+    {
+      "image_sha256": "2b308ea622e8315c940aab772e6b20cf66f3a10efa37b0f625396abe558ff458",
+      "reason": "reference_pending"
+    }
+  ],
+  "valid_references_not_in_results": [],
+  "limitations": [
+    "Human declarations are not automatically verified measurements or scientific ground truth.",
+    "Use the existing registry-based score command for independently verified labels.",
+    "Repeated poses of one person are correlated; no independent-person confidence interval is inferred."
+  ]
+}

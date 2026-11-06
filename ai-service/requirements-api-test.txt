@@ -1,0 +1,2 @@
+# API tests only; runtime web dependencies are declared in requirements.txt.
+httpx>=0.27,<1.0

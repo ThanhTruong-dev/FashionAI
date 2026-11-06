@@ -1,0 +1,17 @@
+{
+  "mean": [
+    -0.13367881379526234,
+    -0.006332137393008943
+  ],
+  "std": [
+    0.07331099068280644,
+    0.056181296836928574
+  ],
+  "fitted_role": "fit",
+  "subject_count": 1506,
+  "targets": [
+    "log(waist/hip)",
+    "log(chest/hip)"
+  ],
+  "metadata_model_inputs": []
+}

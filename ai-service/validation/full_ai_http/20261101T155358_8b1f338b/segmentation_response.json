@@ -1,0 +1,30 @@
+{
+  "model": "yolov8n-seg",
+  "status": "ok",
+  "person_count": 1,
+  "image": {
+    "width": 160,
+    "height": 580,
+    "coordinates": "exif_corrected_pixels"
+  },
+  "mask_encoding": "base64 PNG; white=visible person, black=background",
+  "instances": [
+    {
+      "person_id": 1,
+      "bbox_xyxy": [
+        23.22698402404785,
+        44.37549591064453,
+        143.486572265625,
+        502.0286560058594
+      ],
+      "confidence": 0.8524027466773987,
+      "mask_available": true,
+      "mask_coverage": 0.35302801724137933,
+      "mask_png_base64": null
+    }
+  ],
+  "warnings": [
+    "Visible person includes clothing; this is not garment parsing or a try-on replacement mask.",
+    "No independently labelled fashion-domain mask IoU or segmentation mAP is available."
+  ]
+}

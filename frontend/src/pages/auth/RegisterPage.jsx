@@ -1,3 +1,4 @@
+import { isRealApi } from "../../config/features";
 import { useState, useId } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -67,6 +68,8 @@ export default function RegisterPage() {
       username: form.username,
       email: form.email,
       password: form.password,
+      confirmPassword: form.confirmPassword,
+      terms: form.terms,
       role: form.role,
       styleProfile: form.styles.join(", "),
     });
@@ -75,7 +78,7 @@ export default function RegisterPage() {
       return;
     }
     setSuccess(true);
-    window.setTimeout(() => navigate("/profile", { replace: true }), 500);
+    window.setTimeout(() => navigate(result.requiresLogin ? "/login?registered=1" : "/profile", { replace: true }), 500);
   }
 
   return (
@@ -88,7 +91,7 @@ export default function RegisterPage() {
           <p className="mt-1.5 mb-5 text-xs text-muted">Khám phá, chia sẻ và định hình phong cách cá nhân.</p>
 
           {authError && !success && <div role="alert" className="mb-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2.5 text-xs text-danger">{authError}</div>}
-          {success && <div role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-xs text-success">Tạo tài khoản demo thành công. Đang mở hồ sơ của bạn…</div>}
+          {success && <div role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-xs text-success">{isRealApi("AUTH_API") ? "Tạo tài khoản thành công. Vui lòng đăng nhập." : "Tạo tài khoản demo thành công. Đang mở hồ sơ của bạn…"}</div>}
 
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -141,7 +144,7 @@ export default function RegisterPage() {
           <div className="mt-6 border-t border-line pt-4">
             <p className="text-[11px] leading-relaxed text-muted">Thông tin của bạn được bảo vệ. Không chia sẻ mật khẩu hoặc mã xác thực với bất kỳ ai. Cần trợ giúp? <a href="mailto:support@fashionai.example" className="text-primary hover:underline">support@fashionai.example</a></p>
             <p className="mt-3 text-[11px] text-muted">© 2026 FashionAI • <span title="Trang điều khoản chưa có trong bản demo.">Điều khoản</span> • <span title="Trang quyền riêng tư chưa có trong bản demo.">Quyền riêng tư</span></p>
-            <p className="mt-3 text-[10px] leading-relaxed text-muted">Đăng ký này chỉ tạo dữ liệu demo trong phiên hiện tại. Email chưa được xác minh; mật khẩu không được lưu vào trình duyệt.</p>
+            <p className="mt-3 text-[10px] leading-relaxed text-muted">{isRealApi("AUTH_API") ? "Tài khoản được tạo trên máy chủ. Sau khi đăng ký, vui lòng đăng nhập." : "Đăng ký này chỉ tạo dữ liệu demo trong phiên hiện tại."}</p>
           </div>
         </section>
       </div>

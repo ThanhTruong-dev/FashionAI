@@ -4,3 +4,15 @@ uvicorn[standard]>=0.30,<1.0
 pydantic-settings>=2.0,<3.0
 python-multipart>=0.0.18,<1.0
 Pillow>=11.0,<13.0
+# Inference dependencies for the already-trained AI 3.5 Random Forest scorer.
+numpy>=2.0,<3.0
+pandas>=2.2,<4.0
+joblib>=1.4,<2.0
+scikit-learn>=1.6,<2.0
+# Existing AI 3.4 image-analysis runtime; no weights are downloaded at startup.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+ultralytics==8.3.235
+opencv-python==4.11.0.86
+psutil>=6.0,<8.0

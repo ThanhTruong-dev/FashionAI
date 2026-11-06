@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostProduct> PostProducts => Set<PostProduct>();
+    public DbSet<PostProductTag> PostProductTags => Set<PostProductTag>();
     public DbSet<PostSave> PostSaves => Set<PostSave>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<Comment> Comments => Set<Comment>();
@@ -34,6 +35,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<CampaignProduct> CampaignProducts => Set<CampaignProduct>();
+    public DbSet<CampaignStyleTag> CampaignStyleTags => Set<CampaignStyleTag>();
     public DbSet<CampaignImpression> CampaignImpressions => Set<CampaignImpression>();
     public DbSet<CampaignClick> CampaignClicks => Set<CampaignClick>();
     public DbSet<AiAnalysisRequest> AiAnalysisRequests => Set<AiAnalysisRequest>();

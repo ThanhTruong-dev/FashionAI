@@ -1,0 +1,21 @@
+{
+  "status": "blocked",
+  "errors": [
+    "protocol_not_approved: Protocol needs independent approval and a relevance rubric",
+    "missing_split_train",
+    "missing_split_validation",
+    "missing_split_test",
+    "no_queries_or_trusted_labels"
+  ],
+  "manifest_sha256": "72b7cb1ad60ca0046885e4fd7014141c5d2d9355cbe45e8ca072a4725e1ea2ed",
+  "queries": 0,
+  "reviewed_labels": 0,
+  "split_counts": {
+    "train": 0,
+    "validation": 0,
+    "test": 0
+  },
+  "training_performed": false,
+  "quality_claim": false,
+  "limitation": "Evidence hashes and declared approvals do not verify the honesty of the evidence; independent human review remains required."
+}

@@ -1,0 +1,74 @@
+{
+  "created_at_utc": "2026-10-21T14:04:12.887994+00:00",
+  "passed": true,
+  "real_local_RGB_cases": [
+    {
+      "case": "body.jpg",
+      "status": "cannot_estimate",
+      "pose_person_count": 1,
+      "segmentation_person_count": 1,
+      "silhouette_created": true,
+      "mobilenet_invoked": false,
+      "reasons": [
+        "view_unconfirmed",
+        "clothing_unconfirmed",
+        "arms_touch_analysis_band"
+      ],
+      "folder": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\rgb_bodym_results\\body_20261021T135955_2efc5ae8"
+    },
+    {
+      "case": "no_person.png",
+      "status": "cannot_estimate",
+      "pose_person_count": 0,
+      "segmentation_person_count": 0,
+      "silhouette_created": false,
+      "mobilenet_invoked": false,
+      "reasons": [
+        "view_unconfirmed",
+        "clothing_unconfirmed",
+        "pose_not_ready",
+        "segmentation_person_count"
+      ],
+      "folder": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\rgb_bodym_results\\no_person_20261021T140413_d51ce039"
+    },
+    {
+      "case": "bus.jpg",
+      "status": "cannot_estimate",
+      "pose_person_count": 4,
+      "segmentation_person_count": 3,
+      "silhouette_created": false,
+      "mobilenet_invoked": false,
+      "reasons": [
+        "view_unconfirmed",
+        "clothing_unconfirmed",
+        "pose_not_ready",
+        "segmentation_person_count"
+      ],
+      "folder": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\rgb_bodym_results\\bus_20261021T140414_316d4357"
+    },
+    {
+      "case": "upper_body.jpg",
+      "status": "cannot_estimate",
+      "pose_person_count": 1,
+      "segmentation_person_count": 1,
+      "silhouette_created": true,
+      "mobilenet_invoked": false,
+      "reasons": [
+        "view_unconfirmed",
+        "clothing_unconfirmed",
+        "pose_not_ready",
+        "frame_clipped",
+        "keypoints_unreliable"
+      ],
+      "folder": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\rgb_bodym_results\\upper_body_20261021T140415_c8d6eb24"
+    }
+  ],
+  "RGB_cases_accepted_for_ratios": 0,
+  "source_domain_regressor_forward_passed": true,
+  "synthetic_plumbing_unit_tests_are_not_real_RGB_validation": true,
+  "counterfactual_front_fitted_still_blocked_by_arms": true,
+  "unit_tests_passed_before_smoke": 11,
+  "training_performed": false,
+  "shape_labels_created": false,
+  "testA_testB_used": false
+}

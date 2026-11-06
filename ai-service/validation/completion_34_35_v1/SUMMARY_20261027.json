@@ -1,0 +1,886 @@
+{
+  "client_date": "2026-10-27",
+  "unit_and_regression_tests_passed": 173,
+  "real_http_checks_passed": 12,
+  "automatic": {
+    "runs": 25,
+    "unique_image_paths": 25,
+    "reference_predictions": 20,
+    "unknown": 5,
+    "reference_shape_recommendation_runs": 20,
+    "preferences_only_runs": 5,
+    "runs_with_actual_shape_bonus_in_top10": 20,
+    "runs_with_top10_changed": 20,
+    "reliability_counts": {
+      "medium": 10,
+      "high": 1,
+      "low": 9
+    },
+    "image_status_counts": {
+      "processed_reference": 20,
+      "input_rejected": 5
+    },
+    "all_returned_top10": true,
+    "runs_with_diversity": 25,
+    "groups": {
+      "other_RGB_software_test": {
+        "runs": 6,
+        "reference_predictions": 4,
+        "unknown": 2
+      },
+      "pose_input_software_test": {
+        "runs": 4,
+        "reference_predictions": 1,
+        "unknown": 3
+      },
+      "synthetic_AI_software_test": {
+        "runs": 15,
+        "reference_predictions": 15,
+        "unknown": 0
+      }
+    },
+    "accuracy_computed": false,
+    "training": false
+  },
+  "review_applied": {
+    "runs": 25,
+    "unique_image_paths": 25,
+    "reference_predictions": 18,
+    "unknown": 7,
+    "reference_shape_recommendation_runs": 18,
+    "preferences_only_runs": 7,
+    "runs_with_actual_shape_bonus_in_top10": 18,
+    "runs_with_top10_changed": 18,
+    "reliability_counts": {
+      "medium": 9,
+      "high": 1,
+      "low": 8
+    },
+    "image_status_counts": {
+      "processed_reference": 18,
+      "processed_unknown": 2,
+      "input_rejected": 5
+    },
+    "all_returned_top10": true,
+    "runs_with_diversity": 25,
+    "groups": {
+      "other_RGB_software_test": {
+        "runs": 6,
+        "reference_predictions": 4,
+        "unknown": 2
+      },
+      "pose_input_software_test": {
+        "runs": 4,
+        "reference_predictions": 1,
+        "unknown": 3
+      },
+      "synthetic_AI_software_test": {
+        "runs": 15,
+        "reference_predictions": 13,
+        "unknown": 2
+      }
+    },
+    "accuracy_computed": false,
+    "training": false
+  },
+  "automatic_prediction_counts": {
+    "inverted_triangle": 11,
+    "rectangle": 8,
+    "apple": 1,
+    "unknown": 5
+  },
+  "trusted_rgb_accuracy": null,
+  "trusted_rgb_labels": 0,
+  "historical_unverified_label_metrics": {
+    "status": "historical_reference_labels_only",
+    "samples": 31,
+    "accuracy": 0.6451612903225806,
+    "macro_f1": 0.6677045177045178,
+    "per_class": {
+      "apple": {
+        "precision": 0.6,
+        "recall": 0.375,
+        "f1": 0.46153846153846156,
+        "support": 8
+      },
+      "pear": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 5
+      },
+      "hourglass": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "support": 5
+      },
+      "rectangle": {
+        "precision": 0.5714285714285714,
+        "recall": 0.5714285714285714,
+        "f1": 0.5714285714285714,
+        "support": 7
+      },
+      "inverted_triangle": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "support": 6
+      }
+    },
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0,
+        3,
+        2
+      ],
+      [
+        1,
+        3,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        4,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        6
+      ]
+    ],
+    "class_order": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle"
+    ],
+    "label_meaning": "unverified_original_reference_labels",
+    "measurement_verified": false,
+    "high_softmax_mismatches": 6,
+    "existing_test_evaluation_count": 1,
+    "new_model_inferences": 0,
+    "source_sha256": {
+      "models\\body_shape_baseline\\resnet18_v1\\test_metrics.json": "4773b267461526eb86d4dc4b5f3e502ce49200e8e90ac9fc3f3925783d983738",
+      "models\\body_shape_baseline\\resnet18_v1\\test_predictions.json": "8a2bc1d793b041f54506e884e18e6d7523f3b505310d7c2b4a4a59ffe3958f25"
+    },
+    "warning": "These are historical unverified reference-label results, NOT trusted anatomical RGB accuracy."
+  },
+  "five_shape_control_results": [
+    {
+      "shape": "apple",
+      "shape_influence": {
+        "shape_rules_enabled": true,
+        "effective_budget": 0.024,
+        "returned_products_with_shape_bonus": 10,
+        "top10_changed_order_or_membership": true,
+        "new_top10_members": [
+          "0509018001",
+          "0509041005",
+          "0523555001",
+          "0528232001",
+          "0530776001",
+          "0534268004",
+          "0545720001",
+          "0554937001",
+          "0561731001",
+          "0586664012"
+        ],
+        "top10_without_shape": [
+          "0186372011",
+          "0189626001",
+          "0189654001",
+          "0202017055",
+          "0212629033",
+          "0220094001",
+          "0252229001",
+          "0252298002",
+          "0262277009",
+          "0272591026"
+        ],
+        "no_match_is_allowed": true,
+        "normalized_scores_not_compared_as_probability": true,
+        "same_diversity_policy_for_counterfactual": true,
+        "diversity_without_shape": {
+          "version": "reference_diversity_v1",
+          "heuristic_validated": false,
+          "candidate_pool_requested": 100,
+          "candidate_pool_returned": 100,
+          "candidate_pool_may_be_bounded": true,
+          "requested_count": 10,
+          "selected_count": 10,
+          "raw_ranking_scores_preserved": true,
+          "preference_tiers_preserved": true,
+          "suspected_similarity_hard_deleted": false,
+          "family_uniqueness_enforced": true,
+          "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+          "policy": {
+            "version": "reference_diversity_v1",
+            "candidate_pool_size": 100,
+            "embedding_similarity_floor": 0.8,
+            "maximum_embedding_penalty": 0.02,
+            "same_normalized_name_penalty": 0.03,
+            "heuristic_validated": false,
+            "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+          },
+          "before": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "after": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+        }
+      },
+      "diversity": {
+        "version": "reference_diversity_v1",
+        "heuristic_validated": false,
+        "candidate_pool_requested": 100,
+        "candidate_pool_returned": 100,
+        "candidate_pool_may_be_bounded": true,
+        "requested_count": 10,
+        "selected_count": 10,
+        "raw_ranking_scores_preserved": true,
+        "preference_tiers_preserved": true,
+        "suspected_similarity_hard_deleted": false,
+        "family_uniqueness_enforced": true,
+        "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+        "policy": {
+          "version": "reference_diversity_v1",
+          "candidate_pool_size": 100,
+          "embedding_similarity_floor": 0.8,
+          "maximum_embedding_penalty": 0.02,
+          "same_normalized_name_penalty": 0.03,
+          "heuristic_validated": false,
+          "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+        },
+        "before": {
+          "max_pair_cosine": 0.7668424629946885,
+          "mean_pair_cosine": 0.32110211968415947,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 3,
+            "Dress": 7
+          },
+          "distinct_product_types": 2
+        },
+        "after": {
+          "max_pair_cosine": 0.7668424629946885,
+          "mean_pair_cosine": 0.32110211968415947,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 3,
+            "Dress": 7
+          },
+          "distinct_product_types": 2
+        },
+        "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+      }
+    },
+    {
+      "shape": "pear",
+      "shape_influence": {
+        "shape_rules_enabled": true,
+        "effective_budget": 0.024,
+        "returned_products_with_shape_bonus": 10,
+        "top10_changed_order_or_membership": true,
+        "new_top10_members": [
+          "0448509001",
+          "0463670002",
+          "0500399003",
+          "0500764001",
+          "0504388001",
+          "0510933005",
+          "0514691001",
+          "0514865004",
+          "0522028001",
+          "0523554001"
+        ],
+        "top10_without_shape": [
+          "0186372011",
+          "0189626001",
+          "0189654001",
+          "0202017055",
+          "0212629033",
+          "0220094001",
+          "0252229001",
+          "0252298002",
+          "0262277009",
+          "0272591026"
+        ],
+        "no_match_is_allowed": true,
+        "normalized_scores_not_compared_as_probability": true,
+        "same_diversity_policy_for_counterfactual": true,
+        "diversity_without_shape": {
+          "version": "reference_diversity_v1",
+          "heuristic_validated": false,
+          "candidate_pool_requested": 100,
+          "candidate_pool_returned": 100,
+          "candidate_pool_may_be_bounded": true,
+          "requested_count": 10,
+          "selected_count": 10,
+          "raw_ranking_scores_preserved": true,
+          "preference_tiers_preserved": true,
+          "suspected_similarity_hard_deleted": false,
+          "family_uniqueness_enforced": true,
+          "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+          "policy": {
+            "version": "reference_diversity_v1",
+            "candidate_pool_size": 100,
+            "embedding_similarity_floor": 0.8,
+            "maximum_embedding_penalty": 0.02,
+            "same_normalized_name_penalty": 0.03,
+            "heuristic_validated": false,
+            "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+          },
+          "before": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "after": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+        }
+      },
+      "diversity": {
+        "version": "reference_diversity_v1",
+        "heuristic_validated": false,
+        "candidate_pool_requested": 100,
+        "candidate_pool_returned": 100,
+        "candidate_pool_may_be_bounded": true,
+        "requested_count": 10,
+        "selected_count": 10,
+        "raw_ranking_scores_preserved": true,
+        "preference_tiers_preserved": true,
+        "suspected_similarity_hard_deleted": false,
+        "family_uniqueness_enforced": true,
+        "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+        "policy": {
+          "version": "reference_diversity_v1",
+          "candidate_pool_size": 100,
+          "embedding_similarity_floor": 0.8,
+          "maximum_embedding_penalty": 0.02,
+          "same_normalized_name_penalty": 0.03,
+          "heuristic_validated": false,
+          "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+        },
+        "before": {
+          "max_pair_cosine": 0.6026067894297018,
+          "mean_pair_cosine": 0.16041641945705368,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 3,
+            "Dress": 3,
+            "Skirt": 1,
+            "Trousers": 3
+          },
+          "distinct_product_types": 4
+        },
+        "after": {
+          "max_pair_cosine": 0.6026067894297018,
+          "mean_pair_cosine": 0.16041641945705368,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 3,
+            "Dress": 3,
+            "Skirt": 1,
+            "Trousers": 3
+          },
+          "distinct_product_types": 4
+        },
+        "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+      }
+    },
+    {
+      "shape": "hourglass",
+      "shape_influence": {
+        "shape_rules_enabled": true,
+        "effective_budget": 0.024,
+        "returned_products_with_shape_bonus": 10,
+        "top10_changed_order_or_membership": true,
+        "new_top10_members": [
+          "0457292010",
+          "0485591001",
+          "0509018001",
+          "0509041005",
+          "0522078004",
+          "0530232001",
+          "0530776001",
+          "0534268004",
+          "0536494001",
+          "0545720001"
+        ],
+        "top10_without_shape": [
+          "0186372011",
+          "0189626001",
+          "0189654001",
+          "0202017055",
+          "0212629033",
+          "0220094001",
+          "0252229001",
+          "0252298002",
+          "0262277009",
+          "0272591026"
+        ],
+        "no_match_is_allowed": true,
+        "normalized_scores_not_compared_as_probability": true,
+        "same_diversity_policy_for_counterfactual": true,
+        "diversity_without_shape": {
+          "version": "reference_diversity_v1",
+          "heuristic_validated": false,
+          "candidate_pool_requested": 100,
+          "candidate_pool_returned": 100,
+          "candidate_pool_may_be_bounded": true,
+          "requested_count": 10,
+          "selected_count": 10,
+          "raw_ranking_scores_preserved": true,
+          "preference_tiers_preserved": true,
+          "suspected_similarity_hard_deleted": false,
+          "family_uniqueness_enforced": true,
+          "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+          "policy": {
+            "version": "reference_diversity_v1",
+            "candidate_pool_size": 100,
+            "embedding_similarity_floor": 0.8,
+            "maximum_embedding_penalty": 0.02,
+            "same_normalized_name_penalty": 0.03,
+            "heuristic_validated": false,
+            "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+          },
+          "before": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "after": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+        }
+      },
+      "diversity": {
+        "version": "reference_diversity_v1",
+        "heuristic_validated": false,
+        "candidate_pool_requested": 100,
+        "candidate_pool_returned": 100,
+        "candidate_pool_may_be_bounded": true,
+        "requested_count": 10,
+        "selected_count": 10,
+        "raw_ranking_scores_preserved": true,
+        "preference_tiers_preserved": true,
+        "suspected_similarity_hard_deleted": false,
+        "family_uniqueness_enforced": true,
+        "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+        "policy": {
+          "version": "reference_diversity_v1",
+          "candidate_pool_size": 100,
+          "embedding_similarity_floor": 0.8,
+          "maximum_embedding_penalty": 0.02,
+          "same_normalized_name_penalty": 0.03,
+          "heuristic_validated": false,
+          "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+        },
+        "before": {
+          "max_pair_cosine": 0.8031855013598729,
+          "mean_pair_cosine": 0.34472071547968325,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 2,
+            "Dress": 8
+          },
+          "distinct_product_types": 2
+        },
+        "after": {
+          "max_pair_cosine": 0.685921139888178,
+          "mean_pair_cosine": 0.3141150162061288,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 3,
+            "Dress": 7
+          },
+          "distinct_product_types": 2
+        },
+        "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+      }
+    },
+    {
+      "shape": "rectangle",
+      "shape_influence": {
+        "shape_rules_enabled": true,
+        "effective_budget": 0.024,
+        "returned_products_with_shape_bonus": 10,
+        "top10_changed_order_or_membership": true,
+        "new_top10_members": [
+          "0649274001",
+          "0702495001",
+          "0865374001",
+          "0868069001",
+          "0485591001",
+          "0500399003",
+          "0519818001",
+          "0522078004",
+          "0523554001",
+          "0530232001"
+        ],
+        "top10_without_shape": [
+          "0186372011",
+          "0189626001",
+          "0189654001",
+          "0202017055",
+          "0212629033",
+          "0220094001",
+          "0252229001",
+          "0252298002",
+          "0262277009",
+          "0272591026"
+        ],
+        "no_match_is_allowed": true,
+        "normalized_scores_not_compared_as_probability": true,
+        "same_diversity_policy_for_counterfactual": true,
+        "diversity_without_shape": {
+          "version": "reference_diversity_v1",
+          "heuristic_validated": false,
+          "candidate_pool_requested": 100,
+          "candidate_pool_returned": 100,
+          "candidate_pool_may_be_bounded": true,
+          "requested_count": 10,
+          "selected_count": 10,
+          "raw_ranking_scores_preserved": true,
+          "preference_tiers_preserved": true,
+          "suspected_similarity_hard_deleted": false,
+          "family_uniqueness_enforced": true,
+          "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+          "policy": {
+            "version": "reference_diversity_v1",
+            "candidate_pool_size": 100,
+            "embedding_similarity_floor": 0.8,
+            "maximum_embedding_penalty": 0.02,
+            "same_normalized_name_penalty": 0.03,
+            "heuristic_validated": false,
+            "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+          },
+          "before": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "after": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+        }
+      },
+      "diversity": {
+        "version": "reference_diversity_v1",
+        "heuristic_validated": false,
+        "candidate_pool_requested": 100,
+        "candidate_pool_returned": 100,
+        "candidate_pool_may_be_bounded": true,
+        "requested_count": 10,
+        "selected_count": 10,
+        "raw_ranking_scores_preserved": true,
+        "preference_tiers_preserved": true,
+        "suspected_similarity_hard_deleted": false,
+        "family_uniqueness_enforced": true,
+        "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+        "policy": {
+          "version": "reference_diversity_v1",
+          "candidate_pool_size": 100,
+          "embedding_similarity_floor": 0.8,
+          "maximum_embedding_penalty": 0.02,
+          "same_normalized_name_penalty": 0.03,
+          "heuristic_validated": false,
+          "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+        },
+        "before": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "after": {
+          "max_pair_cosine": 0.6440237609813066,
+          "mean_pair_cosine": 0.3216470834748844,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 4,
+            "Dress": 6
+          },
+          "distinct_product_types": 2
+        },
+        "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+      }
+    },
+    {
+      "shape": "inverted_triangle",
+      "shape_influence": {
+        "shape_rules_enabled": true,
+        "effective_budget": 0.024,
+        "returned_products_with_shape_bonus": 10,
+        "top10_changed_order_or_membership": true,
+        "new_top10_members": [
+          "0471456002",
+          "0493398003",
+          "0501323003",
+          "0506269001",
+          "0510045006",
+          "0510789002",
+          "0514865004",
+          "0523552002",
+          "0530776001",
+          "0531670001"
+        ],
+        "top10_without_shape": [
+          "0186372011",
+          "0189626001",
+          "0189654001",
+          "0202017055",
+          "0212629033",
+          "0220094001",
+          "0252229001",
+          "0252298002",
+          "0262277009",
+          "0272591026"
+        ],
+        "no_match_is_allowed": true,
+        "normalized_scores_not_compared_as_probability": true,
+        "same_diversity_policy_for_counterfactual": true,
+        "diversity_without_shape": {
+          "version": "reference_diversity_v1",
+          "heuristic_validated": false,
+          "candidate_pool_requested": 100,
+          "candidate_pool_returned": 100,
+          "candidate_pool_may_be_bounded": true,
+          "requested_count": 10,
+          "selected_count": 10,
+          "raw_ranking_scores_preserved": true,
+          "preference_tiers_preserved": true,
+          "suspected_similarity_hard_deleted": false,
+          "family_uniqueness_enforced": true,
+          "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+          "policy": {
+            "version": "reference_diversity_v1",
+            "candidate_pool_size": 100,
+            "embedding_similarity_floor": 0.8,
+            "maximum_embedding_penalty": 0.02,
+            "same_normalized_name_penalty": 0.03,
+            "heuristic_validated": false,
+            "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+          },
+          "before": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "after": {
+            "max_pair_cosine": 0.7735158247709403,
+            "mean_pair_cosine": 0.1715067394223969,
+            "pairs_above_similarity_floor": 0,
+            "exact_normalized_name_repeats": 0,
+            "distinct_normalized_names": 10,
+            "product_type_counts": {
+              "Dress": 4,
+              "Skirt": 2,
+              "Trousers": 4
+            },
+            "distinct_product_types": 3
+          },
+          "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+        }
+      },
+      "diversity": {
+        "version": "reference_diversity_v1",
+        "heuristic_validated": false,
+        "candidate_pool_requested": 100,
+        "candidate_pool_returned": 100,
+        "candidate_pool_may_be_bounded": true,
+        "requested_count": 10,
+        "selected_count": 10,
+        "raw_ranking_scores_preserved": true,
+        "preference_tiers_preserved": true,
+        "suspected_similarity_hard_deleted": false,
+        "family_uniqueness_enforced": true,
+        "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+        "policy": {
+          "version": "reference_diversity_v1",
+          "candidate_pool_size": 100,
+          "embedding_similarity_floor": 0.8,
+          "maximum_embedding_penalty": 0.02,
+          "same_normalized_name_penalty": 0.03,
+          "heuristic_validated": false,
+          "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+        },
+        "before": {
+          "max_pair_cosine": 0.8899170467547585,
+          "mean_pair_cosine": 0.30882711037063176,
+          "pairs_above_similarity_floor": 1,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "after": {
+          "max_pair_cosine": 0.7398800594059574,
+          "mean_pair_cosine": 0.3084558895560552,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Blouse": 6,
+            "Skirt": 2,
+            "Trousers": 2
+          },
+          "distinct_product_types": 3
+        },
+        "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+      }
+    }
+  ],
+  "image_runs_with_lower_max_pair_cosine": 11,
+  "quality_review_check_automatic": {
+    "cases": 2,
+    "unknown_returned": 0,
+    "abstention_fraction": 0.0,
+    "meaning": "Agreement with image-information review, NOT anatomical shape Accuracy/F1. No trusted body label is needed for this separate task."
+  },
+  "quality_review_check_applied": {
+    "cases": 2,
+    "unknown_returned": 2,
+    "abstention_fraction": 1.0,
+    "meaning": "Agreement with image-information review, NOT anatomical shape Accuracy/F1. No trusted body label is needed for this separate task."
+  },
+  "quality_review_was_an_input_to_reviewed_run": true,
+  "quality_review_is_not_body_shape_ground_truth": true,
+  "html_reports_checked": 52,
+  "local_links_checked": 354,
+  "automatic_html": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\ai_stylist_v2\\20261027T041331_2b47445b\\index.html",
+  "reviewed_html": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\ai_stylist_v2\\20261027T042059_c2931fbf\\index.html",
+  "actual_api_response": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\validation\\api_analyze_and_recommend_v1\\20261027T041321_c53d2181\\actual_response.json",
+  "training_performed": false,
+  "no_quality_or_accuracy_improvement_claim": true
+}

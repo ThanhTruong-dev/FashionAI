@@ -78,13 +78,8 @@ internal static partial class FashionModelConfiguration
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => x.Name).IsUnique();
             entity.HasIndex(x => x.Code).IsUnique();
-            entity.HasData(
-                new ProductCategory { Id = 1, Name = "Áo sơ mi", Code = "shirt", DisplayOrder = 1, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 2, Name = "Áo thun / Áo tank", Code = "top", DisplayOrder = 2, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 3, Name = "Quần", Code = "trousers", DisplayOrder = 3, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 4, Name = "Áo khoác", Code = "outerwear", DisplayOrder = 4, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 5, Name = "Giày", Code = "shoes", DisplayOrder = 5, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 6, Name = "Phụ kiện", Code = "accessories", DisplayOrder = 6, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) });
+            // Category IDs are already referenced by products. The Master Data migration
+            // backfills existing rows and adds missing codes using generated identities.
         });
 
         modelBuilder.Entity<Product>(entity =>
@@ -152,11 +147,17 @@ internal static partial class FashionModelConfiguration
             entity.ToTable("campaigns", table =>
             {
                 table.HasCheckConstraint("CK_campaigns_dates", "[end_at] > [start_at]");
+                table.HasCheckConstraint("CK_campaigns_budget", "[max_budget] > 0");
             });
             entity.HasOne(x => x.Merchant).WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Name).HasMaxLength(200);
             entity.Property(x => x.Status).HasMaxLength(32);
             entity.Property(x => x.Status).HasDefaultValue("draft");
+            entity.Property(x => x.PlacementLocation).HasMaxLength(100);
+            entity.Property(x => x.MaxBudget).HasPrecision(18, 2);
+            entity.Property(x => x.ImageUrl).HasMaxLength(2048);
+            entity.Property(x => x.Caption).HasMaxLength(4000);
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.Status, x.StartAt, x.EndAt });
         });
@@ -169,6 +170,14 @@ internal static partial class FashionModelConfiguration
             entity.HasOne(x => x.Campaign).WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.NoAction);
             entity.HasKey(x => new { x.CampaignId, x.ProductId });
+        });
+
+        modelBuilder.Entity<CampaignStyleTag>(entity =>
+        {
+            entity.ToTable("campaign_style_tags");
+            entity.HasOne(x => x.Campaign).WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(x => x.Style).WithMany().HasForeignKey(x => x.StyleId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasKey(x => new { x.CampaignId, x.StyleId });
         });
 
         modelBuilder.Entity<CampaignImpression>(entity =>

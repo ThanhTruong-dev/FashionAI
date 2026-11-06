@@ -30,24 +30,62 @@ services:
     ports:
       - "5000:8080"
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
+      Auth__JwtSecret: "${JWT_SECRET:-${JWT_SIGNING_KEY:-}}"
+      Jwt__SigningKey: "${JWT_SIGNING_KEY:-${JWT_SECRET:-}}"
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=fashionai_db;User Id=sa;Password=${MSSQL_SA_PASSWORD:-FashionAI_Local_Dev_Only_ChangeMe!2026};Encrypt=True;TrustServerCertificate=True;"
       Redis__ConnectionString: redis:6379
+      # Docker DNS, not localhost: localhost inside this container is the .NET API itself.
+      AiService__BaseUrl: http://ai-service:8000
     depends_on:
-      - sqlserver
-      - redis
+      sqlserver:
+        condition: service_started
+      redis:
+        condition: service_started
+      ai-service:
+        condition: service_healthy
+
+  # FastAPI AI 3.4 + AI 3.5 Random Forest recommendation service
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: fashionai_ai_service
+    restart: unless-stopped
+    environment:
+      FEATURE_RECOMMENDATION_ML: "true"
+      RECOMMENDATION_ENGINE: ml
+    volumes:
+      - ./ai-service/models/products.csv:/app/models/products.csv:ro
+      - ./ai-service/models/product_emb.npy:/app/models/product_emb.npy:ro
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
   # React.js frontend
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # Vite bakes these values into the browser bundle. Browser localhost is the host,
+        # whereas backend-to-AI traffic above stays on the Docker network.
+        VITE_API_BASE_URL: http://localhost:5000/api/v1
+        VITE_USE_REAL_API: "true"
+        VITE_FLAG_RECOMMENDATION_API: "true"
     container_name: fashionai_frontend
     restart: unless-stopped
     ports:
       - "3000:3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_started
 
 volumes:
   sqlserver_data:

@@ -1,0 +1,26 @@
+namespace FashionAI.Core.Contracts.Recommendation;
+
+public interface IAiRecommendationService
+{
+    Task<AiRecommendationResponse> GetRecommendationsAsync(
+        UserPreferences? preferences = null,
+        ProductFilters? filters = null,
+        string? bodyShape = "unknown",
+        string source = "all",
+        string? marketplace = null,
+        int limit = 1000,
+        CancellationToken cancellationToken = default);
+
+    Task<AiRecommendationResponse> AnalyzeAndRecommendAsync(
+        Stream? imageStream = null,
+        string? fileName = null,
+        string? contentType = null,
+        BodyMeasurements? measurements = null,
+        UserPreferences? preferences = null,
+        ProductFilters? filters = null,
+        string source = "all",
+        string? marketplace = null,
+        int limit = 1000,
+        CancellationToken cancellationToken = default);
+}
+

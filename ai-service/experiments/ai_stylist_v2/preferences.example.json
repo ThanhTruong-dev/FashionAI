@@ -1,0 +1,10 @@
+{
+  "preferences": {
+    "product_types": ["Dress", "Blouse", "Trousers", "Skirt"],
+    "colours": ["Black", "Dark Blue", "White"],
+    "patterns": ["Solid", "Stripe"]
+  },
+  "filters": {"audiences": ["Ladieswear", "Divided"]},
+  "liked_product_ids": [],
+  "exclude_product_ids": []
+}

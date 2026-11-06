@@ -1,0 +1,58 @@
+[
+  {
+    "key": "train/mask/13582870f6250dfe26802ed4200c8d49.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/13582870f6250dfe26802ed4200c8d49.png",
+    "flags": [
+      "more_than_2pct_foreground_outside_main_component"
+    ]
+  },
+  {
+    "key": "train/mask/2bdf0d2809368c3baa494c98f1fec717.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/2bdf0d2809368c3baa494c98f1fec717.png",
+    "flags": [
+      "more_than_2pct_foreground_outside_main_component"
+    ]
+  },
+  {
+    "key": "train/mask/4294c6e80185efd3cd3ff1dd695c7e78.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/4294c6e80185efd3cd3ff1dd695c7e78.png",
+    "flags": [
+      "more_than_2pct_foreground_outside_main_component"
+    ]
+  },
+  {
+    "key": "train/mask/4573a95064c5506ba00d842a1a06a42a.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/4573a95064c5506ba00d842a1a06a42a.png",
+    "flags": [
+      "more_than_2pct_foreground_outside_main_component"
+    ]
+  },
+  {
+    "key": "train/mask/007ec205cc5dd598e68659994b7fc508.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/007ec205cc5dd598e68659994b7fc508.png",
+    "flags": [
+      "main_component_within_1pct_frame"
+    ]
+  },
+  {
+    "key": "train/mask/05fcda51734c28ea92ca15cb3017ce14.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/05fcda51734c28ea92ca15cb3017ce14.png",
+    "flags": [
+      "main_component_within_1pct_frame"
+    ]
+  },
+  {
+    "key": "train/mask/080acc8fe1b480a6e78cc7e12b2b0674.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/080acc8fe1b480a6e78cc7e12b2b0674.png",
+    "flags": [
+      "main_component_within_1pct_frame"
+    ]
+  },
+  {
+    "key": "train/mask/08c91bdf0901111efbac55765a74b3a1.png",
+    "path": "../../../datasets/bodym_full_v1/images/train/mask/08c91bdf0901111efbac55765a74b3a1.png",
+    "flags": [
+      "main_component_within_1pct_frame"
+    ]
+  }
+]

@@ -1,3 +1,5 @@
+import { isRealApi } from "../../config/features";
+import { getRecommendationProducts } from "../../services/catalogService";
 import CampaignStatusBadge from "./CampaignStatusBadge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CloudUpload, Search, Sparkles, X } from "lucide-react";
@@ -25,10 +27,23 @@ function ImageUploadField({ imageUrl, onImage, error }) {
 
 function LinkedProductSelector({ selected, onChange }) {
   const [query, setQuery] = useState("");
-  const matchingProducts = useMemo(() => merchantProducts.filter((product) => `${product.name} ${product.marketplace}`.toLowerCase().includes(query.toLowerCase())), [query]);
+  const [liveProducts, setLiveProducts] = useState([]);
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => {
+    if (isRealApi("CAMPAIGN_API")) {
+      getRecommendationProducts({ source: "sql_server", pageSize: 200 })
+        .then((data) => {
+          const list = data?.products || (Array.isArray(data) ? data : []);
+          setLiveProducts(list.map((product) => ({ id: product.product_id || product.id, name: product.name, price: product.price, marketplace: "FashionAI" })));
+        })
+        .catch((failure) => setLoadError(failure.message));
+    }
+  }, []);
+  const products = isRealApi("CAMPAIGN_API") ? liveProducts : merchantProducts;
+  const matchingProducts = useMemo(() => products.filter((product) => `${product.name} ${product.marketplace}`.toLowerCase().includes(query.toLowerCase())), [query, products]);
   const toggleProduct = (id) => onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
   return (
-    <div><label className={labelClass}>Sản phẩm liên kết</label><div className="relative mb-2"><Search className="absolute top-2.5 left-2.5 text-muted" size={14} /><input className={`${controlClass} pl-8`} placeholder="Tìm sản phẩm trong danh mục" value={query} onChange={(event) => setQuery(event.target.value)} /></div><div className="grid grid-cols-2 gap-2 max-[480px]:grid-cols-1">{matchingProducts.map((product) => <button key={product.id} type="button" onClick={() => toggleProduct(product.id)} aria-pressed={selected.includes(product.id)} className={`flex min-w-0 items-center gap-2 rounded-md border p-2 text-left transition focus-visible:outline-2 focus-visible:outline-primary ${selected.includes(product.id) ? "border-primary bg-primary-soft/40" : "border-line hover:bg-cream"}`}><span className="grid size-10 shrink-0 place-items-center rounded bg-[#f3eee8]" aria-hidden="true"><span className="h-7 w-5 rounded-sm" style={{ backgroundColor: product.color }} /></span><span className="min-w-0 flex-1"><strong className="block truncate text-[9px]">{product.name}</strong><span className="block text-[9px] text-muted">{formatPrice(product.price || 0)} · {product.marketplace}</span></span>{selected.includes(product.id) && <Check size={14} className="text-primary" />}</button>)}</div>{matchingProducts.length === 0 && <p className="text-[10px] text-muted">Không tìm thấy sản phẩm.</p>}</div>
+    <div>{loadError && <p role="alert" className="text-xs text-danger">{loadError}</p>}<label className={labelClass}>Sản phẩm liên kết</label><div className="relative mb-2"><Search className="absolute top-2.5 left-2.5 text-muted" size={14} /><input className={`${controlClass} pl-8`} placeholder="Tìm sản phẩm trong danh mục" value={query} onChange={(event) => setQuery(event.target.value)} /></div><div className="grid grid-cols-2 gap-2 max-[480px]:grid-cols-1">{matchingProducts.map((product) => <button key={product.id} type="button" onClick={() => toggleProduct(product.id)} aria-pressed={selected.includes(product.id)} className={`flex min-w-0 items-center gap-2 rounded-md border p-2 text-left transition focus-visible:outline-2 focus-visible:outline-primary ${selected.includes(product.id) ? "border-primary bg-primary-soft/40" : "border-line hover:bg-cream"}`}><span className="grid size-10 shrink-0 place-items-center rounded bg-[#f3eee8]" aria-hidden="true"><span className="h-7 w-5 rounded-sm" style={{ backgroundColor: product.color }} /></span><span className="min-w-0 flex-1"><strong className="block truncate text-[9px]">{product.name}</strong><span className="block text-[9px] text-muted">{formatPrice(product.price || 0)} · {product.marketplace}</span></span>{selected.includes(product.id) && <Check size={14} className="text-primary" />}</button>)}</div>{matchingProducts.length === 0 && <p className="text-[10px] text-muted">Không tìm thấy sản phẩm.</p>}</div>
   );
 }
 
@@ -53,7 +68,7 @@ export default function CampaignForm({ form, setForm, onSave, onSubmit, submitti
     <section ref={formRef} className="rounded-lg border border-line bg-white p-4"><div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">Tạo chiến dịch · {form.name || "Chiến dịch mới"}</h2><CampaignStatusBadge>Bản nháp</CampaignStatusBadge></div>
       <form onSubmit={(event) => { event.preventDefault(); onSubmit(setImageError); }} className="grid gap-3.5">
         <div><label className={labelClass} htmlFor="campaign-name">Tên chiến dịch</label><input id="campaign-name" className={controlClass} value={form.name} onChange={(event) => updateField("name", event.target.value)} /></div>
-        <ImageUploadField imageUrl={form.imageUrl} error={imageError} onImage={(file, error) => { setImageError(error); if (file) updateField("imageFile", file); }} />
+        {isRealApi("CAMPAIGN_API") ? <div><label className={labelClass} htmlFor="campaign-image-url">URL ?nh HTTPS</label><input id="campaign-image-url" className={controlClass} value={form.imageUrl} onChange={(event) => updateField("imageUrl", event.target.value)} /></div> : <ImageUploadField imageUrl={form.imageUrl} error={imageError} onImage={(file, error) => { setImageError(error); if (file) updateField("imageFile", file); }} />}
         <div><label className={labelClass} htmlFor="campaign-caption">Chú thích bài tài trợ</label><textarea id="campaign-caption" className={`${controlClass} min-h-[82px] resize-y leading-5`} value={form.caption} onChange={(event) => updateField("caption", event.target.value)} /></div>
         <div><label className={labelClass}>Thẻ phong cách</label><div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-line px-2 py-1.5">{form.tags.map((tag) => <span key={tag} className="inline-flex items-center gap-1 rounded bg-neutral-soft px-2 py-1 text-[9px]">{tag}<button aria-label={`Xóa thẻ ${tag}`} type="button" onClick={() => updateField("tags", form.tags.filter((item) => item !== tag))}><X size={11} /></button></span>)}<input className="w-24 px-1 py-1 text-[10px] outline-none" aria-label="Thêm thẻ phong cách" placeholder="Thêm thẻ…" value={tagInput} onChange={(event) => setTagInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addTag(event); }} /></div></div>
         <LinkedProductSelector selected={form.productIds} onChange={(value) => updateField("productIds", value)} />

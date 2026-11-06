@@ -8,24 +8,26 @@ export default function MerchantVerificationPanel({ account, onApprove, onReques
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const approve = () => {
+  if (!account) return null;
+
+  const approve = async () => {
     if (!brandChecked || !urlChecked) {
       setError("Hãy xác nhận đã đối chiếu hồ sơ thương hiệu và đường dẫn cửa hàng.");
       setMessage("");
       return;
     }
-    onApprove(account);
+    if (!await onApprove(account)) return;
     setError("");
     setMessage(`Đã duyệt ${account.name} trong dữ liệu minh họa cục bộ.`);
   };
 
-  const requestMore = () => {
+  const requestMore = async () => {
     if (!note.trim()) {
       setError("Vui lòng ghi rõ bằng chứng cần bổ sung.");
       setMessage("");
       return;
     }
-    onRequestMore(account, note.trim());
+    if (!await onRequestMore(account, note.trim())) return;
     setError("");
     setMessage("Đã ghi nhận yêu cầu bổ sung trong dữ liệu minh họa cục bộ.");
   };
