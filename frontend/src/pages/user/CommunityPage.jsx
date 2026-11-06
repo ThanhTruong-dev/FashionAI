@@ -133,6 +133,7 @@ export default function CommunityPage() {
         </Button>
       </div>
 
+      <div className="mb-6 flex flex-wrap gap-3"><Button variant="outline" to="/community/catalog">Khám phá sản phẩm từ cửa hàng</Button><Button variant="outline" to="/community/looks">Ảnh phối đồ có ghim sản phẩm</Button></div>
       <div className="mb-6">
         <div className="relative max-w-2xl">
           <Input

@@ -14,7 +14,7 @@ const apiClient = axios.create({
 // Tự động gắn Token JWT vào Header nếu người dùng đã đăng nhập
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('accessToken');
+    const token = sessionStorage.getItem('catalogAccessToken') || localStorage.getItem('accessToken');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

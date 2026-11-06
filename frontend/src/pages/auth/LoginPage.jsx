@@ -11,6 +11,31 @@ function validateEmail(v) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 }
 
+function getRoleHome(role) {
+  const normalizedRole = String(role || "").trim().toLowerCase();
+  if (normalizedRole === "admin") return "/admin";
+  if (normalizedRole === "merchant") return "/merchant/analytics";
+  return "/";
+}
+
+function getPostLoginDestination(role, requestedPath) {
+  const roleHome = getRoleHome(role);
+  const normalizedRole = String(role || "").trim().toLowerCase();
+  if (normalizedRole === "admin") return roleHome;
+
+  if (typeof requestedPath !== "string" || !requestedPath.startsWith("/") || requestedPath.startsWith("//")) {
+    return roleHome;
+  }
+
+  const targetRole = requestedPath === "/admin" || requestedPath.startsWith("/admin/")
+    ? "admin"
+    : requestedPath === "/merchant" || requestedPath.startsWith("/merchant/")
+      ? "merchant"
+      : null;
+
+  return targetRole && targetRole !== normalizedRole ? roleHome : requestedPath;
+}
+
 /* ─── small sub-components ─── */
 
 function Label({ htmlFor, children }) {
@@ -45,7 +70,6 @@ export default function LoginPage() {
   });
   const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
-  const [forgotMessage, setForgotMessage] = useState("");
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
@@ -53,7 +77,6 @@ export default function LoginPage() {
     // clear field error on change
     if (fieldErrors[name]) setFieldErrors((fe) => ({ ...fe, [name]: "" }));
     if (authError) setError(null);
-    if (forgotMessage) setForgotMessage("");
   }
 
   function validate() {
@@ -78,8 +101,7 @@ export default function LoginPage() {
     });
     if (res.ok) {
       setSuccess(true);
-      const from = location.state?.from;
-      const destination = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+      const destination = getPostLoginDestination(res.user?.role, location.state?.from);
       window.setTimeout(() => navigate(destination, { replace: true }), 500);
     }
   }
@@ -164,7 +186,6 @@ export default function LoginPage() {
             </div>
 
             {/* Remember + Forgot */}
-            {forgotMessage && <p role="status" className="text-xs text-muted">{forgotMessage}</p>}
             <div className="flex items-center justify-between gap-2">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-ink select-none">
                 <input
@@ -177,13 +198,12 @@ export default function LoginPage() {
                 />
                 Ghi nhớ đăng nhập
               </label>
-              <button
-                type="button"
-                onClick={() => setForgotMessage("Chức năng đặt lại mật khẩu chưa được cấu hình trong bản demo. Không có email nào được gửi.")}
+              <Link
+                to="/reset-password"
                 className="text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
                 Quên mật khẩu?
-              </button>
+              </Link>
             </div>
 
             {/* Submit */}
@@ -224,7 +244,7 @@ export default function LoginPage() {
 
           {/* ── Disclaimer ── */}
           <p className="mt-4 text-[11px] leading-relaxed text-muted">
-            Đây là đăng nhập mô phỏng phía trình duyệt, không phải xác thực an toàn. Dùng <span className="font-medium text-ink">demo@fashionai.example</span> / <span className="font-medium text-ink">Demo@1234</span> để trải nghiệm.
+            Đây là đăng nhập mô phỏng phía trình duyệt, không phải xác thực an toàn. Tài khoản demo: <span className="font-medium text-ink">demo@fashionai.example / Demo@1234</span>. Tài khoản Admin: <span className="font-medium text-ink">admin@fashionai.example / Admin@1234</span>.
           </p>
 
           {/* ── Footer note ── */}

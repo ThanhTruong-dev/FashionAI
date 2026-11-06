@@ -1,9 +1,12 @@
-import { LayoutDashboard, Megaphone, Menu, ShoppingBag, X } from "lucide-react";
+import { LayoutDashboard, Megaphone, Menu, ShoppingBag, X, Boxes, Settings, Tags } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const navigation = [
   [LayoutDashboard, "Tổng quan & CTR", "/merchant/analytics"],
   [ShoppingBag, "Danh mục sản phẩm", "/merchant/products"],
+  [Boxes, 'Kho hàng', '/merchant/inventory'],
+  [Settings, 'Cấu hình dữ liệu', '/merchant/data'],
+  [Tags, 'Ảnh phối đồ & ghim', '/community/looks'],
   [Megaphone, "Chiến dịch tài trợ", "/merchant/campaigns"],
 ];
 

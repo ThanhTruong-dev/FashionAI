@@ -1,4 +1,5 @@
 import { createContext, useCallback, useMemo, useState } from "react";
+import api from '../services/api';
 import {
   MOCK_USERS,
   clearDemoSession,
@@ -22,16 +23,29 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
+      let apiFailure;
+      try {
+        const response = await api.post('/auth/catalog-login', { email: email.trim(), password });
+        const authenticated = response.data.data;
+        const safe = setDemoSession({ id: 'local-catalog', name: 'Quản lý sản phẩm',
+          email: authenticated.email, role: authenticated.role });
+        sessionStorage.setItem('catalogAccessToken', authenticated.accessToken);
+        localStorage.removeItem('accessToken');
+        setSession(safe);
+        return { ok: true, user: safe };
+      } catch (failure) { apiFailure = failure; }
       await new Promise((resolve) => setTimeout(resolve, 650));
       const user = MOCK_USERS.find(
         (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item._demoPassword === password,
       );
-      if (!user) {
-        const message = "Email hoặc mật khẩu không đúng. Thử: demo@fashionai.example / Demo@1234";
+      if (!user || user.role?.toLowerCase() === 'merchant') {
+        const message = apiFailure?.response?.data?.message || 'Không thể đăng nhập API. Kiểm tra backend và tài khoản quản lý đã cấu hình.';
         setError(message);
         return { ok: false, error: message };
       }
       const safe = setDemoSession(user);
+      sessionStorage.removeItem('catalogAccessToken');
+      localStorage.removeItem('accessToken');
       if (remember) {
         try { localStorage.setItem("fashionai_remember_email", user.email); } catch { /* Storage may be unavailable. */ }
       }
@@ -58,6 +72,8 @@ export function AuthProvider({ children }) {
       }
       createdUser = result.user;
       const safe = setDemoSession(createdUser);
+      sessionStorage.removeItem('catalogAccessToken');
+      localStorage.removeItem('accessToken');
       setSession(safe);
       return { ok: true, user: safe };
     } catch {
@@ -80,6 +96,8 @@ export function AuthProvider({ children }) {
   }, [session]);
 
   const logout = useCallback(() => {
+    sessionStorage.removeItem('catalogAccessToken');
+    localStorage.removeItem('accessToken');
     clearDemoSession();
     setSession(null);
   }, []);

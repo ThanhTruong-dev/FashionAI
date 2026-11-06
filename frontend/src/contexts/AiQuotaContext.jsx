@@ -11,6 +11,13 @@ const AiQuotaContext = createContext(null);
 export default function AiQuotaProvider({ children }) {
   const [quota, setQuota] = useState(12);
   const remaining = useRef(12);
+  const addQuota = useCallback((amount) => {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value <= 0) return remaining.current;
+    remaining.current += value;
+    setQuota(remaining.current);
+    return remaining.current;
+  }, []);
   const useQuota = useCallback(() => {
     if (remaining.current <= 0) return null;
     remaining.current -= 1;
@@ -18,7 +25,7 @@ export default function AiQuotaProvider({ children }) {
     return remaining.current;
   }, []);
   return (
-    <AiQuotaContext.Provider value={{ quota, useQuota }}>
+    <AiQuotaContext.Provider value={{ quota, useQuota, addQuota }}>
       {children}
     </AiQuotaContext.Provider>
   );

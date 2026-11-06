@@ -12,20 +12,21 @@ import Card from "../common/Card";
 import { useCommunity } from "../../contexts/CommunityContext";
 
 import formatPrice from "../../utils/formatPrice";
+import ProductImage from '../merchant/ProductImage';
+import { shopUrl as validShopUrl } from '../../services/catalog';
 
 export function ProductTile({ product }) {
   return (
     <a
-      href={product.shopUrl}
+      href={validShopUrl(product.shopUrl) ?? undefined}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       className="flex min-w-0 items-center gap-3 rounded-lg border border-line p-2.5 transition hover:border-primary"
     >
-      <img
+      <ProductImage
         src={product.image}
         alt=""
         className="size-14 shrink-0 rounded-md object-cover"
-        loading="lazy"
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-medium text-ink">
@@ -37,6 +38,7 @@ export function ProductTile({ product }) {
         <span className="mt-0.5 block truncate text-[11px] text-muted">
           {product.shopName}
         </span>
+        {product.source === 'catalog' && <span className="mt-0.5 block truncate text-[10px] text-muted">{product.category} · SKU: {product.sku}</span>}
       </span>
       <Store size={15} className="shrink-0 text-muted" aria-hidden="true" />
     </a>

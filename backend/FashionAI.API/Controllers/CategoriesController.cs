@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using FashionAI.Core.Entities;
+using Category = FashionAI.Core.Entities.CatalogCategory;
 using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -10,17 +10,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FashionAI.API.Controllers;
 
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "Merchant,Admin")]
 [ApiController]
+[TypeFilter(typeof(FashionAI.API.CatalogResponseFilter))]
 [Route("api/v1/categories")]
-public class CategoriesController(AppDbContext db) : ControllerBase
+public class CategoriesController(CatalogDbContext db) : ControllerBase
 {
     [HttpGet]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public async Task<IActionResult> List([FromQuery] string? search, [FromQuery] bool? isActive,
         [FromQuery, Range(1, int.MaxValue)] int? parentCategoryId,
+        [FromQuery] bool fashion = false,
         [FromQuery, Range(1, int.MaxValue)] int page = 1,
         [FromQuery, Range(1, 100)] int pageSize = 20, CancellationToken cancellationToken = default)
     {
         var query = db.Categories.AsNoTracking();
+        if (fashion) query = query.Where(c => c.Slug.StartsWith("fashion-") || c.Products.Any(p => p.FashionDetails != null));
         if (!string.IsNullOrWhiteSpace(search)) query = query.Where(c => c.Name.Contains(search.Trim()));
         if (isActive.HasValue) query = query.Where(c => c.IsActive == isActive.Value);
         if (parentCategoryId.HasValue) query = query.Where(c => c.ParentCategoryId == parentCategoryId.Value);
@@ -34,6 +39,7 @@ public class CategoriesController(AppDbContext db) : ControllerBase
     }
 
     [HttpGet("{id:int:min(1)}")]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public async Task<IActionResult> Get(int id, CancellationToken cancellationToken)
     {
         var category = await db.Categories.AsNoTracking().Where(c => c.Id == id)
@@ -46,10 +52,11 @@ public class CategoriesController(AppDbContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(CategoryRequest request, CancellationToken cancellationToken)
     {
-        var slug = NormalizeSlug(request.Slug ?? request.Name);
+        var slug = NormalizeSlug(string.IsNullOrWhiteSpace(request.Slug) ? request.Name : request.Slug);
+        if (request.FashionCatalog && !slug.StartsWith("fashion-", StringComparison.Ordinal)) slug = "fashion-" + slug;
         var error = await Validate(request, slug, null, cancellationToken);
         if (error is not null) return error;
-        var category = new Category();
+        var category = new Category { CreatedAt = DateTime.UtcNow };
         Apply(category, request, slug);
         db.Categories.Add(category);
         var failure = await Save(cancellationToken);
@@ -64,7 +71,8 @@ public class CategoriesController(AppDbContext db) : ControllerBase
         await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken);
         var category = await db.Categories.FindAsync([id], cancellationToken);
         if (category is null) return NotFound();
-        var slug = NormalizeSlug(request.Slug ?? request.Name);
+        var slug = NormalizeSlug(string.IsNullOrWhiteSpace(request.Slug) ? request.Name : request.Slug);
+        if (request.FashionCatalog && !slug.StartsWith("fashion-", StringComparison.Ordinal)) slug = "fashion-" + slug;
         var error = await Validate(request, slug, id, cancellationToken);
         if (error is not null) return error;
         Apply(category, request, slug);
@@ -137,6 +145,7 @@ public class CategoriesController(AppDbContext db) : ControllerBase
 
 public sealed class CategoryRequest
 {
+    public bool FashionCatalog { get; init; }
     [Required, StringLength(150)] public string Name { get; init; } = string.Empty;
     [StringLength(150)] public string? Slug { get; init; }
     [StringLength(4000)] public string? Description { get; init; }
@@ -145,4 +154,4 @@ public sealed class CategoryRequest
 }
 
 public sealed record CategoryResponse(int Id, string Name, string Slug, string? Description,
-    int? ParentCategoryId, bool IsActive, DateTime CreatedAt, int ProductCount);
+    int? ParentCategoryId, bool? IsActive, DateTime? CreatedAt, int ProductCount);
