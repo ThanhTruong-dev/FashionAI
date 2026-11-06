@@ -10,6 +10,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<DataExportRequest> DataExportRequests => Set<DataExportRequest>();
+    public DbSet<AccountDeletionRequest> AccountDeletionRequests => Set<AccountDeletionRequest>();
     public DbSet<FashionProfile> FashionProfiles => Set<FashionProfile>();
     public DbSet<FashionProfileStyle> FashionProfileStyles => Set<FashionProfileStyle>();
     public DbSet<Follow> Follows => Set<Follow>();
@@ -39,6 +42,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AiFeedback> AiFeedback => Set<AiFeedback>();
     public DbSet<SavedOutfit> SavedOutfits => Set<SavedOutfit>();
     public DbSet<Style> Styles => Set<Style>();
+    public DbSet<Occasion> Occasions => Set<Occasion>();
     public DbSet<AdminModerationAction> AdminModerationActions => Set<AdminModerationAction>();
     public DbSet<ExternalProduct> ExternalProducts => Set<ExternalProduct>();
     public DbSet<AiRecommendationEvent> AiRecommendationEvents => Set<AiRecommendationEvent>();
