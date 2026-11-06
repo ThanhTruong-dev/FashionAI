@@ -1,0 +1,175 @@
+{
+  "identity": {
+    "csv_sha256": "731f50dcc905f677afcc913ed0230df09186e7b37b6d2ea2a75b99c0fbd28136",
+    "embedding_sha256": "eb5e4f478cf689ee9509903276dbdae4113eba2cba8821bdad396c72a1c5ef2b",
+    "rows": 105100,
+    "embedding_shape": [
+      105100,
+      256
+    ],
+    "embedding_dtype": "float32",
+    "ordered_ids_sha256": "1a4feb7a42e88a3ccc9b4f1ae14a13bc0ecec8ea22a891b5fa29ad6248c4dbc6"
+  },
+  "columns": {
+    "article_id": {
+      "unique": 105100,
+      "missing": 0
+    },
+    "product_code": {
+      "unique": 47072,
+      "missing": 0
+    },
+    "prod_name": {
+      "unique": 45728,
+      "missing": 0
+    },
+    "product_type_no": {
+      "unique": 132,
+      "missing": 0
+    },
+    "product_type_name": {
+      "unique": 54,
+      "missing": 0
+    },
+    "product_group_name": {
+      "unique": 19,
+      "missing": 0
+    },
+    "graphical_appearance_no": {
+      "unique": 30,
+      "missing": 0
+    },
+    "graphical_appearance_name": {
+      "unique": 24,
+      "missing": 0
+    },
+    "colour_group_code": {
+      "unique": 50,
+      "missing": 0
+    },
+    "colour_group_name": {
+      "unique": 40,
+      "missing": 0
+    },
+    "perceived_colour_value_id": {
+      "unique": 8,
+      "missing": 0
+    },
+    "perceived_colour_value_name": {
+      "unique": 8,
+      "missing": 0
+    },
+    "perceived_colour_master_id": {
+      "unique": 20,
+      "missing": 0
+    },
+    "perceived_colour_master_name": {
+      "unique": 20,
+      "missing": 0
+    },
+    "department_no": {
+      "unique": 299,
+      "missing": 0
+    },
+    "department_name": {
+      "unique": 250,
+      "missing": 0
+    },
+    "index_code": {
+      "unique": 10,
+      "missing": 0
+    },
+    "index_name": {
+      "unique": 10,
+      "missing": 0
+    },
+    "index_group_no": {
+      "unique": 5,
+      "missing": 0
+    },
+    "index_group_name": {
+      "unique": 5,
+      "missing": 0
+    },
+    "section_no": {
+      "unique": 57,
+      "missing": 0
+    },
+    "section_name": {
+      "unique": 56,
+      "missing": 0
+    },
+    "garment_group_no": {
+      "unique": 21,
+      "missing": 0
+    },
+    "garment_group_name": {
+      "unique": 21,
+      "missing": 0
+    },
+    "detail_desc": {
+      "unique": 43293,
+      "missing": 404
+    },
+    "type": {
+      "unique": 54,
+      "missing": 0
+    },
+    "colour": {
+      "unique": 40,
+      "missing": 0
+    },
+    "pattern": {
+      "unique": 24,
+      "missing": 0
+    },
+    "split": {
+      "unique": 2,
+      "missing": 0
+    }
+  },
+  "unique_product_ids": 105100,
+  "embedding_norm_min_median_max": [
+    0.9999998211860657,
+    1.0,
+    1.0000001192092896
+  ],
+  "nonfinite_or_zero_embedding_vectors": 0,
+  "mapping": "CSV data row i <-> embedding[i]; headers excluded; zero based",
+  "alignment_status": "supported_by_sequential_export_code_and_checks_not_independently_recomputed_from_original_images",
+  "notebook": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\notebooks\\01-fashionnet.ipynb",
+  "notebook_sha256": "f8971edf071b94e624ab3fc72e207da10c0339e4d8396fade6a976e187c3afd7",
+  "export_code_cells": {
+    "1": "from PIL import Image\nfrom concurrent.futures import ThreadPoolExecutor\nfrom tqdm.auto import tqdm\n\nS = 128\nIMG_FILE = \"/kaggle/working/imgs.npy\"\n\nok = False\nif os.path.exists(IMG_FILE):\n    try:\n        ok = np.load(IMG_FILE, mmap_mode=\"r\").shape == (len(df), S, S, 3)\n    except Exception:\n        ok = False\n\nif ok:\n    print(\"Đã có sẵn imgs.npy, bỏ qua bước thu nhỏ ảnh\")\nelse:\n    arr = np.lib.format.open_memmap(IMG_FILE, mode=\"w+\", dtype=np.uint8, shape=(len(df), S, S, 3))\n    def load(i):\n        im = Image.open(df.img[i]).convert(\"RGB\"); im.thumbnail((S, S))\n        canvas = Image.new(\"RGB\", (S, S), (255, 255, 255))\n        canvas.paste(im, ((S - im.width) // 2, (S - im.height) // 2))\n        arr[i] = np.asarray(canvas)\n    with ThreadPoolExecutor(8) as ex:\n        list(tqdm(ex.map(load, range(len(df))), total=len(df), desc=\"Thu nhỏ ảnh\"))\n    arr.flush(); del arr\n\ndf.drop(columns=\"img\").to_csv(\"/kaggle/working/products.csv\", index=False)\nprint(\"Xong:\", np.load(IMG_FILE, mmap_mode=\"r\").shape)",
+    "3": "import torch, torch.nn.functional as F\nfrom tqdm.auto import tqdm\n\n# Nạp toàn bộ ảnh vào RAM (khoảng 1 phút)\nX = torch.from_numpy(np.load(\"/kaggle/working/imgs.npy\")).permute(0, 3, 1, 2)  # uint8 (N,3,128,128)\nY = {t: torch.tensor(df[t].values, dtype=torch.long) for t in TASKS}\ntr_idx = torch.tensor(np.where(df.split == \"train\")[0])\nva_idx = torch.tensor(np.where(df.split == \"val\")[0])\nprint(\"Ảnh:\", tuple(X.shape), \"| train:\", len(tr_idx), \"| val:\", len(va_idx))\n\ndef get_batch(idx, train):\n    x = X[idx].cuda(non_blocking=True).float().div_(255).sub_(0.5).div_(0.5)\n    if train:\n        # Augmentation tự viết: lật ngang + dịch ngẫu nhiên\n        flip = torch.rand(len(x), device=\"cuda\") < 0.5\n        x[flip] = x[flip].flip(3)\n        dx, dy = torch.randint(-8, 9, (2,)).tolist()\n        x = torch.roll(x, (dy, dx), (2, 3))\n    y = {t: Y[t][idx].cuda(non_blocking=True) for t in TASKS}\n    return x, y\n\n@torch.no_grad()\ndef evaluate():\n    model.eval(); ok = {t: 0 for t in TASKS}\n    for i in range(0, len(va_idx), 512):\n        x, y = get_batch(va_idx[i:i + 512], False)\n        with torch.autocast(\"cuda\"):\n            out = model(x)\n        for t in TASKS:\n            ok[t] += (out[t].argmax(1) == y[t]).sum().item()\n    return {f\"acc_{t}\": round(100 * ok[t] / len(va_idx), 2) for t in TASKS}\n\nbefore = evaluate()\nprint(\"TRƯỚC KHI TRAIN (model ngẫu nhiên):\", before)",
+    "5": "import matplotlib.pyplot as plt\nimport pandas as pd\n\n# 1. Biểu đồ quá trình train (cho báo cáo)\nh = pd.DataFrame(history)\nfig, ax = plt.subplots(1, 2, figsize=(13, 4))\nax[0].plot(h.epoch[1:], h.loss[1:], marker=\"o\"); ax[0].set_title(\"Training loss\"); ax[0].set_xlabel(\"epoch\")\nfor t in TASKS:\n    ax[1].plot(h.epoch, h[f\"acc_{t}\"], marker=\"o\", label=t)\nax[1].set_title(\"Độ chính xác tập val (%) - epoch 0 = chưa train\"); ax[1].set_xlabel(\"epoch\"); ax[1].legend()\nplt.tight_layout(); plt.savefig(\"/kaggle/working/fashionnet_curve.png\", dpi=150); plt.show()\n\n# 2. Bảng so sánh trước / sau train\nprint(pd.DataFrame([{\"model\": \"Trước train (ngẫu nhiên)\", **before},\n                    {\"model\": \"FashionNet (sau train)\", **max(history[1:], key=lambda r: r[\"acc_type\"])}]))\n\n# 3. Tính vector cho toàn bộ 105k sản phẩm bằng model tốt nhất\nck = torch.load(\"/kaggle/working/fashionnet.pt\"); model.load_state_dict(ck[\"state\"]); model.eval()\nE = []\nwith torch.no_grad():\n    for i in tqdm(range(0, len(X), 1024), desc=\"Tính embedding\"):\n        x, _ = get_batch(torch.arange(i, min(i + 1024, len(X))), False)\n        with torch.autocast(\"cuda\"):\n            E.append(model(x, return_emb=True).float().cpu())\nE = torch.cat(E).numpy()\nnp.save(\"/kaggle/working/product_emb.npy\", E)\nprint(\"Embedding:\", E.shape)\n\n# 4. Thử tìm sản phẩm tương tự (ảnh đầu = sản phẩm gốc)\nimgs = np.load(\"/kaggle/working/imgs.npy\", mmap_mode=\"r\")\ndef show_similar(rows=(0, 5000, 20000, 50000, 80000), k=6):\n    fig, ax = plt.subplots(len(rows), k, figsize=(2.6 * k, 2.9 * len(rows)))\n    for r, q in enumerate(rows):\n        for c, j in enumerate(np.argsort(-(E @ E[q]))[:k]):\n            ax[r, c].imshow(imgs[j]); ax[r, c].axis(\"off\")\n            ax[r, c].set_title((\"GỐC: \" if c == 0 else \"\") + str(df.prod_name[j])[:16], fontsize=8)\n    plt.tight_layout(); plt.savefig(\"/kaggle/working/similar_products.png\", dpi=150); plt.show()\nshow_similar()",
+    "6": "import zipfile, os\nfiles = [\"fashionnet.pt\", \"products.csv\", \"product_emb.npy\",\n         \"fashionnet_history.json\", \"fashionnet_curve.png\", \"similar_products.png\"]\nwith zipfile.ZipFile(\"/kaggle/working/fashionnet_results.zip\", \"w\", zipfile.ZIP_DEFLATED) as z:\n    for f in files:\n        z.write(f\"/kaggle/working/{f}\", f)\nprint(\"Xong:\", round(os.path.getsize(\"/kaggle/working/fashionnet_results.zip\") / 1e6, 1), \"MB\")"
+  },
+  "neighbour_sanity": {
+    "samples": 32,
+    "seed": 42,
+    "agreement": {
+      "product_type_name": {
+        "nearest_neighbour_agreement": 0.75,
+        "independent_random_pair_expected_agreement": 0.04825060198207316
+      },
+      "colour_group_name": {
+        "nearest_neighbour_agreement": 0.53125,
+        "independent_random_pair_expected_agreement": 0.08212121336120463
+      },
+      "graphical_appearance_name": {
+        "nearest_neighbour_agreement": 0.8125,
+        "independent_random_pair_expected_agreement": 0.25915366906240356
+      }
+    },
+    "is_identity_proof_or_model_accuracy": false
+  },
+  "limitations": [
+    "Equal lengths alone cannot prove semantic image/product alignment.",
+    "Notebook writes products from df order and embeddings from sequential X indices; no original row-ID sidecar was exported.",
+    "Notebook may reuse imgs.npy by shape only. Original H&M images/imgs.npy are unavailable here for independent recomputation.",
+    "The new lock preserves this exact pair and ID order from now on; it does not retroactively prove original export identity.",
+    "CSV task names include collapsed Other categories, not the complete original article taxonomy.",
+    "No price, local image path, image URL, stock or current availability fields are present."
+  ]
+}

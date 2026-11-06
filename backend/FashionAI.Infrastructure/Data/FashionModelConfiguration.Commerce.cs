@@ -78,13 +78,8 @@ internal static partial class FashionModelConfiguration
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => x.Name).IsUnique();
             entity.HasIndex(x => x.Code).IsUnique();
-            entity.HasData(
-                new ProductCategory { Id = 1, Name = "Áo sơ mi", Code = "shirt", DisplayOrder = 1, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 2, Name = "Áo thun / Áo tank", Code = "top", DisplayOrder = 2, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 3, Name = "Quần", Code = "trousers", DisplayOrder = 3, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 4, Name = "Áo khoác", Code = "outerwear", DisplayOrder = 4, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 5, Name = "Giày", Code = "shoes", DisplayOrder = 5, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-                new ProductCategory { Id = 6, Name = "Phụ kiện", Code = "accessories", DisplayOrder = 6, IsActive = true, CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) });
+            // Category IDs are already referenced by products. The Master Data migration
+            // backfills existing rows and adds missing codes using generated identities.
         });
 
         modelBuilder.Entity<Product>(entity =>

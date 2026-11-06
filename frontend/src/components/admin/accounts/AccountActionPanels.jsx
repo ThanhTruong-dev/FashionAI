@@ -6,14 +6,15 @@ export function LockAccountPanel({ account, onConfirm }) {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  if (!account) return null;
   const cancel = () => { setReason(""); setConfirmed(false); setError(""); setMessage(""); };
-  const submit = () => {
+  const submit = async () => {
     if (!reason.trim() || !confirmed) {
       setError("Nhập lý do khóa và xác nhận đã xem bằng chứng.");
       setMessage("");
       return;
     }
-    onConfirm(account, reason.trim());
+    if (!await onConfirm(account, reason.trim())) return;
     setError("");
     setMessage(`Đã cập nhật ${account.name} thành Đang khóa trong dữ liệu minh họa cục bộ.`);
     setReason("");
@@ -36,10 +37,11 @@ export function UnlockAccountPanel({ account, onConfirm }) {
   const [reason, setReason] = useState("Đã xác minh lại thông tin chủ cửa hàng.");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  if (!account) return null;
   const cancel = () => { setReason(""); setError(""); setMessage(""); };
-  const submit = () => {
+  const submit = async () => {
     if (!reason.trim()) { setError("Vui lòng nhập lý do mở khóa."); setMessage(""); return; }
-    onConfirm(account, reason.trim());
+    if (!await onConfirm(account, reason.trim())) return;
     setError("");
     setMessage(`Đã cập nhật ${account.name} thành Hoạt động trong dữ liệu minh họa cục bộ.`);
     setReason("");

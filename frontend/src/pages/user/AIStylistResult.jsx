@@ -1,10 +1,10 @@
+import RecommendationFeedback from "../../components/recommendation/RecommendationFeedback";
 import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import {
   AlertTriangle,
   CheckCircle2,
   HelpCircle,
-  Info,
   RefreshCw,
   Ruler,
   Sparkles,
@@ -56,7 +56,7 @@ export default function AIStylistResult() {
   if (!result?.criteria || !result.outfits?.length)
     return <Navigate to="/ai-stylist" replace />;
 
-  const { criteria, outfits, analysis, isMock } = result;
+  const { criteria, outfits, analysis, isMock, engineVersion } = result;
 
   const shapeKey = analysis?.predicted_shape?.toLowerCase();
   const shapeTitle = SHAPE_NAMES[shapeKey] || analysis?.predicted_shape || "Chưa xác định";
@@ -87,13 +87,18 @@ export default function AIStylistResult() {
                 ✦ Kết nối AI Thật (SQL Server)
               </Badge>
             )}
+            {!isMock && engineVersion && (
+              <Badge variant="primary" className="bg-blue-50 text-blue-700 border-blue-200">
+                {engineVersion}
+              </Badge>
+            )}
           </div>
           <h1 className="font-serif text-3xl leading-tight font-bold sm:text-4xl">
             {outfits.length} outfit gợi ý dành riêng cho bạn
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Dựa trên hồ sơ {formatHeight(criteria.height)} / {criteria.weight}kg
-            · {criteria.style} · {criteria.occasion} ·{" "}
+            Dựa trên hồ sơ {criteria.height && criteria.weight ? `${formatHeight(criteria.height)} / ${criteria.weight}kg` : "chưa có chiều cao/cân nặng"}
+            · {criteria.style || "chưa chọn phong cách"} · {criteria.occasion || "chưa chọn dịp dùng"} ·{" "}
             {formatPrice(criteria.budgetMin).replace(" ₫", "")}–
             {formatPrice(criteria.budgetMax)}.
           </p>
@@ -108,6 +113,7 @@ export default function AIStylistResult() {
         </Button>
       </div>
 
+      {result.historyWarning && <p role="alert" className="mb-4 text-amber-800">{result.historyWarning}</p>}
       {/* Khối hiển thị kết quả phân tích vóc dáng toàn diện (AI 3.4 Multi-modal Body Shape) */}
       {analysis && (
         <div className="mb-6 rounded-xl border border-primary/25 bg-white p-5 shadow-xs">
@@ -239,13 +245,14 @@ export default function AIStylistResult() {
         </div>
       )}
 
+      <RecommendationFeedback key={result.runId} runId={result.runId} />
       <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 py-4">
         <p className="text-sm">
           <span className="text-success font-bold">✓</span> Đã tạo Top-{outfits.length} ·
-          Đã sử dụng 1 lượt AI · Số dư sau tạo:{" "}
-          {location.state.quotaAfter ?? quota} lượt
+          {Number.isFinite(quota) ? "Đã sử dụng 1 lượt AI · Số dư sau tạo: " : "Số dư lượt chưa được máy chủ cung cấp: "}
+          {Number.isFinite(quota) ? (location.state.quotaAfter ?? quota) : "—"} lượt
         </p>
-        <Badge variant="primary">✦ {quota} lượt còn lại</Badge>
+        <Badge variant="primary">✦ {Number.isFinite(quota) ? `${quota} lượt còn lại` : "Chưa có số dư lượt từ máy chủ"}</Badge>
       </Card>
 
       <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">

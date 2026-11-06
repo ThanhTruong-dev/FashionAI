@@ -1,0 +1,266 @@
+{
+  "purpose": "saved_RGB_evaluation_no_new_inference",
+  "results_sha256": "ad9886ef870295ce0e8535324a5b32f22999cd8927a8beb2220e9b918f3a850e",
+  "review_sha256": "4897b3c1cbfdcefc364917b6c049bd5f685a41c0134f6a387d33c10f82bebd91",
+  "registry_manifest_sha256": "93ca7fba2b459303835e0031c1bbf69ea454c2bddb8925b29ecbd2bf9f9801b9",
+  "registry_errors": [],
+  "functional_counts_not_accuracy": {
+    "runs": 25,
+    "reference_predictions": 18,
+    "unknown": 7
+  },
+  "trusted_real_metrics": {
+    "status": "insufficient_trusted_data",
+    "samples": 0,
+    "accuracy": null,
+    "coverage": null,
+    "abstentions": 0,
+    "selective_accuracy_accepted_only": null,
+    "macro_f1_all_five_classes": null,
+    "macro_f1_evaluated_classes_only": null,
+    "missing_classes": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle"
+    ],
+    "per_class": {
+      "apple": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "pear": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "hourglass": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "rectangle": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "inverted_triangle": {
+        "support": 0,
+        "abstentions": 0,
+        "status": "not_evaluated",
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "truth_order": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle"
+    ],
+    "prediction_order": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle",
+      "unknown"
+    ]
+  },
+  "trusted_subjects": 0,
+  "scored_records": [],
+  "excluded_records": [
+    {
+      "index": 0,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 1,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 2,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 3,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 4,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 5,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 6,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 7,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 8,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 9,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 10,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 11,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 12,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 13,
+      "reason": "reviewed_insufficient_shape_information_separate_abstention_task"
+    },
+    {
+      "index": 14,
+      "reason": "reviewed_insufficient_shape_information_separate_abstention_task"
+    },
+    {
+      "index": 15,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 16,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 17,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 18,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 19,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 20,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 21,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 22,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 23,
+      "reason": "capture_review_pending"
+    },
+    {
+      "index": 24,
+      "reason": "capture_review_pending"
+    }
+  ],
+  "exclusion_counts": {
+    "capture_review_pending": 23,
+    "reviewed_insufficient_shape_information_separate_abstention_task": 2
+  },
+  "reviewed_metadata_strata": {
+    "pose_detail": {},
+    "clothing": {},
+    "occlusion": {}
+  },
+  "expected_abstention_cases": [
+    {
+      "index": 13,
+      "abstained": true
+    },
+    {
+      "index": 14,
+      "abstained": true
+    }
+  ],
+  "reviewed_insufficient_information_check": {
+    "cases": 2,
+    "unknown_returned": 2,
+    "abstention_fraction": 1.0,
+    "meaning": "Agreement with image-information review, NOT anatomical shape Accuracy/F1. No trusted body label is needed for this separate task."
+  },
+  "new_model_inferences": 0,
+  "training_performed": false,
+  "limitations": [
+    "Truth labels only come from the existing validated registry, never image names/model/YOLO.",
+    "Registry validation checks declared evidence, not scientific validity or actual reviewer independence.",
+    "Independent holdout identity review is a human declaration; file hashes cannot prove people differ.",
+    "Repeated photos of one subject are correlated; image-level metrics are not independent-person confidence intervals.",
+    "Use the old review HTML for historical errors; do not optimize on its already-seen test examples."
+  ]
+}

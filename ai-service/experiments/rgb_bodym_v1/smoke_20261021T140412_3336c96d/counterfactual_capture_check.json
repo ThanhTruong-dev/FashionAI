@@ -1,0 +1,20 @@
+{
+  "kind": "counterfactual_declarations_NOT_verified_front_or_fitted",
+  "source_rgb": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\body.jpg",
+  "actual_pose_and_mask_reused": true,
+  "status": "cannot_estimate",
+  "reasons": [
+    {
+      "code": "arms_touch_analysis_band",
+      "message": "Đường tay nằm trong đoạn mask liên tục đang đo; độ rộng có thể gồm cả tay."
+    }
+  ],
+  "warnings": [
+    {
+      "code": "frame_near_edge",
+      "message": "Người gần biên nhưng mask chính chưa chạm biên; đây không phải bằng chứng chắc chắn bị cắt."
+    }
+  ],
+  "mobilenet_invoked": false,
+  "body_shape": null
+}

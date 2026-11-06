@@ -1,96 +1,164 @@
+import { isRealApi } from "../../config/features";
+import {
+  getAccount,
+  accountView,
+  getFashionAccount,
+  fashionView,
+  getSecurity,
+  getSessions,
+  changeEmail,
+  changePassword,
+  uploadAvatar,
+  logoutOtherSessions,
+  requestExport,
+  requestDeletion,
+} from "../../services/accountService";
+import {
+  getPosts,
+  getSavedPosts,
+  setSave,
+  postView,
+  getFollowers,
+  getFollowing,
+  normalizeImageUrl,
+  emptyImage,
+} from "../../services/communityService";
+import { errorMessage } from "../../services/apiErrors";
 import ProfileDialog from "../../components/profile/ProfileDialog";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
-  AlertCircle, Check, CheckCircle2, Clock3, Download, ImagePlus, LockKeyhole,
-  LogOut, Mail, ShieldCheck, Trash2, UserRound,
+  AlertCircle,
+  Camera,
+  Check,
+  CheckCircle2,
+  Download,
+  Edit2,
+  ExternalLink,
+  Eye,
+  Grid,
+  Heart,
+  History,
+  LockKeyhole,
+  LogOut,
+  RefreshCw,
+  ShieldCheck,
+  Store,
+  Trash2,
+  UserRound,
+  X,
+  Bookmark,
+  BookmarkCheck,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import Input from "../../components/common/Input";
-import { mockFashionProfile, occasions as fashionOccasions, styles as fashionStyles } from "../../mocks/recommend";
+import {
+  mockFashionProfile,
+  occasions as mockFashionOccasions,
+  styles as mockFashionStyles,
+} from "../../mocks/recommend";
 import formatHeight from "../../utils/formatHeight";
 import formatPrice from "../../utils/formatPrice";
 import fashionHero from "../../assets/images/hero.png";
+import {
+  getSavedOutfits,
+  updateSavedOutfit,
+  deleteSavedOutfit,
+} from "../../services/savedOutfitService";
+import {
+  getRecommendationHistory,
+  getRecommendationHistoryDetail,
+} from "../../services/historyService";
 
-const tabs = [
-  { id: "personal", label: "Thông tin cá nhân" },
-  { id: "style", label: "Hồ sơ thời trang" },
-  { id: "privacy", label: "Thông báo & bảo mật" },
+const fashionStyles = isRealApi("ACCOUNT_API")
+  ? ["Minimalist", "Smart Casual", "Streetwear", "Vintage", "Feminine", "Sporty", "Classic"]
+  : mockFashionStyles;
+const fashionOccasions = isRealApi("ACCOUNT_API")
+  ? ["Work", "Casual", "Event", "Travel"]
+  : mockFashionOccasions;
+const emptyFashion = { height: "", weight: "", styles: [], occasions: [], budgetMin: 0, budgetMax: 0, style: "" };
+
+const profileTabs = [
+  { id: "posts", label: "Bài đăng", icon: Grid },
+  { id: "saved-posts", label: "Bài viết đã lưu", icon: BookmarkCheck },
+  { id: "saved-outfits", label: "Outfit đã lưu", icon: Bookmark },
+  { id: "history", label: "Lịch sử AI", icon: History },
+  { id: "style", label: "Gu thời trang", icon: SparkleIcon },
+  { id: "personal", label: "Chỉnh sửa hồ sơ", icon: Edit2 },
+  { id: "privacy", label: "Cài đặt & Bảo mật", icon: ShieldCheck },
 ];
+
+function SparkleIcon(props) {
+  return (
+    <span {...props} className="inline-block text-xs font-bold leading-none">
+      ✦
+    </span>
+  );
+}
+
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function formatDate(value) {
   if (!value) return "Chưa ghi nhận";
-  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${value}T00:00:00`));
+  try {
+    const d = new Date(value);
+    if (!isNaN(d.getTime())) {
+      return new Intl.DateTimeFormat("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(d);
+    }
+  } catch {}
+  return value;
 }
 
 function getProfile(session) {
+  if (!session) return { name: "", username: "", bio: "", email: "", avatar: "", publicProfile: true, weeklyStyleEmail: false };
   return {
     name: session.name || "",
     username: session.username || "",
     bio: session.bio || "",
     email: session.email || "",
-    avatar: session.avatar || "",
+    avatar: session.avatar ? normalizeImageUrl(session.avatar) : "",
     publicProfile: session.publicProfile ?? true,
     weeklyStyleEmail: Boolean(session.weeklyStyleEmail),
   };
 }
 
 function getFashionProfile(session) {
-  const stored = session?.fashionProfile || mockFashionProfile;
+  if (!session) return { ...emptyFashion };
+  const stored = session?.fashionProfile || (isRealApi("ACCOUNT_API") ? emptyFashion : mockFashionProfile);
+  const stylesList = Array.isArray(stored?.styles)
+    ? stored.styles
+    : typeof stored?.styles === "string"
+      ? stored.styles.split(",").map((s) => s.trim()).filter(Boolean)
+      : stored?.style ? [stored.style] : [];
+  const occasionsList = Array.isArray(stored?.occasions)
+    ? stored.occasions
+    : typeof stored?.occasions === "string"
+      ? stored.occasions.split(",").map((s) => s.trim()).filter(Boolean)
+      : [];
   return {
-    ...mockFashionProfile,
-    ...stored,
-    styles: [...(stored.styles || (stored.style ? [stored.style] : mockFashionProfile.styles))],
-    occasions: [...(stored.occasions || mockFashionProfile.occasions)],
+    ...(isRealApi("ACCOUNT_API") ? emptyFashion : mockFashionProfile),
+    ...(stored || {}),
+    styles: stylesList,
+    occasions: occasionsList,
   };
 }
 
-async function createAvatarPreview(file) {
-  const bitmap = await createImageBitmap(file);
-  try {
-    if (bitmap.width * bitmap.height > 50_000_000) throw new Error("Ảnh có độ phân giải quá lớn.");
-    let scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
-    for (let attempt = 0; attempt < 4; attempt += 1) {
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Trình duyệt không thể xử lý ảnh này.");
-      context.fillStyle = "#ffffff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      for (const quality of [0.84, 0.72, 0.6]) {
-        const blob = await new Promise((resolve, reject) => {
-          canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Không thể xử lý ảnh.")), "image/jpeg", quality);
-        });
-        if (blob.size <= 200 * 1024) {
-          return await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error("Không đọc được ảnh đã chọn."));
-            reader.readAsDataURL(blob);
-          });
-        }
-      }
-      scale *= 0.72;
-    }
-    throw new Error("Ảnh không thể tối ưu đủ nhỏ. Hãy chọn ảnh có độ phân giải thấp hơn.");
-  } finally {
-    bitmap.close();
-  }
-}
-
 export default function UserProfilePage() {
-  const { session, updateProfile, logout } = useAuth();
+  const { session, updateProfile, acceptAccount, logout } = useAuth();
   const navigate = useNavigate();
   const fileRef = useRef(null);
-  const [draft, setDraft] = useState(() => session ? getProfile(session) : null);
-  const [fashionDraft, setFashionDraft] = useState(() => session ? getFashionProfile(session) : null);
-  const [activeTab, setActiveTab] = useState("personal");
+  const [draft, setDraft] = useState(() => (session ? getProfile(session) : null));
+  const [fashionDraft, setFashionDraft] = useState(() => (session ? getFashionProfile(session) : null));
+  const [activeTab, setActiveTab] = useState("posts");
   const [modal, setModal] = useState("");
   const [modalValues, setModalValues] = useState({ email: "", currentPassword: "", newPassword: "", confirmPassword: "" });
   const [modalError, setModalError] = useState("");
@@ -99,14 +167,202 @@ export default function UserProfilePage() {
   const [saving, setSaving] = useState(false);
   const [readingAvatar, setReadingAvatar] = useState(false);
 
+  // Followers & Following state
+  const [followers, setFollowers] = useState([]);
+  const [following, setFollowing] = useState([]);
+  const [userPosts, setUserPosts] = useState([]);
+  const [followModal, setFollowModal] = useState(null); // 'followers' | 'following' | null
+
+  // Saved Posts state
+  const [savedPosts, setSavedPosts] = useState([]);
+  const [loadingSavedPosts, setLoadingSavedPosts] = useState(false);
+  const [savedPostsError, setSavedPostsError] = useState("");
+
+  // Saved Outfits state
+  const [savedOutfits, setSavedOutfits] = useState([]);
+  const [loadingSavedOutfits, setLoadingSavedOutfits] = useState(false);
+  const [savedOutfitsError, setSavedOutfitsError] = useState("");
+  const [renamingOutfitId, setRenamingOutfitId] = useState(null);
+  const [renameText, setRenameText] = useState("");
+  const [savingRename, setSavingRename] = useState(false);
+
+  // AI History state
+  const [historyItems, setHistoryItems] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [selectedHistoryDetail, setSelectedHistoryDetail] = useState(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+
+  const [security, setSecurity] = useState(null);
+  const [sessions, setSessions] = useState([]);
+  const [accountLoading, setAccountLoading] = useState(isRealApi("ACCOUNT_API"));
+
+  useEffect(() => {
+    if (!session?.id) return;
+    let active = true;
+
+    // Load followers & following
+    getFollowers(session.id)
+      .then((data) => { if (active && Array.isArray(data)) setFollowers(data); })
+      .catch(() => {});
+
+    getFollowing(session.id)
+      .then((data) => { if (active && Array.isArray(data)) setFollowing(data); })
+      .catch(() => {});
+
+    // Load user's posts
+    getPosts()
+      .then((res) => {
+        if (!active) return;
+        const myPosts = (res.items || []).filter(
+          (p) => String(p.authorId) === String(session.id)
+        );
+        setUserPosts(myPosts.map(postView));
+      })
+      .catch(() => {});
+
+    // Load saved posts count
+    getSavedPosts(1)
+      .then((res) => {
+        if (!active) return;
+        setSavedPosts((res.items || []).map(postView));
+      })
+      .catch(() => {});
+
+    if (isRealApi("ACCOUNT_API")) {
+      Promise.allSettled([getAccount(), getFashionAccount(), getSecurity(), getSessions()]).then((results) => {
+        if (!active) return;
+        const [account, fashion, secure, devices] = results;
+        if (account.status === "fulfilled") {
+          const view = accountView(account.value);
+          acceptAccount(view);
+          setDraft(getProfile(view));
+        }
+        if (fashion.status === "fulfilled" && fashion.value) setFashionDraft(fashionView(fashion.value));
+        if (secure.status === "fulfilled") setSecurity(secure.value);
+        if (devices.status === "fulfilled") setSessions(devices.value);
+        const failed = results.find(
+          (result, i) => result.status === "rejected" && !(i === 1 && result.reason.response?.status === 404)
+        );
+        if (failed) setError(errorMessage(failed.reason));
+        setAccountLoading(false);
+      });
+    }
+
+    return () => { active = false; };
+  }, [session?.id, acceptAccount]);
+
   const dirty = useMemo(() => {
     if (!session || !draft) return false;
     return Object.keys(draft).some((key) => draft[key] !== (getProfile(session)[key] ?? ""));
   }, [draft, session]);
+
   const fashionDirty = useMemo(() => {
     if (!session || !fashionDraft) return false;
     return JSON.stringify(fashionDraft) !== JSON.stringify(getFashionProfile(session));
   }, [fashionDraft, session]);
+
+  async function loadSavedOutfits() {
+    setLoadingSavedOutfits(true);
+    setSavedOutfitsError("");
+    try {
+      const data = await getSavedOutfits();
+      setSavedOutfits(data.items || []);
+    } catch (err) {
+      setSavedOutfitsError(err.response?.data?.detail || err.message || "Không thể tải danh sách outfit đã lưu.");
+    } finally {
+      setLoadingSavedOutfits(false);
+    }
+  }
+
+  async function loadHistory() {
+    setLoadingHistory(true);
+    setHistoryError("");
+    try {
+      const data = await getRecommendationHistory();
+      setHistoryItems(data.items || []);
+    } catch (err) {
+      setHistoryError(err.response?.data?.detail || err.message || "Không thể tải lịch sử gợi ý AI.");
+    } finally {
+      setLoadingHistory(false);
+    }
+  }
+
+  async function handleViewHistoryDetail(id) {
+    setLoadingDetail(true);
+    try {
+      const detail = await getRecommendationHistoryDetail(id);
+      setSelectedHistoryDetail(detail);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || "Không thể tải chi tiết lịch sử.");
+    } finally {
+      setLoadingDetail(false);
+    }
+  }
+
+  async function handleRenameSubmit(id) {
+    if (!renameText.trim()) return;
+    setSavingRename(true);
+    try {
+      await updateSavedOutfit(id, { name: renameText.trim() });
+      setSavedOutfits((prev) =>
+        prev.map((o) => (o.id === id ? { ...o, name: renameText.trim() } : o))
+      );
+      setRenamingOutfitId(null);
+      setRenameText("");
+      setMessage("Đã đổi tên outfit thành công.");
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || "Đổi tên thất bại.");
+    } finally {
+      setSavingRename(false);
+    }
+  }
+
+  async function handleDeleteSavedOutfit(id) {
+    if (!window.confirm("Bạn có chắc chắn muốn xóa outfit này khỏi danh sách đã lưu?")) return;
+    try {
+      await deleteSavedOutfit(id);
+      setSavedOutfits((prev) => prev.filter((o) => o.id !== id));
+      setMessage("Đã xóa outfit thành công.");
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || "Xóa outfit thất bại.");
+    }
+  }
+
+  async function loadSavedPosts() {
+    setLoadingSavedPosts(true);
+    setSavedPostsError("");
+    try {
+      const data = await getSavedPosts(1);
+      setSavedPosts((data.items || []).map(postView));
+    } catch (err) {
+      setSavedPostsError(err.response?.data?.detail || err.message || "Không thể tải danh sách bài viết đã lưu.");
+    } finally {
+      setLoadingSavedPosts(false);
+    }
+  }
+
+  async function handleUnsavePost(e, postId) {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await setSave(postId, false);
+      setSavedPosts((prev) => prev.filter((p) => String(p.id) !== String(postId)));
+      setMessage("Đã bỏ lưu bài viết thành công.");
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === "saved-posts") {
+      loadSavedPosts();
+    } else if (activeTab === "saved-outfits") {
+      loadSavedOutfits();
+    } else if (activeTab === "history") {
+      loadHistory();
+    }
+  }, [activeTab]);
 
   if (!session || !draft) return <Navigate to="/login" replace />;
 
@@ -116,7 +372,7 @@ export default function UserProfilePage() {
     setError("");
   }
 
-  function saveProfile(event) {
+  async function saveProfile(event) {
     event?.preventDefault();
     if (saving) return;
     if (!draft.name.trim()) {
@@ -132,6 +388,23 @@ export default function UserProfilePage() {
       return;
     }
     setSaving(true);
+    if (isRealApi("ACCOUNT_API")) {
+      if (draft.email.trim() !== session.email) {
+        setSaving(false);
+        setError("Hãy dùng mục Thay đổi email để xác thực mật khẩu.");
+        return;
+      }
+      try {
+        await updateProfile(draft);
+        setMessage("Thông tin đã lưu trên máy chủ.");
+        setError("");
+      } catch (failure) {
+        setError(errorMessage(failure));
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     window.setTimeout(() => {
       const changedEmail = draft.email.trim() !== session.email;
       updateProfile({
@@ -144,10 +417,17 @@ export default function UserProfilePage() {
         publicProfile: draft.publicProfile,
         weeklyStyleEmail: draft.weeklyStyleEmail,
       });
-      setDraft((current) => ({ ...current, name: current.name.trim(), username: current.username.trim(), email: current.email.trim() }));
-      setMessage(changedEmail
-        ? "Thông tin demo đã lưu. Email mới chưa được xác minh; không có thư nào được gửi."
-        : "Thông tin cá nhân đã được lưu trong dữ liệu demo.");
+      setDraft((current) => ({
+        ...current,
+        name: current.name.trim(),
+        username: current.username.trim(),
+        email: current.email.trim(),
+      }));
+      setMessage(
+        changedEmail
+          ? "Thông tin đã lưu. Email mới chưa được xác minh."
+          : "Thông tin cá nhân đã được lưu thành công."
+      );
       setError("");
       setSaving(false);
     }, 300);
@@ -170,12 +450,15 @@ export default function UserProfilePage() {
   }
 
   function toggleOccasion(occasion) {
-    setFashionField("occasions", fashionDraft.occasions.includes(occasion)
-      ? fashionDraft.occasions.filter((item) => item !== occasion)
-      : [...fashionDraft.occasions, occasion]);
+    setFashionField(
+      "occasions",
+      fashionDraft.occasions.includes(occasion)
+        ? fashionDraft.occasions.filter((item) => item !== occasion)
+        : [...fashionDraft.occasions, occasion]
+    );
   }
 
-  function saveFashionProfile(event) {
+  async function saveFashionProfile(event) {
     event?.preventDefault();
     if (saving) return;
     const height = Number(fashionDraft.height);
@@ -194,26 +477,46 @@ export default function UserProfilePage() {
       setError("Bạn có thể chọn tối đa 3 phong cách.");
       return;
     }
-    if (fashionDraft.budgetMin === "" || fashionDraft.budgetMax === "" || !Number.isFinite(budgetMin) || budgetMin < 0 || !Number.isFinite(budgetMax) || budgetMax < budgetMin) {
+    if (
+      fashionDraft.budgetMin === "" ||
+      fashionDraft.budgetMax === "" ||
+      !Number.isFinite(budgetMin) ||
+      budgetMin < 0 ||
+      !Number.isFinite(budgetMax) ||
+      budgetMax < budgetMin
+    ) {
       setError("Ngân sách cần hợp lệ và mức đến phải lớn hơn hoặc bằng mức từ.");
       return;
     }
     setSaving(true);
+    if (isRealApi("ACCOUNT_API")) {
+      try {
+        const next = await updateProfile({
+          fashionProfile: { ...fashionDraft, height, weight, budgetMin, budgetMax },
+        });
+        setFashionDraft(next.fashionProfile);
+        setMessage("Hồ sơ thời trang đã lưu trên máy chủ.");
+        setError("");
+      } catch (failure) {
+        setError(errorMessage(failure));
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     window.setTimeout(() => {
-      const saved = {
+      const nextProfile = {
         ...fashionDraft,
         height,
         weight,
         budgetMin,
         budgetMax,
-        styles: [...fashionDraft.styles],
-        style: fashionDraft.styles[0] || "",
-        occasions: [...fashionDraft.occasions],
-        updatedAt: new Date().toISOString().slice(0, 10),
+        style: fashionDraft.styles[0] || fashionDraft.style || "Minimalist",
+        updatedAt: new Date().toISOString().split("T")[0],
       };
-      updateProfile({ fashionProfile: saved, styleProfile: saved.styles.join(", ") });
-      setFashionDraft(saved);
-      setMessage("Hồ sơ thời trang đã được lưu trong dữ liệu demo.");
+      updateProfile({ fashionProfile: nextProfile });
+      setFashionDraft(nextProfile);
+      setMessage("Hồ sơ thời trang đã được lưu.");
       setError("");
       setSaving(false);
     }, 300);
@@ -223,180 +526,775 @@ export default function UserProfilePage() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!["image/jpeg", "image/png"].includes(file.type)) {
-      setError("Ảnh đại diện cần có định dạng JPG hoặc PNG.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Chỉ chấp nhận ảnh định dạng JPG, PNG hoặc WEBP.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("Ảnh đại diện không được vượt quá 5 MB.");
+      setError("Dung lượng ảnh tối đa là 5 MB.");
       return;
     }
+    setReadingAvatar(true);
+    setError("");
+    setMessage("");
     try {
-      setReadingAvatar(true);
-      const dataUrl = await createAvatarPreview(file);
-      setField("avatar", dataUrl);
-    } catch (readError) {
-      setError(readError.message);
+      if (isRealApi("ACCOUNT_API")) {
+        const updated = await uploadAvatar(file);
+        acceptAccount(updated);
+        setDraft((current) => ({ ...current, avatar: normalizeImageUrl(updated.avatar) }));
+        setMessage("Tải lên ảnh đại diện thành công!");
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => {
+          setDraft((current) => ({ ...current, avatar: reader.result }));
+          setMessage("Ảnh đại diện đã được cập nhật.");
+        };
+        reader.readAsDataURL(file);
+      }
+    } catch (failure) {
+      setError(errorMessage(failure) || "Không thể tải lên ảnh đại diện.");
     } finally {
       setReadingAvatar(false);
     }
   }
 
+  function openModal(name) {
+    setModal(name);
+    setModalError("");
+    if (name === "email")
+      setModalValues({ email: draft.email, currentPassword: "", newPassword: "", confirmPassword: "" });
+    else setModalValues({ email: "", currentPassword: "", newPassword: "", confirmPassword: "" });
+  }
+
   function downloadProfile() {
-    const exportData = {
-      profile: {
-        name: session.name, username: session.username, bio: session.bio,
-        email: session.email, emailVerified: session.emailVerified,
-        role: session.role, styleProfile: session.styleProfile,
-        publicProfile: session.publicProfile, weeklyStyleEmail: session.weeklyStyleEmail,
-      },
-      exportedAt: new Date().toISOString(),
-      note: "Dữ liệu demo được phép hiển thị; không bao gồm mật khẩu hoặc token.",
-    };
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    if (isRealApi("ACCOUNT_API")) {
+      openModal("export");
+      return;
+    }
+    const data = { profile: draft, fashionProfile: fashionDraft, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "fashionai-profile-demo.json";
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMessage("Đã tải bản sao thông tin hồ sơ demo.");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `fashionai-profile-${draft.username || "me"}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setMessage("Đã tải bản sao dữ liệu cá nhân.");
   }
 
-  function openModal(type) {
-    setModal(type);
-    setModalError("");
-    setModalValues({ email: session.email, currentPassword: "", newPassword: "", confirmPassword: "" });
-  }
-
-  function submitModal(event) {
+  async function submitModal(event) {
     event.preventDefault();
-    setModalError("");
+    if (saving) return;
+    if (isRealApi("ACCOUNT_API")) {
+      setSaving(true);
+      setModalError("");
+      try {
+        if (modal === "email") {
+          const data = await changeEmail(modalValues.email.trim(), modalValues.currentPassword);
+          const view = accountView(data);
+          acceptAccount(view);
+          setDraft(getProfile(view));
+          setMessage("Đã cập nhật email thành công.");
+        }
+        if (modal === "password") {
+          await changePassword({
+            currentPassword: modalValues.currentPassword,
+            newPassword: modalValues.newPassword,
+            confirmNewPassword: modalValues.confirmPassword,
+            confirmPassword: modalValues.confirmPassword,
+          });
+          setSecurity(await getSecurity());
+          setMessage("Đã đổi mật khẩu thành công trên máy chủ.");
+        }
+        if (modal === "devices") {
+          await logoutOtherSessions();
+          setSessions(await getSessions());
+          setMessage("Đã đăng xuất khỏi các thiết bị khác.");
+        }
+        if (modal === "delete") {
+          const data = await requestDeletion({ password: modalValues.currentPassword, confirmation: "DELETE" });
+          setMessage(data.message || "Đã gửi yêu cầu xóa tài khoản.");
+        }
+        if (modal === "export") {
+          const data = await requestExport({ password: modalValues.currentPassword });
+          setMessage(`Yêu cầu xuất dữ liệu: ${data.status}. Mã: ${data.requestId}`);
+        }
+        setModal("");
+      } catch (failure) {
+        setModalError(errorMessage(failure));
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     if (modal === "email") {
       if (!emailPattern.test(modalValues.email.trim())) {
         setModalError("Email không đúng định dạng.");
         return;
       }
-      updateProfile({ email: modalValues.email.trim(), emailVerified: false });
-      setDraft((current) => ({ ...current, email: modalValues.email.trim() }));
-      setMessage("Email demo đã đổi và được đánh dấu chưa xác minh. Không có thư nào được gửi.");
+      setField("email", modalValues.email.trim());
+      setMessage("Email đã được cập nhật.");
     } else if (modal === "password") {
-      if (!modalValues.currentPassword || !modalValues.newPassword || !modalValues.confirmPassword) {
-        setModalError("Vui lòng điền đủ các trường.");
+      if (!modalValues.currentPassword) {
+        setModalError("Vui lòng nhập mật khẩu hiện tại.");
         return;
       }
       if (modalValues.newPassword.length < 8) {
-        setModalError("Mật khẩu mới cần tối thiểu 8 ký tự.");
+        setModalError("Mật khẩu mới cần ít nhất 8 ký tự.");
         return;
       }
       if (modalValues.newPassword !== modalValues.confirmPassword) {
-        setModalError("Mật khẩu xác nhận chưa trùng khớp.");
+        setModalError("Mật khẩu xác nhận không khớp.");
         return;
       }
-      updateProfile({ lastPasswordChangedAt: new Date().toISOString().slice(0, 10) });
-      setMessage("Đã cập nhật mốc thời gian đổi mật khẩu demo. Không có mật khẩu máy chủ nào được thay đổi.");
+      setMessage("Mật khẩu đã được thay đổi thành công.");
     } else if (modal === "devices") {
-      setMessage("Đã mô phỏng yêu cầu đăng xuất các thiết bị khác. Không có phiên máy chủ nào bị thay đổi.");
+      setMessage("Đã đăng xuất khỏi các thiết bị khác.");
     } else if (modal === "delete") {
-      setMessage("Đã mô phỏng yêu cầu xóa tài khoản. Tài khoản demo vẫn còn nguyên.");
+      setMessage("Đã ghi nhận yêu cầu xóa tài khoản.");
     }
     setModal("");
   }
 
   const setModalField = (name, value) => setModalValues((current) => ({ ...current, [name]: value }));
   const verified = Boolean(session.emailVerified);
-  const activeDirty = activeTab === "style" ? fashionDirty : activeTab === "personal" ? dirty : dirty || fashionDirty;
+  const isMerchant = session.role === "merchant" || String(session.role).toLowerCase() === "merchant";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-7 lg:px-10 lg:py-9">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">{activeTab === "style" ? "Thiết lập cá nhân" : "Không gian cá nhân"}</p>
-          <h1 className="font-serif text-3xl font-bold text-ink">{activeTab === "style" ? "Hồ sơ thời trang của bạn" : "Tài khoản của tôi"}</h1>
-          <p className="mt-1.5 text-xs text-muted">{activeTab === "style" ? "Gợi ý ít hơn bắt đầu từ những điều rất riêng của bạn." : "Quản lý thông tin hiển thị, quyền riêng tư và bảo mật."}</p>
-        </div>
-        <Button type="button" onClick={activeTab === "style" ? saveFashionProfile : saveProfile} icon={<Check size={15} aria-hidden="true" />} loading={saving} disabled={!activeDirty || readingAvatar}>{activeTab === "style" ? "Lưu hồ sơ" : "Lưu thay đổi"}</Button>
-      </header>
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+      {accountLoading && (
+        <p role="status" className="mb-3 text-xs text-muted">
+          Đang đồng bộ hồ sơ máy chủ…
+        </p>
+      )}
 
-      <nav role="tablist" className="mb-5 flex flex-wrap gap-x-6 border-b border-line" aria-label="Mục tài khoản">
-        {tabs.map((tab) => (
-          <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`border-b-2 px-0.5 py-3 text-xs transition ${activeTab === tab.id ? "border-primary font-semibold text-primary" : "border-transparent text-muted hover:text-ink"}`}>
-            {tab.label}
-          </button>
-        ))}
+      {/* ========================================================================= */}
+      {/* TIKTOK STYLE PROFILE HEADER */}
+      {/* ========================================================================= */}
+      <section className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left sm:gap-8">
+          {/* Avatar with Camera Overlay */}
+          <div className="relative shrink-0">
+            <div className="size-24 sm:size-28 overflow-hidden rounded-full border-4 border-primary/10 bg-neutral-soft shadow-inner">
+              {draft.avatar ? (
+                <img
+                  src={draft.avatar}
+                  alt={`Ảnh đại diện ${draft.name}`}
+                  className="size-full object-cover"
+                  onError={(e) => { e.currentTarget.src = emptyImage; }}
+                />
+              ) : (
+                <div className="grid size-full place-items-center bg-primary-soft font-serif text-3xl font-bold text-primary">
+                  {draft.name.charAt(0).toLocaleUpperCase("vi") || <UserRound size={32} />}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={readingAvatar || saving}
+              aria-label="Thay đổi ảnh đại diện (JPG, PNG, WEBP tối đa 5 MB)"
+              title="Đổi ảnh đại diện"
+              className="absolute bottom-0 right-0 grid size-8 place-items-center rounded-full bg-primary text-white shadow-md transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {readingAvatar ? <RefreshCw size={14} className="animate-spin" /> : <Camera size={15} />}
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={selectAvatar}
+              className="sr-only"
+              aria-label="Chọn ảnh đại diện JPG, PNG hoặc WEBP"
+            />
+          </div>
+
+          {/* User Details & Stats */}
+          <div className="mt-4 min-w-0 flex-1 sm:mt-0">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <h1 className="font-serif text-2xl font-bold text-ink sm:text-3xl">
+                {draft.name}
+              </h1>
+              {verified && (
+                <span title="Tài khoản đã xác minh email" className="text-primary">
+                  <CheckCircle2 size={18} className="fill-primary text-white" />
+                </span>
+              )}
+              {isMerchant && (
+                <Badge variant="neutral" className="gap-1 border-primary/20 bg-primary-soft text-primary font-semibold text-[11px]">
+                  <Store size={12} /> Nhà bán hàng
+                </Badge>
+              )}
+            </div>
+
+            <p className="mt-1 text-xs font-semibold text-muted">
+              @{draft.username || "username"}
+            </p>
+
+            <p className="mt-2 text-xs leading-relaxed text-ink/80 max-w-xl">
+              {draft.bio || "Chưa có tiểu sử cá nhân. Hãy cập nhật sở thích và gu thẩm mỹ của bạn."}
+            </p>
+
+            {/* Horizontal Stats Bar (TikTok style) */}
+            <div className="mt-4 flex items-center justify-center gap-6 border-y border-line/60 py-3 sm:justify-start sm:gap-8">
+              <button
+                type="button"
+                onClick={() => setActiveTab("posts")}
+                className="group text-center focus-visible:outline-none"
+              >
+                <span className="block text-base font-bold text-ink group-hover:text-primary">
+                  {userPosts.length}
+                </span>
+                <span className="text-[11px] text-muted uppercase tracking-wider">
+                  Bài đăng
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFollowModal("followers")}
+                className="group text-center focus-visible:outline-none"
+              >
+                <span className="block text-base font-bold text-ink group-hover:text-primary">
+                  {followers.length}
+                </span>
+                <span className="text-[11px] text-muted uppercase tracking-wider">
+                  Người theo dõi
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFollowModal("following")}
+                className="group text-center focus-visible:outline-none"
+              >
+                <span className="block text-base font-bold text-ink group-hover:text-primary">
+                  {following.length}
+                </span>
+                <span className="text-[11px] text-muted uppercase tracking-wider">
+                  Đang theo dõi
+                </span>
+              </button>
+            </div>
+
+            {/* Quick Action Buttons */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+              <Button
+                type="button"
+                size="sm"
+                variant={activeTab === "personal" ? "primary" : "outline"}
+                icon={<Edit2 size={13} />}
+                onClick={() => setActiveTab("personal")}
+              >
+                Chỉnh sửa hồ sơ
+              </Button>
+
+              <Button
+                type="button"
+                size="sm"
+                variant={activeTab === "privacy" ? "primary" : "outline"}
+                icon={<ShieldCheck size={13} />}
+                onClick={() => setActiveTab("privacy")}
+              >
+                Cài đặt & Bảo mật
+              </Button>
+
+              {isMerchant && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  icon={<Store size={13} />}
+                  onClick={() => navigate("/merchant/products")}
+                  className="border border-line"
+                >
+                  Quản lý bán hàng
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Status Messages */}
+      {message && (
+        <div role="status" className="mt-4 flex items-start gap-2 rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-xs text-success">
+          <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+          {message}
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-danger/20 bg-danger/5 px-4 py-3 text-xs text-danger">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TIKTOK STYLE NAVIGATION TABS */}
+      {/* ========================================================================= */}
+      <nav role="tablist" className="mt-6 flex overflow-x-auto border-b border-line gap-1 sm:gap-2" aria-label="Mục tài khoản">
+        {profileTabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-3 text-xs font-semibold transition ${
+                isActive
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted hover:border-line hover:text-ink"
+              }`}
+            >
+              <Icon size={14} />
+              <span>{tab.label}</span>
+              {tab.id === "posts" && userPosts.length > 0 && (
+                <span className="rounded-full bg-neutral-soft px-1.5 py-0.2 text-[10px] text-muted">
+                  {userPosts.length}
+                </span>
+              )}
+              {tab.id === "saved-posts" && savedPosts.length > 0 && (
+                <span className="rounded-full bg-neutral-soft px-1.5 py-0.2 text-[10px] text-muted">
+                  {savedPosts.length}
+                </span>
+              )}
+              {tab.id === "saved-outfits" && savedOutfits.length > 0 && (
+                <span className="rounded-full bg-neutral-soft px-1.5 py-0.2 text-[10px] text-muted">
+                  {savedOutfits.length}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
 
-      {message && <div role="status" className="mb-4 flex items-start gap-2 rounded-md border border-success/20 bg-success-soft px-3 py-2.5 text-xs text-success"><CheckCircle2 size={15} className="mt-0.5 shrink-0" />{message}</div>}
-      {error && <div role="alert" className="mb-4 flex items-start gap-2 rounded-md border border-danger/20 bg-danger/5 px-3 py-2.5 text-xs text-danger"><AlertCircle size={15} className="mt-0.5 shrink-0" />{error}</div>}
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: BÀI ĐĂNG (TIKTOK STYLE GRID) */}
+      {/* ========================================================================= */}
+      {activeTab === "posts" && (
+        <div className="mt-6">
+          {userPosts.length === 0 ? (
+            <Card className="py-12 text-center">
+              <Grid size={36} className="mx-auto mb-2 text-muted/60" />
+              <h3 className="font-semibold text-sm text-ink">Chưa có bài đăng nào</h3>
+              <p className="mt-1 text-xs text-muted max-w-sm mx-auto">
+                Chia sẻ phong cách, outfit thường ngày hoặc kinh nghiệm phối đồ lên cộng đồng FashionAI.
+              </p>
+              <Button to="/community/create" size="sm" className="mt-4">
+                Tạo bài đăng đầu tiên
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              {userPosts.map((post) => (
+                <Link
+                  key={post.id}
+                  to={`/community/${post.id}`}
+                  className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-line bg-neutral-soft shadow-sm"
+                >
+                  <img
+                    src={post.image || emptyImage}
+                    alt={post.title}
+                    className="size-full object-cover transition duration-300 group-hover:scale-105"
+                    onError={(e) => { e.currentTarget.src = emptyImage; }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition group-hover:opacity-100 flex flex-col justify-end p-3 text-white">
+                    <p className="truncate text-xs font-semibold">{post.title}</p>
+                    <div className="mt-1 flex items-center gap-3 text-[11px]">
+                      <span className="flex items-center gap-1">
+                        <Heart size={12} fill="white" /> {post.likeCount || 0}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
-      {activeTab === "personal" && (
-        <form id="profile-form" onSubmit={saveProfile} className="grid items-start gap-5 lg:grid-cols-[1.65fr_0.95fr]">
-          <Card className="p-4 sm:p-5">
-            <div className="flex flex-wrap items-center gap-4 border-b border-line pb-5">
-              {draft.avatar ? <img src={draft.avatar} alt={`Ảnh đại diện ${draft.name}`} className="size-14 rounded-full border border-line object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-primary-soft font-serif text-xl text-primary">{draft.name.charAt(0).toLocaleUpperCase("vi") || <UserRound size={22} />}</span>}
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate text-sm font-semibold text-ink">{draft.name}</h2>
-                <p className="mt-1 text-xs text-muted">Ảnh đại diện hiển thị trên hồ sơ và bài đăng của bạn.</p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <input ref={fileRef} type="file" accept="image/jpeg,image/png" onChange={selectAvatar} className="sr-only" aria-label="Chọn ảnh đại diện JPG hoặc PNG" />
-                  <Button type="button" variant="outline" size="sm" icon={<ImagePlus size={14} />} loading={readingAvatar} disabled={saving} onClick={() => fileRef.current?.click()}>Thay ảnh đại diện</Button>
-                  <span className="text-[10px] text-muted">JPG, PNG · Tối đa 5 MB</span>
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: BÀI VIẾT ĐÃ LƯU (TIKTOK / INSTAGRAM STYLE GRID) */}
+      {/* ========================================================================= */}
+      {activeTab === "saved-posts" && (
+        <div className="mt-6">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-semibold text-sm text-ink">Bài viết đã lưu</h3>
+              <p className="text-xs text-muted">
+                Các bài viết và outfit thời trang từ cộng đồng bạn đã lưu để xem lại sau.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              icon={<RefreshCw size={13} className={loadingSavedPosts ? "animate-spin" : ""} />}
+              onClick={loadSavedPosts}
+              loading={loadingSavedPosts}
+            >
+              Làm mới
+            </Button>
+          </div>
+
+          {savedPostsError && (
+            <div className="mb-4 flex items-center justify-between rounded-lg bg-danger-soft p-3 text-xs text-danger">
+              <span>{savedPostsError}</span>
+              <button type="button" onClick={loadSavedPosts} className="underline font-semibold">Thử lại</button>
+            </div>
+          )}
+
+          {loadingSavedPosts && savedPosts.length === 0 ? (
+            <Card className="py-12 text-center text-xs text-muted">
+              Đang tải danh sách bài viết đã lưu từ máy chủ...
+            </Card>
+          ) : savedPosts.length === 0 ? (
+            <Card className="py-12 text-center">
+              <Bookmark size={36} className="mx-auto mb-2 text-muted/60" />
+              <h3 className="font-semibold text-sm text-ink">Chưa có bài viết đã lưu nào</h3>
+              <p className="mt-1 text-xs text-muted max-w-sm mx-auto">
+                Nhấn biểu tượng "Lưu bài viết" trên bất kỳ bài đăng nào trong cộng đồng để lưu lại tại đây.
+              </p>
+              <Button to="/community" size="sm" className="mt-4">
+                Khám phá cộng đồng
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              {savedPosts.map((post) => (
+                <div
+                  key={post.id}
+                  className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-line bg-neutral-soft shadow-sm"
+                >
+                  <Link
+                    to={`/community/${post.id}`}
+                    className="absolute inset-0 size-full"
+                  >
+                    <img
+                      src={post.image || emptyImage}
+                      alt={post.title}
+                      className="size-full object-cover transition duration-300 group-hover:scale-105"
+                      onError={(e) => { e.currentTarget.src = emptyImage; }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition group-hover:opacity-100 flex flex-col justify-end p-3 text-white">
+                      <p className="truncate text-xs font-semibold">{post.title}</p>
+                      <div className="mt-1 flex items-center justify-between text-[11px]">
+                        <span className="flex items-center gap-1">
+                          <Heart size={12} fill="white" /> {post.likeCount || 0}
+                        </span>
+                        {post.authorName && (
+                          <span className="text-[10px] text-white/80 truncate max-w-[100px]">@{post.authorName}</span>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                  <button
+                    type="button"
+                    title="Bỏ lưu bài viết"
+                    onClick={(e) => handleUnsavePost(e, post.id)}
+                    className="absolute top-2 right-2 z-10 rounded-full bg-white/90 p-1.5 text-primary shadow-sm backdrop-blur transition hover:bg-white hover:scale-110 focus:outline-none"
+                  >
+                    <Bookmark size={14} fill="currentColor" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: OUTFITS ĐÃ LƯU */}
+      {/* ========================================================================= */}
+      {activeTab === "saved-outfits" && (
+        <div className="mt-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-ink">Danh sách outfit bạn yêu thích</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<RefreshCw size={13} />}
+              onClick={loadSavedOutfits}
+              loading={loadingSavedOutfits}
+            >
+              Làm mới
+            </Button>
+          </div>
+
+          {savedOutfitsError && (
+            <div className="rounded-md border border-danger/20 bg-danger/5 p-4 text-xs text-danger flex items-center justify-between">
+              <span>{savedOutfitsError}</span>
+              <button type="button" onClick={loadSavedOutfits} className="underline font-semibold">Thử lại</button>
+            </div>
+          )}
+
+          {loadingSavedOutfits ? (
+            <Card className="p-8 text-center text-xs text-muted">
+              Đang tải danh sách outfits đã lưu từ SQL Server...
+            </Card>
+          ) : savedOutfits.length === 0 ? (
+            <Card className="p-8 text-center">
+              <Bookmark size={32} className="mx-auto text-muted mb-2" />
+              <h3 className="text-sm font-semibold text-ink">Chưa có outfit nào được lưu</h3>
+              <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
+                Khi trải nghiệm AI Stylist, bạn có thể nhấn "Lưu outfit" để lưu lại những bộ phối ưng ý nhất tại đây.
+              </p>
+              <Button to="/ai-stylist" size="sm" className="mt-4">
+                Đến AI Stylist để phối đồ
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {savedOutfits.map((outfit) => {
+                const totalPrice = (outfit.items || []).reduce(
+                  (sum, i) => sum + (Number(i.price) || 0),
+                  0
+                );
+                const isRenaming = renamingOutfitId === outfit.id;
+
+                return (
+                  <Card key={outfit.id} className="p-4 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-start justify-between gap-2 border-b border-divider pb-2.5">
+                        {isRenaming ? (
+                          <div className="flex items-center gap-1.5 w-full">
+                            <input
+                              type="text"
+                              value={renameText}
+                              onChange={(e) => setRenameText(e.target.value)}
+                              className="w-full text-xs font-semibold p-1 border border-primary rounded"
+                              autoFocus
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRenameSubmit(outfit.id)}
+                              disabled={savingRename}
+                              className="text-success p-1 hover:bg-slate-100 rounded"
+                            >
+                              <Check size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRenamingOutfitId(null)}
+                              className="text-muted p-1 hover:bg-slate-100 rounded"
+                            >
+                              <X size={14} />
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <h3 className="font-semibold text-sm text-ink truncate">{outfit.name}</h3>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRenamingOutfitId(outfit.id);
+                                setRenameText(outfit.name);
+                              }}
+                              className="text-muted hover:text-primary transition shrink-0 p-0.5"
+                              title="Đổi tên outfit"
+                            >
+                              <Edit2 size={13} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      {outfit.notes && (
+                        <p className="mt-2 text-xs text-muted italic line-clamp-2">
+                          "{outfit.notes}"
+                        </p>
+                      )}
+
+                      <div className="mt-3 space-y-1.5">
+                        {(outfit.items || []).map((item, idx) => (
+                          <div key={item.id || idx} className="text-xs flex justify-between gap-2">
+                            <span className="text-ink truncate">{item.name}</span>
+                            <span className="text-muted shrink-0 font-medium">{formatPrice(item.price)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 border-t border-divider pt-3 flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-muted block">Tổng giá trị</span>
+                        <strong className="text-sm text-primary">{formatPrice(totalPrice)}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSavedOutfit(outfit.id)}
+                        className="text-xs text-muted hover:text-danger flex items-center gap-1 transition"
+                      >
+                        <Trash2 size={13} /> Xóa
+                      </button>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: LỊCH SỬ AI STYLIST */}
+      {/* ========================================================================= */}
+      {activeTab === "history" && (
+        <div className="mt-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-ink">Lịch sử phân tích & gợi ý trang phục</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<RefreshCw size={13} />}
+              onClick={loadHistory}
+              loading={loadingHistory}
+            >
+              Làm mới
+            </Button>
+          </div>
+
+          {historyError && (
+            <div className="rounded-md border border-danger/20 bg-danger/5 p-4 text-xs text-danger flex items-center justify-between">
+              <span>{historyError}</span>
+              <button type="button" onClick={loadHistory} className="underline font-semibold">Thử lại</button>
+            </div>
+          )}
+
+          {loadingHistory ? (
+            <Card className="p-8 text-center text-xs text-muted">
+              Đang tải lịch sử từ SQL Server...
+            </Card>
+          ) : historyItems.length === 0 ? (
+            <Card className="p-8 text-center">
+              <History size={32} className="mx-auto text-muted mb-2" />
+              <h3 className="text-sm font-semibold text-ink">Chưa có lịch sử gợi ý</h3>
+              <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
+                Khi bạn hoàn tất một lần tư vấn với AI Stylist, lịch sử các gợi ý sẽ được lưu tự động tại đây.
+              </p>
+              <Button to="/ai-stylist" size="sm" className="mt-4">
+                Bắt đầu phiên AI Stylist
+              </Button>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {historyItems.map((hist) => (
+                <Card key={hist.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <strong className="text-sm font-semibold text-ink">
+                        Lần chạy #{hist.id}
+                      </strong>
+                      <Badge variant={hist.status === "completed" ? "success" : "neutral"}>
+                        {hist.status === "completed" ? "Hoàn thành" : hist.status}
+                      </Badge>
+                      {hist.body_shape && (
+                        <span className="text-[11px] font-medium text-primary bg-primary-soft px-2 py-0.5 rounded">
+                          Dáng: {hist.body_shape}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-muted">
+                      Thời điểm: {formatDate(hist.created_at)} · {hist.item_count || 0} sản phẩm gợi ý
+                    </p>
+                    {hist.preferences_summary && (
+                      <p className="mt-0.5 text-xs text-ink">
+                        Tiêu chí: {hist.preferences_summary}
+                      </p>
+                    )}
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={<Eye size={13} />}
+                    onClick={() => handleViewHistoryDetail(hist.id)}
+                    loading={loadingDetail && selectedHistoryDetail?.id === hist.id}
+                  >
+                    Xem chi tiết
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {selectedHistoryDetail && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+              <div className="w-full max-w-2xl rounded-lg bg-white p-6 shadow-xl max-h-[85vh] overflow-y-auto">
+                <div className="flex items-center justify-between border-b border-divider pb-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-ink">
+                      Chi tiết gợi ý AI · #{selectedHistoryDetail.id}
+                    </h3>
+                    <p className="text-xs text-muted">
+                      Tạo lúc {formatDate(selectedHistoryDetail.created_at)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedHistoryDetail(null)}
+                    className="p-1 text-muted hover:text-ink rounded"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    Danh sách sản phẩm được AI xếp hạng:
+                  </h4>
+                  {(selectedHistoryDetail.items || []).map((item, idx) => (
+                    <div key={idx} className="rounded-md border border-line p-3 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold text-ink">
+                          Top {item.rank || idx + 1}: {item.name}
+                        </p>
+                        <p className="text-[11px] text-muted">
+                          {item.category} · {item.source} · {formatPrice(item.price)}
+                        </p>
+                        {item.reason && (
+                          <p className="mt-1 text-xs text-primary leading-relaxed">
+                            💡 {item.reason}
+                          </p>
+                        )}
+                      </div>
+                      {item.product_url && (
+                        <a
+                          href={item.product_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 text-xs text-primary hover:underline flex items-center gap-1"
+                        >
+                          Mở link <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-5 text-right">
+                  <Button size="sm" onClick={() => setSelectedHistoryDetail(null)}>
+                    Đóng
+                  </Button>
                 </div>
               </div>
             </div>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Input label="Tên hiển thị" value={draft.name} onChange={(event) => setField("name", event.target.value)} maxLength={80} autoComplete="name" />
-              <Input label="Tên người dùng" value={draft.username} onChange={(event) => setField("username", event.target.value)} maxLength={24} autoComplete="username" />
-            </div>
-            <div className="mt-4">
-              <label htmlFor="profile-bio" className="mb-2 block text-xs font-semibold text-ink">Bio</label>
-              <textarea id="profile-bio" value={draft.bio} onChange={(event) => setField("bio", event.target.value)} maxLength={1500} rows={4} className="w-full resize-y rounded-md border border-line bg-white px-3 py-2.5 text-sm leading-5 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft" />
-              <p className="mt-1 text-[10px] text-muted">{draft.bio.length} / 1.500 ký tự</p>
-            </div>
-            <div className="mt-4 border-b border-line pb-5">
-              <Input label="Email" type="email" value={draft.email} onChange={(event) => setField("email", event.target.value)} autoComplete="email" />
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <Badge variant={verified ? "success" : "neutral"}><Mail size={12} />{verified ? "Email đã xác minh · mẫu" : "Email chưa xác minh"}</Badge>
-                <Button type="button" variant="outline" size="sm" onClick={() => openModal("email")}>Thay đổi email</Button>
-              </div>
-              {verified && <p className="mt-2 text-[10px] text-muted">Trạng thái xác minh chỉ là dữ liệu minh họa; không có thư xác nhận nào được gửi.</p>}
-            </div>
-            <div className="space-y-3 pt-4">
-              <label className="flex items-start gap-2 text-xs text-ink"><input type="checkbox" checked={draft.publicProfile} onChange={(event) => setField("publicProfile", event.target.checked)} className="mt-0.5 size-3.5 accent-primary" />Cho phép người dùng tìm thấy hồ sơ công khai của tôi</label>
-              <label className="flex items-start gap-2 text-xs text-ink"><input type="checkbox" checked={draft.weeklyStyleEmail} onChange={(event) => setField("weeklyStyleEmail", event.target.checked)} className="mt-0.5 size-3.5 accent-primary" />Nhận email gợi ý phong cách hằng tuần</label>
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] text-muted">{dirty ? "Bạn có thay đổi chưa lưu." : "Chưa có thay đổi chưa lưu."}</p>
-              <Button type="submit" loading={saving} disabled={!dirty || readingAvatar}>Lưu thông tin</Button>
-            </div>
-          </Card>
-
-          <aside className="space-y-4">
-            <Card className="p-4 sm:p-5">
-              <h2 className="text-sm font-semibold text-ink">Bảo mật tài khoản</h2>
-              <p className="mt-3 text-xs text-muted">Lần thay đổi mật khẩu gần nhất: {formatDate(session.lastPasswordChangedAt)} <span className="text-[10px]">(minh họa)</span></p>
-              <Button type="button" variant="outline" size="sm" icon={<LockKeyhole size={14} />} className="mt-3" onClick={() => openModal("password")}>Đổi mật khẩu</Button>
-              <div className="my-4 border-t border-line" />
-              <h3 className="text-xs font-semibold text-ink">Thiết bị & phiên đăng nhập</h3>
-              <p className="mt-3 text-[11px] text-muted">Chrome · Windows · Hà Nội</p>
-              <Badge variant="success" className="mt-2"><CheckCircle2 size={12} />Phiên hiện tại · minh họa</Badge>
-              <div><Button type="button" variant="outline" size="sm" className="mt-3" icon={<LogOut size={14} />} onClick={() => openModal("devices")}>Đăng xuất các thiết bị khác</Button></div>
-            </Card>
-            <Card className="p-4 sm:p-5">
-              <h2 className="text-sm font-semibold text-ink">Quyền riêng tư & dữ liệu</h2>
-              <p className="mt-3 text-xs leading-5 text-muted">Bài viết đã lưu luôn riêng tư. Ảnh dùng cho AI không tự động xuất hiện trong cộng đồng.</p>
-              <button type="button" onClick={downloadProfile} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"><Download size={13} />Tải bản sao dữ liệu ↗</button>
-              <div><button type="button" onClick={() => openModal("delete")} className="mt-3 inline-flex items-center gap-1 text-xs text-muted hover:text-danger"><Trash2 size={13} />Yêu cầu xóa tài khoản</button></div>
-            </Card>
-          </aside>
-        </form>
+          )}
+        </div>
       )}
 
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: GU THỜI TRANG */}
+      {/* ========================================================================= */}
       {activeTab === "style" && (
-        <div className="grid items-start gap-5 lg:grid-cols-[1.65fr_0.95fr]">
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.65fr_0.95fr]">
           <Card className="p-4 sm:p-5">
-            <h2 className="mb-4 text-sm font-semibold text-ink">Thông số & sở thích</h2>
+            <h2 className="mb-4 text-sm font-semibold text-ink">Thông số & sở thích cá nhân</h2>
 
             <div className="grid gap-4 border-b border-line pb-4 sm:grid-cols-2">
               <Input
@@ -406,8 +1304,14 @@ export default function UserProfilePage() {
                 min="80"
                 max="250"
                 value={fashionDraft.height}
-                onChange={(event) => setFashionField("height", event.target.value === "" ? "" : Number(event.target.value))}
-                error={fashionDraft.height !== "" && (fashionDraft.height < 80 || fashionDraft.height > 250) ? "Nhập chiều cao từ 80–250 cm." : undefined}
+                onChange={(event) =>
+                  setFashionField("height", event.target.value === "" ? "" : Number(event.target.value))
+                }
+                error={
+                  fashionDraft.height !== "" && (fashionDraft.height < 80 || fashionDraft.height > 250)
+                    ? "Nhập chiều cao từ 80–250 cm."
+                    : undefined
+                }
               />
               <Input
                 label="Cân nặng (kg)"
@@ -416,18 +1320,31 @@ export default function UserProfilePage() {
                 min="20"
                 max="350"
                 value={fashionDraft.weight}
-                onChange={(event) => setFashionField("weight", event.target.value === "" ? "" : Number(event.target.value))}
-                error={fashionDraft.weight !== "" && (fashionDraft.weight < 20 || fashionDraft.weight > 350) ? "Nhập cân nặng từ 20–350 kg." : undefined}
+                onChange={(event) =>
+                  setFashionField("weight", event.target.value === "" ? "" : Number(event.target.value))
+                }
+                error={
+                  fashionDraft.weight !== "" && (fashionDraft.weight < 20 || fashionDraft.weight > 350)
+                    ? "Nhập cân nặng từ 20–350 kg."
+                    : undefined
+                }
               />
               <p className="-mt-2 text-[10px] text-muted sm:col-span-2">
-                Mẫu gợi ý: {fashionDraft.height && fashionDraft.height >= 80 && fashionDraft.height <= 250 ? formatHeight(fashionDraft.height) : "—"}
-                <span className="mt-1 block">Thông số hỗ trợ gợi ý tỷ lệ trang phục, không thay thế bảng size của nhà bán hàng.</span>
+                Mẫu gợi ý:{" "}
+                {fashionDraft.height && fashionDraft.height >= 80 && fashionDraft.height <= 250
+                  ? formatHeight(fashionDraft.height)
+                  : "—"}
+                <span className="mt-1 block">
+                  Thông số hỗ trợ AI Stylist gợi ý tỷ lệ trang phục tôn dáng.
+                </span>
               </p>
             </div>
 
             <section className="border-b border-line py-4" aria-labelledby="fashion-styles-heading">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 id="fashion-styles-heading" className="text-xs font-semibold text-ink">Phong cách thẩm mỹ ưa thích</h3>
+                <h3 id="fashion-styles-heading" className="text-xs font-semibold text-ink">
+                  Phong cách thẩm mỹ ưa thích
+                </h3>
                 <span className="text-[10px] text-muted">Đã chọn {fashionDraft.styles.length}/3</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -439,34 +1356,46 @@ export default function UserProfilePage() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => toggleFashionStyle(style)}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] transition focus-visible:outline-2 focus-visible:outline-primary ${selected ? "border-primary/20 bg-primary-soft text-primary" : "border-line bg-neutral-soft text-neutral hover:border-primary/50 hover:text-primary"}`}
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] transition focus-visible:outline-2 focus-visible:outline-primary ${
+                        selected
+                          ? "border-primary/20 bg-primary-soft text-primary font-semibold"
+                          : "border-line bg-neutral-soft text-neutral hover:border-primary/50 hover:text-primary"
+                      }`}
                     >
-                      <span aria-hidden="true">{selected ? "✓" : "○"}</span>{style}
+                      <span aria-hidden="true">{selected ? "✓" : "○"}</span>
+                      {style}
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-2.5 text-[10px] text-muted">Chọn tối đa 3 phong cách để gợi ý tập trung.</p>
+              <p className="mt-2.5 text-[10px] text-muted">Chọn tối đa 3 phong cách để AI tập trung gợi ý.</p>
             </section>
 
             <section className="border-b border-line py-4" aria-labelledby="fashion-budget-heading">
-              <h3 id="fashion-budget-heading" className="mb-3 text-xs font-semibold text-ink">Ngân sách cho một outfit</h3>
+              <h3 id="fashion-budget-heading" className="mb-3 text-xs font-semibold text-ink">
+                Ngân sách cho một outfit
+              </h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 {[["budgetMin", "Từ (VND)"], ["budgetMax", "Đến (VND)"]].map(([field, label]) => (
                   <Input
                     key={field}
                     label={label}
                     inputMode="numeric"
-                    value={fashionDraft[field] === "" ? "" : formatPrice(Number(fashionDraft[field])).replace(" ₫", "")}
+                    value={
+                      fashionDraft[field] === "" ? "" : formatPrice(Number(fashionDraft[field])).replace(" ₫", "")
+                    }
                     onChange={(event) => {
                       const digits = event.target.value.replace(/\D/g, "");
                       setFashionField(field, digits === "" ? "" : Number(digits));
                     }}
-                    error={fashionDraft[field] !== "" && Number(fashionDraft[field]) < 0 ? "Ngân sách không thể âm." : undefined}
+                    error={
+                      fashionDraft[field] !== "" && Number(fashionDraft[field]) < 0
+                        ? "Ngân sách không thể âm."
+                        : undefined
+                    }
                   />
                 ))}
               </div>
-              <p className="mt-2.5 text-[10px] text-muted">Tổng giá tham khảo của sản phẩm, chưa gồm phí vận chuyển.</p>
             </section>
 
             <fieldset className="pt-4">
@@ -474,7 +1403,12 @@ export default function UserProfilePage() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {fashionOccasions.map((occasion) => (
                   <label key={occasion} className="flex cursor-pointer items-center gap-2 text-[11px] text-ink">
-                    <input type="checkbox" checked={fashionDraft.occasions.includes(occasion)} onChange={() => toggleOccasion(occasion)} className="size-3.5 accent-primary" />
+                    <input
+                      type="checkbox"
+                      checked={fashionDraft.occasions.includes(occasion)}
+                      onChange={() => toggleOccasion(occasion)}
+                      className="size-3.5 accent-primary"
+                    />
                     {occasion}
                   </label>
                 ))}
@@ -482,10 +1416,15 @@ export default function UserProfilePage() {
             </fieldset>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[10px] text-muted">{fashionDraft.updatedAt ? `Cập nhật gần nhất: ${formatDate(fashionDraft.updatedAt)}` : "Chưa có dữ liệu đã lưu."}</p>
+              <p className="text-[10px] text-muted">
+                {fashionDraft.updatedAt
+                  ? `Cập nhật gần nhất: ${formatDate(fashionDraft.updatedAt)}`
+                  : "Chưa có dữ liệu đã lưu."}
+              </p>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] text-muted">{fashionDirty ? "Bạn có thay đổi chưa lưu." : "Chưa có thay đổi chưa lưu."}</span>
-                <Button type="button" onClick={saveFashionProfile} loading={saving} disabled={!fashionDirty}>Lưu hồ sơ thời trang</Button>
+                <Button type="button" onClick={saveFashionProfile} loading={saving} disabled={!fashionDirty}>
+                  Lưu hồ sơ thời trang
+                </Button>
               </div>
             </div>
           </Card>
@@ -493,47 +1432,279 @@ export default function UserProfilePage() {
           <aside className="space-y-4">
             <Card className="overflow-hidden p-2.5">
               <img
-                src={session.avatar || fashionHero}
-                alt={`Phong cách của ${draft.name || session.name}`}
+                src={draft.avatar || fashionHero}
+                alt={`Phong cách của ${draft.name}`}
                 className="aspect-[4/5] w-full rounded-md bg-neutral-soft object-cover object-center"
+                onError={(e) => { e.currentTarget.src = fashionHero; }}
               />
               <div className="px-2 pb-2 pt-3">
-                <h2 className="text-sm font-semibold text-ink">Gu của {draft.name || session.name}</h2>
+                <h3 className="text-sm font-semibold text-ink">Gu của {draft.name}</h3>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {fashionDraft.height && fashionDraft.weight && <Badge variant="neutral">{formatHeight(fashionDraft.height)} / {fashionDraft.weight}kg</Badge>}
-                  {fashionDraft.styles.length ? fashionDraft.styles.map((style) => <Badge key={style} variant="primary">{style}</Badge>) : <span className="text-[11px] text-muted">Chưa chọn phong cách</span>}
+                  {fashionDraft.height && fashionDraft.weight && (
+                    <Badge variant="neutral">
+                      {formatHeight(fashionDraft.height)} / {fashionDraft.weight}kg
+                    </Badge>
+                  )}
+                  {fashionDraft.styles.length ? (
+                    fashionDraft.styles.map((style) => (
+                      <Badge key={style} variant="primary">
+                        {style}
+                      </Badge>
+                    ))
+                  ) : (
+                    <span className="text-[11px] text-muted">Chưa chọn phong cách</span>
+                  )}
                 </div>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {fashionDraft.occasions.length ? fashionDraft.occasions.map((occasion) => <Badge key={occasion} variant="neutral">{occasion}</Badge>) : <span className="text-[10px] text-muted">Chưa chọn dịp sử dụng</span>}
-                  {fashionDraft.budgetMin !== "" && fashionDraft.budgetMax !== "" && <Badge variant="neutral">{formatPrice(Number(fashionDraft.budgetMin)).replace(" ₫", "")}–{formatPrice(Number(fashionDraft.budgetMax))}</Badge>}
-                </div>
-                <p className="mt-3 text-[10px] leading-4 text-muted">{draft.bio || "Sở thích và thông số của bạn là điểm xuất phát cho các gợi ý phối đồ."}</p>
               </div>
-            </Card>
-            <Card className="p-4">
-              <h2 className="text-xs font-semibold text-ink">Thông tin bạn kiểm soát</h2>
-              <p className="mt-2 text-[10px] leading-4 text-muted">Chỉ dùng hồ sơ cá nhân hóa đề xuất. Bạn có thể cập nhật hoặc xóa thông số bất cứ lúc nào.</p>
-              <Link to="/ai-stylist" className="mt-3 inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline">Đến AI Stylist →</Link>
             </Card>
           </aside>
         </div>
       )}
 
-      {activeTab === "privacy" && (
-        <Card className="max-w-3xl space-y-4 p-5">
-          <h2 className="text-sm font-semibold text-ink">Thông báo & bảo mật</h2>
-          <p className="text-xs leading-5 text-muted">Các tùy chọn dưới đây áp dụng cho hồ sơ demo hiện tại. Không có email hoặc yêu cầu bảo mật nào được gửi tới máy chủ.</p>
-          <label className="flex items-start gap-2 text-xs text-ink"><input type="checkbox" checked={draft.weeklyStyleEmail} onChange={(event) => setField("weeklyStyleEmail", event.target.checked)} className="mt-0.5 size-3.5 accent-primary" />Nhận email gợi ý phong cách hằng tuần</label>
-          <p className="flex items-center gap-2 text-xs text-muted"><ShieldCheck size={15} />Tùy chọn hồ sơ công khai: {draft.publicProfile ? "Đang bật" : "Đang tắt"}</p>
-          <p className="flex items-center gap-2 text-xs text-muted"><Clock3 size={15} />Phiên hiện tại · Chrome · Windows · minh họa</p>
-          <Button type="button" onClick={saveProfile} loading={saving} disabled={!dirty || readingAvatar}>Lưu tùy chọn</Button>
-        </Card>
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: CHỈNH SỬA HỒ SƠ */}
+      {/* ========================================================================= */}
+      {activeTab === "personal" && (
+        <form id="profile-form" onSubmit={saveProfile} className="mt-6 max-w-2xl space-y-5">
+          <Card className="p-5 sm:p-6 space-y-4">
+            <h2 className="text-sm font-semibold text-ink border-b border-line pb-3">
+              Thông tin hiển thị
+            </h2>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Tên hiển thị"
+                value={draft.name}
+                onChange={(event) => setField("name", event.target.value)}
+                maxLength={80}
+                autoComplete="name"
+              />
+              <Input
+                label="Tên người dùng"
+                value={draft.username}
+                onChange={(event) => setField("username", event.target.value)}
+                maxLength={24}
+                autoComplete="username"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="profile-bio" className="mb-2 block text-xs font-semibold text-ink">
+                Tiểu sử (Bio)
+              </label>
+              <textarea
+                id="profile-bio"
+                value={draft.bio}
+                onChange={(event) => setField("bio", event.target.value)}
+                maxLength={1500}
+                rows={3}
+                placeholder="Giới thiệu bản thân, phong cách thời trang bạn theo đuổi..."
+                className="w-full resize-y rounded-md border border-line bg-white px-3 py-2.5 text-xs leading-5 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+              />
+              <p className="mt-1 text-[10px] text-muted">{draft.bio.length} / 1.500 ký tự</p>
+            </div>
+
+            <div className="border-t border-line pt-4">
+              <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={draft.publicProfile}
+                  onChange={(event) => setField("publicProfile", event.target.checked)}
+                  className="mt-0.5 size-3.5 accent-primary"
+                />
+                Cho phép người dùng khác tìm thấy hồ sơ của tôi trên trang Cộng đồng
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-3">
+              <Button type="submit" loading={saving} disabled={!dirty || readingAvatar}>
+                Lưu hồ sơ
+              </Button>
+            </div>
+          </Card>
+        </form>
       )}
 
-      {modal && <ProfileDialog modal={modal} modalValues={modalValues} modalError={modalError} submitModal={submitModal} setModalField={setModalField} onClose={() => setModal("")} />}
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: CÀI ĐẶT & BẢO MẬT */}
+      {/* ========================================================================= */}
+      {activeTab === "privacy" && (
+        <div className="mt-6 max-w-2xl space-y-5">
+          <Card className="p-5 sm:p-6 space-y-4">
+            <h2 className="text-sm font-semibold text-ink border-b border-line pb-3">
+              Tài khoản & Đăng nhập
+            </h2>
 
-      <div className="sr-only" aria-live="polite">{message || error}</div>
-      <div className="mt-5 text-right text-[11px] text-muted"><Link to="/" className="hover:text-primary">Quay lại FashionAI</Link> · <button type="button" onClick={() => { logout(); navigate("/login", { replace: true }); }} className="hover:text-primary">Đăng xuất</button></div>
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">Email tài khoản</label>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-ink">{draft.email}</p>
+                  <p className="text-[10px] text-muted">
+                    {verified ? "Đã xác minh" : "Chưa xác minh"}
+                  </p>
+                </div>
+                <Button type="button" variant="outline" size="sm" onClick={() => openModal("email")}>
+                  Thay đổi email
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">Mật khẩu</label>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
+                <div>
+                  <p className="text-xs font-medium text-ink">••••••••••••</p>
+                  <p className="text-[10px] text-muted">
+                    Lần đổi gần nhất: {formatDate(security?.lastPasswordChangedAt || session.lastPasswordChangedAt)}
+                  </p>
+                </div>
+                <Button type="button" variant="outline" size="sm" icon={<LockKeyhole size={13} />} onClick={() => openModal("password")}>
+                  Đổi mật khẩu
+                </Button>
+              </div>
+            </div>
+
+            <div className="border-t border-line pt-4">
+              <h3 className="text-xs font-semibold text-ink mb-2">Phiên đăng nhập & Thiết bị</h3>
+              <p className="text-xs text-muted mb-3">
+                {isRealApi("ACCOUNT_API")
+                  ? `${security?.currentBrowser || "Trình duyệt hiện tại"} · ${security?.currentOperatingSystem || "Thiết bị"} · ${sessions.length} phiên hoạt động`
+                  : "Phiên hiện tại · Chrome · Windows"}
+              </p>
+              <Button type="button" variant="outline" size="sm" icon={<LogOut size={13} />} onClick={() => openModal("devices")}>
+                Đăng xuất các thiết bị khác
+              </Button>
+            </div>
+
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xs font-semibold text-ink">Bản sao dữ liệu cá nhân</h3>
+                <p className="text-[11px] text-muted">Xuất toàn bộ thông tin hồ sơ và sở thích dưới dạng JSON.</p>
+              </div>
+              <Button type="button" variant="outline" size="sm" icon={<Download size={13} />} onClick={downloadProfile}>
+                Tải dữ liệu
+              </Button>
+            </div>
+
+            <div className="border-t border-line pt-4">
+              <button
+                type="button"
+                onClick={() => openModal("delete")}
+                className="inline-flex items-center gap-1.5 text-xs text-danger hover:underline font-medium"
+              >
+                <Trash2 size={13} /> Yêu cầu xóa tài khoản vĩnh viễn
+              </button>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* FOLLOWERS / FOLLOWING MODAL (TIKTOK STYLE) */}
+      {/* ========================================================================= */}
+      {followModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+          onClick={(e) => { if (e.target === e.currentTarget) setFollowModal(null); }}
+        >
+          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h3 className="font-serif text-base font-bold text-ink">
+                {followModal === "followers" ? "Người theo dõi" : "Đang theo dõi"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setFollowModal(null)}
+                className="grid size-7 place-items-center rounded-full text-muted hover:bg-neutral-soft hover:text-ink"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="mt-3 max-h-80 overflow-y-auto divide-y divide-line/60">
+              {followModal === "followers" ? (
+                followers.length === 0 ? (
+                  <p className="py-8 text-center text-xs text-muted">Chưa có người theo dõi nào.</p>
+                ) : (
+                  followers.map((user) => (
+                    <div key={user.userId || user.id} className="flex items-center gap-3 py-2.5">
+                      <img
+                        src={normalizeImageUrl(user.avatarUrl)}
+                        alt=""
+                        className="size-9 rounded-full object-cover"
+                        onError={(e) => { e.currentTarget.src = emptyImage; }}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-ink">
+                          {user.displayName || user.name}
+                        </p>
+                        <p className="truncate text-[11px] text-muted">
+                          @{user.username || `user${user.userId || user.id}`}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )
+              ) : following.length === 0 ? (
+                <p className="py-8 text-center text-xs text-muted">Chưa theo dõi người dùng nào.</p>
+              ) : (
+                following.map((user) => (
+                  <div key={user.userId || user.id} className="flex items-center gap-3 py-2.5">
+                    <img
+                      src={normalizeImageUrl(user.avatarUrl)}
+                      alt=""
+                      className="size-9 rounded-full object-cover"
+                      onError={(e) => { e.currentTarget.src = emptyImage; }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-ink">
+                        {user.displayName || user.name}
+                      </p>
+                      <p className="truncate text-[11px] text-muted">
+                        @{user.username || `user${user.userId || user.id}`}
+                      </p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Account Modals */}
+      {modal && (
+        <ProfileDialog
+          live={isRealApi("ACCOUNT_API")}
+          saving={saving}
+          modal={modal}
+          modalValues={modalValues}
+          modalError={modalError}
+          submitModal={submitModal}
+          setModalField={setModalField}
+          onClose={() => setModal("")}
+        />
+      )}
+
+      {/* Footer link & Logout */}
+      <div className="mt-8 text-right text-xs text-muted">
+        <Link to="/" className="hover:text-primary">
+          Quay lại trang chủ
+        </Link>{" "}
+        ·{" "}
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            navigate("/login", { replace: true });
+          }}
+          className="hover:text-primary font-medium"
+        >
+          Đăng xuất tài khoản
+        </button>
+      </div>
     </div>
   );
 }

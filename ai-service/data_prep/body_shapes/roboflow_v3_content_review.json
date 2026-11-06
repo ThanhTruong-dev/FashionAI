@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "purpose": "image_content_review_only_not_body_shape_ground_truth",
+  "reviewer": "codex_visual_content_review",
+  "review_basis": "Ảnh đã xem trong phiên kiểm tra dataset trước; mọi quyết định ràng buộc SHA256. Không xác nhận nhãn hoặc danh tính người.",
+  "relations": [
+    {
+      "a": "pear_57_jpg",
+      "b": "pear_58_jpg",
+      "type": "confirmed_duplicate",
+      "note": "Cùng nội dung ảnh đường phố, khác nén/xử lý; đã đối chiếu trực quan.",
+      "preferred_keep": "pear_57_jpg",
+      "bindings": {
+        "train/pear/pear_57_jpg.rf.06c22b48d8012c438203c458b14c5793.jpg": "b6c0370c561b47c9b72c8cba01e90881d2957849a849a555082381f0661ed21b",
+        "train/pear/pear_57_jpg.rf.88773d9c58a277ab0c7368ce987c348c.jpg": "fd7715869eb8c053d9b71747df58cc1f5ab92d4ae742623c6e3ec3ddb46a0de8",
+        "train/pear/pear_57_jpg.rf.9b23221626958c50f7a7785398c6a006.jpg": "1a671d1df4fc03f296f8891a00acbb42540ea1156d378fe8624867ccee4e666d",
+        "train/pear/pear_58_jpg.rf.216f09cc53358c2aac033091f43c76bc.jpg": "7bd9b16e67c40d8b7e1e028989ed8c79d94b65d745870254a81e04b296d7f0b6",
+        "train/pear/pear_58_jpg.rf.9946242aca3d1397b7e150b0bfdfe9e7.jpg": "d1da83a2d9c44078df84431f1c98ddc562502845bed6201a0d35d0f703846b06",
+        "train/pear/pear_58_jpg.rf.dbaf1f4102eb21525da9f4e223d19723.jpg": "2d4e2e2e6f98fa24fab7a15ce10c1e5a707b75bf73446d7b5a9be372f2f4f6d2"
+      }
+    },
+    {
+      "a": "hourglass_11_jpg",
+      "b": "hourglass_68_jpg",
+      "type": "confirmed_duplicate",
+      "note": "Cùng ảnh selfie; bản train có các biến thể. Ưu tiên bản valid có một phiên bản.",
+      "preferred_keep": "hourglass_68_jpg",
+      "bindings": {
+        "train/hourglass/hourglass_11_jpg.rf.1c1c854926a8b4b3ce751e0f4d273cbd.jpg": "0173141723ffa8a6456f0a11eda1905ab4c37e7ca9502d9ea1eff7dff755dfb0",
+        "train/hourglass/hourglass_11_jpg.rf.af83b362280648311bcf36dee711aedc.jpg": "372013502e0095fd41f2c538d5fe4036a4cc1ff7104faca2982737f6bed626df",
+        "train/hourglass/hourglass_11_jpg.rf.b85d5fad61e6c1fb5828f8bb2c2d8528.jpg": "e2d287bcfa2ef3c47f417e32119f63d8ff5478edfc7babf9275ecc42774f46a7",
+        "valid/hourglass/hourglass_68_jpg.rf.0c19f382df54d5c6bbda981ddf0e1a5a.jpg": "4cf79054af2fc80058326122c5d61114bd66e3bd4e17e64d5d4fb5b0e56d016d"
+      }
+    },
+    {
+      "a": "inverted_triangle_30_jpg",
+      "b": "rectangle_52_jpg",
+      "type": "confirmed_duplicate",
+      "note": "Cùng ảnh selfie váy trắng, khác viền/tỷ lệ và mâu thuẫn nhãn; giữ cả hai trong hàng chờ, không chọn nhãn.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_30_jpg.rf.0c25b97721c782406c6082386d895536.jpg": "d64f69c662ba119d63b43fcc96538d88f41133f1094522af8c6fb6a98fbba57f",
+        "train/inverted_triangle/inverted_triangle_30_jpg.rf.0f26395906638c8641bc0a29a95ba6fa.jpg": "1fbac32b85bbbab974856e76db73b5d1a19d8f2ac15e1ed2fc9452649c5c6108",
+        "train/inverted_triangle/inverted_triangle_30_jpg.rf.724251e6caea7bf916f7d3e03ae29c90.jpg": "7ca2c34ed8803fc51b0321c4972a4f70c6c2044d30a344c2d611c0d67237ac6f",
+        "valid/rectangle/rectangle_52_jpg.rf.16b4fab99afc6e022e38651d5ea0b49d.jpg": "8aac87e51217f28412d61bc107d688a7224848c38f945dd983b261888934288d"
+      }
+    },
+    {
+      "a": "inverted_triangle_107_jpg",
+      "b": "inverted_triangle_82_jpg",
+      "type": "partial_overlap",
+      "note": "Ảnh valid là một ảnh con của ảnh ghép train.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_107_jpg.rf.5c9c6c2734659bd15c907c82d776babf.jpg": "1ee6bddd612cb6c217ba22159c134757504165381eaa4b8e9ff69846e567c8ac",
+        "train/inverted_triangle/inverted_triangle_107_jpg.rf.8acf0743614ce029f42571d0586387d0.jpg": "5ae791fb7b724727cca9d8fc6e63b730f6859f61d415e6213abaec4134739955",
+        "train/inverted_triangle/inverted_triangle_107_jpg.rf.dba97e739b0bc9e1d44109ff4d70c388.jpg": "a7297a9de4a6e0e0f48c3c827a577aeef1118e8e06003b7ec3bdbe9fd9f3fc1c",
+        "valid/inverted_triangle/inverted_triangle_82_jpg.rf.ec665e0e622debd5760b20efd15ad808.jpg": "c3b0b5aca37d0dd002494d6bf9fe411ba1e232cc9c75da056e45e49b3e1bcbc6"
+      }
+    },
+    {
+      "a": "hourglass_40_jpg",
+      "b": "hourglass_6_jpg",
+      "type": "shared_scene",
+      "note": "Chung bối cảnh ban công và trang phục; gom nguồn thận trọng, không kết luận danh tính.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/hourglass/hourglass_40_jpg.rf.b3d1423ac1383881a2b8a9b5cfc6e345.jpg": "f6b68291e167d022ca92cc36449ad32566067c51e76fca80d220a50ab0c28a12",
+        "train/hourglass/hourglass_40_jpg.rf.dadd38cf1a1c6a5a97495da3d06aa02f.jpg": "71e3e5e8e865552de98cf1bd09523ad951b708476474d66cfe5476790ff759ec",
+        "train/hourglass/hourglass_40_jpg.rf.f07412d28e715bde14b15743a0f1a025.jpg": "ce32e8a237d25b748b11d51925705af8d41d1493f7ef5613cee340156d3a2fc0",
+        "test/hourglass/hourglass_6_jpg.rf.1c4f6bbf0d2c7e2c1e260a3186795bac.jpg": "0d81bbc8fcafe0c9740bc3a92839dafa337f207f20dfd34da73145f0f8e527ec"
+      }
+    },
+    {
+      "a": "hourglass_41_jpg",
+      "b": "hourglass_6_jpg",
+      "type": "shared_scene",
+      "note": "Chung bối cảnh ban công và trang phục; không phải bằng chứng cùng ảnh augmentation.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/hourglass/hourglass_41_jpg.rf.6aa87516e9c84fdb5318e221d2fb7481.jpg": "46220abf8e2633ee169e89d352bb0489381e453b5393a56dc589ede5d0ccaf25",
+        "train/hourglass/hourglass_41_jpg.rf.8d8f027424c238ff6e47d3b94b04e7be.jpg": "c4370fb772f41a8a4e9f13ea95a3e37280437315d138971a09277b64b0334e2b",
+        "train/hourglass/hourglass_41_jpg.rf.d5b1e06c22174e2ac25212fcb6533a4b.jpg": "8607e2b6d8a7935d32ab09980c7129b6152ddb19a52ad42994b84530ac7ea050",
+        "test/hourglass/hourglass_6_jpg.rf.1c4f6bbf0d2c7e2c1e260a3186795bac.jpg": "0d81bbc8fcafe0c9740bc3a92839dafa337f207f20dfd34da73145f0f8e527ec"
+      }
+    },
+    {
+      "a": "apple_63_jpg",
+      "b": "apple_36_jpg",
+      "type": "shared_scene",
+      "note": "Ảnh khác nhau, chung bối cảnh cửa hàng; chưa xác nhận người.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/apple/apple_63_jpg.rf.10bbb28b7c044f8a2ec8ad494cf511dd.jpg": "b48aa550bec42f99034b3036e2f29b76c3a0a0f1daeab71d26a03a87c46dea74",
+        "train/apple/apple_63_jpg.rf.aafe251839600edcc495c48a7ca5ee86.jpg": "0e57a0dccf15c1eb2cefb01dcf69a0771b7c9f4dff0e52e7794783aad656df18",
+        "train/apple/apple_63_jpg.rf.cf05ba163828b977d6c441bc43eaf280.jpg": "4a5a81be1176286576c2c9e0fcf30a7ef2c57ab0879551e207a49e567c02ce04",
+        "valid/apple/apple_36_jpg.rf.3c09fb338d289b44e1439708ef2f1d7f.jpg": "3120f05a435de30aecfa9231ff0090611efe42f2e579c650869bdb1ee454b58c"
+      }
+    },
+    {
+      "a": "apple_48_jpg",
+      "b": "apple_80_jpg",
+      "type": "shared_scene",
+      "note": "Ảnh khác nhau cùng bố trí sân khấu; giữ cùng nhóm nguồn thận trọng.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/apple/apple_48_jpg.rf.03aeef716efda828c734782d479baeee.jpg": "d40999ce6acda0bfa49aadf76c896808ba948189a575574ea008d246039bfa50",
+        "train/apple/apple_48_jpg.rf.3ac2947faccfeca72d53b8eb0631f033.jpg": "9bfd354c6b6a47f79c15d30e5c65b3712da48eaa8ab3ebfa54f5c2b9a25cac02",
+        "train/apple/apple_48_jpg.rf.449607a8602cf8592aeff043cb2d4fe4.jpg": "261ed47c7d3838209dd0a17622ef9d62d558b693ea40e0a18a096900f5381ed6",
+        "valid/apple/apple_80_jpg.rf.d55e10e72c705132fb044216388f689c.jpg": "2b85d594d21b063520414dfa64c00c3188ba78d9e0ca0c91f9ce3e7d43479dc9"
+      }
+    },
+    {
+      "a": "rectangle_26_jpg",
+      "b": "rectangle_56_jpg",
+      "type": "shared_scene",
+      "note": "Ảnh trang phục khác nhau có chung bối cảnh.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/rectangle/rectangle_26_jpg.rf.6e22a1bb93d19c53be2c5f2ce7592643.jpg": "4baaa99119d2138bc3b615751180d2474392578079907f0fb8228c82b9ca1e42",
+        "train/rectangle/rectangle_26_jpg.rf.a62e26cc8b6ead1c1d8dd572cddf010c.jpg": "d2e4915ed08ebf1eb7d5dd2f0e8ff7630de7d35e16c97cfded38edab483aebd5",
+        "train/rectangle/rectangle_26_jpg.rf.ca073a9cef1dbc4a09fcf7bdd92956aa.jpg": "64911c8dbea218c85a9dfeac5aea8ace84748232b199c4bb8d782d3d98f1cd6b",
+        "valid/rectangle/rectangle_56_jpg.rf.91623983ec0351291db015ee88e161d9.jpg": "a5a21765428752bd3ad558cb30e3ecfdf421ff10bd57c22b68c1e0b1425ce523"
+      }
+    },
+    {
+      "a": "inverted_triangle_14_jpg",
+      "b": "inverted_triangle_8_jpg",
+      "type": "shared_scene",
+      "note": "Ảnh khác nhau có chung phông/vị trí; gom nguồn, không tự coi là bản sao.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_14_jpg.rf.1ba3687379d68e069eee620d80027a04.jpg": "bfe21e1779b23374e612dcecf3c0f55bbafc5f1d55f2fed93ff9f591de7fca79",
+        "train/inverted_triangle/inverted_triangle_14_jpg.rf.312b3bed109ba5b256685ed02fe8ee73.jpg": "885a95c6157cd7c1802954f06e9b4b132ebe6a4f2c26c6c7adabadac24bea201",
+        "train/inverted_triangle/inverted_triangle_14_jpg.rf.d6e76f2a05d2510b696615c1c33d0c2c.jpg": "cf58d0f4a22d92041524106083c2517542ac9b1fca6455c3777645d8b633a919",
+        "test/inverted_triangle/inverted_triangle_8_jpg.rf.d6374078d7a8241ae380a735aec6de79.jpg": "55c26ce01ab2bdc29cfbe7386b85a863a127d269ed550a5aa340db217b029e1f"
+      }
+    },
+    {
+      "a": "rectangle_32_jpg",
+      "b": "inverted_triangle_42_jpg",
+      "type": "shared_scene",
+      "note": "Ảnh sàn diễn cùng bối cảnh/trang phục nhưng tư thế khác; cần rà nhãn tham khảo.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/rectangle/rectangle_32_jpg.rf.029154868de3053ebed998d8958bcbc6.jpg": "3a3581d7290128c275f276d0aeea039efb073c35bbf701db00cdbb45b798c357",
+        "train/rectangle/rectangle_32_jpg.rf.7637483a8a1aa4790bcacd85cc35c3a5.jpg": "997ce3f82d421227f3050698217c41d74c870e43e8536db499a0d7b52ccf0e84",
+        "train/rectangle/rectangle_32_jpg.rf.c847824272fb39ff6178ffd861f0ebbc.jpg": "33a8ab8f48a9ef541789d3c193ce2fb6cce1acb734fedb1d9ffce5c18fa11035",
+        "valid/inverted_triangle/inverted_triangle_42_jpg.rf.104d2697823013571e99f4ed3e987050.jpg": "b143f52216f3f5c36224726ad31ff09a94872b2aa9d638ac898810d7f912a21a"
+      }
+    }
+  ],
+  "flags": [
+    {
+      "family": "inverted_triangle_107_jpg",
+      "reason": "collage_multiple_people",
+      "note": "Ảnh ghép hai khung người, xác nhận trực quan.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_107_jpg.rf.5c9c6c2734659bd15c907c82d776babf.jpg": "1ee6bddd612cb6c217ba22159c134757504165381eaa4b8e9ff69846e567c8ac",
+        "train/inverted_triangle/inverted_triangle_107_jpg.rf.8acf0743614ce029f42571d0586387d0.jpg": "5ae791fb7b724727cca9d8fc6e63b730f6859f61d415e6213abaec4134739955",
+        "train/inverted_triangle/inverted_triangle_107_jpg.rf.dba97e739b0bc9e1d44109ff4d70c388.jpg": "a7297a9de4a6e0e0f48c3c827a577aeef1118e8e06003b7ec3bdbe9fd9f3fc1c"
+      }
+    },
+    {
+      "family": "inverted_triangle_13_jpg",
+      "reason": "collage_multiple_people",
+      "note": "Ảnh ghép hai người/khung; chưa phù hợp đầu vào một người.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_13_jpg.rf.14a6ac578e2660511ab9435019e85657.jpg": "424833539f66d36ce1fffaceded9f75926cda03f47c2ecf2b9b3fdb066c2020b",
+        "train/inverted_triangle/inverted_triangle_13_jpg.rf.4696195171325657415e4c5e4a6790f4.jpg": "ed4800d70853a5ddafaaf24e9a5e93f7b6ef180ca5d82fa23d96f762ef208593",
+        "train/inverted_triangle/inverted_triangle_13_jpg.rf.888b8c434c96c92d29f6511264e494e5.jpg": "b68f0e1eefc345e514cf407c600ed83298093bb6bfc71c52bee3ff8fb0bb387b"
+      }
+    },
+    {
+      "family": "inverted_triangle_36_jpg",
+      "reason": "collage_multiple_people",
+      "note": "Ảnh ghép hai khung người.",
+      "bindings": {
+        "valid/inverted_triangle/inverted_triangle_36_jpg.rf.869da93bc789369c5720fcec56273e14.jpg": "e8044901fd1c8f4c2a4644afbce1a671617a50e35e99c75896754281cdf27a09"
+      }
+    },
+    {
+      "family": "inverted_triangle_74_jpg",
+      "reason": "collage_multiple_people",
+      "note": "Ảnh ghép hai khung người.",
+      "bindings": {
+        "valid/inverted_triangle/inverted_triangle_74_jpg.rf.8144829f27084bba2d9a408038b86ce1.jpg": "4c001f9f449122c155c61f7ffbacc980688f74f1a815ac165d20d864db7802b3"
+      }
+    },
+    {
+      "family": "pear_57_jpg",
+      "reason": "multiple_people_in_background",
+      "note": "Người trong nền, cần kiểm tra lựa chọn đầu vào.",
+      "bindings": {
+        "train/pear/pear_57_jpg.rf.06c22b48d8012c438203c458b14c5793.jpg": "b6c0370c561b47c9b72c8cba01e90881d2957849a849a555082381f0661ed21b",
+        "train/pear/pear_57_jpg.rf.88773d9c58a277ab0c7368ce987c348c.jpg": "fd7715869eb8c053d9b71747df58cc1f5ab92d4ae742623c6e3ec3ddb46a0de8",
+        "train/pear/pear_57_jpg.rf.9b23221626958c50f7a7785398c6a006.jpg": "1a671d1df4fc03f296f8891a00acbb42540ea1156d378fe8624867ccee4e666d"
+      }
+    },
+    {
+      "family": "pear_58_jpg",
+      "reason": "multiple_people_in_background",
+      "note": "Cùng ảnh đường phố có nhiều người trong nền.",
+      "bindings": {
+        "train/pear/pear_58_jpg.rf.216f09cc53358c2aac033091f43c76bc.jpg": "7bd9b16e67c40d8b7e1e028989ed8c79d94b65d745870254a81e04b296d7f0b6",
+        "train/pear/pear_58_jpg.rf.9946242aca3d1397b7e150b0bfdfe9e7.jpg": "d1da83a2d9c44078df84431f1c98ddc562502845bed6201a0d35d0f703846b06",
+        "train/pear/pear_58_jpg.rf.dbaf1f4102eb21525da9f4e223d19723.jpg": "2d4e2e2e6f98fa24fab7a15ce10c1e5a707b75bf73446d7b5a9be372f2f4f6d2"
+      }
+    },
+    {
+      "family": "pear_36_jpg",
+      "reason": "body_cropped",
+      "note": "Không thấy đầu trong ảnh đã xem.",
+      "bindings": {
+        "train/pear/pear_36_jpg.rf.2f20a476d780fb82887b1c5f0e1abe53.jpg": "a6f9d56e55065ca43d1fb4d639dbcb3e88d5092f6dec78df9397dbce50138f38",
+        "train/pear/pear_36_jpg.rf.30465eb98427e92e7bddfb4b9f75013b.jpg": "bc1ce3d892a8e24919a2bff640a626e8f534df9d74e0b897e893692d50494d1d",
+        "train/pear/pear_36_jpg.rf.cbaa5624650e6eada354ba9815d93c8a.jpg": "34ed015ad6ecfcc7854a74e2c9d1008871ca745ca651e33d97577c0cf9695c0b"
+      }
+    },
+    {
+      "family": "apple_76_jpg",
+      "reason": "body_cropped",
+      "note": "Ảnh cắt phần dưới cơ thể, không thấy toàn bộ chân.",
+      "bindings": {
+        "train/apple/apple_76_jpg.rf.157882a484eea4bf8b7244611eada2a9.jpg": "baa6a9e4df75576ad91e4fadd62cedbaaa15511b9b963d901dd2efa7c62600c4",
+        "train/apple/apple_76_jpg.rf.44a071f8f46b254ae8a06e85346a4d44.jpg": "436b4dd2e546a71c12f9f3b8a32a5677ed4d2e15d6035d9b317e925ce5ebdc77",
+        "train/apple/apple_76_jpg.rf.c7920cc683fe24ddcac4939ddd1c317a.jpg": "38309aeb6b8e03ceed1a6ec4a2a36dae1ed6b1b872c524d9aa21013608616a30"
+      }
+    },
+    {
+      "family": "hourglass_94_jpg",
+      "reason": "body_cropped",
+      "note": "Ảnh cắt đầu và phần dưới cơ thể.",
+      "bindings": {
+        "valid/hourglass/hourglass_94_jpg.rf.3b3825df83bea439da12e1860b447fa9.jpg": "0e1695a2a4e933e0e73551b0b9706227588a5bf5f756a63fd623b021d705841a"
+      }
+    },
+    {
+      "family": "apple_66_jpg",
+      "reason": "body_cropped",
+      "note": "Ảnh không thấy trọn phần chân.",
+      "bindings": {
+        "test/apple/apple_66_jpg.rf.6faeeaeb0701b0839b41b95b541497ce.jpg": "4386c59c7e06a8d724bb106174a77c16d7e88ce54156e7ed1e452df71348473c"
+      }
+    },
+    {
+      "family": "hourglass_46_jpg",
+      "reason": "body_cropped",
+      "note": "Ảnh không thấy trọn phần chân.",
+      "bindings": {
+        "test/hourglass/hourglass_46_jpg.rf.a24405e6739954fb7986825bb8362295.jpg": "e1b1619da8ca12f87b5b821e720fe00da5ae63858a71e014c3071c6dc6b232f9"
+      }
+    },
+    {
+      "family": "inverted_triangle_97_jpg",
+      "reason": "body_cropped",
+      "note": "Ảnh cắt đầu và phần dưới cơ thể.",
+      "bindings": {
+        "test/inverted_triangle/inverted_triangle_97_jpg.rf.fbebb911c4e6d3ee4ba6d264bcd2e5ff.jpg": "fd704f7222bd9ac68940a336f595f5fdfd4e3e021b508abf15dc425f467443ad"
+      }
+    }
+  ]
+}

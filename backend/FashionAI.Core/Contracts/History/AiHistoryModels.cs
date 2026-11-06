@@ -31,7 +31,8 @@ public sealed record AiRecommendationItemDetailDto(
     [property: JsonPropertyName("currency")] string Currency,
     [property: JsonPropertyName("image_url")] string? ImageUrl,
     [property: JsonPropertyName("product_url")] string? ProductUrl,
-    [property: JsonPropertyName("category")] string? Category);
+    [property: JsonPropertyName("category")] string? Category,
+    [property: JsonPropertyName("item_id")] int? ItemId = null);
 
 public sealed record AiAnalysisHistoryDetailDto(
     [property: JsonPropertyName("request_id")] int RequestId,

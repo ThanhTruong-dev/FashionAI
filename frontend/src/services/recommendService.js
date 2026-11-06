@@ -1,3 +1,4 @@
+import { getFashionAccount, fashionView } from "./accountService";
 import apiClient from "./api";
 import { isRealApi } from "../config/features";
 import { mockFashionProfile, mockOutfits } from "../mocks/recommend";
@@ -7,15 +8,21 @@ const delay = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 export async function getFashionProfile() {
+  if (isRealApi("RECOMMENDATION_API")) {
+    try { return fashionView(await getFashionAccount()); }
+    catch (failure) { if (failure.response?.status === 404) return { styles: [], occasions: [], style: "" }; throw failure; }
+  }
   await delay(300);
-  const storedProfile = getDemoSession()?.fashionProfile;
-  const profile = storedProfile || mockFashionProfile;
+  const storedProfile = isRealApi('RECOMMENDATION_API') ? null : getDemoSession()?.fashionProfile;
+  // The demo profile is only a mock-mode default. In real mode do not silently
+  // label 160cm/50kg as user data when the current session has no such profile.
+  const profile = storedProfile || (!isRealApi('RECOMMENDATION_API') ? mockFashionProfile : {});
   return {
-    ...mockFashionProfile,
+    ...(!isRealApi('RECOMMENDATION_API') ? mockFashionProfile : {}),
     ...profile,
-    styles: profile.styles || (profile.style ? [profile.style] : mockFashionProfile.styles),
-    occasions: profile.occasions || mockFashionProfile.occasions,
-    style: profile.styles?.[0] || profile.style || mockFashionProfile.style,
+    styles: profile.styles || (profile.style ? [profile.style] : []),
+    occasions: profile.occasions || [],
+    style: profile.styles?.[0] || profile.style || '',
   };
 }
 
@@ -55,8 +62,8 @@ export async function getRecommendations(input) {
   };
 
   const preferences = {
-    styles: input.style ? [input.style] : (profile.styles || ["Minimalist"]),
-    occasions: input.occasion ? [input.occasion] : (profile.occasions || ["Đi làm"]),
+    styles: input.style ? [input.style] : (profile.styles || []),
+    occasions: input.occasion ? [input.occasion] : (profile.occasions || []),
     budget_min: Number(input.budgetMin) || 0,
     budget_max: Number(input.budgetMax) || 2000000,
   };
@@ -68,6 +75,8 @@ export async function getRecommendations(input) {
   const limit = Number(input.topN) || 3;
   let response;
   let runId = null;
+  let historyItems = [];
+  let historyWarning = "";
 
   const bust = input.bust ? Number(input.bust) : null;
   const waist = input.waist ? Number(input.waist) : null;
@@ -127,11 +136,11 @@ export async function getRecommendations(input) {
 
     // Đọc Run ID / Request ID từ Header hoặc Response body để liên kết History, Feedback & Saved Outfits
     const headerRequestId = response.headers["x-analysis-request-Id"] || response.headers["x-analysis-request-id"];
-    if (headerRequestId) {
-      runId = parseInt(headerRequestId, 10);
-    } else if (response.data?.request_id && !isNaN(response.data.request_id)) {
-      runId = parseInt(response.data.request_id, 10);
-    }
+    const requestId = headerRequestId || response.data?.request_id;
+    if (requestId) {
+      try { const { data: detail } = await apiClient.get(`/recommendations/history/${requestId}`); runId = detail.run_id; historyItems = detail.items || []; }
+      catch (failure) { historyWarning = `Không tải được liên kết lịch sử: ${failure.message}`; }
+    } else historyWarning = "Kết quả AI chưa được lưu vào lịch sử máy chủ. Chưa thể gửi feedback/telemetry cho lần này.";
   } catch (err) {
     // KHÔNG TỰ ĐỘNG FALLBACK VỀ MOCK! Ném lỗi để UI hiển thị thông báo lỗi rõ ràng.
     const errorMessage =
@@ -143,6 +152,11 @@ export async function getRecommendations(input) {
   }
 
   const data = response.data;
+  if (data.engine_version !== "recommendation_3.5_ml_rf_v1") {
+    throw new Error(
+      `Dịch vụ AI trả về engine '${data.engine_version || "không xác định"}' thay vì Random Forest AI 3.5. Kết quả không được hiển thị.`,
+    );
+  }
   const rawItems = Array.isArray(data.items) ? data.items : [];
 
   if (rawItems.length === 0) {
@@ -159,18 +173,20 @@ export async function getRecommendations(input) {
       rank: item.rank || index + 1,
       title: item.name || `Outfit phong cách ${input.style || "thanh lịch"}`,
       isSponsored: false,
-      image: item.image_url || `/images/outfits/outfit-${(index % 3) + 1}.jpg`,
+      image: item.image_url || null,
       runId: runId,
       items: [
         {
           id: item.product_id || index + 1,
           productId: item.source === "sql_server" ? item.product_id : null,
-          externalProductId: item.source !== "sql_server" ? item.product_id : null,
-          externalProductCode: item.source_product_code || null,
+          externalProductId: null,
+          externalProductCode: item.source === "sql_server" ? null : item.product_id,
+          recommendationItemId: historyItems.find((saved) => saved.rank === item.rank)?.item_id || null,
+          marketplace: item.marketplace || null,
           name: item.name,
           price: itemPrice,
           source: sourceLabel,
-          shopUrl: item.product_url || "https://shopee.vn",
+          shopUrl: item.product_url || null,
           category: item.category,
         },
       ],
@@ -178,7 +194,7 @@ export async function getRecommendations(input) {
         item.reason || `Phù hợp với tiêu chí ${input.occasion || "đi làm"} và ngân sách của bạn.`,
         data.analysis?.predicted_shape
           ? `AI nhận diện vóc dáng: Dáng ${data.analysis.predicted_shape} — Trang phục giúp tôn dáng cân đối.`
-          : `Gợi ý theo chuẩn tỉ lệ ${criteria.height}cm / ${criteria.weight}kg.`,
+          : "Gợi ý theo tiêu chí bạn cung cấp.",
       ],
       alternative: {
         text: "Gợi ý lựa chọn bổ trợ phù hợp cho bộ trang phục này",
@@ -190,9 +206,11 @@ export async function getRecommendations(input) {
 
   return {
     criteria,
+    historyWarning,
     outfits,
     analysis: data.analysis,
     bodyShape: data.analysis?.predicted_shape || data.body_shape,
+    engineVersion: data.engine_version,
     runId,
     isMock: false,
   };

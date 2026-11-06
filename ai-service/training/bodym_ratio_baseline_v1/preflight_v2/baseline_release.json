@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-10-21T13:22:57.469221+00:00",
+  "cohort_quality_review_sufficient_for_baseline": true,
+  "scope": "research_baseline_on_consistent_empirically_frontal_like_mask_variant_only",
+  "manifest": "baseline_manifest.jsonl",
+  "manifest_sha256": "ec02f875e9567b4a090f562e1fc596df7705d43d71a8850ecb3f280aec54a7fc",
+  "subject_count": 1758,
+  "image_count": 1758,
+  "split_counts": {
+    "validation": 179,
+    "fit": 1404,
+    "calibration": 175
+  },
+  "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+  "source_variant": "mask",
+  "estimated_projection": "frontal_projection_like",
+  "official_camera_mapping_verified": false,
+  "individual_images_all_human_approved": false,
+  "quality_basis": "Fixed image-only filter, empirical 48-pair comparison, random 60-sample visual inspection, conservative deferral of all 130 boundary cases plus R31",
+  "pending_images_not_in_manifest": 131,
+  "human_review_required_for_this_core_to_start": false,
+  "training_started": false,
+  "full_training_authorized_or_run_by_this_script": false,
+  "testA_testB_used_for_filter_or_model_selection": false,
+  "does_not_establish_performance_on_real_clothed_RGB_uploads": true
+}

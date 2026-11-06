@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "purpose": "human_recommendation_ratings",
+  "comparison_path": "validation/quality_assessment_v1/paired_pilot/comparison.json",
+  "comparison_sha256": "e773468b49a422485bcfd4a76fc69f89bf271d43611ac144bd9280827f889d5d",
+  "reviewer": "",
+  "cases": [
+    {
+      "case_id": "03591afe2f7e1ccb13671af4854a4739f29626e2fe4522f7830be60be6062623",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "06da7982f795c71f9204301ef370374e4a9408bba0605c7fe0f11c8c68fcb149",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "071e5d53c78125ff7a33612b29173240a4dfcc2976abcac241fe1ed130d33536",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "09e4a50593e8d929f8913e46ebf6bcac1e407d729fc8b425a9060f8da3288186",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "0bb20479faf29658bd5e7da650d8081f0dc0af52db0bec83c247f668d60c5217",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "0c5606bc723bdda1a6480f859da112473322fe0af1fbd817ec590a9743d50375",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "0ed738c48bb024aa66b428cb2e132a90c16a7086b7e57a4487ea092b17afe4a3",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "142b2e91e52505706c30134185009e9a84e417e28591c05e26179a1a4813fa96",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "240205c2dab54f853f02c4bb66abe3d6e8ffa772c0e37d06fb9a8a53659db0dc",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "2b308ea622e8315c940aab772e6b20cf66f3a10efa37b0f625396abe558ff458",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "3269bbebf8720921c6f9a1f64083ee5dfb06292ee1f50de9b3eadbb6116a3f49",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "39c09c0fa3d79588381ca31a4365b8ebd87a88b54afe7bff1448fc95c153691f",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "4af0b37122653d959291d8ed44358a9a3e607b913e9e78261e5271a82ed78a7b",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "4f1f3defc405760020bd63343947e4027ef524ed7e6c13f7b4e10f39a83c62a6",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "8c3fd3dbfebaa1d42f460c32a54445959392e7c0367548aa05a75206c13f1786",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "905aff677135a90a0f30499f4e847a296180e277d7e80ce8cf0608484c983944",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "9899c70c507698311110d52b03280a17494027832bd38ad4cce8433c065a9d20",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "a8cc9f07ea759a806db93d2735dea340bde0ccaf9fa00331921767abf5d10ed3",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "accf1c24c1c01c76c4c226a4d7c48442094a04fe07c592729d137f3b17481859",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "b079e5c7d55fa3c24f1c90cd3922040b0c4b584547cb50f48518f70b88f6bddb",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "b154635cadb919f10b74c422f415bdbd00ec659e3c4eaa387ee0f62b04e65ced",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "c3682a4221581309170bb7f8c292403d2b090d0b00f2ff04b00cd66a0fb6a785",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "cf1099aaaa04a0ff5463199900314a1294c49f3693f289f83f440e7ad791c2fe",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    },
+    {
+      "case_id": "fc331f7523c63e22de9deea07e2c25594313e90f4fa1e3789eb7ba7f3ff774c4",
+      "status": "pending",
+      "reviewed_at": "",
+      "notes": "",
+      "scores": {
+        "A": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        },
+        "B": {
+          "preference_fit": null,
+          "shape_fit": null,
+          "diversity": null,
+          "explanation_quality": null
+        }
+      }
+    }
+  ]
+}

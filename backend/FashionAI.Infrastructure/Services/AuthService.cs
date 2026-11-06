@@ -68,8 +68,12 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
         var claims = new[]
         {
             new Claim("UserId", user.PublicId.ToString()),
+            new Claim("user_id", user.Id.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim("Email", user.Email),
             new Claim("Role", user.Role),
+            new Claim(ClaimTypes.Role, user.Role),
+            new Claim("role", user.Role),
             new Claim("token_type", "access"),
             new Claim("SessionId", sessionId.ToString()),
             new Claim(JwtRegisteredClaimNames.Sub, user.PublicId.ToString()),
@@ -87,6 +91,7 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
             RefreshToken = tokenHandler.WriteToken(refreshToken),
             ExpiresIn = (int)AccessTokenLifetime.TotalSeconds,
             UserId = user.PublicId,
+            AccountId = user.Id,
             FullName = user.FullName,
             Email = user.Email,
             AvatarUrl = user.AvatarUrl,

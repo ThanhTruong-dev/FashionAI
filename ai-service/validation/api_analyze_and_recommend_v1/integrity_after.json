@@ -1,0 +1,31 @@
+{
+  "checked_existing_source_model_files": 48,
+  "changed_existing_files": [
+    "app/api/routes/body_shape.py",
+    "app/main.py"
+  ],
+  "expected_api_edits_only": true,
+  "old_pipeline_weights_catalog_unchanged": true,
+  "existing_package_versions_changed": [],
+  "added_web_packages": [
+    "annotated-doc",
+    "annotated-types",
+    "anyio",
+    "click",
+    "fastapi",
+    "h11",
+    "httpcore",
+    "httpx",
+    "opentelemetry-api",
+    "pydantic",
+    "pydantic-core",
+    "python-multipart",
+    "starlette",
+    "typing-inspection",
+    "uvicorn"
+  ],
+  "api_temp_directories_remaining": [],
+  "unit_api_tests_passed": 22,
+  "regression_tests_passed": 102,
+  "actual_http_checks_passed": 12
+}

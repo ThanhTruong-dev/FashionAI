@@ -24,10 +24,12 @@ export default function PreferenceForm({
         <>
           <Badge variant="success">✓ Đã dùng hồ sơ thời trang</Badge>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Badge>
-              {formatHeight(profile.height)} / {profile.weight}kg
-            </Badge>
-            <Badge variant="primary">{profile.style}</Badge>
+            {profile.height && profile.weight ? (
+              <Badge>{formatHeight(profile.height)} / {profile.weight}kg</Badge>
+            ) : (
+              <Badge>Chưa có chiều cao/cân nặng trong hồ sơ</Badge>
+            )}
+            {profile.style && <Badge variant="primary">{profile.style}</Badge>}
           </div>
         </>
       ) : (

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Printer, ReceiptText, Search } from "lucide-react";
 import AdminCard from "../../components/admin/AdminCard";
 import DataTable from "../../components/admin/DataTable";
@@ -9,7 +9,9 @@ import Select from "../../components/common/Select";
 import RevenueSourceChart from "../../components/admin/financial/RevenueSourceChart";
 import RevenueTrendChart from "../../components/admin/financial/RevenueTrendChart";
 import TransactionDetailModal from "../../components/admin/financial/TransactionDetailModal";
-import { affiliateClicksByDay, ctrStatsByDay, financialPeriodOptions, financialTransactions } from "../../mocks/financialAnalytics";
+import { financialPeriodOptions } from "../../mocks/financialAnalytics";
+import { errorMessage } from "../../services/apiErrors";
+import { exportAdminFinancialReport, getAdminFinancialAnalytics } from "../../services/adminFinancialAnalyticsService";
 
 const currency = new Intl.NumberFormat("vi-VN");
 const integer = new Intl.NumberFormat("vi-VN");
@@ -29,43 +31,12 @@ function shiftDate(value, days) {
 }
 
 function getRange(period, customStart, customEnd) {
-  const today = "2026-10-31";
+  const today = isoDate(new Date());
   if (period === "today") return { start: today, end: today };
   if (period === "7days") return { start: shiftDate(today, -6), end: today };
   if (period === "quarter") return { start: "2026-10-01", end: "2026-12-31" };
   if (period === "custom") return { start: customStart, end: customEnd };
   return { start: "2026-10-01", end: "2026-10-31" };
-}
-
-function getPreviousRange(range, period) {
-  if (!range) return null;
-  if (period === "month") return { start: "2026-09-01", end: "2026-09-30" };
-  if (period === "quarter") return { start: "2026-07-01", end: "2026-09-30" };
-  const duration = Math.max(1, Math.round((new Date(`${range.end}T00:00:00Z`) - new Date(`${range.start}T00:00:00Z`)) / 86400000) + 1);
-  const end = shiftDate(range.start, -1);
-  return { start: shiftDate(end, -(duration - 1)), end };
-}
-
-function insideRange(date, range) {
-  return Boolean(range && date >= range.start && date <= range.end);
-}
-
-function dateSequence(range) {
-  if (!range || range.end < range.start) return [];
-  const points = [];
-  const end = new Date(`${range.end}T00:00:00Z`);
-  for (let cursor = new Date(`${range.start}T00:00:00Z`); cursor <= end && points.length < 93; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
-    points.push(isoDate(cursor));
-  }
-  return points;
-}
-
-function revenueTotal(transactions) {
-  return transactions.reduce((sum, transaction) => sum + (transaction.status === "Thành công" ? transaction.amount : 0), 0);
-}
-
-function csvCell(value) {
-  return `"${String(value ?? "").replaceAll('"', '""')}"`;
 }
 
 function CtrComparisonChart({ points }) {
@@ -108,68 +79,68 @@ export default function AdminFinancialAnalyticsPage() {
   const [page, setPage] = useState(1);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [notice, setNotice] = useState("");
+  const [analytics, setAnalytics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const range = useMemo(() => getRange(period, customStart, customEnd), [period, customStart, customEnd]);
   const rangeValid = Boolean(range?.start && range?.end && range.start <= range.end);
-  const previousRange = useMemo(() => rangeValid ? getPreviousRange(range, period) : null, [period, range, rangeValid]);
-  const rangeTransactions = useMemo(() => financialTransactions.filter((transaction) => insideRange(transaction.createdAt.slice(0, 10), rangeValid ? range : null)), [range, rangeValid]);
-  const successfulTransactions = rangeTransactions.filter((transaction) => transaction.status === "Thành công");
-  const revenue = revenueTotal(rangeTransactions);
-  const previousRevenue = revenueTotal(financialTransactions.filter((transaction) => insideRange(transaction.createdAt.slice(0, 10), previousRange)));
-  const growth = previousRevenue ? ((revenue - previousRevenue) / previousRevenue) * 100 : null;
-  const adRevenue = revenueTotal(rangeTransactions.filter((transaction) => transaction.revenueType === "Quảng cáo"));
-  const vipRevenue = revenueTotal(rangeTransactions.filter((transaction) => transaction.revenueType === "Đăng ký VIP"));
-  const affiliateClicks = affiliateClicksByDay.filter((entry) => insideRange(entry.date, rangeValid ? range : null)).reduce((sum, entry) => sum + entry.clicks, 0);
-  const dayKeys = useMemo(() => dateSequence(rangeValid ? range : null), [range, rangeValid]);
+  useEffect(() => {
+    if (!rangeValid) return undefined;
+    const timer = window.setTimeout(async () => {
+      setLoading(true); setLoadError("");
+      try {
+        const data = await getAdminFinancialAnalytics({ fromUtc: `${range.start}T00:00:00Z`, toUtc: `${shiftDate(range.end, 1)}T00:00:00Z`, granularity: "day", tab: activeTab === "ctr" ? "ctr" : "overview", revenueType: transactionType === "Quảng cáo" ? "advertising" : transactionType === "Đăng ký VIP" ? "vip" : "all", search: search.trim() || undefined, page, pageSize: 8 });
+        setAnalytics(data);
+      } catch (error) { setAnalytics(null); setLoadError(errorMessage(error)); }
+      finally { setLoading(false); }
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [activeTab, page, range, rangeValid, search, transactionType]);
 
-  const trendPoints = dayKeys.map((date) => {
-    const daily = successfulTransactions.filter((transaction) => transaction.createdAt.startsWith(date));
-    const parsed = new Date(`${date}T00:00:00Z`);
+  const rangeTransactions = (analytics?.transactions?.items || []).map((transaction) => ({
+    id: transaction.transactionCode || "—", revenueType: transaction.revenueType === "advertising" ? "Quảng cáo" : "Đăng ký VIP",
+    source: transaction.revenueType, payerName: transaction.payerName, payerRole: transaction.payerRole || "—", amount: transaction.amountVnd || 0,
+    method: transaction.paymentMethod || "—", status: transaction.status || "—", createdAt: transaction.createdAtUtc,
+    campaignId: transaction.campaignId, userId: transaction.vipSubscriptionId,
+  }));
+  const successfulTransactions = rangeTransactions.filter((transaction) => transaction.status.toLowerCase() === "succeeded" || transaction.status === "Thành công");
+  const revenue = analytics?.kpis?.totalRevenueVnd ?? 0;
+  const growth = analytics?.kpis?.revenueGrowthPercent ?? null;
+  const adRevenue = analytics?.kpis?.advertisingRevenueVnd ?? 0;
+  const vipRevenue = analytics?.kpis?.vipSubscriptionRevenueVnd ?? 0;
+  const affiliateClicks = analytics?.kpis?.affiliateClicksCount ?? 0;
+
+  const trendPoints = (analytics?.revenueTrend || []).map((point) => {
+    const parsed = new Date(point.periodStartUtc);
     return {
-      date,
+      date: point.periodStartUtc,
       label: `${String(parsed.getUTCDate()).padStart(2, "0")}/${String(parsed.getUTCMonth() + 1).padStart(2, "0")}`,
-      ads: daily.filter((transaction) => transaction.revenueType === "Quảng cáo").reduce((sum, transaction) => sum + transaction.amount, 0),
-      vip: daily.filter((transaction) => transaction.revenueType === "Đăng ký VIP").reduce((sum, transaction) => sum + transaction.amount, 0),
+      ads: point.advertisingRevenueVnd || 0,
+      vip: point.vipRevenueVnd || 0,
     };
   });
 
-  const revenueSources = rangeTransactions.reduce((values, transaction) => {
-    if (transaction.status !== "Thành công") return values;
-    if (transaction.revenueType === "Đăng ký VIP") values.vip += transaction.amount;
-    else if (transaction.source === "In-feed Native Ads") values.feed += transaction.amount;
-    else values.topN += transaction.amount;
-    return values;
+  const revenueSources = (analytics?.revenueBreakdown || []).reduce((values, item) => {
+    const src = (item?.source || "").toLowerCase();
+    const key = src.includes("vip") ? "vip" : src.includes("feed") ? "feed" : "topN";
+    values[key] += item?.revenueVnd || 0; return values;
   }, { feed: 0, topN: 0, vip: 0 });
 
-  const ctrPoints = ctrStatsByDay.filter((entry) => insideRange(entry.date, rangeValid ? range : null)).map((entry) => ({
-    ...entry,
-    label: `${entry.date.slice(8, 10)}/${entry.date.slice(5, 7)}`,
+  const ctrPoints = (analytics?.ctrAnalytics?.trend || []).map((entry) => ({
+    date: entry.periodStartUtc, impressions: entry.impressionsCount || 0, clicks: entry.ppcClicksCount || 0,
+    label: entry.periodStartUtc ? `${entry.periodStartUtc.slice(8, 10)}/${entry.periodStartUtc.slice(5, 7)}` : "—",
   }));
-  const totalImpressions = ctrPoints.reduce((sum, entry) => sum + entry.impressions, 0);
-  const totalPpcClicks = ctrPoints.reduce((sum, entry) => sum + entry.clicks, 0);
-  const totalCtr = totalImpressions ? totalPpcClicks / totalImpressions * 100 : 0;
+  const totalImpressions = analytics?.ctrAnalytics?.impressionsCount ?? 0;
+  const totalPpcClicks = analytics?.ctrAnalytics?.ppcClicksCount ?? 0;
+  const totalCtr = analytics?.ctrAnalytics?.ctrPercent ?? 0;
 
-  const query = search.trim().toLocaleLowerCase("vi-VN");
-  const filteredTransactions = rangeTransactions.filter((transaction) => {
-    const matchesType = !transactionType || transaction.revenueType === transactionType;
-    const matchesSearch = !query || `${transaction.id} ${transaction.payerName}`.toLocaleLowerCase("vi-VN").includes(query);
-    return matchesType && matchesSearch;
-  });
-  const pageSize = 8;
-  const pageCount = Math.max(1, Math.ceil(filteredTransactions.length / pageSize));
-  const visibleTransactions = filteredTransactions.slice((page - 1) * pageSize, page * pageSize);
+  const filteredTransactions = rangeTransactions;
+  const pageSize = analytics?.transactions?.pageSize || 8;
+  const pageCount = Math.max(1, Math.ceil((analytics?.transactions?.totalCount || 0) / pageSize));
+  const visibleTransactions = filteredTransactions;
 
-  const merchants = useMemo(() => {
-    const merchantMap = new Map();
-    rangeTransactions.filter((transaction) => transaction.revenueType === "Quảng cáo" && transaction.status === "Thành công").forEach((transaction) => {
-      const merchant = merchantMap.get(transaction.payerName) || { name: transaction.payerName, spending: 0, campaigns: new Set(), clicks: 0 };
-      merchant.spending += transaction.amount;
-      merchant.campaigns.add(transaction.campaignId);
-      merchant.clicks += transaction.clicks || 0;
-      merchantMap.set(transaction.payerName, merchant);
-    });
-    return [...merchantMap.values()].map((merchant) => ({ ...merchant, campaignCount: merchant.campaigns.size })).sort((left, right) => right.spending - left.spending).slice(0, 5);
-  }, [rangeTransactions]);
+  const merchants = (analytics?.topMerchants || []).map((merchant) => ({ name: merchant.merchantName, spending: merchant.campaignBudgetTotalVnd || 0, campaignCount: merchant.campaignCount, clicks: merchant.ppcClicksCount }));
 
   const transactionColumns = [
     { key: "id", label: "Mã giao dịch", render: (transaction) => <span className="font-medium text-ink">{transaction.id}</span> },
@@ -188,19 +159,18 @@ export default function AdminFinancialAnalyticsPage() {
     { key: "clicks", label: "PPC Clicks", render: (merchant) => integer.format(merchant.clicks) },
   ];
 
-  const exportCsv = () => {
-    const rows = [
-      ["Mã giao dịch", "Loại doanh thu", "Nguồn", "Người thanh toán", "Vai trò", "Số tiền (VND)", "Phương thức", "Trạng thái", "Ngày tạo", "Campaign ID", "User ID"],
-      ...rangeTransactions.map((transaction) => [transaction.id, transaction.revenueType, transaction.source, transaction.payerName, transaction.payerRole, transaction.amount, transaction.method, transaction.status, timestampFormat.format(new Date(transaction.createdAt)), transaction.campaignId || "", transaction.userId || ""]),
-    ];
-    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const exportCsv = async () => {
+    try {
+      const result = await exportAdminFinancialReport({ fromUtc: `${range.start}T00:00:00Z`, toUtc: `${shiftDate(range.end, 1)}T00:00:00Z`, format: "csv", scope: "all" });
+      const bytes = Uint8Array.from(atob(result.contentBase64), (character) => character.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: result.contentType || "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `fashionai-financial-report-${range.start}-${range.end}.csv`;
+      link.download = result.fileName || `fashionai-financial-report-${range.start}-${range.end}.csv`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
-    setNotice(`Đã xuất ${rangeTransactions.length} giao dịch trong kỳ ${dateFormat.format(new Date(`${range.start}T00:00:00`))} – ${dateFormat.format(new Date(`${range.end}T00:00:00`))}.`);
+      setNotice(`Đã xuất báo cáo kỳ ${dateFormat.format(new Date(`${range.start}T00:00:00`))} – ${dateFormat.format(new Date(`${range.end}T00:00:00`))}.`);
+    } catch (error) { setNotice(errorMessage(error)); }
   };
 
   const growthNote = growth === null ? "Chưa có dữ liệu kỳ trước để so sánh" : `${growth >= 0 ? "↗" : "↘"} ${Math.abs(growth).toFixed(1).replace(".", ",")}% so với kỳ trước`;
@@ -250,6 +220,7 @@ export default function AdminFinancialAnalyticsPage() {
       </section>
 
       {!rangeValid && <p role="alert" className="mb-3 rounded-md bg-warning-soft px-3 py-2 text-[10px] text-warning">Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc. Hãy kiểm tra lại bộ lọc.</p>}
+      {loadError && <p role="alert" className="mb-3 rounded-md bg-danger/10 px-3 py-2 text-[10px] text-danger">{loadError}</p>}
       {notice && <p role="status" className="mb-3 rounded-md bg-success-soft px-3 py-2 text-[10px] text-success">{notice}</p>}
 
       <div role="tablist" aria-label="Chế độ phân tích tài chính" className="mb-4 flex gap-5 overflow-x-auto border-b border-divider">
@@ -272,9 +243,9 @@ export default function AdminFinancialAnalyticsPage() {
               <div className="relative"><Search size={13} className="pointer-events-none absolute top-[32px] left-2.5 text-muted" aria-hidden="true" /><Input label="Tìm mã giao dịch hoặc người thanh toán" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Ví dụ: FNA-2610 hoặc Linen Studio" className="[&_label]:mb-1.5 [&_label]:text-[9px] [&_input]:py-2 [&_input]:pl-8 [&_input]:text-[10px]" /></div>
               <Select label="Loại doanh thu" value={transactionType} onChange={(event) => { setTransactionType(event.target.value === transactionTypeOptions[0] ? "" : event.target.value); setPage(1); }} options={transactionTypeOptions} className="[&_label]:mb-1.5 [&_label]:text-[9px] [&_select]:py-2 [&_select]:text-[10px]" />
             </div>
-            {visibleTransactions.length ? <DataTable columns={transactionColumns} rows={visibleTransactions} /> : <div className="rounded-md border border-dashed border-line px-4 py-8 text-center text-[10px] text-muted">Không có giao dịch phù hợp với bộ lọc.</div>}
+            {loading ? <div className="rounded-md border border-dashed border-line px-4 py-8 text-center text-[10px] text-muted">Đang tải giao dịch…</div> : visibleTransactions.length ? <DataTable columns={transactionColumns} rows={visibleTransactions} /> : <div className="rounded-md border border-dashed border-line px-4 py-8 text-center text-[10px] text-muted">Không có giao dịch phù hợp với bộ lọc.</div>}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[9px] text-muted">
-              <span>{filteredTransactions.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filteredTransactions.length)} / ${filteredTransactions.length} giao dịch` : "0 giao dịch"} · Dữ liệu minh họa</span>
+              <span>{analytics?.transactions?.totalCount ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, analytics.transactions.totalCount)} / ${analytics.transactions.totalCount} giao dịch` : "0 giao dịch"}</span>
               <nav aria-label="Phân trang giao dịch" className="flex items-center gap-1"><button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded px-2 py-1 disabled:opacity-40">←</button><span aria-current="page" className="rounded bg-primary-soft px-2 py-1 font-semibold text-primary">{page} / {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="rounded px-2 py-1 disabled:opacity-40">→</button></nav>
             </div>
           </AdminCard>
@@ -297,7 +268,7 @@ export default function AdminFinancialAnalyticsPage() {
       </section>}
 
       {selectedTransaction && <TransactionDetailModal transaction={selectedTransaction} onClose={() => setSelectedTransaction(null)} />}
-      <footer className="mt-7 border-t border-divider py-4 text-[9px] text-muted">Số liệu mô phỏng phục vụ xem trước giao diện · Chưa kết nối API đối soát tài chính.</footer>
+      <footer className="mt-7 border-t border-divider py-4 text-[9px] text-muted">Dữ liệu được lấy từ API phân tích tài chính theo khoảng thời gian đã chọn.</footer>
     </div>
   );
 }

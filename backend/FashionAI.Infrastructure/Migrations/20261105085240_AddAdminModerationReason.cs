@@ -10,22 +10,23 @@ namespace FashionAI.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "reason",
-                schema: "dbo",
-                table: "admin_moderation_actions",
-                type: "nvarchar(2000)",
-                maxLength: 2000,
-                nullable: true);
+            migrationBuilder.Sql(@"
+IF COL_LENGTH(N'dbo.admin_moderation_actions', N'reason') IS NULL
+BEGIN
+    ALTER TABLE [dbo].[admin_moderation_actions]
+        ADD [reason] nvarchar(2000) NULL;
+END");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "reason",
-                schema: "dbo",
-                table: "admin_moderation_actions");
+            migrationBuilder.Sql(@"
+IF COL_LENGTH(N'dbo.admin_moderation_actions', N'reason') IS NOT NULL
+BEGIN
+    ALTER TABLE [dbo].[admin_moderation_actions]
+        DROP COLUMN [reason];
+END");
         }
     }
 }

@@ -97,4 +97,108 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             CreatedAt = campaign.CreatedAt
         };
     }
+
+    public async Task<IReadOnlyList<CampaignResponse>> GetMerchantCampaignsAsync(
+        int merchantId,
+        CancellationToken cancellationToken)
+    {
+        var campaigns = await dbContext.Campaigns.AsNoTracking()
+            .Where(c => c.MerchantId == merchantId)
+            .OrderByDescending(c => c.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        if (campaigns.Count == 0) return [];
+
+        var campaignIds = campaigns.Select(c => c.Id).ToList();
+
+        var productsByCampaign = await dbContext.CampaignProducts.AsNoTracking()
+            .Where(cp => campaignIds.Contains(cp.CampaignId))
+            .GroupBy(cp => cp.CampaignId)
+            .ToDictionaryAsync(g => g.Key, g => g.Select(x => x.ProductId).ToList(), cancellationToken);
+
+        var stylesByCampaign = await dbContext.CampaignStyleTags.AsNoTracking()
+            .Where(cs => campaignIds.Contains(cs.CampaignId))
+            .GroupBy(cs => cs.CampaignId)
+            .ToDictionaryAsync(g => g.Key, g => g.Select(x => x.StyleId).ToList(), cancellationToken);
+
+        var impressionsByCampaign = await dbContext.CampaignImpressions.AsNoTracking()
+            .Where(ci => campaignIds.Contains(ci.CampaignId))
+            .GroupBy(ci => ci.CampaignId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
+
+        var clicksByCampaign = await dbContext.CampaignClicks.AsNoTracking()
+            .Where(cc => campaignIds.Contains(cc.CampaignId))
+            .GroupBy(cc => cc.CampaignId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
+
+        return campaigns.Select(c =>
+        {
+            var impressions = impressionsByCampaign.GetValueOrDefault(c.Id, 0);
+            var clicks = clicksByCampaign.GetValueOrDefault(c.Id, 0);
+            return new CampaignResponse
+            {
+                CampaignId = c.Id,
+                MerchantId = c.MerchantId,
+                CampaignName = c.Name,
+                ProductIds = productsByCampaign.GetValueOrDefault(c.Id, []),
+                PlacementLocation = c.PlacementLocation,
+                StartAt = c.StartAt,
+                EndAt = c.EndAt,
+                MaxBudget = c.MaxBudget,
+                ImageUrl = c.ImageUrl,
+                Caption = c.Caption,
+                StyleTagIds = stylesByCampaign.GetValueOrDefault(c.Id, []),
+                Status = c.Status,
+                ImpressionsCount = impressions,
+                ClicksCount = clicks,
+                CTR = impressions == 0 ? 0 : (double)clicks / impressions * 100,
+                CreatedAt = c.CreatedAt
+            };
+        }).ToList();
+    }
+
+    public async Task<CampaignResponse?> GetCampaignByIdAsync(
+        int merchantId,
+        int campaignId,
+        CancellationToken cancellationToken)
+    {
+        var campaign = await dbContext.Campaigns.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == campaignId && c.MerchantId == merchantId, cancellationToken);
+        if (campaign is null) return null;
+
+        var productIds = await dbContext.CampaignProducts.AsNoTracking()
+            .Where(link => link.CampaignId == campaign.Id)
+            .Select(link => link.ProductId)
+            .ToListAsync(cancellationToken);
+
+        var styleTagIds = await dbContext.CampaignStyleTags.AsNoTracking()
+            .Where(link => link.CampaignId == campaign.Id)
+            .Select(link => link.StyleId)
+            .ToListAsync(cancellationToken);
+
+        var impressionsCount = await dbContext.CampaignImpressions.AsNoTracking()
+            .CountAsync(impression => impression.CampaignId == campaign.Id, cancellationToken);
+        var clicksCount = await dbContext.CampaignClicks.AsNoTracking()
+            .CountAsync(click => click.CampaignId == campaign.Id, cancellationToken);
+
+        return new CampaignResponse
+        {
+            CampaignId = campaign.Id,
+            MerchantId = campaign.MerchantId,
+            CampaignName = campaign.Name,
+            ProductIds = productIds,
+            PlacementLocation = campaign.PlacementLocation,
+            StartAt = campaign.StartAt,
+            EndAt = campaign.EndAt,
+            MaxBudget = campaign.MaxBudget,
+            ImageUrl = campaign.ImageUrl,
+            Caption = campaign.Caption,
+            StyleTagIds = styleTagIds,
+            Status = campaign.Status,
+            ImpressionsCount = impressionsCount,
+            ClicksCount = clicksCount,
+            CTR = impressionsCount == 0 ? 0 : (double)clicksCount / impressionsCount * 100,
+            CreatedAt = campaign.CreatedAt
+        };
+    }
 }

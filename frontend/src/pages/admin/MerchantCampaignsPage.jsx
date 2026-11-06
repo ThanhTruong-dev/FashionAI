@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { createCampaign, getMerchantCampaigns } from "../../services/campaignService";
+import { errorMessage } from "../../services/apiErrors";
+import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import CampaignForm from "../../components/merchant/CampaignForm";
 import CampaignPreview from "../../components/merchant/CampaignPreview";
 import CampaignTable from "../../components/merchant/CampaignTable";
-import { initialMerchantCampaigns } from "../../mocks/merchantCampaigns";
 
 const initialForm = {
   name: "Soft tailoring",
@@ -19,14 +20,24 @@ const initialForm = {
 };
 
 export default function MerchantCampaignsPage() {
-  const [campaigns, setCampaigns] = useState(initialMerchantCampaigns);
-  const [campaignId, setCampaignId] = useState("soft-tailoring");
-  const [form, setForm] = useState(initialForm);
+  const [campaigns, setCampaigns] = useState([]);
+  const [campaignId, setCampaignId] = useState(null);
+  const [form, setForm] = useState(() => ({ ...initialForm, name: "", caption: "", tags: [], productIds: [], startDate: "", endDate: "" }));
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
   const formRef = useRef(null);
   const savedCampaign = campaigns.find((campaign) => campaign.id === campaignId);
   const reviewStatus = savedCampaign?.status || "Bản nháp";
+
+  const mapCampaign = (campaign) => ({ id: campaign.campaignId, name: campaign.campaignName, startDate: campaign.startAt?.slice(0, 10), endDate: campaign.endAt?.slice(0, 10), placement: campaign.placementLocation, budget: campaign.maxBudget, status: campaign.status, impressions: campaign.impressionsCount, clicks: campaign.clicksCount, ctr: `${campaign.ctr?.toFixed?.(2) ?? campaign.ctr ?? 0}%` });
+  const loadCampaigns = async () => {
+    setLoading(true);
+    try { setCampaigns((await getMerchantCampaigns()).map(mapCampaign)); }
+    catch (error) { setMessage(errorMessage(error)); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { loadCampaigns(); }, []);
 
   const startCampaign = () => {
     setCampaignId(`campaign-${crypto.randomUUID()}`);
@@ -38,7 +49,7 @@ export default function MerchantCampaignsPage() {
     }, 0);
   };
 
-  const saveCampaign = (status, setImageError = () => {}) => {
+  const saveCampaign = async (status, setImageError = () => {}) => {
     setImageError("");
     if (!form.name.trim()) {
       setMessage("Vui lòng nhập tên chiến dịch.");
@@ -64,21 +75,15 @@ export default function MerchantCampaignsPage() {
     }
 
     setSubmitting(true);
-    const nextCampaign = {
-      id: campaignId,
-      name: form.name.trim(),
-      startDate: form.startDate,
-      endDate: form.endDate,
-      placement: form.placement.split(" · ")[0],
-      budget: Number(form.budget),
-      impressions: "—",
-      clicks: "—",
-      ctr: "—",
-      status,
-    };
-    setCampaigns((current) => [nextCampaign, ...current.filter((campaign) => campaign.id !== nextCampaign.id)]);
-    setMessage(status === "Bản nháp" ? "Bản nháp đã lưu trong giao diện minh họa." : "Chiến dịch đã chuyển sang Chờ duyệt trong dữ liệu minh họa; chưa gửi tới máy chủ.");
-    window.setTimeout(() => setSubmitting(false), 250);
+    try {
+        if (!form.productIds.length) throw new Error("Chọn ít nhất một sản phẩm từ catalog nội bộ.");
+        if (!/^https:\/\//i.test(form.imageUrl)) throw new Error("Chiến dịch cần URL ảnh HTTPS. Chưa có API upload ảnh chiến dịch.");
+        if (!form.tags.every((id) => Number.isInteger(Number(id)) && Number(id) > 0)) throw new Error("Thẻ phong cách phải là ID số hợp lệ; có thể để trống.");
+        const result = await createCampaign(form, status === "Bản nháp");
+        setCampaigns((current) => [mapCampaign(result), ...current]);
+        setMessage("Đã tạo chiến dịch trên máy chủ.");
+    } catch (failure) { setMessage(errorMessage(failure)); }
+    finally { setSubmitting(false); }
   };
 
   return (
@@ -87,12 +92,12 @@ export default function MerchantCampaignsPage() {
         <div><p className="mb-1.5 text-[9px] font-bold tracking-wide text-primary">LINEN STUDIO / NỘI DUNG TÀI TRỢ</p><h1 className="font-serif text-[27px] leading-tight font-bold max-[500px]:text-[23px]">Chiến dịch tài trợ</h1><p className="mt-1 text-[11px] text-muted">Ưu tiên khám phá trong Thịnh hành, luồng cá nhân hóa.</p></div>
         <button onClick={startCampaign} disabled={submitting} className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-[10px] font-semibold text-white hover:bg-[#501020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 max-[550px]:mt-4"><Plus size={14} /> Tạo chiến dịch</button>
       </div>
-      <CampaignTable campaigns={campaigns} />
+      {loading ? <p className="mb-4 rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">Đang tải chiến dịch…</p> : <CampaignTable campaigns={campaigns} />}
       <div className="merchant-campaign-grid">
         <CampaignForm key={campaignId} form={form} setForm={setForm} onSave={() => saveCampaign("Bản nháp")} onSubmit={(setImageError) => saveCampaign("Chờ duyệt", setImageError)} submitting={submitting} formRef={formRef} message={message} />
         <CampaignPreview form={form} reviewStatus={reviewStatus} />
       </div>
-      <p className="mt-4 text-[9px] text-muted">Mọi số liệu và trạng thái chiến dịch trên trang này là dữ liệu minh họa cục bộ.</p>
+      <p className="mt-4 text-[9px] text-muted">Chiến dịch được tải và tạo trực tiếp qua dịch vụ Backend.</p>
     </>
   );
 }

@@ -61,7 +61,7 @@ const merchantColumns = [
 
 export default function AdminDashboard() {
   const [period, setPeriod] = useState("today");
-  const [statsData, setStatsData] = useState(initialMockStats);
+  const [statsData, setStatsData] = useState(() => isRealApi("ADMIN_DASHBOARD_API") ? [] : initialMockStats);
   const [chartSeries, setChartSeries] = useState([]);
   const [periodDays, setPeriodDays] = useState(7);
   const [loading, setLoading] = useState(false);
@@ -76,8 +76,8 @@ export default function AdminDashboard() {
     setError("");
     try {
       const data = await getAdminOverviewMetrics();
-      setStatsData(data.stats);
-      setIsReal(!data.isMock);
+      setStatsData(data?.stats || []);
+      setIsReal(!data?.isMock);
     } catch (err) {
       // KHÔNG TỰ ĐỘNG FALLBACK VỀ MOCK NẾU ĐANG BẬT REAL API
       setError(err.response?.data?.detail || err.message || "Không thể tải dữ liệu Admin Overview.");
@@ -209,7 +209,7 @@ export default function AdminDashboard() {
         ))}
       </section>
 
-      <div className="grid grid-cols-[minmax(0,1.84fr)_minmax(0,1fr)] items-start gap-x-5 gap-y-[22px] max-[1100px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[1100px]:gap-4 max-[900px]:grid-cols-1">
+      {!realApiActive && <div className="grid grid-cols-[minmax(0,1.84fr)_minmax(0,1fr)] items-start gap-x-5 gap-y-[22px] max-[1100px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[1100px]:gap-4 max-[900px]:grid-cols-1">
         <AdminCard
           title="Hàng đợi cần chú ý"
           action={
@@ -293,7 +293,7 @@ export default function AdminDashboard() {
             Dữ liệu nền được kết nối đồng bộ từ SQL Server đảm bảo tính nhất quán của danh mục.
           </p>
         </AdminCard>
-      </div>
+      </div>}
     </div>
   );
 }

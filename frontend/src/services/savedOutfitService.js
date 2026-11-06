@@ -118,9 +118,12 @@ export async function saveOutfit(payload) {
         external_product_id: (isExternal && extId && !isNaN(extId)) ? parseInt(extId, 10) : null,
         external_product_code: item.externalProductCode || item.external_product_code || null,
         source: isExternal ? "external" : "sql_server",
-        marketplace: item.marketplace || (isExternal ? (item.source?.toLowerCase().includes("shopee") ? "shopee" : "lazada") : null),
+        marketplace: item.marketplace || null,
         name: item.name,
         price: item.price ? Number(item.price) : null,
+        image_url: item.imageUrl || item.image || item.image_url || null,
+        product_url: item.shopUrl || item.productUrl || item.product_url || null,
+        category: item.category || null,
       };
     }),
   };

@@ -1,3 +1,5 @@
+global using FashionAI.API.Authorization;
+global using FashionAI.API.Filters;
 global using FashionAI.Core.Contracts.Admin;
 global using FashionAI.Core.Contracts.Catalog;
 global using FashionAI.Core.Contracts.Feedback;

@@ -16,14 +16,22 @@ internal static class SchemaVerification
         vip_plans vip_subscriptions ai_credit_transactions
         merchants product_categories products product_images campaigns campaign_products campaign_style_tags campaign_impressions campaign_clicks
         ai_analysis_requests ai_recommendation_runs ai_recommendation_items ai_feedback saved_outfits
-        styles admin_moderation_actions external_products ai_recommendation_events
+        styles occasions admin_moderation_actions external_products ai_recommendation_events
         """.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
     public static object VerifyModel(AppDbContext db)
     {
         var entities = db.Model.GetEntityTypes().ToArray();
         var names = entities.Select(e => e.GetTableName()!).Order().ToArray();
-        Require(entities.Length == 42 && names.SequenceEqual(ExpectedTables.Order()), "Model must contain exactly the 42 specified business tables.");
+        if (entities.Length != 43 || !names.SequenceEqual(ExpectedTables.Order()))
+        {
+            Console.WriteLine($"Actual entity count: {entities.Length}, Expected: 43");
+            var missing = ExpectedTables.Except(names).ToList();
+            var extra = names.Except(ExpectedTables).ToList();
+            Console.WriteLine($"Missing tables: {string.Join(", ", missing)}");
+            Console.WriteLine($"Extra tables: {string.Join(", ", extra)}");
+        }
+        Require(entities.Length == 43 && names.SequenceEqual(ExpectedTables.Order()), "Model must contain exactly the 43 specified business tables.");
         Require(entities.All(e => e.FindPrimaryKey() != null), "Every table needs a primary key.");
         Require(entities.All(e => !e.GetProperties().Any(p => p.IsShadowProperty())), "Unexpected shadow column/relationship detected.");
         Require(entities.SelectMany(e => e.GetForeignKeys()).All(f => f.DeleteBehavior == DeleteBehavior.NoAction), "Unexpected cascading delete.");

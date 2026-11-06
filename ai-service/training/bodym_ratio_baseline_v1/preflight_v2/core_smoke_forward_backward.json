@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "device": "cpu",
+  "cpu_threads": 4,
+  "batch_size": 4,
+  "input_shape": [
+    4,
+    3,
+    256,
+    256
+  ],
+  "output_shape": [
+    4,
+    2
+  ],
+  "targets": [
+    "log(waist/hip)",
+    "log(chest/hip)"
+  ],
+  "ImageNet_pretrained_loaded": true,
+  "pretrained_path": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\training\\bodym_ratio_baseline_v1\\assets\\mobilenet_v3_small-047dcff4.pth",
+  "backbone_and_head_gradients_finite": true,
+  "backbone_and_head_updated_in_memory": true,
+  "loss_on_smoke_batch_not_validation_metric": 0.31997060775756836,
+  "forward_backward_optimizer_seconds": 0.1612,
+  "fit_subject_pool": 1404,
+  "fit_batch_subject_keys": [
+    "BodyM:train:-5OHO2b5mRDY1rvAf07sYYtekEEX7ViEGmvRr7l4tfc",
+    "BodyM:train:-5iHTazqnmWBsnUY6ymoCw1kORMymRDaUla1eNOjgvI",
+    "BodyM:train:-60o95b9oEE83BDV3GpsAVPA4TFvxuPPqtXEY5PApy8",
+    "BodyM:train:-9Xvu9djN0oqidP9sUUQ-DZ6A0_upIBwARnNv7KTH3o"
+  ],
+  "scaler_fitted_on_fit_only": true,
+  "model_input_fields": [
+    "image"
+  ],
+  "height_weight_gender_used_as_model_input": false,
+  "optimizer_steps": 1,
+  "full_training_epochs": 0,
+  "validation_or_calibration_evaluated": false,
+  "trained_checkpoint_saved": false,
+  "note": "One code smoke step only; model discarded, no baseline performance measured",
+  "manifest": "training\\bodym_ratio_baseline_v1\\preflight_v2\\baseline_manifest.jsonl"
+}

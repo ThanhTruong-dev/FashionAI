@@ -1,9 +1,5 @@
-using FashionAI.API.Admin;
-using FashionAI.API.Catalog;
-using FashionAI.API.Feedback;
-using FashionAI.API.History;
-using FashionAI.API.Recommendation;
-using FashionAI.API.SavedOutfits;
+using FashionAI.API.Authorization;
+using FashionAI.API.Filters;
 using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics;
 using FashionAI.Core.DTOs;
@@ -27,7 +23,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<ApiResponseActionFilter>());
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
@@ -70,7 +66,9 @@ builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 // Register AI Recommendation Service with typed HttpClient
 builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService>(client =>
 {
-    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://127.0.0.1:8000";
+    // Compose supplies ai-service DNS. The localhost default remains useful only
+    // when the API itself is deliberately run outside Docker.
+    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
     client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(60);
 });
@@ -87,6 +85,9 @@ builder.Services.AddScoped<ICampaignService, CampaignService>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IEngagementService, EngagementService>();
 builder.Services.AddScoped<IAdminPostService, AdminPostService>();
+builder.Services.AddScoped<IMerchantProductService, MerchantProductService>();
+builder.Services.AddScoped<IAdminReportService, AdminReportService>();
+builder.Services.AddScoped<IVipService, VipService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IPasswordResetEmailSender, SmtpPasswordResetEmailSender>();
 builder.Services.AddSingleton<PasswordResetEmailQueue>();
@@ -212,7 +213,10 @@ builder.Services.AddCors(options =>
             builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000",
             "http://127.0.0.1:3000",
             "http://localhost:5173",
-            "http://127.0.0.1:5173")
+            "http://127.0.0.1:5173",
+            // Dedicated local Vite test server used with the rehearsal database.
+            "http://localhost:5174",
+            "http://127.0.0.1:5174")
         .AllowAnyHeader()
         .AllowAnyMethod()
         .WithExposedHeaders("X-Analysis-Request-Id"));
@@ -220,25 +224,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
-{
-    var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-    var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-    logger.LogError(exception, "Unhandled request failure for {Method} {Path}.",
-        context.Request.Method, context.Request.Path);
-
-    var statusCode = exception is BadHttpRequestException badHttp
-        ? badHttp.StatusCode
-        : StatusCodes.Status500InternalServerError;
-
-    var message = exception is BadHttpRequestException
-        ? "The request body or parameter format is invalid."
-        : "An unexpected server error occurred.";
-
-    context.Response.StatusCode = statusCode;
-    await context.Response.WriteAsJsonAsync(
-        FashionAI.Core.Common.ApiResponse<object?>.Failure(message));
-}));
+app.UseMiddleware<ApiExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -246,17 +232,21 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("Frontend");
-app.UseMiddleware<ApiExceptionMiddleware>();
+
+var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(Path.Combine(uploadsPath, "posts"));
+Directory.CreateDirectory(Path.Combine(uploadsPath, "avatars"));
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads"
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapHealthChecks("/api/v1/health");
-app.MapRecommendationProducts();
-app.MapAiRecommendations();
-app.MapAiHistory();
-app.MapSavedOutfits();
-app.MapAiFeedback();
-app.MapAdminDashboard();
 app.MapControllers();
 app.MapFallback(async context =>
 {

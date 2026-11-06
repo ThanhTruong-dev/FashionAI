@@ -1,3 +1,4 @@
+import { isRealApi } from "../../config/features";
 import { useState, useId } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, LoaderCircle } from "lucide-react";
@@ -243,9 +244,9 @@ export default function LoginPage() {
           </div>
 
           {/* ── Disclaimer ── */}
-          <p className="mt-4 text-[11px] leading-relaxed text-muted">
+          {!isRealApi("AUTH_API") && <p className="mt-4 text-[11px] leading-relaxed text-muted">
             Đây là đăng nhập mô phỏng phía trình duyệt, không phải xác thực an toàn. Tài khoản demo: <span className="font-medium text-ink">demo@fashionai.example / Demo@1234</span>. Tài khoản Admin: <span className="font-medium text-ink">admin@fashionai.example / Admin@1234</span>.
-          </p>
+          </p>}
 
           {/* ── Footer note ── */}
           <div className="mt-auto pt-8">

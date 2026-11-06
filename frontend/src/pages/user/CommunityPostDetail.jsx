@@ -1,7 +1,7 @@
 import getCommentTime from "../../utils/getCommentTime";
 import formatPrice from "../../utils/formatPrice";
 import CommentItem from "../../components/community/CommentItem";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -24,6 +24,7 @@ import Input from "../../components/common/Input";
 import Select from "../../components/common/Select";
 import { ProductTile } from "../../components/community/CommunityPostCard";
 import { useCommunity } from "../../contexts/CommunityContext";
+import { emptyImage } from "../../services/communityService";
 import { submitModerationReport } from "../../services/moderationService";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -43,12 +44,12 @@ function ReportDialog({ reportTarget, onClose, onSubmitted }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function submitReport(event) {
+  async function submitReport(event) {
     event.preventDefault();
     setSaving(true);
     setError("");
     try {
-      submitModerationReport({
+      await submitModerationReport({
         reporterId: session?.id || null,
         reporterName: session?.name?.trim() || (session ? "Tài khoản demo chưa có tên" : "Khách (chưa đăng nhập)"),
         targetType: reportTarget.targetType,
@@ -162,9 +163,11 @@ function ReportDialog({ reportTarget, onClose, onSubmitted }) {
 }
 
 export default function CommunityPostDetail() {
+  const { session } = useAuth();
   const { postId } = useParams();
   const location = useLocation();
   const {
+    loadPost,
     posts,
     creators,
     followingIds,
@@ -188,8 +191,14 @@ export default function CommunityPostDetail() {
   const [reportTarget, setReportTarget] = useState(null);
   const [reportSuccess, setReportSuccess] = useState("");
 
-  const post = posts.find((item) => item.id === postId);
-  const creator = creators.find((item) => item.id === post?.authorId);
+  useEffect(() => { if (loadPost) loadPost(postId); }, [loadPost, postId]);
+  const post = posts.find((item) => String(item.id) === String(postId));
+  const creator = creators.find((item) => String(item.id) === String(post?.authorId)) || (post ? {
+    id: String(post.authorId),
+    name: post.authorName || `Người dùng #${post.authorId}`,
+    handle: `@user${post.authorId}`,
+    avatar: emptyImage
+  } : null);
   const comments = post?.comments || [];
   const sortedComments = [...comments].sort((a, b) =>
     sortOrder === "newest"
@@ -255,14 +264,15 @@ export default function CommunityPostDetail() {
     );
   }
 
-  function submitComment(event) {
+  async function submitComment(event) {
     event.preventDefault();
     const text = comment.trim();
     if (!text) {
       setCommentError("Nhập nội dung bình luận trước khi gửi.");
       return;
     }
-    addComment(post.id, text);
+    const accepted = await addComment(post.id, text);
+    if (loadPost && !accepted) return;
     setComment("");
     setCommentError("");
     setVisibleComments((current) => Math.max(current, comments.length + 1));
@@ -347,8 +357,9 @@ export default function CommunityPostDetail() {
           <Card className="overflow-hidden p-0">
             <div className="relative bg-neutral-soft">
               <img
-                src={postImage}
+                src={postImage || emptyImage}
                 alt={post.title}
+                onError={(e) => { e.currentTarget.src = emptyImage; }}
                 className="max-h-[78vh] min-h-80 w-full object-contain sm:min-h-[520px]"
               />
               {postImage &&
@@ -489,8 +500,9 @@ export default function CommunityPostDetail() {
           <Card className="p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <img
-                src={creator.avatar}
+                src={creator.avatar || emptyImage}
                 alt=""
+                onError={(e) => { e.currentTarget.src = emptyImage; }}
                 className="size-10 rounded-full object-cover"
               />
               <div className="min-w-0 flex-1">
@@ -501,7 +513,7 @@ export default function CommunityPostDetail() {
                   {creator.handle} · {getCommentTime(post.createdAt)}
                 </p>
               </div>
-              {creator.id !== "current-user" && (
+              {creator.id !== "current-user" && String(creator.id) !== String(session?.id || session?.userId) && (
                 <Button
                   variant={
                     followingIds.includes(creator.id) ? "outline" : "ghost"

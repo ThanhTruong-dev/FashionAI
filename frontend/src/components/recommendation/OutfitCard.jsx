@@ -3,32 +3,33 @@ import { Bookmark, BookmarkCheck, ExternalLink } from "lucide-react";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
 import formatPrice from "../../utils/formatPrice";
-import { saveOutfit } from "../../services/savedOutfitService";
+import { saveOutfit, deleteSavedOutfit } from "../../services/savedOutfitService";
 import { recordRecommendationEvent } from "../../services/feedbackService";
 
 export default function OutfitCard({ outfit, budgetMax }) {
+  const [savedId, setSavedId] = useState(null);
   const [saved, setSaved] = useState(false);
   const [savingOutfit, setSavingOutfit] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
-  const [imageStage, setImageStage] = useState(0);
+  const [imageUnavailable, setImageUnavailable] = useState(false);
 
   const total = (outfit.items || []).reduce((sum, item) => sum + (Number(item.price) || 0), 0);
   const overBudget = outfit.alternative?.newTotal && budgetMax
     ? Math.max(0, outfit.alternative.newTotal - budgetMax)
     : 0;
 
-  const image =
-    imageStage === 0
-      ? outfit.image
-      : `https://picsum.photos/seed/outfit${outfit.rank}/600/800`;
+  const image = outfit.image;
 
   // Xử lý Lưu Outfit vào SQL Server qua Backend API
   async function handleToggleSave() {
     if (saved) {
-      setSaved(false);
-      setSaveSuccess("");
+      if (savingOutfit) return;
+      setSavingOutfit(true);
+      try { if (savedId) await deleteSavedOutfit(savedId); setSaved(false); setSavedId(null); setSaveSuccess("Đã bỏ lưu trên máy chủ."); }
+      catch (failure) { setSaveError(failure.message); }
+      finally { setSavingOutfit(false); }
       return;
     }
 
@@ -37,18 +38,19 @@ export default function OutfitCard({ outfit, budgetMax }) {
     setSaveSuccess("");
 
     try {
-      await saveOutfit({
+      const stored = await saveOutfit({
         name: outfit.title,
         notes: outfit.reasons?.[0] || "",
         runId: outfit.runId,
         items: outfit.items,
       });
 
+      setSavedId(stored.id);
       // Ghi nhận sự kiện telemetry lưu outfit
       if (outfit.runId) {
         recordRecommendationEvent({
           runId: outfit.runId,
-          itemId: outfit.items?.[0]?.id,
+          itemId: outfit.items?.[0]?.recommendationItemId,
           eventType: "save",
         });
       }
@@ -66,7 +68,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
     if (outfit.runId) {
       recordRecommendationEvent({
         runId: outfit.runId,
-        itemId: outfit.items?.[0]?.id,
+        itemId: outfit.items?.[0]?.recommendationItemId,
         eventType: "click",
       });
     }
@@ -85,10 +87,10 @@ export default function OutfitCard({ outfit, budgetMax }) {
         )}
       </div>
 
-      {imageStage < 2 ? (
+      {image && !imageUnavailable ? (
         <img
           src={image}
-          onError={() => setImageStage((stage) => stage + 1)}
+          onError={() => setImageUnavailable(true)}
           alt={outfit.title}
           className="aspect-3/4 w-full rounded-md bg-primary-soft object-cover"
           loading="lazy"
@@ -99,7 +101,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
           role="img"
           aria-label={outfit.title}
         >
-          Ảnh minh họa chưa có
+          Sản phẩm chưa có ảnh từ dữ liệu catalog
         </div>
       )}
 
@@ -193,7 +195,8 @@ export default function OutfitCard({ outfit, budgetMax }) {
           {saved ? "Đã lưu outfit" : "Lưu outfit"}
         </Button>
         <a
-          href={outfit.items?.[0]?.shopUrl || "https://shopee.vn"}
+          href={outfit.items?.[0]?.shopUrl || undefined}
+          aria-disabled={!outfit.items?.[0]?.shopUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleProductClick}

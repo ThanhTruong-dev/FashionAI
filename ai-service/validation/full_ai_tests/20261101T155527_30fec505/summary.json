@@ -1,0 +1,15 @@
+{
+  "tests_run": 459,
+  "failures": 1,
+  "errors": 0,
+  "skipped": [],
+  "successful": false,
+  "failed_tests": [
+    {
+      "test": "test_historical_cache_reuses_body_only_with_same_capture (test_rgb_bodym_usability.UsabilityTests.test_historical_cache_reuses_body_only_with_same_capture)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\tests\\test_rgb_bodym_usability.py\", line 129, in test_historical_cache_reuses_body_only_with_same_capture\n    self.assertIn((sha,'unknown','unknown'),cached)\nAssertionError: ('b154635cadb919f10b74c422f415bdbd00ec659e3c4eaa387ee0f62b04e65ced', 'unknown', 'unknown') not found in {}\n"
+    }
+  ],
+  "temporary_software_fixtures_are_not_model_quality_evidence": true,
+  "project_training_performed": false
+}

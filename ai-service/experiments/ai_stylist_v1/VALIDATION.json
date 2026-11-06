@@ -1,0 +1,33 @@
+{
+  "new_unit_tests": {
+    "passed": 19,
+    "failed": 0
+  },
+  "existing_regression_tests": {
+    "passed": 63,
+    "failed": 0
+  },
+  "smoke": {
+    "cases": 6,
+    "rgb_processed": 4,
+    "image_status_counts": {
+      "research_rgb_candidate": 3,
+      "processed_unknown": 1,
+      "input_rejected": 2
+    },
+    "handoff_counts": {
+      "preferences_only": 6
+    },
+    "recommendations": 60,
+    "all_returned_top10": true,
+    "accuracy_computed": false,
+    "training": false
+  },
+  "html_reports_checked": 7,
+  "valid_local_links": 37,
+  "shape_debug_not_promoted": true,
+  "hard_filters_not_relaxed": true,
+  "no_fabricated_product_fields": true,
+  "smoke_report": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\ai_stylist_v1\\20261022T134841_fdc61f88\\index.html",
+  "scope": "Software tests only; no human shape/ratio accuracy measured"
+}

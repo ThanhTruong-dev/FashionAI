@@ -1,3 +1,6 @@
+import { isRealApi } from "../../config/features";
+import { emptyImage } from "../../services/communityService";
+import { getRecommendationProducts } from "../../services/catalogService";
 import CommunityPostPreview from "../../components/community/CommunityPostPreview";
 import getPostTitle from "../../utils/getPostTitle";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -100,10 +103,10 @@ export default function CommunityCreatePost() {
     useCommunity();
   const fileInputRef = useRef(null);
   const currentCreator = useMemo(() => ({
-    ...defaultCurrentCreator,
+    ...(isRealApi("COMMUNITY_API") ? { id: "current-user", name: "", avatar: emptyImage, handle: "" } : defaultCurrentCreator),
     name: session?.name || defaultCurrentCreator.name,
-    handle: session?.username ? `@${session.username}` : defaultCurrentCreator.handle,
-    avatar: session?.avatar || defaultCurrentCreator.avatar,
+    handle: session?.username ? `@${session.username}` : (isRealApi("COMMUNITY_API") ? "" : defaultCurrentCreator.handle),
+    avatar: session?.avatar || (isRealApi("COMMUNITY_API") ? emptyImage : defaultCurrentCreator.avatar),
   }), [session]);
   const [photos, setPhotos] = useState([]);
   const [coverPhotoId, setCoverPhotoId] = useState("");
@@ -144,24 +147,30 @@ export default function CommunityCreatePost() {
   }, [draft, draftLoaded, status]);
   // oxlint-enable react/set-state-in-effect
 
+  const [liveProducts, setLiveProducts] = useState([]);
+  useEffect(() => {
+    if (!isRealApi("COMMUNITY_API")) return;
+    getRecommendationProducts({ source: "sql_server", pageSize: 200 }).then((data) => setLiveProducts(data.products.map((product) => ({ id: String(product.product_id), name: product.name, price: product.price, image: product.image_url, shopName: product.marketplace || "FashionAI", shopUrl: product.product_url })))).catch((failure) => setFormError(failure.message));
+  }, []);
+  const availableProducts = isRealApi("COMMUNITY_API") ? liveProducts : productCatalog;
   const selectedProducts = useMemo(
     () =>
-      productCatalog.filter((product) =>
+      availableProducts.filter((product) =>
         selectedProductIds.includes(product.id),
       ),
-    [selectedProductIds],
+    [selectedProductIds, availableProducts],
   );
 
   const filteredProducts = useMemo(() => {
     const query = productQuery.trim().toLocaleLowerCase("vi");
-    if (!query) return productCatalog;
-    return productCatalog.filter((product) =>
+    if (!query) return availableProducts;
+    return availableProducts.filter((product) =>
       [product.name, product.shopName, product.shopUrl]
         .join(" ")
         .toLocaleLowerCase("vi")
         .includes(query),
     );
-  }, [productQuery]);
+  }, [productQuery, availableProducts]);
 
   const currentDraft = () => ({
     photos,
@@ -287,7 +296,7 @@ export default function CommunityCreatePost() {
     }
   }
 
-  function publishPost(event) {
+  async function publishPost(event) {
     event.preventDefault();
     setFormError("");
     setSuccessMessage("");
@@ -305,7 +314,8 @@ export default function CommunityCreatePost() {
     }
 
     const title = getPostTitle(caption);
-    const postId = addPost({
+    try {
+    const postId = await addPost({
       title,
       caption: caption.trim(),
       image: photos.find((photo) => photo.id === coverPhotoId).dataUrl,
@@ -319,6 +329,8 @@ export default function CommunityCreatePost() {
     });
     clearDraft();
     navigate(`/community/${postId}`, { state: { created: true } });
+    } catch (failure) { setFormError(failure.message || "Không thể đăng bài."); }
+
   }
 
   if (status === "loading") {

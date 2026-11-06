@@ -1,0 +1,15 @@
+{
+  "trusted_rgb_labels": 0,
+  "valid_manual_reference_labels": 0,
+  "human_recommendation_rating_pairs": 0,
+  "paired_existing_images": 25,
+  "python_tests_passed": 191,
+  "http_checks_passed": 12,
+  "form_dom_checks_passed": 10,
+  "source_image_links_checked": 26,
+  "model_training": false,
+  "runtime_models_datasets_changed": false,
+  "real_accuracy_measured": false,
+  "human_recommendation_quality_measured": false,
+  "report": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\validation\\quality_assessment_v1\\REPORT_VI.md"
+}

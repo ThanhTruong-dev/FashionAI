@@ -1,0 +1,19 @@
+{
+  "version": "body_observability_v1",
+  "frozen_before_test15": true,
+  "validation": "unvalidated engineering prototype; no search on the 15 AI images",
+  "numeric_thresholds": "reuse existing OutlineRules and assess_rgb without changing their values",
+  "states": {
+    "suitable": "provisional technical support for three visible CLOTHED contour bands; not verified anatomy or fitted clothing",
+    "unsuitable": "minimal person/torso/lower-body/image-quality evidence is insufficient under the existing RGB gate",
+    "uncertain": "ambiguous mask, arm/torso separation, projection, missing evidence or contour"
+  },
+  "arm_near_but_separate_mask_run": "do not reject or infer loose clothing",
+  "arm_and_torso_same_mask_run": "uncertain; do not infer loose clothing or reconstruct hidden borders",
+  "broad_outline": "uncertain; may be clothing, anatomy, arms, perspective or segmentation",
+  "automatic_clothing_fit_label": false,
+  "resnet_scores_are_checker_inputs": false,
+  "waist_is_anatomical_landmark": false,
+  "mobilenet_admission_override": false,
+  "reliable_body_shape_claim_allowed": false
+}

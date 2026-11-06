@@ -1,0 +1,13 @@
+{
+  "version": "ai_stylist_reference_v2",
+  "policy_status": "engineering_defaults_not_accuracy_calibrated",
+  "top1_tie_absolute_tolerance": 1e-8,
+  "high_support": {"minimum_softmax": 0.8, "minimum_top2_gap": 0.3},
+  "medium_support": {"minimum_softmax": 0.6, "minimum_top2_gap": 0.15},
+  "uncertain_observability_maximum_level": "medium",
+  "possible_occlusion_maximum_level": "low",
+  "reliability_budget_multipliers": {"high": 1.0, "medium": 0.6, "low": 0.25},
+  "shape_budget_source": "recommendation_v1/rules.json:shape_budget_predicted_max",
+  "unknown_when": ["basic_RGB_input_rejected", "no_RGB_prediction", "reviewed_shape_information_insufficient", "declared_severe_occlusion", "declared_full_side_or_back", "top1_not_unique"],
+  "meaning": "high/medium/low describe technical support for a reference prediction, not measured probability of correctness. Existing RGB admission and model scores are unchanged. No tuning on demo images."
+}

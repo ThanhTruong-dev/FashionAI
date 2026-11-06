@@ -105,6 +105,9 @@ public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetE
         if (user is null) return null;
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        user.LastPasswordChangedAt = now;
+        await dbContext.UserSessions.Where(session => session.UserId == user.Id && session.RevokedAt == null)
+            .ExecuteUpdateAsync(update => update.SetProperty(session => session.RevokedAt, now), cancellationToken);
         await dbContext.PasswordResetTokens
             .Where(reset => reset.UserId == user.Id && reset.Id != resetToken.Id && reset.UsedAt == null)
             .ExecuteUpdateAsync(update => update.SetProperty(reset => reset.UsedAt, now), cancellationToken);

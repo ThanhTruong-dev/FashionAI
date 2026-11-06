@@ -6,6 +6,10 @@ public sealed class CreateCommentRequest
 {
     [Required, StringLength(4000, MinimumLength = 1)]
     public string Content { get; init; } = string.Empty;
+
+    public int? ParentCommentId { get; init; }
+
+    public int? ParentId { get; init; }
 }
 
 public sealed class LikePostRequest

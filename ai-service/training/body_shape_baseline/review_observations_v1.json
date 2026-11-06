@@ -1,0 +1,737 @@
+{
+  "schema_version": 1,
+  "purpose": "assistant_visual_triage_only_not_ground_truth",
+  "reviewer": "codex_visual_triage",
+  "coverage": {
+    "test_images_screened": 31,
+    "queue_images_screened": 313,
+    "method": "Contact sheets of all 344 representative images; thumbnail screening only, not independent human verification or full-resolution review of every image.",
+    "source_inspection_sheets": "uploads/body_shape_review_work/",
+    "detailed_family_notes": 52,
+    "all_labels_measurement_verified": false
+  },
+  "observations": [
+    {
+      "family": "apple_29_jpg",
+      "flags": [
+        "clothing_outline",
+        "arm_occlusion"
+      ],
+      "note": "V?y d?i x?e, tay ??t tr??c th?n; ???ng vi?n th?y ???c l? trang ph?c, kh? x?c minh eo/h?ng th?t.",
+      "bindings": {
+        "train/apple/apple_29_jpg.rf.6c2638f40c1bdac00194d802e35835b5.jpg": "69841dc94c73c10739e3257de4dd0aaa7ad5cd1ad9af45f55e2b5dd91c02536e",
+        "train/apple/apple_29_jpg.rf.84b563cb504793fb4a10d8372911f08e.jpg": "1188758e0daa7d2b4b233bb9cc8dc3bf19a7609530b6104373c66c799e89d623",
+        "train/apple/apple_29_jpg.rf.f1ec7a1bef1cdaf6b896a3a7fcc5a55c.jpg": "2a936b5334aa4a1090399f7deec8b704dfdb8f6a0453b1e956fc4198621874fd"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_43_jpg",
+      "flags": [
+        "flared_dress",
+        "camera_pose"
+      ],
+      "note": "V?y h?a ti?t x?e v? t? th? b??c; c?n h? s? nh?n, kh?ng l?y l?i model l?m ch?ng c? ??i nh?n.",
+      "bindings": {
+        "train/apple/apple_43_jpg.rf.300801adca783381eeac7cd6c1304f63.jpg": "1fee9392c167b3998c101fb8e963f4636fc6053040b44a720b7c262f5b83ff9b",
+        "train/apple/apple_43_jpg.rf.760681bae68af946f60739c14ea82fed.jpg": "8d098d98aaeea0ae1e3f18024d84a9806a7f40d9e7611f1f4ac2988d8aa2f8c4",
+        "train/apple/apple_43_jpg.rf.bb35dd814d65396802a155af879b7d8a.jpg": "085cf890c893ee8288a6bfd1b4a4a34dc71f69f0671ef8cde961da25f2e81991"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_51_jpg",
+      "flags": [
+        "loose_clothing",
+        "hands_in_pockets"
+      ],
+      "note": "?o v? qu?n ?ng r?ng, tay trong t?i; trang ph?c che t? l? th?n. Sai d? confidence kho?ng 96,88%.",
+      "bindings": {
+        "valid/apple/apple_51_jpg.rf.b931ec87a0ff1cd18a52443ca93074c3.jpg": "2b9fa8268e13123232ac10dfc4744fb98e989c74f5cd452ef40e737c7dd39e4a"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_63_jpg",
+      "flags": [
+        "layered_clothing",
+        "arm_occlusion"
+      ],
+      "note": "?o kho?c m? nhi?u l?p; tay/?? v?t ph?a tr??c l?m ???ng vi?n th?n kh?ng r?.",
+      "bindings": {
+        "train/apple/apple_63_jpg.rf.10bbb28b7c044f8a2ec8ad494cf511dd.jpg": "b48aa550bec42f99034b3036e2f29b76c3a0a0f1daeab71d26a03a87c46dea74",
+        "train/apple/apple_63_jpg.rf.aafe251839600edcc495c48a7ca5ee86.jpg": "0e57a0dccf15c1eb2cefb01dcf69a0771b7c9f4dff0e52e7794783aad656df18",
+        "train/apple/apple_63_jpg.rf.cf05ba163828b977d6c441bc43eaf280.jpg": "4a5a81be1176286576c2c9e0fcf30a7ef2c57ab0879551e207a49e567c02ce04"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_74_jpg",
+      "flags": [
+        "flared_skirt",
+        "nonneutral_pose"
+      ],
+      "note": "Ch?n v?y x?e m?u v?ng, tay gi? g?n t?c, n?n ???ng ph?; kh?ng suy d?ng c? th? t? ch?n v?y.",
+      "bindings": {
+        "train/apple/apple_74_jpg.rf.26f05ed3298107134f20ca3e8b4bc57e.jpg": "5e6bea4c30f4b6d1c5a88c557dc22d96b0870bc5bf65a50254a9cd85249748bb",
+        "train/apple/apple_74_jpg.rf.b1cafa11a8375a71068f764a69a8f1a9.jpg": "153a01db06c50a4364305fda54afb02046166e8c190246a15d376b70e51257f3",
+        "train/apple/apple_74_jpg.rf.c7f2ae2fc89373b626e9ea8bfee326af.jpg": "a0aa1892ead2bad05db75207155d83c4e4736d1dac7d7fea8b0d37dd56910749"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_106_jpg",
+      "flags": [
+        "mirror_selfie",
+        "arm_occlusion",
+        "flared_trousers"
+      ],
+      "note": "?nh selfie ?en tr?ng, ?i?n tho?i/tay ? tr??c ph?n th?n tr?n, ch?n b?t ch?o v? qu?n loe; c?n ??i chi?u ?nh chu?n.",
+      "bindings": {
+        "train/hourglass/hourglass_106_jpg.rf.2b9c9a1bd446e623ef3c12217f3a7806.jpg": "398f868f2e487adf49ffab78198999df1a99f8a3613e3351c3d574b88a54c0a7",
+        "train/hourglass/hourglass_106_jpg.rf.4738164e0e39c049e3fd65c2ed8a6778.jpg": "9b494de13789f4be68b5630692521317e1e952fe4cc4d0593d983ca39c0f41b5",
+        "train/hourglass/hourglass_106_jpg.rf.f07552194023bf9169e26bc0c00b8c96.jpg": "54d795687569dad9b6b3b8bd45e915c8dd91fb0dabb6b039b9cf07359c9eb057"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "pear_16_jpg",
+      "flags": [
+        "nonneutral_pose",
+        "garment_outline"
+      ],
+      "note": "V?y d?i ?m nh?ng ch?n b?t ch?o, tay dang v? camera c? th? kh?c t?m th?n; nh?n v?n ch?a c? s? ?o.",
+      "bindings": {
+        "valid/pear/pear_16_jpg.rf.c74c1cb8ecfa7bd9f475d70848b0b6c9.jpg": "72be1998072f6399dcde7d887868053abe7e1fb2d28293935246287fd1b226a5"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "pear_64_jpg",
+      "flags": [
+        "nonneutral_pose",
+        "garment_outline"
+      ],
+      "note": "Tay ch?ng h?ng, v?y d?i v? t? th? l?ch nh?; confidence cao kh?ng x?c minh ???c nh?n apple hay pear.",
+      "bindings": {
+        "train/pear/pear_64_jpg.rf.3e2e68e70a693300e49b0a10c415f10b.jpg": "280e3fb0335f0e8459f7f317635720609be4b8cb38a69c71998cee561b5ce4e1",
+        "train/pear/pear_64_jpg.rf.ba9d8d06d7fbb053d7217ab33b22d1b9.jpg": "18de57e70bceb7a25688d994086c330267722e502aab307f225068902863e329",
+        "train/pear/pear_64_jpg.rf.f80a37c550c1ecbbd52f699b73618aef.jpg": "8fc07d056f1e2845434935cbadb077a85807e32e8f1c080c1f95ea91e2663423"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_101_jpg",
+      "flags": [
+        "loose_clothing",
+        "object_occlusion"
+      ],
+      "note": "Qu?n r?ng, t?i ? tr??c h?ng/eo; kh?ng ch?c quan s?t ???c ???ng vi?n th?n.",
+      "bindings": {
+        "valid/rectangle/rectangle_101_jpg.rf.1dc2f5a4c5d9d4e25ae5f5893a7b5826.jpg": "2a1634c23f622a78c42db9943340216d167131cc37ec3eda3f1dc3c07ba82791"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_17_jpg",
+      "flags": [
+        "walking_pose",
+        "arm_occlusion"
+      ],
+      "note": "?nh ?en tr?ng ?ang b??c, hai tay ph?a tr??c th?n; nh?m confidence kho?ng 97,91%, c?n ?nh ??ng trung t?nh v? h? s? ngu?n.",
+      "bindings": {
+        "train/rectangle/rectangle_17_jpg.rf.04697a1744630aa852c9f63161854e12.jpg": "a91f3aa6e01a7503e97392d5ef2442fd6929ddf746c1b0ac163406428f026040",
+        "train/rectangle/rectangle_17_jpg.rf.c9d2fd688e483e5bd8dd45927da14e20.jpg": "42e1abe5678be11c12fa0e277332aa75953a6445ebd9370c142afe699cdc8ff1",
+        "train/rectangle/rectangle_17_jpg.rf.dfe0be9aebb5dd37d8a0d2a69cdc5606.jpg": "df3c0d081a42d5d2a05f40c88e347ee033fc88de81e6d2ededca814e7e3ace9a"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_91_jpg",
+      "flags": [
+        "walking_pose",
+        "arm_occlusion",
+        "background_people"
+      ],
+      "note": "?nh ?en tr?ng ?ang b??c, tay/?? v?t tr??c th?n tr?n, c? ng??i m? ph?a sau; kh?ng x?c nh?n nh?n m?i.",
+      "bindings": {
+        "train/rectangle/rectangle_91_jpg.rf.1d65ad2b3b0fd9b904739d95a46cc910.jpg": "1b63f853d397626dcd5d309d3975ec59c687a433509f98c52fb245fdedfe286e",
+        "train/rectangle/rectangle_91_jpg.rf.df48b76d06870a3d28238859e5ae1ae9.jpg": "ea6f8855c1d0b9dcf94d4053fc9c9b0d682e82a94db44880e8daf6962db41d8b",
+        "train/rectangle/rectangle_91_jpg.rf.e8c953b1549b4494a585dcd9a90ce4b7.jpg": "8b4fe3eff34fb252ab83d5fe29bbb4d793694e3895e474f86b20e767034a6f92"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_52_jpg",
+      "flags": [
+        "flared_dress",
+        "nonneutral_pose"
+      ],
+      "note": "Kh?p nh?n nh?ng v?y x?e v? t? th? b??c; ch?a ph?i m?u ?o h?nh d?ng c? th? ??ng tin.",
+      "bindings": {
+        "test/apple/apple_52_jpg.rf.4dd7c9ab4e3dbb621e88e4310699579e.jpg": "2e1dd8ac7ddc1fffd9267ada9ffcb9a56085f3c088e358849550243b51ffbc38"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_78_jpg",
+      "flags": [
+        "loose_clothing",
+        "hands_in_pockets"
+      ],
+      "note": "Kh?p nh?n v?i confidence cao; qu?n r?ng, ?o bu?c v? tay trong t?i v?n che ???ng n?t th?n.",
+      "bindings": {
+        "train/apple/apple_78_jpg.rf.741525deca8b48bcc502322e4c9de2dc.jpg": "c489c53b037596ccd6bfc11af03a71134d7ad4848d034d816ef9fc64a7178723",
+        "train/apple/apple_78_jpg.rf.987a4d089077538b06c1424b38679bb2.jpg": "5477f97840ecfff15de319dfc75f1277f993590db6cc848756aaf98ceb619f84",
+        "train/apple/apple_78_jpg.rf.99f649ac791f235336853361cde2c68f.jpg": "4c9f3d96357fd731c41191838c348ab8836250765d679f5d1fcabf4e1eff28f2"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_82_jpg",
+      "flags": [
+        "loose_clothing",
+        "hands_in_pockets"
+      ],
+      "note": "Kh?p nh?n nh?ng qu?n v? ?o r?ng, tay trong t?i; c?n ch?ng c? nh?n ??c l?p.",
+      "bindings": {
+        "valid/apple/apple_82_jpg.rf.a91a6d09b05d408d110f821764918064.jpg": "68a7740c092118ec93b6edca0836cdf45a70db0f416a0f2589ad51fd4f04355e"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_27_jpg",
+      "flags": [
+        "garment_outline",
+        "nonfrontal_pose"
+      ],
+      "note": "V?y ?m, vai/th?n xoay; kh?p nh?n tham kh?o ch?a x?c minh t? l? c? th?.",
+      "bindings": {
+        "train/hourglass/hourglass_27_jpg.rf.2f63e9069eaf2e7a6d0ca9ce73dccb0f.jpg": "d1a4777ee81ab5c76cb7e9048443315dfb81fce1f9cb499659f352c8477fb0da",
+        "train/hourglass/hourglass_27_jpg.rf.4cd496f4d635fb9af71ec7dc263113c1.jpg": "ef27e750bf51736c9a379a80c1fb9ffd63727e88a523b0aa28ce69dfd558a3a4",
+        "train/hourglass/hourglass_27_jpg.rf.954ee5ac03160ca93303602d05007213.jpg": "9dc37b3f7769a2f3f5869c4af4caac551335aa35d9139a4a2cadc96a0a98e214"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_36_jpg",
+      "flags": [
+        "small_person",
+        "low_contrast"
+      ],
+      "note": "Ng??i nh? trong khung r?ng, ?nh ?en tr?ng t??ng ph?n th?n/n?n th?p; kh?p nh?n v?i confidence kho?ng 50,88%.",
+      "bindings": {
+        "train/hourglass/hourglass_36_jpg.rf.345ff2b470fb90397d7a76f16bdffa1d.jpg": "69289ee703d6697aa6c3e076fbe6cd25b95a8c82bbc362b44513d05cfde2f832",
+        "train/hourglass/hourglass_36_jpg.rf.401acaf867ca4ba7ef04f14f10746b50.jpg": "02750bf04baefe356ea0f09f474598915e1275618cfe6ae9df2872bab5b26098",
+        "train/hourglass/hourglass_36_jpg.rf.f04db6766bf461d0a258631480fb5b33.jpg": "1571606e736515a6a227387c1061a3ba7fa866e3ca32090f74a6b553dbb8f499"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_49_jpg",
+      "flags": [
+        "garment_outline",
+        "nonneutral_pose"
+      ],
+      "note": "Kh?p nh?n nh?ng v?y d?i v? t? th? xoay nh?; confidence kho?ng 46,91%.",
+      "bindings": {
+        "train/hourglass/hourglass_49_jpg.rf.3f7573821dfde78bac699d509ef6e2fa.jpg": "7972e3a8987f152da32a84bd34348ef038b53924efd3d0665078b9a61b56ffcc",
+        "train/hourglass/hourglass_49_jpg.rf.59d57124c6ce02081511f13108ba02a7.jpg": "dcf6db17481747e9c39fa686b224c98fbcce149a4aebd45b97c710c36c123333",
+        "train/hourglass/hourglass_49_jpg.rf.b30e97190c30a44fae13bdba226ad1b1.jpg": "2635552b3472169187da721c57efe2f22a5ced4e6264a27032ee0c22b218bf32"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_6_jpg",
+      "flags": [
+        "nonfrontal_pose",
+        "arm_occlusion"
+      ],
+      "note": "?nh g?n nghi?ng/quay ng??i, m?t tay ??a l?n tr??c m?t; d? kh?p nh?n v?n c?n r? ti?u ch? ch?nh di?n.",
+      "bindings": {
+        "test/hourglass/hourglass_6_jpg.rf.1c4f6bbf0d2c7e2c1e260a3186795bac.jpg": "0d81bbc8fcafe0c9740bc3a92839dafa337f207f20dfd34da73145f0f8e527ec"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_19_jpg",
+      "flags": [
+        "structured_jacket",
+        "walking_pose"
+      ],
+      "note": "?o kho?c c? phom vai r? v? d?ng b??c tr?n s?n di?n; c? nguy c? h?c phom ?o thay v? vai th?t.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_19_jpg.rf.280c90766e1227ac98cda1bcd519a984.jpg": "42231ef44abb56f4ade05d38533f394ae1094c2c64bdc168fdf07dc41da16750",
+        "train/inverted_triangle/inverted_triangle_19_jpg.rf.7bb354c28489f35b9f7811c4885c8bdf.jpg": "dbc75e7672149d57936ba9abfb6a5e336443fee5b7337b3d31cda2ca82efbdba",
+        "train/inverted_triangle/inverted_triangle_19_jpg.rf.d5e5d05c673b7dc315ee1529a62a3dd5.jpg": "6d958f985dbceddf2faacf2ecca7fb1059e95622786ec6f656a64d70f49b4070"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_68_jpg",
+      "flags": [
+        "arm_occlusion",
+        "nonneutral_pose"
+      ],
+      "note": "Hai tay ??t tr??c th?n tr?n/eo, ng??i v? ch?n l?ch; kh?p nh?n ch?a b?o ??m ph? h?p protocol.",
+      "bindings": {
+        "test/inverted_triangle/inverted_triangle_68_jpg.rf.4c8371ff9319d88d06ca5b0a3d1ca3a3.jpg": "c463447ef8eaeac4111a37a8fd0ff19fed030660b089424a0ee35e89bf05c965"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_82_jpg",
+      "flags": [
+        "walking_pose",
+        "background_people"
+      ],
+      "note": "D?ng b??c v? ng??i kh?c ? n?n; c?n r? c? ?nh ??ng, kh?ng ch? l?i.",
+      "bindings": {
+        "valid/inverted_triangle/inverted_triangle_82_jpg.rf.ec665e0e622debd5760b20efd15ad808.jpg": "c3b0b5aca37d0dd002494d6bf9fe411ba1e232cc9c75da056e45e49b3e1bcbc6"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_13_jpg",
+      "flags": [
+        "loose_clothing",
+        "flared_skirt"
+      ],
+      "note": "?o r?ng v? ch?n v?y x?e d?i che eo/h?ng; kh?p nh?n kh?ng x?c minh d?ng rectangle th?t.",
+      "bindings": {
+        "train/rectangle/rectangle_13_jpg.rf.9f07a41f40179a2d386e166057b9cca0.jpg": "4900f841d0f496ddec7f938dbcdc1080162abbc35f5bcba5be2adb326a549285",
+        "train/rectangle/rectangle_13_jpg.rf.a3ca7f76e07b8d7d7872c0fc82443073.jpg": "d038bcb882f711408a513a593cc2644534a2519841bace07cec0b9f3d6846988",
+        "train/rectangle/rectangle_13_jpg.rf.e6c31a23f6a1a842bd2965677794a39b.jpg": "d827541fb6a0d627f2ee7ffe329cf6390218c539d09b267c2e653810964e199e"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_4_jpg",
+      "flags": [
+        "small_person",
+        "walking_pose"
+      ],
+      "note": "Ng??i t??ng ??i nh?, ?ang b??c ngo?i tr?i; c?n ki?m tra ?? ph?n gi?i h?u ?ch v? g?c camera.",
+      "bindings": {
+        "train/rectangle/rectangle_4_jpg.rf.1bba18397038ec9056c3e0d9ad9d9402.jpg": "d2d8c643b8e6a130045448da7d6f16099bc630d48a8f7172795b0d5facce3ee5",
+        "train/rectangle/rectangle_4_jpg.rf.36a42abc4bb4a53440256aba9711493a.jpg": "79d77fef54251b9224ff5060ffaf3e72849e51c42f23d982bbccaacce94a6747",
+        "train/rectangle/rectangle_4_jpg.rf.9bac5f2984c68fdec5bf89d255aab17b.jpg": "1f0975f729b2ecc358a02cdeda72eb49530383e7b91417a430a7b2367202715b"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_78_jpg",
+      "flags": [
+        "flared_trousers",
+        "object_occlusion"
+      ],
+      "note": "Qu?n loe v? t?i ?eo tr??c th?n c? th? l?m thay ??i ???ng vi?n; ??ng nh?n v?i confidence cao v?n ch?a c? s? ?o.",
+      "bindings": {
+        "train/rectangle/rectangle_78_jpg.rf.3f3f8eda7c37c6b1b42129609c2332de.jpg": "fcd4078f5d9ea8cccb1ecc64204ff46dde993f9ab2aeea3f42e038c881f9a279",
+        "train/rectangle/rectangle_78_jpg.rf.b533f3f51960742c487a4e38d14903ab.jpg": "dec9f25f8396d531c27cb2af5a43ff3a169f44d26e859f8e55fbe7ca343e7d2f",
+        "train/rectangle/rectangle_78_jpg.rf.c136a1c7435f9a6b3812b6c02a3843f5.jpg": "0675746240c4c5c815daef622c46964fe7cd0e92dadf5a4f65819bde49582932"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_30_jpg",
+      "flags": [
+        "existing_label_conflict"
+      ],
+      "note": "H? s? cleaned_v1 ghi c?ng n?i dung v?i rectangle_52_jpg nh?ng kh?c nh?n. Y?u c?u h? s? ngu?n; kh?ng t? ch?n m?t nh?n.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_30_jpg.rf.0c25b97721c782406c6082386d895536.jpg": "d64f69c662ba119d63b43fcc96538d88f41133f1094522af8c6fb6a98fbba57f",
+        "train/inverted_triangle/inverted_triangle_30_jpg.rf.0f26395906638c8641bc0a29a95ba6fa.jpg": "1fbac32b85bbbab974856e76db73b5d1a19d8f2ac15e1ed2fc9452649c5c6108",
+        "train/inverted_triangle/inverted_triangle_30_jpg.rf.724251e6caea7bf916f7d3e03ae29c90.jpg": "7ca2c34ed8803fc51b0321c4972a4f70c6c2044d30a344c2d611c0d67237ac6f"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_52_jpg",
+      "flags": [
+        "existing_label_conflict"
+      ],
+      "note": "H? s? cleaned_v1 ghi c?ng n?i dung v?i inverted_triangle_30_jpg nh?ng kh?c nh?n. Ti?p t?c c?ch ly c? hai.",
+      "bindings": {
+        "valid/rectangle/rectangle_52_jpg.rf.16b4fab99afc6e022e38651d5ea0b49d.jpg": "8aac87e51217f28412d61bc107d688a7224848c38f945dd983b261888934288d"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_23_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Thumbnail cho th?y hai khung h?nh ??t c?nh nhau; c?n x?c nh?n ?nh gh?p tr?n b?n l?n, kh?ng t? d?ng l?m ?nh m?t ng??i.",
+      "bindings": {
+        "test/hourglass/hourglass_23_jpg.rf.4ef28dabafe8ffd05f5745d53ff6ee0a.jpg": "017b0f6f3ec167c789d50a8f4eceae57b95f88ddfb2c2c476ee89c3b92b2575c"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "pear_97_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai t? th? ??t c?nh nhau trong c?ng ?nh; c?n r? ?nh gh?p, kh?ng xem l? hai m?u ??c l?p.",
+      "bindings": {
+        "test/pear/pear_97_jpg.rf.5d189af179a2456c27b50e91fb8c1aaa.jpg": "519882416cfe31f6fd715522c22e512a538164f073c3dcd473d9d6208b9cfcbe"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "pear_27_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Ba g?c nh?n c? th?/trang ph?c trong c?ng khung; c?n r? ?nh gh?p, kh?ng t? crop ?? ??a v?o train.",
+      "bindings": {
+        "train/pear/pear_27_jpg.rf.56914b19b497540cba7f2698b894bed9.jpg": "29d693d901bb74d43af17c0dd03d41573e1f16fd031f15e2cb0069966cb92a27",
+        "train/pear/pear_27_jpg.rf.b759bca7a22cfe265ff3aaaed0788173.jpg": "ac650123fe7ff7d773aa7c6873cee2ab7095c80e69969cf343572d94dbec0d44",
+        "train/pear/pear_27_jpg.rf.c9092b3cbf27b863fd06c7030ffcd6b4.jpg": "d829024790219b8c96977fec1ac6646cc9d7745a0e9cc49a5fc08934b71249d6"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_90_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai h?nh ng??i ??t c?nh nhau; c?n r? ?nh gh?p v? c?ng ngu?n.",
+      "bindings": {
+        "train/hourglass/hourglass_90_jpg.rf.0c3f8bbae38ca2f3e381427bd3f925cf.jpg": "da71d4efd91e9e0fe0d017cbfcc385133e31016bf59d73ab76c4290a862a59a8",
+        "train/hourglass/hourglass_90_jpg.rf.8b3eb0981f69ae03311a6853b8debccf.jpg": "4e1037413a0ab4a516ae1001d89004444ee6c89002edc570d434fcad2c6319b6",
+        "train/hourglass/hourglass_90_jpg.rf.eb25d8014b42ad73470e70e98e5f3fe8.jpg": "084b6f4d565f67ef04c6e14f7c57f4b04e83fb86b445f3b9dd558e5d69629427"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_60_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai g?c ch?p tr??c/sau ??t c?nh nhau; c?n h? s? g?c v? c?ng ngu?n.",
+      "bindings": {
+        "valid/hourglass/hourglass_60_jpg.rf.834831042d591d95e477cdb2a0a18e57.jpg": "6a762c1b989d68415abc05f6af122927c92bde778f1d2d3decbbd5be91630864"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_20_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai g?c nh?n/trang ph?c ??t c?nh nhau; c?n con ng??i ki?m tra.",
+      "bindings": {
+        "valid/inverted_triangle/inverted_triangle_20_jpg.rf.b38eeb0d9fb92cd7103faca4242387d2.jpg": "617a263c715daa8a1bcc123c125ffd65a692466d150ebf4639acf09147883301"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "pear_73_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai ?nh v?y m?u cam ??t c?nh nhau; c?n ki?m tra ?nh gh?p v? ngu?n.",
+      "bindings": {
+        "valid/pear/pear_73_jpg.rf.50d1a362a09f0b818e5cb6d019a6d66d.jpg": "2e7a8de45e7d5a7f6a264cd99cafec58fdfe426dc37fdf317b281bc0baa61e7f"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_66_jpg",
+      "flags": [
+        "body_cropped_possible"
+      ],
+      "note": "?nh thi?u ph?n ??u v? ch?n s?t m?p; c?n ki?m tra b?n l?n, kh?ng ch? xem Pose ?? m?c.",
+      "bindings": {
+        "train/hourglass/hourglass_66_jpg.rf.0ed3da2556fbf49ced897db201f601fa.jpg": "9cc74250b234b267fb409a821565b1abe536f4393f459533bc4fef75822ca531",
+        "train/hourglass/hourglass_66_jpg.rf.aabc946c2d5dfcdf45722c7076479223.jpg": "41fff1203a17135d29b9fb034827ec5b3d0b3ffab1da853a8f4f801a08fd73c4",
+        "train/hourglass/hourglass_66_jpg.rf.eae33244856165882f38bb2360d9312c.jpg": "40c95291a7bd8ded6b06c075b02a76cd15efa2dded16ee88ccce0645b73c0150"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_30_jpg",
+      "flags": [
+        "body_cropped_possible"
+      ],
+      "note": "Ph?n ??u kh?ng c? trong khung; c?n x?c nh?n ti?u ch? ?nh to?n th?n.",
+      "bindings": {
+        "train/rectangle/rectangle_30_jpg.rf.3422bec93401b58d5eb656122e13437b.jpg": "719fb93ff9d5715cc664a17986dd5836c43ee77a7027715b34e2f6de2e9f7193",
+        "train/rectangle/rectangle_30_jpg.rf.75913586e8621ddc162974ae6cb5179f.jpg": "aa88c8fddd5f368e17c4d5becf09f9cc28103e45d1eabb89dbfe7f8169e54c04",
+        "train/rectangle/rectangle_30_jpg.rf.e3e7d60e2c4a2adaf0b40e9361fcb128.jpg": "a6b1f8ed6075ff9ca7ffe4367d986e99518a75e99e8480bdec2b550e6ca4b13e"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_50_jpg",
+      "flags": [
+        "body_cropped_possible"
+      ],
+      "note": "?nh thi?u ??u; c?n r? to?n th?n v? phom ?o r?ng.",
+      "bindings": {
+        "train/rectangle/rectangle_50_jpg.rf.67fce26d1828bb19ecfeca937bd91b0a.jpg": "bb222ba0e390155532a3030a4a1c656d54ddd19b4c5df0b1f1c7b981f25af5f9",
+        "train/rectangle/rectangle_50_jpg.rf.de9d0b03ca9f699342978c1c8a0dea6e.jpg": "ac941d9c7bc59447f8356793e588450f666c553c74623c9cd1bca8bff8a73b6d",
+        "train/rectangle/rectangle_50_jpg.rf.df349b8ab6805da1414e899d7c4a4acd.jpg": "f9916306c417bef66cf6565a37bdb65ec9f95d4f9a06eb211bd789959ba335b5"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_82_jpg",
+      "flags": [
+        "nonfrontal_view"
+      ],
+      "note": "Th?n quay l?ng/nghi?ng r?; c?n gi? ngo?i nh?m ?nh ch?nh di?n cho t?i khi c? protocol g?c ch?p.",
+      "bindings": {
+        "train/hourglass/hourglass_82_jpg.rf.2a359626a4b326a2cb136097dce9db30.jpg": "251c38cb6dba9b0f45b80791c9d1df141aa9ce13120103b684cf568e0782e6a5",
+        "train/hourglass/hourglass_82_jpg.rf.61a032250b7425e72b770f4b7b6b26ad.jpg": "88b8862d9a8b4ccca440c4a5bdcfeed7f39530341f0f9037fb548dd2cc08bfa0",
+        "train/hourglass/hourglass_82_jpg.rf.fd300b3be3929b33cfc78d3d7a38ae27.jpg": "2c4bfc3cdbf4c9d4ef0b9905347cffbcbcd53ef1928d16ad382b06252f672342"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_12_jpg",
+      "flags": [
+        "back_view"
+      ],
+      "note": "?nh quay l?ng; kh?ng d?ng nh? ?nh ch?nh di?n khi ch?a t?ch protocol.",
+      "bindings": {
+        "train/rectangle/rectangle_12_jpg.rf.76b2fe9815add0003c9bb31896c97126.jpg": "d0b6abb2e49e0271a26cf9677444647de261944e5a4c20f3ac38020ad1f284d2",
+        "train/rectangle/rectangle_12_jpg.rf.807e0ea8b49b81758823014c47b8f90b.jpg": "6634ec4ef94baa27c18e5dd276a93c858e8e06537824531a31a2d50ffa4f419e",
+        "train/rectangle/rectangle_12_jpg.rf.f3f8439ecbae34ae2cdb6c50cf80d2da.jpg": "0ba0960b8b6612fc53b0df100460de36ed2a3c9f08a18d0786ced38f9e520488"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_93_jpg",
+      "flags": [
+        "small_person"
+      ],
+      "note": "Ng??i r?t nh? so v?i khung n?n; c?n b?n g?c l?n h?n ho?c coi kh?ng ?? chi ti?t.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_93_jpg.rf.09c305d22a591d28d5cc689d7a0d0fa8.jpg": "475e8c344a1666a7e0b4f4585d865be440a403e473c6d75a73d4378433ac05cd",
+        "train/inverted_triangle/inverted_triangle_93_jpg.rf.62102ed3355aae6b4055e073ffe4a196.jpg": "1a7221511521c6b096f4c4e60c10c07871f297c01a5e5863d98f8014a69e6713",
+        "train/inverted_triangle/inverted_triangle_93_jpg.rf.f0f794f52239e9ff1b1d705dea843b46.jpg": "df988da199a9d36804d5805b28787a9c26afd8ebcec2c7aa87c254547112733e"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_8_jpg",
+      "flags": [
+        "mirror_reflection_possible"
+      ],
+      "note": "?nh ph?ng t?p c? g??ng/ph?n chi?u; c?n ph?n bi?t ng??i ch?nh, ng??i n?n v? ?nh ph?n chi?u.",
+      "bindings": {
+        "train/hourglass/hourglass_8_jpg.rf.78159d2f7af99a59e96b93fa45c0afdd.jpg": "47faef8ed7e9c9367a4008105c662a50c8643a11b0c19944f068aa2d0076402d",
+        "train/hourglass/hourglass_8_jpg.rf.d204ff0f83f04a9be269e87c8f53ccbf.jpg": "db922ac5aac1c13ea8b6f055bec9919a65af90eb32d21107cae375800f514fbb",
+        "train/hourglass/hourglass_8_jpg.rf.e37cb3d32e133f0e11804b28d77d276f.jpg": "48df3567208885ba10b6c1f3871b5e238aa51ce7cf264aade40254b8f5fe0a84"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_88_jpg",
+      "flags": [
+        "mirror_reflection_possible"
+      ],
+      "note": "?nh c? g??ng v? ng??i kh?c; c?n x?c nh?n b? c?c, kh?ng h? c? t? ??ng.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_88_jpg.rf.0f1b72051a39ccacfc21f12af1edd53f.jpg": "75fdbb8484855ca9522ff5bc0409ccbd674a648e883a5d7cf37349412ef347c2",
+        "train/inverted_triangle/inverted_triangle_88_jpg.rf.861fc0a99e90d827f0d44d6408528630.jpg": "ede023cc1ae0018d82820481bff6c222238d370d112b1ec912f52e14230f5c08",
+        "train/inverted_triangle/inverted_triangle_88_jpg.rf.d8dac2ad738aa0ca016b308abfbaefc4.jpg": "7d705bbecedd9969659aae2de17d9a7653ae884a78b71834dec52827b8df1023"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_11_jpg",
+      "flags": [
+        "possible_pose_false_positive"
+      ],
+      "note": "? thumbnail th?y m?t ng??i ch?nh; c? Pose nhi?u ng??i c?n ki?m tra bbox, kh?ng t? kh?ng ??nh c? nhi?u ng??i.",
+      "bindings": {
+        "train/apple/apple_11_jpg.rf.286072a06e49031308fd0b8c8546274e.jpg": "2a222157918dc71a034e9d5dc7642956632b58754f78693c4f503a5af9fff601",
+        "train/apple/apple_11_jpg.rf.abfc779337c07bcc0a93b75155b27fd5.jpg": "09f54701a139b893b3ad9ab555d428da843b958ef6410a43a3db08b85e42cc31",
+        "train/apple/apple_11_jpg.rf.feaccf630e9faa11fadf46004d86fe91.jpg": "b61a2f7b07cc22dd1ddcd527e8bc88556f4200800b45b2d3f2b20c8fddd39c59"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_13_jpg",
+      "flags": [
+        "possible_pose_false_positive"
+      ],
+      "note": "? thumbnail th?y m?t ng??i ch?nh, kh?ng r? ng??i th? hai; c?n m? ?nh l?n/??i chi?u b?o c?o Pose.",
+      "bindings": {
+        "train/apple/apple_13_jpg.rf.1ba990930b0a3106ee39342ba1d1a7c3.jpg": "48a85e1068232389456c9826179e8a0cf94ac3a3d2f54f85b4b0ee122fd29fce",
+        "train/apple/apple_13_jpg.rf.35b4cf98a31125f5ae425a69fb9f5fe9.jpg": "c6b22013b51470d48c03ebd20a128d437c654119ddd3baab7d41eac70ef811ee",
+        "train/apple/apple_13_jpg.rf.c0437069e7e30dce312c8ab9d3e88998.jpg": "0aafb9b79952a5cf2ecf62f4d8eb91a0d540b38aee418e855687e79b8b6458de"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_55_jpg",
+      "flags": [
+        "possible_pose_false_positive",
+        "flared_skirt"
+      ],
+      "note": "? thumbnail c? m?t ng??i ch?nh; c? nhi?u ng??i c? th? c?n r? l?i. Ch?n v?y x?e v?n c?n ??nh gi? th?n.",
+      "bindings": {
+        "test/apple/apple_55_jpg.rf.38504795af36b23d679aab64d5ec85f9.jpg": "b21723755e47af66bcfac64aad2810b8fbf73b36be2785a055ffaa24bd94dcdc"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_26_jpg",
+      "flags": [
+        "possible_pose_false_positive",
+        "loose_clothing"
+      ],
+      "note": "Thumbnail th?y m?t ng??i ch?nh; c?n ki?m tra l? do Pose nhi?u ng??i, ??ng th?i v?y/?o r?ng che eo/h?ng.",
+      "bindings": {
+        "train/rectangle/rectangle_26_jpg.rf.6e22a1bb93d19c53be2c5f2ce7592643.jpg": "4baaa99119d2138bc3b615751180d2474392578079907f0fb8228c82b9ca1e42",
+        "train/rectangle/rectangle_26_jpg.rf.a62e26cc8b6ead1c1d8dd572cddf010c.jpg": "d2e4915ed08ebf1eb7d5dd2f0e8ff7630de7d35e16c97cfded38edab483aebd5",
+        "train/rectangle/rectangle_26_jpg.rf.ca073a9cef1dbc4a09fcf7bdd92956aa.jpg": "64911c8dbea218c85a9dfeac5aea8ace84748232b199c4bb8d782d3d98f1cd6b"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "apple_10_jpg",
+      "flags": [
+        "possible_frame_false_positive",
+        "garment_outline"
+      ],
+      "note": "Thumbnail th?y ??u v? ch?n trong khung; ch? c? s?t m?p c? th? qu? nh?y. Kh?ng t? duy?t v? c?n thi?u h? s? nh?n.",
+      "bindings": {
+        "train/apple/apple_10_jpg.rf.d1472263edc18787f830d567e1a6f30d.jpg": "72a0c0656e068fbcb66674497babc92bd33f4b0dd5b362f33d9ce9aa0345157a",
+        "train/apple/apple_10_jpg.rf.d6da36004b2d04352d2a47415865e146.jpg": "1ac09bcf3ff947c088e4620c3280774df6f2c536baad1c83cd15d27984d8a9a8",
+        "train/apple/apple_10_jpg.rf.df70bd93b8447fe299074c34b22c3b0c.jpg": "ca08b6993d8e0adc174832325d7e581da8bb5f6a01e4e6a9393a8bd370a2fc0e"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "rectangle_69_jpg",
+      "flags": [
+        "possible_frame_false_positive",
+        "loose_clothing"
+      ],
+      "note": "??u/ch?n nh?n th?y tr?n thumbnail; ch? c? s?t m?p c?n xem l?i. ?o r?ng v?n l?m kh? ??nh gi? th?n th?t.",
+      "bindings": {
+        "train/rectangle/rectangle_69_jpg.rf.2f8b0d651aaaf1a12543963784589fce.jpg": "2556adabd40913c6e734f7afd17380ce04086dec754126c4c0338bcced4a0116",
+        "train/rectangle/rectangle_69_jpg.rf.417350fc7cc0776de06fd0e2b09c7c8f.jpg": "3c6d2391e2d02f1950bc57b8b12dc85678463de0791c68d2e0ef1493eb34843d",
+        "train/rectangle/rectangle_69_jpg.rf.faba410ca9938de3db16981b2d67c554.jpg": "f5814b38752e615772ef00b68e24176052aa6952d30ad074629e7e2f8088fe69"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_43_jpg",
+      "flags": [
+        "shared_scene_possible",
+        "background_person"
+      ],
+      "note": "C? ng??i ph?a sau v? b? c?c g?n hourglass_74_jpg; m? b?ng ch?ng c?p ?? r? ngu?n, kh?ng x?c nh?n danh t?nh.",
+      "bindings": {
+        "valid/hourglass/hourglass_43_jpg.rf.59052307d1da4e212d299752861be4b6.jpg": "c79d3613f7e6c59ed882415c2be67d97b2edbd1fe433fea515e7a6e4b8375613"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "hourglass_74_jpg",
+      "flags": [
+        "shared_scene_possible",
+        "background_person"
+      ],
+      "note": "C? ng??i ph?a sau; g?n c?nh/trang ph?c hourglass_43_jpg tr?n thumbnail. C?n x?c nh?n nh?m ngu?n.",
+      "bindings": {
+        "valid/hourglass/hourglass_74_jpg.rf.3d6c92edef8db2bf683ee112ad2871a7.jpg": "09db21f3112b5c0ba03745a0ec6dc582e6a9a70720f0e7f481e402481231f87d"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_13_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai h?nh ng??i c?nh nhau; c? ?nh gh?p hi?n h?u c?n con ng??i x?c nh?n.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_13_jpg.rf.14a6ac578e2660511ab9435019e85657.jpg": "424833539f66d36ce1fffaceded9f75926cda03f47c2ecf2b9b3fdb066c2020b",
+        "train/inverted_triangle/inverted_triangle_13_jpg.rf.4696195171325657415e4c5e4a6790f4.jpg": "ed4800d70853a5ddafaaf24e9a5e93f7b6ef180ca5d82fa23d96f762ef208593",
+        "train/inverted_triangle/inverted_triangle_13_jpg.rf.888b8c434c96c92d29f6511264e494e5.jpg": "b68f0e1eefc345e514cf407c600ed83298093bb6bfc71c52bee3ff8fb0bb387b"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_36_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai ?nh s?n ph?m/ng??i ??t c?nh nhau; kh?ng t? coi l? ?nh m?t ng??i h?p l?.",
+      "bindings": {
+        "valid/inverted_triangle/inverted_triangle_36_jpg.rf.869da93bc789369c5720fcec56273e14.jpg": "e8044901fd1c8f4c2a4644afbce1a671617a50e35e99c75896754281cdf27a09"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    },
+    {
+      "family": "inverted_triangle_74_jpg",
+      "flags": [
+        "collage_possible"
+      ],
+      "note": "Hai ?nh trang ph?c ??t c?nh nhau; ti?p t?c h?ng ch? ?nh gh?p.",
+      "bindings": {
+        "valid/inverted_triangle/inverted_triangle_74_jpg.rf.8144829f27084bba2d9a408038b86ce1.jpg": "4c001f9f449122c155c61f7ffbacc980688f74f1a815ac165d20d864db7802b3"
+      },
+      "label_change": null,
+      "measurement_verified": false
+    }
+  ]
+}

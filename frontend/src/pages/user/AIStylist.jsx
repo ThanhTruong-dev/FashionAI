@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { getFashionProfile } from "../../services/recommendService";
-import { mockFashionProfile } from "../../mocks/recommend";
 import { useAiQuota } from "../../contexts/AiQuotaContext";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
@@ -17,8 +16,8 @@ export default function AIStylist() {
   const location = useLocation();
   const criteria = location.state?.criteria;
   const [values, setValues] = useState(() => ({
-    occasion: criteria?.occasion || "Đi làm",
-    style: criteria?.style || mockFashionProfile.style,
+    occasion: criteria?.occasion || "",
+    style: criteria?.style || "",
     budgetMin: criteria?.budgetMin ?? 500000,
     budgetMax: criteria?.budgetMax ?? 1200000,
     topN: criteria?.topN ?? 3,

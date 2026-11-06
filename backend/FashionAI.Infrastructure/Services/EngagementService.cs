@@ -43,6 +43,49 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
         return await GetLikeResponseAsync(userId, postId, cancellationToken);
     }
 
+    public async Task<PostSaveResponse?> SavePostAsync(int userId, int postId, CancellationToken cancellationToken)
+    {
+        if (!await IsPublicPostAsync(postId, cancellationToken)) return null;
+        await EnsureActiveUserAsync(userId, cancellationToken);
+        dbContext.PostSaves.Add(new PostSave { PostId = postId, UserId = userId });
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            foreach (var entry in dbContext.ChangeTracker.Entries<PostSave>().Where(entry => entry.State == EntityState.Added).ToList())
+                entry.State = EntityState.Detached;
+            if (!await dbContext.PostSaves.AsNoTracking().AnyAsync(save => save.PostId == postId && save.UserId == userId, cancellationToken)) throw;
+        }
+        return await GetSaveResponseAsync(userId, postId, cancellationToken);
+    }
+
+    public async Task<PostSaveResponse?> UnsavePostAsync(int userId, int postId, CancellationToken cancellationToken)
+    {
+        if (!await IsPublicPostAsync(postId, cancellationToken)) return null;
+        await EnsureActiveUserAsync(userId, cancellationToken);
+        await dbContext.PostSaves.Where(save => save.PostId == postId && save.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        return await GetSaveResponseAsync(userId, postId, cancellationToken);
+    }
+
+    public async Task<PostSaveResponse?> GetSaveStatusAsync(int userId, int postId, CancellationToken cancellationToken)
+    {
+        if (!await IsPublicPostAsync(postId, cancellationToken)) return null;
+        await EnsureActiveUserAsync(userId, cancellationToken);
+        return await GetSaveResponseAsync(userId, postId, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<int>> GetSavedPostIdsAsync(int userId, CancellationToken cancellationToken)
+    {
+        await EnsureActiveUserAsync(userId, cancellationToken);
+        return await dbContext.PostSaves.AsNoTracking()
+            .Where(save => save.UserId == userId)
+            .OrderByDescending(save => save.CreatedAt)
+            .Select(save => save.PostId)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<PagedCommentsResponse?> GetCommentsAsync(int postId, int page, int pageSize, CancellationToken cancellationToken)
     {
         if (!await IsPublicPostAsync(postId, cancellationToken)) return null;
@@ -56,23 +99,58 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
                 PostId = comment.PostId,
                 UserId = comment.UserId,
                 UserName = dbContext.UserProfiles.Where(profile => profile.UserId == comment.UserId).Select(profile => profile.DisplayName).FirstOrDefault() ?? "FashionAI user",
+                UserAvatar = dbContext.UserProfiles.Where(profile => profile.UserId == comment.UserId).Select(profile => profile.AvatarUrl).FirstOrDefault(),
+                ParentCommentId = comment.ParentId,
                 Content = comment.Content,
                 CreatedAt = comment.CreatedAt
             }).ToListAsync(cancellationToken);
         return new PagedCommentsResponse { Items = items, Page = page, PageSize = pageSize, TotalCount = totalCount };
     }
 
-    public async Task<CommentResponse?> AddCommentAsync(int userId, int postId, string content, CancellationToken cancellationToken)
+    public async Task<CommentResponse?> AddCommentAsync(int userId, int postId, string content, int? parentCommentId, CancellationToken cancellationToken)
     {
         if (!await IsPublicPostAsync(postId, cancellationToken)) return null;
         await EnsureActiveUserAsync(userId, cancellationToken);
         var normalizedContent = content.Trim();
-        if (normalizedContent.Length is < 1 or > 4000) throw new CommunityValidationException("Comment content must contain between 1 and 4000 characters.");
-        var comment = new Comment { PostId = postId, UserId = userId, Content = normalizedContent };
+        if (normalizedContent.Length is < 1 or > 4000) throw new CommunityValidationException("Nội dung bình luận phải có từ 1 đến 4000 ký tự.");
+
+        if (parentCommentId.HasValue && parentCommentId.Value > 0)
+        {
+            var parentExists = await dbContext.Comments
+                .AsNoTracking()
+                .AnyAsync(c => c.Id == parentCommentId.Value && c.PostId == postId && !c.IsDeleted, cancellationToken);
+            if (!parentExists)
+            {
+                throw new CommunityValidationException("Bình luận gốc không tồn tại hoặc đã bị xóa.");
+            }
+        }
+
+        var comment = new Comment
+        {
+            PostId = postId,
+            UserId = userId,
+            ParentId = (parentCommentId.HasValue && parentCommentId.Value > 0) ? parentCommentId.Value : null,
+            Content = normalizedContent
+        };
         dbContext.Comments.Add(comment);
         await dbContext.SaveChangesAsync(cancellationToken);
-        var userName = await dbContext.UserProfiles.AsNoTracking().Where(profile => profile.UserId == userId).Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken);
-        return new CommentResponse { CommentId = comment.Id, PostId = postId, UserId = userId, UserName = userName ?? "FashionAI user", Content = comment.Content, CreatedAt = comment.CreatedAt };
+
+        var profile = await dbContext.UserProfiles.AsNoTracking()
+            .Where(p => p.UserId == userId)
+            .Select(p => new { p.DisplayName, p.AvatarUrl })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return new CommentResponse
+        {
+            CommentId = comment.Id,
+            PostId = postId,
+            UserId = userId,
+            UserName = profile?.DisplayName ?? "FashionAI user",
+            UserAvatar = profile?.AvatarUrl,
+            ParentCommentId = comment.ParentId,
+            Content = comment.Content,
+            CreatedAt = comment.CreatedAt
+        };
     }
 
     public async Task<CommunityActionResult> DeleteCommentAsync(int userId, bool isAdmin, int postId, int commentId, CancellationToken cancellationToken)
@@ -101,12 +179,44 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
         return await GetFollowResponseAsync(userId, targetUserId, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<UserFollowDto>> GetFollowersAsync(int targetUserId, CancellationToken cancellationToken)
+    {
+        return await (from follow in dbContext.Follows.AsNoTracking()
+                      join user in dbContext.Users on follow.FollowerId equals user.Id
+                      where follow.FollowingId == targetUserId && user.Status == "active"
+                      let profile = dbContext.UserProfiles.FirstOrDefault(p => p.UserId == user.Id)
+                      select new UserFollowDto
+                      {
+                          UserId = user.Id,
+                          Username = user.Username,
+                          DisplayName = profile != null ? profile.DisplayName : user.Username,
+                          AvatarUrl = profile != null ? profile.AvatarUrl : null,
+                          Bio = profile != null ? profile.Bio : null
+                      }).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<UserFollowDto>> GetFollowingAsync(int userId, CancellationToken cancellationToken)
+    {
+        return await (from follow in dbContext.Follows.AsNoTracking()
+                      join user in dbContext.Users on follow.FollowingId equals user.Id
+                      where follow.FollowerId == userId && user.Status == "active"
+                      let profile = dbContext.UserProfiles.FirstOrDefault(p => p.UserId == user.Id)
+                      select new UserFollowDto
+                      {
+                          UserId = user.Id,
+                          Username = user.Username,
+                          DisplayName = profile != null ? profile.DisplayName : user.Username,
+                          AvatarUrl = profile != null ? profile.AvatarUrl : null,
+                          Bio = profile != null ? profile.Bio : null
+                      }).ToListAsync(cancellationToken);
+    }
+
     private async Task<FollowResponse> ChangeFollowAsync(int userId, int targetUserId, bool follow, CancellationToken cancellationToken)
     {
-        if (targetUserId <= 0) throw new CommunityValidationException("TargetUserId must be greater than zero.");
-        if (userId == targetUserId) throw new CommunityValidationException("You cannot follow yourself.");
+        if (targetUserId <= 0) throw new CommunityValidationException("Mã người dùng không hợp lệ.");
+        if (userId == targetUserId) throw new CommunityValidationException("Bạn không thể tự theo dõi chính mình.");
         await EnsureActiveUserAsync(userId, cancellationToken);
-        if (!await IsActiveUserAsync(targetUserId, cancellationToken)) throw new KeyNotFoundException("The target account does not exist or is inactive.");
+        if (!await IsActiveUserAsync(targetUserId, cancellationToken)) throw new KeyNotFoundException("Tài khoản người dùng không tồn tại hoặc đã bị khóa.");
 
         if (follow)
         {
@@ -134,6 +244,12 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
         var isLiked = await dbContext.PostLikes.AsNoTracking().AnyAsync(like => like.PostId == postId && like.UserId == userId, cancellationToken);
         var totalLikes = await dbContext.PostLikes.AsNoTracking().CountAsync(like => like.PostId == postId, cancellationToken);
         return new PostLikeResponse { PostId = postId, IsLiked = isLiked, TotalLikes = totalLikes };
+    }
+
+    private async Task<PostSaveResponse> GetSaveResponseAsync(int userId, int postId, CancellationToken cancellationToken)
+    {
+        var isSaved = await dbContext.PostSaves.AsNoTracking().AnyAsync(save => save.PostId == postId && save.UserId == userId, cancellationToken);
+        return new PostSaveResponse { PostId = postId, IsSaved = isSaved };
     }
 
     private async Task<FollowResponse> GetFollowResponseAsync(int userId, int targetUserId, CancellationToken cancellationToken)

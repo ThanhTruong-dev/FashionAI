@@ -1,0 +1,1095 @@
+{
+  "status": "completed",
+  "image_processing": {
+    "status": "processed_reference",
+    "rgb_invoked": true,
+    "reasons": []
+  },
+  "predicted_shape": "rectangle",
+  "confidence": 0.5480589270591736,
+  "reliability_level": "low",
+  "prediction_kind": "reference_prediction",
+  "shape_verified": false,
+  "confidence_is_accuracy": false,
+  "warnings": [
+    "Đây là dự đoán tham khảo, chưa xác nhận dáng người thật.",
+    "Softmax và high/medium/low chưa được hiệu chỉnh thành xác suất dự đoán đúng.",
+    "Nhãn train chưa xác minh bằng số đo; baseline đã có dấu hiệu overfitting.",
+    "Chưa xác minh độ ôm trang phục hoặc đường viền cơ thể thật; quần áo rộng có thể làm model nhầm.",
+    "Tay và thân nhập cùng đoạn mask: chưa thấy đường biên riêng, không kết luận là áo rộng.",
+    "Tay và thân nhập cùng đoạn mask: chưa thấy đường biên riêng, không kết luận là áo rộng.",
+    "Dự đoán yếu hoặc có dấu hiệu che khuất; chỉ dùng trọng số phong cách nhỏ, không coi là kết luận."
+  ],
+  "warning_codes": [
+    "clothing_fit_and_true_body_contour_not_verified",
+    "clothing_fit_unconfirmed",
+    "observability_arm_shared_contour",
+    "reference_prediction_not_verified_anatomy",
+    "reference_training_labels_unverified_and_model_overfitting_reported",
+    "severe_occlusion_not_reliably_verified_automatically",
+    "softmax_is_not_real_accuracy",
+    "view_unconfirmed_no_fixed_pose_required_for_RGB",
+    "weak_or_occluded_reference_prediction_use_small_styling_weight"
+  ],
+  "unknown_reasons": [],
+  "recommendation_mode": "reference_shape_and_preferences",
+  "recommendations": {
+    "status": "ok",
+    "requested_count": 10,
+    "returned_count": 10,
+    "body_shape_policy": {
+      "body_shape": "rectangle",
+      "source": "predicted",
+      "confidence": 0.5480589270591736,
+      "observability": "uncertain",
+      "effective_budget": 0.00685073658823967,
+      "reason": "reference_shape_attenuated_by_reliability",
+      "shape_is_verified": false,
+      "confidence_is_calibrated": false,
+      "reliability_level": "low",
+      "reliability_multiplier": 0.25,
+      "reliability_is_calibrated": false,
+      "softmax_used_as_accuracy": false
+    },
+    "shape_influence_summary": {
+      "shape_rules_enabled": true,
+      "effective_budget": 0.00685073658823967,
+      "returned_products_with_shape_bonus": 10,
+      "top10_changed_order_or_membership": true,
+      "new_top10_members": [
+        "0649274001",
+        "0702495001",
+        "0865374001",
+        "0868069001",
+        "0485591001",
+        "0500399003",
+        "0519818001",
+        "0522078004",
+        "0523554001",
+        "0530232001"
+      ],
+      "top10_without_shape": [
+        "0186372011",
+        "0189626001",
+        "0189654001",
+        "0202017055",
+        "0212629033",
+        "0220094001",
+        "0252229001",
+        "0252298002",
+        "0262277009",
+        "0272591026"
+      ],
+      "no_match_is_allowed": true,
+      "normalized_scores_not_compared_as_probability": true,
+      "same_diversity_policy_for_counterfactual": true,
+      "diversity_without_shape": {
+        "version": "reference_diversity_v1",
+        "heuristic_validated": false,
+        "candidate_pool_requested": 100,
+        "candidate_pool_returned": 100,
+        "candidate_pool_may_be_bounded": true,
+        "requested_count": 10,
+        "selected_count": 10,
+        "raw_ranking_scores_preserved": true,
+        "preference_tiers_preserved": true,
+        "suspected_similarity_hard_deleted": false,
+        "family_uniqueness_enforced": true,
+        "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+        "policy": {
+          "version": "reference_diversity_v1",
+          "candidate_pool_size": 100,
+          "embedding_similarity_floor": 0.8,
+          "maximum_embedding_penalty": 0.02,
+          "same_normalized_name_penalty": 0.03,
+          "heuristic_validated": false,
+          "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+        },
+        "before": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "after": {
+          "max_pair_cosine": 0.7735158247709403,
+          "mean_pair_cosine": 0.1715067394223969,
+          "pairs_above_similarity_floor": 0,
+          "exact_normalized_name_repeats": 0,
+          "distinct_normalized_names": 10,
+          "product_type_counts": {
+            "Dress": 4,
+            "Skirt": 2,
+            "Trousers": 4
+          },
+          "distinct_product_types": 3
+        },
+        "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+      }
+    },
+    "warnings": [
+      "Điểm xếp hạng theo yêu cầu hiện tại, không phải xác suất phù hợp hay độ chính xác.",
+      "Quy tắc dáng người là gợi ý phong cách chủ quan có thể sửa, không phải chuẩn khoa học.",
+      "Danh mục H&M lịch sử không xác nhận giá, tồn kho hoặc khả năng mua hiện tại.",
+      "Ánh xạ embedding được hỗ trợ bởi code xuất và khóa checksum; chưa tính lại từ ảnh H&M gốc.",
+      "Thứ tự chọn có xét đa dạng mềm trong nhóm cùng điểm sở thích; ranking_score giữ điểm liên quan gốc, selection_score ghi điểm chọn sau phạt. Không khẳng định chất lượng gợi ý tăng.",
+      "Đa dạng chỉ xét pool ứng viên giới hạn; có thể còn sản phẩm ít tương tự hơn ngoài pool. Không coi pool là toàn bộ catalog.",
+      "Dáng là dự đoán tham khảo chưa xác minh. Mức tin cậy chỉ điều chỉnh trọng số phong cách; softmax không phải độ chính xác."
+    ],
+    "items": [
+      {
+        "rank": 1,
+        "product_id": "0649274001",
+        "name": "Luna",
+        "attributes": {
+          "product_type_name": "Dress",
+          "product_group_name": "Garment Full body",
+          "colour_group_name": "Dark Blue",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Woven Tops",
+          "section_name": "Mama",
+          "garment_group_name": "Blouses",
+          "detail_desc": "Short-sleeved wrap dress in woven fabric with flounces. V-neck, a concealed hook-and-eye at the top and an elasticated seam and detachable tie belt at the waist. Unlined."
+        },
+        "ranking_score": 100.0,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.00685073658823967,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Dress.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Dress"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: Dark Blue.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "Dark Blue"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_volume_detail",
+            "text_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short-sleeved wrap dress in woven fabric with flounces. V-neck, a concealed hook-and-eye at the top and an elasticated seam and detachable tie belt at the waist. Unlined.",
+              "matched_keywords": [
+                "flounces"
+              ]
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_belt",
+            "text_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short-sleeved wrap dress in woven fabric with flounces. V-neck, a concealed hook-and-eye at the top and an elasticated seam and detachable tie belt at the waist. Unlined.",
+              "matched_keywords": [
+                "tie belt"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.00685073658823967,
+          "matched_rules": [
+            "shape_rule_rectangle_volume_detail",
+            "shape_rule_rectangle_belt"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.006850736588239,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": null,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 1,
+          "selected_rank_after_diversity": 1,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 2,
+        "product_id": "0702495001",
+        "name": "Billie",
+        "attributes": {
+          "product_type_name": "Dress",
+          "product_group_name": "Garment Full body",
+          "colour_group_name": "Dark Blue",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Woven Tops",
+          "section_name": "Mama",
+          "garment_group_name": "Blouses",
+          "detail_desc": "Short dress in woven fabric with an opening and button at the back of the neck, short sleeves with double flounces and a detachable tie belt under the bust. Jersey lining."
+        },
+        "ranking_score": 100.0,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.00685073658823967,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Dress.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Dress"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: Dark Blue.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "Dark Blue"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_volume_detail",
+            "text_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short dress in woven fabric with an opening and button at the back of the neck, short sleeves with double flounces and a detachable tie belt under the bust. Jersey lining.",
+              "matched_keywords": [
+                "flounces"
+              ]
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_belt",
+            "text_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short dress in woven fabric with an opening and button at the back of the neck, short sleeves with double flounces and a detachable tie belt under the bust. Jersey lining.",
+              "matched_keywords": [
+                "tie belt"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.00685073658823967,
+          "matched_rules": [
+            "shape_rule_rectangle_volume_detail",
+            "shape_rule_rectangle_belt"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.006850736588239,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.48943685401082804,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 2,
+          "selected_rank_after_diversity": 2,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 3,
+        "product_id": "0865374001",
+        "name": "Daisy",
+        "attributes": {
+          "product_type_name": "Blouse",
+          "product_group_name": "Garment Upper body",
+          "colour_group_name": "White",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Blouse",
+          "section_name": "Womens Everyday Collection",
+          "garment_group_name": "Blouses",
+          "detail_desc": "Blouse in cotton seersucker with a sewn-in wrapover front and short puff sleeves with narrow elastication. Sewn-on tie belt at the waist and a flared peplum."
+        },
+        "ranking_score": 100.0,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.00685073658823967,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Blouse.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Blouse"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: White.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "White"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_volume_detail",
+            "text_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+            "evidence": {
+              "product_type_name": "Blouse",
+              "detail_desc": "Blouse in cotton seersucker with a sewn-in wrapover front and short puff sleeves with narrow elastication. Sewn-on tie belt at the waist and a flared peplum.",
+              "matched_keywords": [
+                "peplum"
+              ]
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_belt",
+            "text_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+            "evidence": {
+              "product_type_name": "Blouse",
+              "detail_desc": "Blouse in cotton seersucker with a sewn-in wrapover front and short puff sleeves with narrow elastication. Sewn-on tie belt at the waist and a flared peplum.",
+              "matched_keywords": [
+                "tie belt"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.00685073658823967,
+          "matched_rules": [
+            "shape_rule_rectangle_volume_detail",
+            "shape_rule_rectangle_belt"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.006850736588239,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.13584956113560798,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 3,
+          "selected_rank_after_diversity": 3,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 4,
+        "product_id": "0868069001",
+        "name": "Possitano wrap dress",
+        "attributes": {
+          "product_type_name": "Dress",
+          "product_group_name": "Garment Full body",
+          "colour_group_name": "White",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Dress",
+          "section_name": "Womens Casual",
+          "garment_group_name": "Dresses Ladies",
+          "detail_desc": "Short, sleeveless dress in an airy weave with asymmetric flounces down the front that continue over the shoulders. Elasticated seam and a detachable tie belt at the waist and a wide flounce at the hem. Lined skirt."
+        },
+        "ranking_score": 100.0,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.00685073658823967,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Dress.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Dress"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: White.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "White"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_volume_detail",
+            "text_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short, sleeveless dress in an airy weave with asymmetric flounces down the front that continue over the shoulders. Elasticated seam and a detachable tie belt at the waist and a wide flounce at the hem. Lined skirt.",
+              "matched_keywords": [
+                "flounces"
+              ]
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_belt",
+            "text_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short, sleeveless dress in an airy weave with asymmetric flounces down the front that continue over the shoulders. Elasticated seam and a detachable tie belt at the waist and a wide flounce at the hem. Lined skirt.",
+              "matched_keywords": [
+                "tie belt"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.00685073658823967,
+          "matched_rules": [
+            "shape_rule_rectangle_volume_detail",
+            "shape_rule_rectangle_belt"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.006850736588239,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.6073633749139964,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 4,
+          "selected_rank_after_diversity": 4,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 5,
+        "product_id": "0485591001",
+        "name": "Cole cotton blouse",
+        "attributes": {
+          "product_type_name": "Blouse",
+          "product_group_name": "Garment Upper body",
+          "colour_group_name": "White",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Woven Tops",
+          "section_name": "Mama",
+          "garment_group_name": "Blouses",
+          "detail_desc": "Sleeveless blouse in a soft cotton weave with a stand-up collar with a pleated edge. Pin tucks and pearly buttons at the top and a narrow, adjustable tie belt at the waist."
+        },
+        "ranking_score": 99.94297563824492,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.003425368294119835,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Blouse.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Blouse"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: White.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "White"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_belt",
+            "text_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+            "evidence": {
+              "product_type_name": "Blouse",
+              "detail_desc": "Sleeveless blouse in a soft cotton weave with a stand-up collar with a pleated edge. Pin tucks and pearly buttons at the top and a narrow, adjustable tie belt at the waist.",
+              "matched_keywords": [
+                "tie belt"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.003425368294119835,
+          "matched_rules": [
+            "shape_rule_rectangle_belt"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.00342536829412,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.47573911164008387,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 5,
+          "selected_rank_after_diversity": 5,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 6,
+        "product_id": "0500399003",
+        "name": "Roni Ruffle Blouse",
+        "attributes": {
+          "product_type_name": "Blouse",
+          "product_group_name": "Garment Upper body",
+          "colour_group_name": "Dark Blue",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Divided",
+          "index_group_name": "Divided",
+          "department_name": "Tops Woven",
+          "section_name": "Divided Collection",
+          "garment_group_name": "Blouses",
+          "detail_desc": "Airy blouse in a gently crinkled weave with overlocked edges. Opening with a button at the back of the neck and 3/4-length sleeves with flounces at the cuffs. Double layer of fabric front and back with flounces at the hem."
+        },
+        "ranking_score": 99.94297563824492,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.003425368294119835,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Blouse.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Blouse"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: Dark Blue.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "Dark Blue"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_volume_detail",
+            "text_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+            "evidence": {
+              "product_type_name": "Blouse",
+              "detail_desc": "Airy blouse in a gently crinkled weave with overlocked edges. Opening with a button at the back of the neck and 3/4-length sleeves with flounces at the cuffs. Double layer of fabric front and back with flounces at the hem.",
+              "matched_keywords": [
+                "flounces"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.003425368294119835,
+          "matched_rules": [
+            "shape_rule_rectangle_volume_detail"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.00342536829412,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.4028918082529126,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 6,
+          "selected_rank_after_diversity": 6,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 7,
+        "product_id": "0519818001",
+        "name": "Pereira flounce sleeve",
+        "attributes": {
+          "product_type_name": "Blouse",
+          "product_group_name": "Garment Upper body",
+          "colour_group_name": "White",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Blouse",
+          "section_name": "Womens Casual",
+          "garment_group_name": "Blouses",
+          "detail_desc": "Blouse in an airy cotton with a raw-edge collar and buttons down the front. Long sleeves with raw-edge frills and buttoned cuffs with raw edges. Rounded hem."
+        },
+        "ranking_score": 99.94297563824492,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.003425368294119835,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Blouse.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Blouse"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: White.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "White"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_volume_detail",
+            "text_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+            "evidence": {
+              "product_type_name": "Blouse",
+              "detail_desc": "Blouse in an airy cotton with a raw-edge collar and buttons down the front. Long sleeves with raw-edge frills and buttoned cuffs with raw edges. Rounded hem.",
+              "matched_keywords": [
+                "frills"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.003425368294119835,
+          "matched_rules": [
+            "shape_rule_rectangle_volume_detail"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.00342536829412,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.5912434527010995,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 7,
+          "selected_rank_after_diversity": 7,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 8,
+        "product_id": "0522078004",
+        "name": "Margerita dress",
+        "attributes": {
+          "product_type_name": "Dress",
+          "product_group_name": "Garment Full body",
+          "colour_group_name": "Dark Blue",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Woven top",
+          "section_name": "H&M+",
+          "garment_group_name": "Blouses",
+          "detail_desc": "Knee-length dress in a crêpe weave with long sleeves with slits at the cuffs, a detachable tie belt at the waist and a rounded hem. Unlined."
+        },
+        "ranking_score": 99.94297563824492,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.003425368294119835,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Dress.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Dress"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: Dark Blue.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "Dark Blue"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_belt",
+            "text_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Knee-length dress in a crêpe weave with long sleeves with slits at the cuffs, a detachable tie belt at the waist and a rounded hem. Unlined.",
+              "matched_keywords": [
+                "tie belt"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.003425368294119835,
+          "matched_rules": [
+            "shape_rule_rectangle_belt"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.00342536829412,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.6440237609813066,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 8,
+          "selected_rank_after_diversity": 8,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 9,
+        "product_id": "0523554001",
+        "name": "Wattle dress",
+        "attributes": {
+          "product_type_name": "Dress",
+          "product_group_name": "Garment Full body",
+          "colour_group_name": "Black",
+          "graphical_appearance_name": "Solid",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Equatorial Assortment",
+          "section_name": "Womens Everyday Collection",
+          "garment_group_name": "Unknown",
+          "detail_desc": "Short dress in crinkled chiffon with an opening and button at the back of the neck and 3/4-length sleeves with buttoned cuffs. Elasticated seam at the waist and skirt with multi-layered flounces at the hem. Partly lined in jersey."
+        },
+        "ranking_score": 99.94297563824492,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.003425368294119835,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Dress.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Dress"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: Black.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "Black"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Solid.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Solid"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_volume_detail",
+            "text_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short dress in crinkled chiffon with an opening and button at the back of the neck and 3/4-length sleeves with buttoned cuffs. Elasticated seam at the waist and skirt with multi-layered flounces at the hem. Partly lined in jersey.",
+              "matched_keywords": [
+                "flounces"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.003425368294119835,
+          "matched_rules": [
+            "shape_rule_rectangle_volume_detail"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.00342536829412,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.5418936158398076,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 9,
+          "selected_rank_after_diversity": 9,
+          "heuristic_validated": false
+        }
+      },
+      {
+        "rank": 10,
+        "product_id": "0530232001",
+        "name": "Shelton",
+        "attributes": {
+          "product_type_name": "Dress",
+          "product_group_name": "Garment Full body",
+          "colour_group_name": "White",
+          "graphical_appearance_name": "Stripe",
+          "index_name": "Ladieswear",
+          "index_group_name": "Ladieswear",
+          "department_name": "Dress",
+          "section_name": "Womens Casual",
+          "garment_group_name": "Dresses Ladies",
+          "detail_desc": "Short viscose-blend dress in a striped weave with a V-neck, short, wide sleeves and a wide tie belt at the waist. Unlined."
+        },
+        "ranking_score": 99.94297563824492,
+        "score_breakdown": {
+          "preference_points": 6.0,
+          "preference_max_points": 6.0,
+          "similarity_points": 0.0,
+          "shape_points": 0.003425368294119835,
+          "normalization_denominator": 6.006850736588239
+        },
+        "reasons": [
+          {
+            "code": "preference_product_types",
+            "text_vi": "Khớp sở thích product_types: Dress.",
+            "evidence": {
+              "column": "product_type_name",
+              "value": "Dress"
+            }
+          },
+          {
+            "code": "preference_colours",
+            "text_vi": "Khớp sở thích colours: White.",
+            "evidence": {
+              "column": "colour_group_name",
+              "value": "White"
+            }
+          },
+          {
+            "code": "preference_patterns",
+            "text_vi": "Khớp sở thích patterns: Stripe.",
+            "evidence": {
+              "column": "graphical_appearance_name",
+              "value": "Stripe"
+            }
+          },
+          {
+            "code": "shape_rule_rectangle_belt",
+            "text_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+            "evidence": {
+              "product_type_name": "Dress",
+              "detail_desc": "Short viscose-blend dress in a striped weave with a V-neck, short, wide sleeves and a wide tie belt at the waist. Unlined.",
+              "matched_keywords": [
+                "tie belt"
+              ]
+            }
+          }
+        ],
+        "shape_influence": {
+          "predicted_shape": "rectangle",
+          "reliability_level": "low",
+          "additional_raw_points": 0.003425368294119835,
+          "matched_rules": [
+            "shape_rule_rectangle_belt"
+          ],
+          "rank_without_shape_in_top10": null,
+          "comparison_scope": "same preferences/filters/liked products AND diversity policy/pool limit; only body-shape budget set to zero",
+          "not_in_previous_top10": true,
+          "meaning": "Raw additive styling points, not a probability or anatomical validation"
+        },
+        "selection_score": 6.00342536829412,
+        "diversity": {
+          "penalty": 0.0,
+          "embedding_penalty": 0.0,
+          "name_penalty": 0.0,
+          "max_cosine_to_previous_selection": 0.5323330464978312,
+          "same_normalized_name_as_previous": false,
+          "candidate_rank_before_diversity": 10,
+          "selected_rank_after_diversity": 10,
+          "heuristic_validated": false
+        }
+      }
+    ],
+    "diversity_summary": {
+      "version": "reference_diversity_v1",
+      "heuristic_validated": false,
+      "candidate_pool_requested": 100,
+      "candidate_pool_returned": 100,
+      "candidate_pool_may_be_bounded": true,
+      "requested_count": 10,
+      "selected_count": 10,
+      "raw_ranking_scores_preserved": true,
+      "preference_tiers_preserved": true,
+      "suspected_similarity_hard_deleted": false,
+      "family_uniqueness_enforced": true,
+      "selection_score_meaning": "raw preference + liked-item similarity + body-shape points minus soft diversity penalty; not probability",
+      "policy": {
+        "version": "reference_diversity_v1",
+        "candidate_pool_size": 100,
+        "embedding_similarity_floor": 0.8,
+        "maximum_embedding_penalty": 0.02,
+        "same_normalized_name_penalty": 0.03,
+        "heuristic_validated": false,
+        "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+      },
+      "before": {
+        "max_pair_cosine": 0.6440237609813066,
+        "mean_pair_cosine": 0.3216470834748844,
+        "pairs_above_similarity_floor": 0,
+        "exact_normalized_name_repeats": 0,
+        "distinct_normalized_names": 10,
+        "product_type_counts": {
+          "Blouse": 4,
+          "Dress": 6
+        },
+        "distinct_product_types": 2
+      },
+      "after": {
+        "max_pair_cosine": 0.6440237609813066,
+        "mean_pair_cosine": 0.3216470834748844,
+        "pairs_above_similarity_floor": 0,
+        "exact_normalized_name_repeats": 0,
+        "distinct_normalized_names": 10,
+        "product_type_counts": {
+          "Blouse": 4,
+          "Dress": 6
+        },
+        "distinct_product_types": 2
+      },
+      "diagnostics_meaning": "Descriptive saved-embedding/name/type statistics, not duplicate proof, recommendation quality or accuracy"
+    }
+  }
+}

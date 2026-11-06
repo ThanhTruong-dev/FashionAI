@@ -1,0 +1,75 @@
+{
+  "new_unit_tests": {
+    "passed": 22,
+    "total": 22
+  },
+  "existing_rgb_pipeline_regression": {
+    "passed": 12,
+    "total": 12
+  },
+  "existing_outline_regression": {
+    "passed": 45,
+    "total": 45
+  },
+  "protected_existing_files_checked": 338,
+  "changed_protected_files": [],
+  "html_cards": 10,
+  "html_local_link_references_checked": 99,
+  "missing_html_assets": [],
+  "png_decode_check": "passed",
+  "input_hashes_match": true,
+  "rules_match_predeclared_policy": true,
+  "real_batch_summary": {
+    "input_files": 10,
+    "unique_input_hashes": 10,
+    "rgb_processed": 5,
+    "old_ratio_pipeline_eligible": 0,
+    "additional_rgb_processed_when_old_ratio_rejected": 5,
+    "additional_sources": [
+      "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\body.jpg",
+      "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\body_test_01.jpg",
+      "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\pose_test_inputs\\single_person.jpg",
+      "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\test.jpg",
+      "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\test02.jpg"
+    ],
+    "mobilenet_processed": 0,
+    "final_status_counts": {
+      "input_rejected": 5,
+      "research_rgb_candidate": 2,
+      "processed_unknown": 3
+    },
+    "ratio_skip_reason_counts": {
+      "view_not_front": 1,
+      "clothing_unconfirmed": 5,
+      "pose_not_ready": 6,
+      "keypoints_unreliable": 4,
+      "rgb_input_rejected": 5,
+      "view_unconfirmed": 5,
+      "segmentation_fragmented": 1,
+      "arms_touch_analysis_band": 4,
+      "segmentation_person_count": 2,
+      "no_valid_unique_person_mask": 2,
+      "loose_clothing": 3,
+      "possible_side_view_or_twist": 1,
+      "arms_occlude_torso": 2,
+      "frame_clipped": 2
+    },
+    "not_an_accuracy_comparison": true,
+    "independent_people_count_unknown": true,
+    "true_measurements_available": false,
+    "thresholds_tuned_on_this_batch": false,
+    "no_testA_testB_or_old_classifier_test_inference": true,
+    "comparison": "identical detections and declarations; legacy ratio admission vs new RGB admission",
+    "limitations": [
+      "ResNet18 học nhãn tham khảo chưa xác minh bằng số đo; có dấu hiệu overfitting và lệch theo quần áo/nền.",
+      "Softmax chưa hiệu chỉnh; điểm cao và nhãn ứng viên không chứng minh dáng người thật.",
+      "Bộ lọc RGB và ngưỡng unknown là giả thuyết kỹ thuật, chưa được kiểm chứng cho mọi tư thế/che khuất.",
+      "YOLO Pose không thể tự xác nhận mọi trường hợp che khuất hoặc quần áo rộng; cần xem ảnh khi nghi ngờ.",
+      "MobileNetV3 học silhouette BodyM; sai số và độ phủ khoảng dự đoán trên RGB chưa được xác thực.",
+      "Hai nhánh độc lập: không cộng điểm, không suy 5 dáng từ hai tỷ lệ, không tự sửa đường viền bị che.",
+      "Không có số đo/nhãn thật cho bộ RGB thử này; không tính MAE hoặc độ chính xác."
+    ]
+  },
+  "real_batch_run": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\rgb_shape_flexible_v1\\20261022T075051_3655c5e4",
+  "heldout_inference_or_training": false
+}

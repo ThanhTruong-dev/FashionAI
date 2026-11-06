@@ -1,0 +1,17 @@
+{
+  "basis": "Assistant visual inspection; not anatomical or official camera annotations",
+  "images_inspected": 26,
+  "contact_sheet_images": 24,
+  "additional_source_images": [
+    "train/mask/13582870f6250dfe26802ed4200c8d49.png",
+    "train/mask/2bdf0d2809368c3baa494c98f1fec717.png"
+  ],
+  "observations": [
+    "16 structural candidates looked like frontal projections in this subset",
+    "8 flagged examples illustrated frame proximity/clipping risk",
+    "2 additional source masks contained missing leg/arm regions"
+  ],
+  "official_camera_views_verified": false,
+  "body_shape_labels_assigned": 0,
+  "training_images_approved": 0
+}

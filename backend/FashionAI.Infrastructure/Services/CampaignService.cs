@@ -34,4 +34,23 @@ public sealed class CampaignService(ICampaignRepository campaignRepository) : IC
         var campaign = await campaignRepository.CreateAsync(request, merchantId.Value, cancellationToken);
         return new CampaignCreationResult(campaign, null);
     }
+
+    public async Task<IReadOnlyList<CampaignResponse>> GetMerchantCampaignsAsync(
+        int userId,
+        CancellationToken cancellationToken)
+    {
+        var merchantId = await campaignRepository.FindMerchantIdByOwnerAsync(userId, cancellationToken);
+        if (merchantId is null) return [];
+        return await campaignRepository.GetMerchantCampaignsAsync(merchantId.Value, cancellationToken);
+    }
+
+    public async Task<CampaignResponse?> GetCampaignByIdAsync(
+        int userId,
+        int campaignId,
+        CancellationToken cancellationToken)
+    {
+        var merchantId = await campaignRepository.FindMerchantIdByOwnerAsync(userId, cancellationToken);
+        if (merchantId is null) return null;
+        return await campaignRepository.GetCampaignByIdAsync(merchantId.Value, campaignId, cancellationToken);
+    }
 }

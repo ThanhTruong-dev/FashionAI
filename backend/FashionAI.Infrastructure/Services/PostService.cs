@@ -63,6 +63,19 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         return exists ? (await BuildResponses([postId], cancellationToken))[0] : null;
     }
 
+    public async Task<PagedPostsResponse> GetSavedPostsAsync(int userId, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var query = from save in dbContext.PostSaves.AsNoTracking()
+                    join post in dbContext.Posts.AsNoTracking() on save.PostId equals post.Id
+                    where save.UserId == userId && post.Status == "active" && post.Visibility == "public"
+                    orderby save.CreatedAt descending
+                    select post.Id;
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var ids = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        return new PagedPostsResponse { Items = await BuildResponses(ids, cancellationToken), Page = page, PageSize = pageSize, TotalCount = totalCount };
+    }
+
     public async Task<IReadOnlyList<ProductTagResponse>?> GetTagsAsync(int postId, CancellationToken cancellationToken)
     {
         if (!await dbContext.Posts.AsNoTracking().AnyAsync(post => post.Id == postId && post.Status == "active" && post.Visibility == "public", cancellationToken)) return null;

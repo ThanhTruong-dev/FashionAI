@@ -46,11 +46,7 @@ export async function getAdminOverviewMetrics() {
   }
 
   // GỌI API THẬT — KHÔNG TỰ ĐỘNG FALLBACK KHI LỖI
-  const response = await apiClient.get("/admin/dashboard/overview", {
-    headers: {
-      "X-User-Role": "admin",
-    },
-  });
+  const response = await apiClient.get("/admin/dashboard/overview", {});
 
   const data = response.data;
 
@@ -82,7 +78,7 @@ export async function getAdminOverviewMetrics() {
     raw: data,
     stats: formattedStats,
     reports: mockReports, // Danh sách báo cáo chi tiết vẫn dùng mock danh sách khi chưa có endpoint danh sách
-    merchants: mockMerchants,
+    merchants: [],
     isMock: false,
   };
 }
@@ -98,11 +94,7 @@ export async function getAdminChartSeries(days = 7) {
   }
 
   // GỌI API THẬT
-  const response = await apiClient.get(`/admin/dashboard/charts?days=${days}`, {
-    headers: {
-      "X-User-Role": "admin",
-    },
-  });
+  const response = await apiClient.get(`/admin/dashboard/charts?days=${days}`, {});
 
   return {
     ...response.data,

@@ -33,9 +33,9 @@ public sealed class AccountManagementService(IAccountManagementRepository reposi
         }
 
         var avatarUrl = string.IsNullOrWhiteSpace(request.AvatarUrl) ? null : request.AvatarUrl.Trim();
-        if (avatarUrl is not null && (!Uri.TryCreate(avatarUrl, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")))
+        if (avatarUrl is not null && !avatarUrl.StartsWith("/uploads/") && !avatarUrl.StartsWith("data:image/") && (!Uri.TryCreate(avatarUrl, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")))
         {
-            return Failure<UserProfileDto>(400, "Đường dẫn ảnh đại diện không hợp lệ.", nameof(request.AvatarUrl), "Chỉ hỗ trợ URL bắt đầu bằng http hoặc https.");
+            return Failure<UserProfileDto>(400, "Đường dẫn ảnh đại diện không hợp lệ.", nameof(request.AvatarUrl), "Chỉ hỗ trợ URL bắt đầu bằng http, https hoặc đường dẫn nội bộ /uploads/.");
         }
 
         var profile = await GetOrCreateProfileAsync(user.Id, request.DisplayName.Trim(), cancellationToken);
@@ -247,6 +247,7 @@ public sealed class AccountManagementService(IAccountManagementRepository reposi
     private static UserProfileDto ToProfileDto(User user, UserProfile? profile) => new()
     {
         UserId = user.PublicId,
+        AccountId = user.Id,
         AvatarUrl = profile?.AvatarUrl,
         DisplayName = profile?.DisplayName ?? user.Email,
         Username = user.Username,

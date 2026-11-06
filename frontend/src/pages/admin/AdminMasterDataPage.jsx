@@ -1,20 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import AdminCard from "../../components/admin/AdminCard";
 import AdminIcon from "../../components/admin/AdminIcon";
 import Button from "../../components/common/Button";
 import MasterDataEditor from "../../components/admin/MasterDataEditor";
-import { masterGroups as initialMasterGroups } from "../../mocks/admin";
+import { errorMessage } from "../../services/apiErrors";
+import { createMasterData, getMasterData, updateMasterData, updateMasterDataStatus } from "../../services/masterDataService";
 
 const groupUnits = { styles: "thẻ", occasions: "dịp", categories: "danh mục" };
+const groupDefinitions = [
+  { key: "styles", name: "Phong cách", icon: "sparkles", groupType: "StyleTag" },
+  { key: "occasions", name: "Dịp sử dụng", icon: "calendar", groupType: "Occasion" },
+  { key: "categories", name: "Danh mục sản phẩm", icon: "tag", groupType: "ProductCategory" },
+];
+const groupTypeByKey = Object.fromEntries(groupDefinitions.map((group) => [group.key, group.groupType]));
+const keyByGroupType = Object.fromEntries(groupDefinitions.map((group) => [group.groupType, group.key]));
+const mapItem = (item) => ({
+  id: String(item.id), serverId: item.id, groupKey: keyByGroupType[item.groupType], name: item.displayName,
+  code: item.code, description: item.description || "", isActive: item.isActive, sortOrder: item.displayOrder,
+});
 
 export default function AdminMasterDataPage() {
-  const [groups, setGroups] = useState(() => initialMasterGroups.map((group) => ({
-    ...group,
-    items: group.items.map((item, index) => ({ ...item, id: `${group.key}-${item.code}`, sortOrder: item.sortOrder ?? index + 1 })),
-  })));
-  const [editor, setEditor] = useState(() => ({ kind: "edit", groupKey: "styles", itemId: "styles-minimalist" }));
+  const [groups, setGroups] = useState(() => groupDefinitions.map((group) => ({ ...group, items: [] })));
+  const [editor, setEditor] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadMasterData = async () => {
+    setLoading(true);
+    try {
+      const data = await getMasterData({ pageSize: 200 });
+      const nextGroups = groupDefinitions.map((group) => ({ ...group, items: [] }));
+      const rawItems = data?.items || (Array.isArray(data) ? data : []);
+      rawItems.map(mapItem).forEach((item) => {
+        const group = nextGroups.find((entry) => entry.key === item.groupKey);
+        if (group) group.items.push(item);
+      });
+      setGroups(nextGroups);
+    } catch (error) {
+      setNotice({ type: "error", text: errorMessage(error) });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { loadMasterData(); }, []);
 
   const openNew = (groupKey = groups[0]?.key) => {
     setEditor({ kind: "new", groupKey });
@@ -29,28 +59,31 @@ export default function AdminMasterDataPage() {
   const currentGroup = groups.find((group) => group.key === editor?.groupKey);
   const currentItem = currentGroup?.items.find((item) => item.id === editor?.itemId);
 
-  const saveEntry = (entry) => {
+  const saveEntry = async (entry) => {
     const isNew = editor.kind === "new";
-    setGroups((current) => {
-      const withoutCurrent = current.map((group) => ({
-        ...group,
-        items: group.items.filter((item) => item.id !== entry.id),
-      }));
-      return withoutCurrent.map((group) => group.key === entry.groupKey
-        ? { ...group, items: [...group.items, entry].sort((left, right) => left.sortOrder - right.sortOrder) }
-        : group);
-    });
-    setEditor({ kind: "edit", groupKey: entry.groupKey, itemId: entry.id });
-    setNotice({ type: "success", text: isNew ? "Đã thêm dữ liệu nền." : "Đã lưu thay đổi dữ liệu nền." });
+    const payload = { displayName: entry.name, code: entry.code, description: entry.description || null, displayOrder: entry.sortOrder, isActive: entry.isActive };
+    try {
+      const saved = isNew
+        ? await createMasterData({ ...payload, groupType: groupTypeByKey[entry.groupKey] })
+        : await updateMasterData(groupTypeByKey[entry.groupKey], entry.serverId, payload);
+      const mapped = mapItem(saved);
+      setEditor({ kind: "edit", groupKey: mapped.groupKey, itemId: mapped.id });
+      await loadMasterData();
+      setNotice({ type: "success", text: isNew ? "Đã thêm dữ liệu nền." : "Đã lưu thay đổi dữ liệu nền." });
+    } catch (error) {
+      setNotice({ type: "error", text: errorMessage(error) });
+    }
   };
 
-  const toggleActive = (item) => {
+  const toggleActive = async (item) => {
     const nextActive = !item.isActive;
-    setGroups((current) => current.map((group) => ({
-      ...group,
-      items: group.items.map((entry) => entry.id === item.id ? { ...entry, isActive: nextActive } : entry),
-    })));
-    setNotice({ type: "success", text: nextActive ? `Đã kích hoạt “${item.name}”.` : `Đã ngừng sử dụng “${item.name}”. Dữ liệu liên kết được giữ nguyên.` });
+    try {
+      await updateMasterDataStatus(groupTypeByKey[item.groupKey], item.serverId, nextActive);
+      await loadMasterData();
+      setNotice({ type: "success", text: nextActive ? `Đã kích hoạt “${item.name}”.` : `Đã ngừng sử dụng “${item.name}”. Dữ liệu liên kết được giữ nguyên.` });
+    } catch (error) {
+      setNotice({ type: "error", text: errorMessage(error) });
+    }
   };
 
   const closeEditor = () => {
@@ -82,7 +115,7 @@ export default function AdminMasterDataPage() {
         Phạm vi giả định: thẻ phong cách, dịp sử dụng và danh mục sản phẩm. Yêu cầu gốc dừng ở “Quản lý dữ liệu (Master Data)”; không mở rộng thêm các mô-đun quản trị khác.
       </p>
 
-      {notice && <p role="status" className={`mb-4 rounded-md px-3 py-2 text-[10px] ${notice.type === "success" ? "bg-success-soft text-success" : "bg-neutral-soft text-neutral"}`}>{notice.text}</p>}
+      {notice && <p role={notice.type === "error" ? "alert" : "status"} className={`mb-4 rounded-md px-3 py-2 text-[10px] ${notice.type === "success" ? "bg-success-soft text-success" : notice.type === "error" ? "bg-danger/10 text-danger" : "bg-neutral-soft text-neutral"}`}>{notice.text}</p>}
 
       <section aria-label="Các nhóm dữ liệu nền" className="mb-4 grid grid-cols-3 items-start gap-3 max-[1000px]:grid-cols-2 max-[650px]:grid-cols-1">
         {groups.map((group) => {
@@ -90,7 +123,7 @@ export default function AdminMasterDataPage() {
           return (
             <AdminCard key={group.key} title={group.name} action={<Button variant="outline" size="sm" icon={<Plus size={12} aria-hidden="true" />} className="px-2 py-1 text-[10px]" onClick={() => openNew(group.key)}>Thêm</Button>}>
               <div className="mb-3 flex items-center gap-2 text-[9px] text-muted"><AdminIcon name={group.icon} width="14" height="14" />{group.items.length} {groupUnits[group.key]} · {activeCount} đang hoạt động</div>
-              {group.items.length ? (
+              {loading ? <p className="rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">Đang tải dữ liệu nền…</p> : group.items.length ? (
                 <div className="overflow-x-auto rounded-[6px] border border-line">
                   <table className="w-full min-w-[280px] border-collapse text-[9px]">
                     <thead className="bg-table text-left text-table-muted"><tr><th scope="col" className="px-2 py-2.5 font-medium">Tên hiển thị</th><th scope="col" className="px-2 py-2.5 font-medium">Mã</th><th scope="col" className="px-2 py-2.5 font-medium">Sửa</th></tr></thead>

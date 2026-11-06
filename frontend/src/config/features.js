@@ -11,15 +11,22 @@
 
 export const FEATURES = {
   // Master switch
-  USE_REAL_API: import.meta.env.VITE_USE_REAL_API === 'true',
+  // Backend is the default source of truth. Mock mode must be explicitly requested.
+  USE_REAL_API: import.meta.env.VITE_USE_REAL_API !== 'false',
+  LIVE_MODE: import.meta.env.VITE_USE_REAL_API !== 'false',
 
+  AUTH_API: import.meta.env.VITE_FLAG_AUTH_API !== 'false',
+  ACCOUNT_API: import.meta.env.VITE_FLAG_ACCOUNT_API !== 'false',
+  COMMUNITY_API: import.meta.env.VITE_FLAG_COMMUNITY_API !== 'false',
+  CAMPAIGN_API: import.meta.env.VITE_FLAG_CAMPAIGN_API !== 'false',
+  MODERATION_API: import.meta.env.VITE_FLAG_MODERATION_API !== 'false',
   // Granular feature flags
-  RECOMMENDATION_API: import.meta.env.VITE_FLAG_RECOMMENDATION_API === 'true',
-  HISTORY_API: import.meta.env.VITE_FLAG_HISTORY_API === 'true',
-  SAVED_OUTFITS_API: import.meta.env.VITE_FLAG_SAVED_OUTFITS_API === 'true',
-  FEEDBACK_API: import.meta.env.VITE_FLAG_FEEDBACK_API === 'true',
-  CATALOG_API: import.meta.env.VITE_FLAG_CATALOG_API === 'true',
-  ADMIN_DASHBOARD_API: import.meta.env.VITE_FLAG_ADMIN_DASHBOARD_API === 'true',
+  RECOMMENDATION_API: import.meta.env.VITE_FLAG_RECOMMENDATION_API !== 'false',
+  HISTORY_API: import.meta.env.VITE_FLAG_HISTORY_API !== 'false',
+  SAVED_OUTFITS_API: import.meta.env.VITE_FLAG_SAVED_OUTFITS_API !== 'false',
+  FEEDBACK_API: import.meta.env.VITE_FLAG_FEEDBACK_API !== 'false',
+  CATALOG_API: import.meta.env.VITE_FLAG_CATALOG_API !== 'false',
+  ADMIN_DASHBOARD_API: import.meta.env.VITE_FLAG_ADMIN_DASHBOARD_API !== 'false',
 };
 
 /**
@@ -35,9 +42,7 @@ export function isRealApi(featureKey) {
       return override === 'true';
     }
     const masterOverride = localStorage.getItem('FEATURE_OVERRIDE_USE_REAL_API');
-    if (masterOverride !== null && masterOverride === 'false') {
-      return false;
-    }
+    if (masterOverride !== null) return masterOverride === 'true' && (FEATURES[featureKey] ?? true);
   } catch {
     // Ignore storage issues
   }

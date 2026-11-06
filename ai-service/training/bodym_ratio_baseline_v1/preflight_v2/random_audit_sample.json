@@ -1,0 +1,3377 @@
+{
+  "seed": 20261021,
+  "sampling": "simple_random_without_replacement_one_image_per_subject_after_fixed_filter",
+  "cohort_manifest_sha256": "eeae7ae150e229edbd3aba6b3254a3280fa17506851d04954d5b528c741f2503",
+  "rows": [
+    {
+      "subject_key": "BodyM:train:YPnEHWxacMD5_r53OqT0dhhIxX5EtqxwWA2t5NNIQFI",
+      "subject_id": "YPnEHWxacMD5_r53OqT0dhhIxX5EtqxwWA2t5NNIQFI",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/730509069b858dee3155f0f7daa7f3ae.png",
+      "key": "train/mask/730509069b858dee3155f0f7daa7f3ae.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8785816470821722,
+        "torso_center_drift_fraction_height": 0.006211180124223602,
+        "internal_hole_fraction_foreground": 0.0009409157660549249,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.07916666666666666,
+        "main_bbox_xywh": [
+          183,
+          76,
+          332,
+          805
+        ],
+        "bbox_width_height": 0.4124223602484472,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "81.1565933227539",
+        "chest": "97.07044982910156",
+        "hip": "97.31632995605469"
+      },
+      "targets_log": [
+        -0.18158626686127913,
+        -0.0025298043247497562
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R01"
+    },
+    {
+      "subject_key": "BodyM:train:N73xUItebJGioWcFOIhTaSe_9DJboDfYZXXASeeTx3E",
+      "subject_id": "N73xUItebJGioWcFOIhTaSe_9DJboDfYZXXASeeTx3E",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/261694446ba1ce927dfc810ded82bd1f.png",
+      "key": "train/mask/261694446ba1ce927dfc810ded82bd1f.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.5882352941176471,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 0.8823529411764706,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9379793483416645,
+        "torso_center_drift_fraction_height": 0.0035419126328217238,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.058333333333333334,
+        "main_bbox_xywh": [
+          193,
+          56,
+          337,
+          847
+        ],
+        "bbox_width_height": 0.39787485242030696,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "85.90416717529297",
+        "chest": "96.45443725585938",
+        "hip": "95.90192413330078"
+      },
+      "targets_log": [
+        -0.1100937058938499,
+        0.005744698413408498
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 12,
+      "training_run_started": false,
+      "display_id": "R02"
+    },
+    {
+      "subject_key": "BodyM:train:_K5muTPRIwizO66b3dVSwsue_HMFWKRbct0hGMlBfHU",
+      "subject_id": "_K5muTPRIwizO66b3dVSwsue_HMFWKRbct0hGMlBfHU",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/303171694be6a15855a1548b557c01cd.png",
+      "key": "train/mask/303171694be6a15855a1548b557c01cd.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8333201839007911,
+        "torso_center_drift_fraction_height": 0.007821901323706379,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.0625,
+        "main_bbox_xywh": [
+          138,
+          69,
+          441,
+          831
+        ],
+        "bbox_width_height": 0.5306859205776173,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "88.61488342285156",
+        "chest": "106.9996566772461",
+        "hip": "111.06903076171875"
+      },
+      "targets_log": [
+        -0.22585207880787397,
+        -0.03732628093477398
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R03"
+    },
+    {
+      "subject_key": "BodyM:train:uBAsKRfRm5MXsOWXJqfSC1WAeKWdaj0Oo6x4F_eWJbo",
+      "subject_id": "uBAsKRfRm5MXsOWXJqfSC1WAeKWdaj0Oo6x4F_eWJbo",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/335f3d8cc0eee4c9b1ef253378f3913f.png",
+      "key": "train/mask/335f3d8cc0eee4c9b1ef253378f3913f.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.9411764705882353,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9275804044829666,
+        "torso_center_drift_fraction_height": 0.004201680672268907,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.051041666666666666,
+        "main_bbox_xywh": [
+          121,
+          49,
+          510,
+          833
+        ],
+        "bbox_width_height": 0.6122448979591837,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "96.7603530883789",
+        "chest": "106.55364990234375",
+        "hip": "104.76484680175781"
+      },
+      "targets_log": [
+        -0.07948094948606199,
+        0.016930328922785693
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R04"
+    },
+    {
+      "subject_key": "BodyM:train:-sHYg3xM3uHrzxlrZ2to6JCRvfCROFtdR8BoEarbu0Y",
+      "subject_id": "-sHYg3xM3uHrzxlrZ2to6JCRvfCROFtdR8BoEarbu0Y",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/5fed001021024982577fd2230715ba8f.png",
+      "key": "train/mask/5fed001021024982577fd2230715ba8f.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9102451489259762,
+        "torso_center_drift_fraction_height": 0.005973715651135006,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.046875,
+        "main_bbox_xywh": [
+          162,
+          78,
+          384,
+          837
+        ],
+        "bbox_width_height": 0.45878136200716846,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "93.04423522949219",
+        "chest": "102.1435546875",
+        "hip": "106.52654266357422"
+      },
+      "targets_log": [
+        -0.13531915328791078,
+        -0.04201495826187129
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R05"
+    },
+    {
+      "subject_key": "BodyM:train:MmlaGbcovUveI_4bIkPI7PtbtuIXmJXEuh7PcWd1vs4",
+      "subject_id": "MmlaGbcovUveI_4bIkPI7PtbtuIXmJXEuh7PcWd1vs4",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/1919c311731832c1176628dcaf0d41e1.png",
+      "key": "train/mask/1919c311731832c1176628dcaf0d41e1.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8652552307200455,
+        "torso_center_drift_fraction_height": 0.03274853801169591,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04375,
+        "main_bbox_xywh": [
+          156,
+          63,
+          421,
+          855
+        ],
+        "bbox_width_height": 0.49239766081871345,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "78.86099243164062",
+        "chest": "92.45171356201172",
+        "hip": "94.26324462890625"
+      },
+      "targets_log": [
+        -0.17840462992365752,
+        -0.01940485034682146
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 3,
+      "training_run_started": false,
+      "display_id": "R06"
+    },
+    {
+      "subject_key": "BodyM:train:Oou9zXqnLOriTu0LP3ndMcnjJTQb2i5674RjAxO-t7I",
+      "subject_id": "Oou9zXqnLOriTu0LP3ndMcnjJTQb2i5674RjAxO-t7I",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/0e6f4232537cc56832c2ba9030ed4a42.png",
+      "key": "train/mask/0e6f4232537cc56832c2ba9030ed4a42.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.793157746865383,
+        "torso_center_drift_fraction_height": 0.00641025641025641,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04375,
+        "main_bbox_xywh": [
+          110,
+          60,
+          536,
+          858
+        ],
+        "bbox_width_height": 0.6247086247086248,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "85.97557067871094",
+        "chest": "93.8391342163086",
+        "hip": "96.82373809814453"
+      },
+      "targets_log": [
+        -0.11882899848076998,
+        -0.0313102143718678
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R07"
+    },
+    {
+      "subject_key": "BodyM:train:HM63rotbsur7xcwJYFHaZnmt1PXSXKkHARPRsNMcLXM",
+      "subject_id": "HM63rotbsur7xcwJYFHaZnmt1PXSXKkHARPRsNMcLXM",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/2c5f44e81fd3e48eb031bf4165b0a7fa.png",
+      "key": "train/mask/2c5f44e81fd3e48eb031bf4165b0a7fa.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 0.8235294117647058,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8159071959398224,
+        "torso_center_drift_fraction_height": 0.04314420803782506,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.027777777777777776,
+        "main_bbox_xywh": [
+          29,
+          86,
+          671,
+          846
+        ],
+        "bbox_width_height": 0.793144208037825,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "90.78797149658203",
+        "chest": "103.14012145996094",
+        "hip": "99.4872817993164"
+      },
+      "targets_log": [
+        -0.09150301055494742,
+        0.03605865136205501
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R08"
+    },
+    {
+      "subject_key": "BodyM:train:dPRinhZqztN_Hf264QHnP_0Wg121yQ90oKTvePLyM8o",
+      "subject_id": "dPRinhZqztN_Hf264QHnP_0Wg121yQ90oKTvePLyM8o",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/bc0346f8906bb928f90296e0eb6712c1.png",
+      "key": "train/mask/bc0346f8906bb928f90296e0eb6712c1.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7967778000745349,
+        "torso_center_drift_fraction_height": 0.0035629453681710215,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.051041666666666666,
+        "main_bbox_xywh": [
+          127,
+          69,
+          464,
+          842
+        ],
+        "bbox_width_height": 0.5510688836104513,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "83.08366394042969",
+        "chest": "94.05387115478516",
+        "hip": "101.20037841796875"
+      },
+      "targets_log": [
+        -0.19725439676561987,
+        -0.0732347806506243
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 3,
+      "training_run_started": false,
+      "display_id": "R09"
+    },
+    {
+      "subject_key": "BodyM:train:eAc4UBuYWDs825J9RBHSvCUU8ZsVLfB_OzFepwasORw",
+      "subject_id": "eAc4UBuYWDs825J9RBHSvCUU8ZsVLfB_OzFepwasORw",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/6540330b08075b3554752673c86219e8.png",
+      "key": "train/mask/6540330b08075b3554752673c86219e8.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8422614080955295,
+        "torso_center_drift_fraction_height": 0.0324254215304799,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.08854166666666667,
+        "main_bbox_xywh": [
+          164,
+          85,
+          409,
+          771
+        ],
+        "bbox_width_height": 0.5304798962386511,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "86.74730682373047",
+        "chest": "99.60247039794922",
+        "hip": "97.31060791015625"
+      },
+      "targets_log": [
+        -0.11490863287881554,
+        0.023278961510940676
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 4,
+      "training_run_started": false,
+      "display_id": "R10"
+    },
+    {
+      "subject_key": "BodyM:train:Bwo4aB1FVh_V5rDzT7D64XUtIYW0ZjOAy6k67FYdICY",
+      "subject_id": "Bwo4aB1FVh_V5rDzT7D64XUtIYW0ZjOAy6k67FYdICY",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/4776f3d77b3778cbb67f1439484d0d23.png",
+      "key": "train/mask/4776f3d77b3778cbb67f1439484d0d23.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8019106907052578,
+        "torso_center_drift_fraction_height": 0.03626634958382877,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.05625,
+        "main_bbox_xywh": [
+          157,
+          65,
+          409,
+          841
+        ],
+        "bbox_width_height": 0.4863258026159334,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "100.68912506103516",
+        "chest": "115.18218231201172",
+        "hip": "108.95348358154297"
+      },
+      "targets_log": [
+        -0.07888323455299028,
+        0.05559403385889984
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R11"
+    },
+    {
+      "subject_key": "BodyM:train:USmhBn8O9THhhyAypEL9u68iMWV7Qmy7TR-1EV_jZZQ",
+      "subject_id": "USmhBn8O9THhhyAypEL9u68iMWV7Qmy7TR-1EV_jZZQ",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/0317be5e1d9beb8f272d4c3d83a8e516.png",
+      "key": "train/mask/0317be5e1d9beb8f272d4c3d83a8e516.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7974182278443535,
+        "torso_center_drift_fraction_height": 0.03225806451612903,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.06041666666666667,
+        "main_bbox_xywh": [
+          151,
+          65,
+          433,
+          837
+        ],
+        "bbox_width_height": 0.5173237753882916,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "83.7052230834961",
+        "chest": "95.09278869628906",
+        "hip": "97.6053695678711"
+      },
+      "targets_log": [
+        -0.15363112999023706,
+        -0.02607936993425733
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R12"
+    },
+    {
+      "subject_key": "BodyM:train:OAbrCqaAW3pJE5CZ4IQFZbVuacN5J6rhE7eBJqme8HA",
+      "subject_id": "OAbrCqaAW3pJE5CZ4IQFZbVuacN5J6rhE7eBJqme8HA",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/a4433bf37d108818830bce3021d4a974.png",
+      "key": "train/mask/a4433bf37d108818830bce3021d4a974.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [
+        "symmetry_near_limit"
+      ],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.6606096640367696,
+        "torso_center_drift_fraction_height": 0.0389988358556461,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.021875,
+        "main_bbox_xywh": [
+          77,
+          80,
+          560,
+          859
+        ],
+        "bbox_width_height": 0.6519208381839348,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "96.16658782958984",
+        "chest": "113.78630065917969",
+        "hip": "112.37950897216797"
+      },
+      "targets_log": [
+        -0.1557996388386078,
+        0.012440517273057174
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R13"
+    },
+    {
+      "subject_key": "BodyM:train:Op8r02niR4ewKbhCNlxQ0bbj9lntsw2SLCKTfXOjsc0",
+      "subject_id": "Op8r02niR4ewKbhCNlxQ0bbj9lntsw2SLCKTfXOjsc0",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/beab6bf747b123bace5c4cf3db4c31c2.png",
+      "key": "train/mask/beab6bf747b123bace5c4cf3db4c31c2.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7795430171050479,
+        "torso_center_drift_fraction_height": 0.006918238993710692,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.06979166666666667,
+        "main_bbox_xywh": [
+          199,
+          98,
+          325,
+          795
+        ],
+        "bbox_width_height": 0.4088050314465409,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "68.73181915283203",
+        "chest": "86.14691162109375",
+        "hip": "90.48207092285156"
+      },
+      "targets_log": [
+        -0.27493946684164666,
+        -0.049097606253732454
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R14"
+    },
+    {
+      "subject_key": "BodyM:train:-494U-YoXOD8e8gkCuyaRLn4MLo5P8Dm2B1s59WBGdg",
+      "subject_id": "-494U-YoXOD8e8gkCuyaRLn4MLo5P8Dm2B1s59WBGdg",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/7c99b3017f21f9797851e70de084bfcb.png",
+      "key": "train/mask/7c99b3017f21f9797851e70de084bfcb.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8731961403808385,
+        "torso_center_drift_fraction_height": 0.0035885167464114833,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 0.9998343493241453,
+        "main_frame_margin_fraction": 0.053125,
+        "main_bbox_xywh": [
+          88,
+          51,
+          539,
+          836
+        ],
+        "bbox_width_height": 0.6447368421052632,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "92.28617095947266",
+        "chest": "102.5260238647461",
+        "hip": "108.04713439941406"
+      },
+      "targets_log": [
+        -0.15767325834841278,
+        -0.05245090382383401
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 6,
+      "training_run_started": false,
+      "display_id": "R15"
+    },
+    {
+      "subject_key": "BodyM:train:ywu7NoRMwxOcXB9tQxzQzTgwNkxYgGDaNan_jVqaI6M",
+      "subject_id": "ywu7NoRMwxOcXB9tQxzQzTgwNkxYgGDaNan_jVqaI6M",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/c087f8c4fed369cf07df68be23b44e1b.png",
+      "key": "train/mask/c087f8c4fed369cf07df68be23b44e1b.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 0.9411764705882353,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8710413567057823,
+        "torso_center_drift_fraction_height": 0.0069124423963133645,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04375,
+        "main_bbox_xywh": [
+          82,
+          42,
+          600,
+          868
+        ],
+        "bbox_width_height": 0.6912442396313364,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": true,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "126.91328430175781",
+        "chest": "131.04429626464844",
+        "hip": "123.16630554199219"
+      },
+      "targets_log": [
+        0.02996853275463213,
+        0.06199988575391263
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R16"
+    },
+    {
+      "subject_key": "BodyM:train:ArCTyEI49rEdplfHwC9S0HuE3rvR4bllQp_3-wQldR8",
+      "subject_id": "ArCTyEI49rEdplfHwC9S0HuE3rvR4bllQp_3-wQldR8",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/2261080472d78345b23a2040caff1ee2.png",
+      "key": "train/mask/2261080472d78345b23a2040caff1ee2.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8367276391371182,
+        "torso_center_drift_fraction_height": 0.004884004884004884,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.058333333333333334,
+        "main_bbox_xywh": [
+          114,
+          56,
+          517,
+          819
+        ],
+        "bbox_width_height": 0.6312576312576312,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "100.21512603759766",
+        "chest": "106.36141204833984",
+        "hip": "107.7885971069336"
+      },
+      "targets_log": [
+        -0.07285273893442773,
+        -0.013329032242439946
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R17"
+    },
+    {
+      "subject_key": "BodyM:train:0lIFi-M7wr7XOQFsg7QCmllcLUYOTl7RDKmWT2sH38A",
+      "subject_id": "0lIFi-M7wr7XOQFsg7QCmllcLUYOTl7RDKmWT2sH38A",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/dda530ee5a22c9e5a5d8e9aee9f85148.png",
+      "key": "train/mask/dda530ee5a22c9e5a5d8e9aee9f85148.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9292452136035201,
+        "torso_center_drift_fraction_height": 0.003472222222222222,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.041666666666666664,
+        "main_bbox_xywh": [
+          144,
+          56,
+          429,
+          864
+        ],
+        "bbox_width_height": 0.4965277777777778,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "90.942138671875",
+        "chest": "108.42538452148438",
+        "hip": "102.67672729492188"
+      },
+      "targets_log": [
+        -0.12136201712176166,
+        0.054476753506596684
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 8,
+      "training_run_started": false,
+      "display_id": "R18"
+    },
+    {
+      "subject_key": "BodyM:train:3IuFMuxOGgrsnMzvxLln5FuovY0dDmgrEjYVS478NbI",
+      "subject_id": "3IuFMuxOGgrsnMzvxLln5FuovY0dDmgrEjYVS478NbI",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/6ab1d061f51c6079633aeceed2faeb0b.png",
+      "key": "train/mask/6ab1d061f51c6079633aeceed2faeb0b.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.5882352941176471,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8206729649087205,
+        "torso_center_drift_fraction_height": 0.0281437125748503,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.052083333333333336,
+        "main_bbox_xywh": [
+          183,
+          75,
+          354,
+          835
+        ],
+        "bbox_width_height": 0.4239520958083832,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "88.81378936767578",
+        "chest": "97.17745971679688",
+        "hip": "105.33390045166016"
+      },
+      "targets_log": [
+        -0.17059338532447982,
+        -0.08059652028240698
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R19"
+    },
+    {
+      "subject_key": "BodyM:train:h9CrV4Bja5J7GcDHh1nhtwlNL-G2dstWVh1H9MVcwMo",
+      "subject_id": "h9CrV4Bja5J7GcDHh1nhtwlNL-G2dstWVh1H9MVcwMo",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/a09130d9c6b78408c8fe72fac664c40e.png",
+      "key": "train/mask/a09130d9c6b78408c8fe72fac664c40e.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8775810266572908,
+        "torso_center_drift_fraction_height": 0.005136986301369863,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.027083333333333334,
+        "main_bbox_xywh": [
+          130,
+          58,
+          456,
+          876
+        ],
+        "bbox_width_height": 0.5205479452054794,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "84.4889144897461",
+        "chest": "97.27421569824219",
+        "hip": "103.59315490722656"
+      },
+      "targets_log": [
+        -0.20385091903186614,
+        -0.06293729920721507
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 4,
+      "training_run_started": false,
+      "display_id": "R20"
+    },
+    {
+      "subject_key": "BodyM:train:c_RN0nF9LW71ZYJQnSp8mUN88GQlyQ_zc3QrUUqerRM",
+      "subject_id": "c_RN0nF9LW71ZYJQnSp8mUN88GQlyQ_zc3QrUUqerRM",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/5d9adc6d19d86c6e7b0c379805346e4b.png",
+      "key": "train/mask/5d9adc6d19d86c6e7b0c379805346e4b.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.760674164595326,
+        "torso_center_drift_fraction_height": 0.002857142857142857,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.035416666666666666,
+        "main_bbox_xywh": [
+          137,
+          34,
+          507,
+          875
+        ],
+        "bbox_width_height": 0.5794285714285714,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "73.35224914550781",
+        "chest": "88.0613021850586",
+        "hip": "92.80914306640625"
+      },
+      "targets_log": [
+        -0.23527199204543217,
+        -0.05251197166803511
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R21"
+    },
+    {
+      "subject_key": "BodyM:train:_dZv9Lx4QQaErGPVW8IDcAvXFt3o_LYh6fooPl_Gznw",
+      "subject_id": "_dZv9Lx4QQaErGPVW8IDcAvXFt3o_LYh6fooPl_Gznw",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/9de4a1902eb30e321688610df13f1577.png",
+      "key": "train/mask/9de4a1902eb30e321688610df13f1577.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8975570628956041,
+        "torso_center_drift_fraction_height": 0.030472636815920398,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.07395833333333333,
+        "main_bbox_xywh": [
+          211,
+          71,
+          336,
+          804
+        ],
+        "bbox_width_height": 0.417910447761194,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "94.76937103271484",
+        "chest": "102.18827056884766",
+        "hip": "99.3011703491211"
+      },
+      "targets_log": [
+        -0.04671109029100506,
+        0.028659544823206158
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 4,
+      "training_run_started": false,
+      "display_id": "R22"
+    },
+    {
+      "subject_key": "BodyM:train:cpKOli1Bfoz9jqNHdyc5ByeeJs_Dweb6JvtOS7FqQok",
+      "subject_id": "cpKOli1Bfoz9jqNHdyc5ByeeJs_Dweb6JvtOS7FqQok",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/bb4d095d85f2d43018ac8e7ff809f8b4.png",
+      "key": "train/mask/bb4d095d85f2d43018ac8e7ff809f8b4.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7887458859360417,
+        "torso_center_drift_fraction_height": 0.033816425120772944,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.06875,
+        "main_bbox_xywh": [
+          92,
+          66,
+          541,
+          828
+        ],
+        "bbox_width_height": 0.6533816425120773,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "83.19502258300781",
+        "chest": "91.78214263916016",
+        "hip": "95.32780456542969"
+      },
+      "targets_log": [
+        -0.13613400508697351,
+        -0.037903772324912155
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R23"
+    },
+    {
+      "subject_key": "BodyM:train:3jiT5VXoF7XsjFrpxd7yjRdPORLXRC9yl-frqqzegzU",
+      "subject_id": "3jiT5VXoF7XsjFrpxd7yjRdPORLXRC9yl-frqqzegzU",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/6b260322c2d302f4671b1635b1910a57.png",
+      "key": "train/mask/6b260322c2d302f4671b1635b1910a57.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [
+        "small_frame_margin"
+      ],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7501027638884629,
+        "torso_center_drift_fraction_height": 0.03934426229508197,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.010416666666666666,
+        "main_bbox_xywh": [
+          38,
+          35,
+          642,
+          915
+        ],
+        "bbox_width_height": 0.7016393442622951,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "92.96918487548828",
+        "chest": "109.07733917236328",
+        "hip": "106.47230529785156"
+      },
+      "targets_log": [
+        -0.13561681435913375,
+        0.024172257140017736
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R24"
+    },
+    {
+      "subject_key": "BodyM:train:59mUFymokrvWt9wC3f2QT8rLgfIH_7dZv9C_9lDGmk4",
+      "subject_id": "59mUFymokrvWt9wC3f2QT8rLgfIH_7dZv9C_9lDGmk4",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/2a365ab45a1f00803a01f746cd60130d.png",
+      "key": "train/mask/2a365ab45a1f00803a01f746cd60130d.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [
+        "symmetry_near_limit"
+      ],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 0.9411764705882353,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.681856155540366,
+        "torso_center_drift_fraction_height": 0.00426829268292683,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.059722222222222225,
+        "main_bbox_xywh": [
+          56,
+          64,
+          621,
+          820
+        ],
+        "bbox_width_height": 0.7573170731707317,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "91.43155670166016",
+        "chest": "107.84896850585938",
+        "hip": "102.53797149658203"
+      },
+      "targets_log": [
+        -0.11464250541288491,
+        0.050498625031556166
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R25"
+    },
+    {
+      "subject_key": "BodyM:train:TCrzWF7EcyvrBbCU3rIqA3vv-wkBBnFpBR-BXZGOqss",
+      "subject_id": "TCrzWF7EcyvrBbCU3rIqA3vv-wkBBnFpBR-BXZGOqss",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/fe33781731cb82de37fa5326b07cae17.png",
+      "key": "train/mask/fe33781731cb82de37fa5326b07cae17.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 0.8823529411764706,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7984016518245085,
+        "torso_center_drift_fraction_height": 0.0069767441860465115,
+        "internal_hole_fraction_foreground": 0.0011965670902789238,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.035416666666666666,
+        "main_bbox_xywh": [
+          180,
+          34,
+          352,
+          860
+        ],
+        "bbox_width_height": 0.40930232558139534,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "72.35293579101562",
+        "chest": "87.52013397216797",
+        "hip": "91.2623519897461"
+      },
+      "targets_log": [
+        -0.23218231769574776,
+        -0.04186947813977235
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R26"
+    },
+    {
+      "subject_key": "BodyM:train:Oy8RHBJN9tp8RgpUs4Pg2x7ALbud1MPkfbF64WxpE2Y",
+      "subject_id": "Oy8RHBJN9tp8RgpUs4Pg2x7ALbud1MPkfbF64WxpE2Y",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/9b0124c8e1402f845c9547c13fb8bbcb.png",
+      "key": "train/mask/9b0124c8e1402f845c9547c13fb8bbcb.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.921674117855068,
+        "torso_center_drift_fraction_height": 0.03209876543209877,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.06875,
+        "main_bbox_xywh": [
+          138,
+          66,
+          462,
+          810
+        ],
+        "bbox_width_height": 0.5703703703703704,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "93.17155456542969",
+        "chest": "105.01996612548828",
+        "hip": "101.7568130493164"
+      },
+      "targets_log": [
+        -0.08814331421619814,
+        0.0315647048599926
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R27"
+    },
+    {
+      "subject_key": "BodyM:train:59bc275e681516389ccf424f",
+      "subject_id": "59bc275e681516389ccf424f",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/ec41f541cb19cbdeca8c106622ae1b10.png",
+      "key": "train/mask/ec41f541cb19cbdeca8c106622ae1b10.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8982620595763992,
+        "torso_center_drift_fraction_height": 0.048854041013269,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.042708333333333334,
+        "main_bbox_xywh": [
+          76,
+          90,
+          575,
+          829
+        ],
+        "bbox_width_height": 0.6936067551266586,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "97.1098861694336",
+        "chest": "108.13639068603516",
+        "hip": "109.55274200439453"
+      },
+      "targets_log": [
+        -0.12056291101131081,
+        -0.013012788346477323
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 6,
+      "training_run_started": false,
+      "display_id": "R28"
+    },
+    {
+      "subject_key": "BodyM:train:59bc276b681516389ccf4751",
+      "subject_id": "59bc276b681516389ccf4751",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/445866e3f590a8fae9d8247f3c584f0d.png",
+      "key": "train/mask/445866e3f590a8fae9d8247f3c584f0d.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8771412399082432,
+        "torso_center_drift_fraction_height": 0.004944375772558714,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04479166666666667,
+        "main_bbox_xywh": [
+          131,
+          43,
+          453,
+          809
+        ],
+        "bbox_width_height": 0.5599505562422744,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "92.23728942871094",
+        "chest": "98.8787841796875",
+        "hip": "106.33554077148438"
+      },
+      "targets_log": [
+        -0.14223508405075327,
+        -0.07270487579130798
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 4,
+      "training_run_started": false,
+      "display_id": "R29"
+    },
+    {
+      "subject_key": "BodyM:train:GvmMrhkX5kHFNk_H6YOaAozhRse4v5bguiGj7gEHPv4",
+      "subject_id": "GvmMrhkX5kHFNk_H6YOaAozhRse4v5bguiGj7gEHPv4",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/972d4946a6c6567eeb2f962e933d8d69.png",
+      "key": "train/mask/972d4946a6c6567eeb2f962e933d8d69.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8358695834944763,
+        "torso_center_drift_fraction_height": 0.03516624040920716,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.08645833333333333,
+        "main_bbox_xywh": [
+          152,
+          83,
+          432,
+          782
+        ],
+        "bbox_width_height": 0.5524296675191815,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "94.7694091796875",
+        "chest": "111.04959106445312",
+        "hip": "104.29598236083984"
+      },
+      "targets_log": [
+        -0.09578617202648491,
+        0.06274402665387681
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R30"
+    },
+    {
+      "subject_key": "BodyM:train:nABobY93RIm5CgL2YfJ3aZnXF6_za1yd1oNPrC3bszI",
+      "subject_id": "nABobY93RIm5CgL2YfJ3aZnXF6_za1yd1oNPrC3bszI",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/f729dbc33ad8f3ade2c81106052653e1.png",
+      "key": "train/mask/f729dbc33ad8f3ade2c81106052653e1.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7462166501554334,
+        "torso_center_drift_fraction_height": 0.03555045871559633,
+        "internal_hole_fraction_foreground": 0.00011681515170394368,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.042708333333333334,
+        "main_bbox_xywh": [
+          166,
+          47,
+          393,
+          872
+        ],
+        "bbox_width_height": 0.4506880733944954,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "96.01815795898438",
+        "chest": "103.3245620727539",
+        "hip": "109.72431182861328"
+      },
+      "targets_log": [
+        -0.1334336447834705,
+        -0.06009584173025222
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R31"
+    },
+    {
+      "subject_key": "BodyM:train:tygLRr1E8gG_s_W-M_TJ45C09ekCUmSmmMfxWpCvKsg",
+      "subject_id": "tygLRr1E8gG_s_W-M_TJ45C09ekCUmSmmMfxWpCvKsg",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/aa36eb108d8fe498db7b5a7a643f2257.png",
+      "key": "train/mask/aa36eb108d8fe498db7b5a7a643f2257.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8260857741154715,
+        "torso_center_drift_fraction_height": 0.0031847133757961785,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.078125,
+        "main_bbox_xywh": [
+          188,
+          100,
+          340,
+          785
+        ],
+        "bbox_width_height": 0.43312101910828027,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "78.50202941894531",
+        "chest": "95.24234008789062",
+        "hip": "90.47880554199219"
+      },
+      "targets_log": [
+        -0.1419911534474415,
+        0.051308961375980955
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 4,
+      "training_run_started": false,
+      "display_id": "R32"
+    },
+    {
+      "subject_key": "BodyM:train:gb9KcVIn3anG3dT6UNCP1gdxfN-qcS2Rr0i5Ii6chW8",
+      "subject_id": "gb9KcVIn3anG3dT6UNCP1gdxfN-qcS2Rr0i5Ii6chW8",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/73e52506f6b75a583d2da3419c4ee61b.png",
+      "key": "train/mask/73e52506f6b75a583d2da3419c4ee61b.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [
+        "symmetry_near_limit"
+      ],
+      "features": {
+        "upper_three_run_fraction": 0.8823529411764706,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.687812405401614,
+        "torso_center_drift_fraction_height": 0.005312868949232586,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04895833333333333,
+        "main_bbox_xywh": [
+          99,
+          66,
+          533,
+          847
+        ],
+        "bbox_width_height": 0.6292798110979929,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "78.92676544189453",
+        "chest": "91.86670684814453",
+        "hip": "92.54324340820312"
+      },
+      "targets_log": [
+        -0.1591556287852764,
+        -0.007337343720536594
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R33"
+    },
+    {
+      "subject_key": "BodyM:train:DO8tooWC1qxpc4dwwCTnqTaHt6AOSqh4hsH8PgdFRUk",
+      "subject_id": "DO8tooWC1qxpc4dwwCTnqTaHt6AOSqh4hsH8PgdFRUk",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/82ddf79123e8ede4fa07f9291bfff42b.png",
+      "key": "train/mask/82ddf79123e8ede4fa07f9291bfff42b.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [
+        "small_frame_margin"
+      ],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7881414405593486,
+        "torso_center_drift_fraction_height": 0.0321701199563795,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.015625,
+        "main_bbox_xywh": [
+          95,
+          28,
+          574,
+          917
+        ],
+        "bbox_width_height": 0.6259541984732825,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "84.033935546875",
+        "chest": "97.43132781982422",
+        "hip": "96.59857940673828"
+      },
+      "targets_log": [
+        -0.1393433233108328,
+        0.00858376461782234
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R34"
+    },
+    {
+      "subject_key": "BodyM:train:qC0CjHxBS8YG9nJlbKCjTagOLAuGjeh88yhjMdpJTPk",
+      "subject_id": "qC0CjHxBS8YG9nJlbKCjTagOLAuGjeh88yhjMdpJTPk",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/669a04f3306fa841da98154cecf93735.png",
+      "key": "train/mask/669a04f3306fa841da98154cecf93735.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8347258391203703,
+        "torso_center_drift_fraction_height": 0.022699386503067485,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.05520833333333333,
+        "main_bbox_xywh": [
+          203,
+          92,
+          342,
+          815
+        ],
+        "bbox_width_height": 0.4196319018404908,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "72.49910736083984",
+        "chest": "86.93603515625",
+        "hip": "92.36351776123047"
+      },
+      "targets_log": [
+        -0.24215782173751155,
+        -0.0605594511052858
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R35"
+    },
+    {
+      "subject_key": "BodyM:train:8OKqZDzQXThKc8E4ithqthMcYG2HxoGCezI_x1gLif8",
+      "subject_id": "8OKqZDzQXThKc8E4ithqthMcYG2HxoGCezI_x1gLif8",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/7303348a4803cd185a5958bec8532241.png",
+      "key": "train/mask/7303348a4803cd185a5958bec8532241.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8510923548370053,
+        "torso_center_drift_fraction_height": 0.008101851851851851,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.030208333333333334,
+        "main_bbox_xywh": [
+          115,
+          67,
+          484,
+          864
+        ],
+        "bbox_width_height": 0.5601851851851852,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "90.51750946044922",
+        "chest": "101.25393676757812",
+        "hip": "111.82230377197266"
+      },
+      "targets_log": [
+        -0.2113677311968899,
+        -0.09927945100418119
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R36"
+    },
+    {
+      "subject_key": "BodyM:train:666XqDTQMo3UcLooGsFTiBeRhsqb6lpKPuWJ9NgeED4",
+      "subject_id": "666XqDTQMo3UcLooGsFTiBeRhsqb6lpKPuWJ9NgeED4",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/76043b35d3957dd052ef084375b84442.png",
+      "key": "train/mask/76043b35d3957dd052ef084375b84442.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8920377160817182,
+        "torso_center_drift_fraction_height": 0.006823821339950372,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.057291666666666664,
+        "main_bbox_xywh": [
+          124,
+          99,
+          499,
+          806
+        ],
+        "bbox_width_height": 0.6191066997518611,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "97.74905395507812",
+        "chest": "104.29495239257812",
+        "hip": "109.5244369506836"
+      },
+      "targets_log": [
+        -0.11374417224784221,
+        -0.048924727107457516
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R37"
+    },
+    {
+      "subject_key": "BodyM:train:6dgaZt1ui9mX2B_vimJ5yfk9S1jGnYvmLavPlN3bWDE",
+      "subject_id": "6dgaZt1ui9mX2B_vimJ5yfk9S1jGnYvmLavPlN3bWDE",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/c0472e156e50b5aaaa73c044fd4901b4.png",
+      "key": "train/mask/c0472e156e50b5aaaa73c044fd4901b4.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9070920171810092,
+        "torso_center_drift_fraction_height": 0.003703703703703704,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.05416666666666667,
+        "main_bbox_xywh": [
+          204,
+          98,
+          357,
+          810
+        ],
+        "bbox_width_height": 0.44074074074074077,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "79.18302917480469",
+        "chest": "96.61756896972656",
+        "hip": "95.99039459228516"
+      },
+      "targets_log": [
+        -0.19248613236785622,
+        0.006512467942621613
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 14,
+      "training_run_started": false,
+      "display_id": "R38"
+    },
+    {
+      "subject_key": "BodyM:train:59bc2770681516389ccf490a",
+      "subject_id": "59bc2770681516389ccf490a",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/64b135287ed403b0b5f54074b315138e.png",
+      "key": "train/mask/64b135287ed403b0b5f54074b315138e.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8826616580871555,
+        "torso_center_drift_fraction_height": 0.004662004662004662,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04479166666666667,
+        "main_bbox_xywh": [
+          183,
+          43,
+          348,
+          858
+        ],
+        "bbox_width_height": 0.40559440559440557,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "81.73310852050781",
+        "chest": "99.5175552368164",
+        "hip": "97.58364868164062"
+      },
+      "targets_log": [
+        -0.17725078055866048,
+        0.019624117758597386
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 8,
+      "training_run_started": false,
+      "display_id": "R39"
+    },
+    {
+      "subject_key": "BodyM:train:epRvNO5VxduN0Jq6Rmz08wIpJyFizXVYOM-7tFJTGOU",
+      "subject_id": "epRvNO5VxduN0Jq6Rmz08wIpJyFizXVYOM-7tFJTGOU",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/22eb49efae91b9bc6723699d2199aed8.png",
+      "key": "train/mask/22eb49efae91b9bc6723699d2199aed8.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.5882352941176471,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8205068783273144,
+        "torso_center_drift_fraction_height": 0.010882016036655211,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.040625,
+        "main_bbox_xywh": [
+          151,
+          48,
+          419,
+          873
+        ],
+        "bbox_width_height": 0.47995418098510884,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "86.53641510009766",
+        "chest": "98.79669189453125",
+        "hip": "102.61788940429688"
+      },
+      "targets_log": [
+        -0.1704469690381097,
+        -0.03794815685889154
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R40"
+    },
+    {
+      "subject_key": "BodyM:train:3LtoBREo0oJ058FPutEgX3dYNGp3wm5eiTGKD3Nc-Js",
+      "subject_id": "3LtoBREo0oJ058FPutEgX3dYNGp3wm5eiTGKD3Nc-Js",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/1e66a1a8487921102d2b5020e52d1108.png",
+      "key": "train/mask/1e66a1a8487921102d2b5020e52d1108.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8855821043675554,
+        "torso_center_drift_fraction_height": 0.0038022813688212928,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.08229166666666667,
+        "main_bbox_xywh": [
+          156,
+          79,
+          425,
+          789
+        ],
+        "bbox_width_height": 0.5386565272496832,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "88.26471710205078",
+        "chest": "96.14927673339844",
+        "hip": "108.2780532836914"
+      },
+      "targets_log": [
+        -0.2043620381061069,
+        -0.1188005363115595
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R41"
+    },
+    {
+      "subject_key": "BodyM:train:59bc276e681516389ccf4844",
+      "subject_id": "59bc276e681516389ccf4844",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/052b7e059ec26b5329054dbf4cd3ec55.png",
+      "key": "train/mask/052b7e059ec26b5329054dbf4cd3ec55.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8883895349685553,
+        "torso_center_drift_fraction_height": 0.004645760743321719,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.040625,
+        "main_bbox_xywh": [
+          154,
+          60,
+          399,
+          861
+        ],
+        "bbox_width_height": 0.4634146341463415,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "79.85425567626953",
+        "chest": "92.05766296386719",
+        "hip": "101.00206756591797"
+      },
+      "targets_log": [
+        -0.23493781845741893,
+        -0.09272583552511729
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R42"
+    },
+    {
+      "subject_key": "BodyM:train:jHGOnglb7tVQ1lpD405w8reX2c_i8g927RPa5t3dJgA",
+      "subject_id": "jHGOnglb7tVQ1lpD405w8reX2c_i8g927RPa5t3dJgA",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/1337abae8fb998d548ca9b2b1a7ff3b9.png",
+      "key": "train/mask/1337abae8fb998d548ca9b2b1a7ff3b9.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.5882352941176471,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8492384042756251,
+        "torso_center_drift_fraction_height": 0.007995079950799507,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.051041666666666666,
+        "main_bbox_xywh": [
+          205,
+          98,
+          330,
+          813
+        ],
+        "bbox_width_height": 0.4059040590405904,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "85.62140655517578",
+        "chest": "100.57321166992188",
+        "hip": "103.34040069580078"
+      },
+      "targets_log": [
+        -0.1880930718397438,
+        -0.027142463684582008
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R43"
+    },
+    {
+      "subject_key": "BodyM:train:2vMs6p-qIdIw0mTEz5emgZpxICq3glcfyQM3vwB3vBo",
+      "subject_id": "2vMs6p-qIdIw0mTEz5emgZpxICq3glcfyQM3vwB3vBo",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/23d2277360cc734d030351c74d0e64c7.png",
+      "key": "train/mask/23d2277360cc734d030351c74d0e64c7.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8637572637572638,
+        "torso_center_drift_fraction_height": 0.031059683313032885,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04479166666666667,
+        "main_bbox_xywh": [
+          156,
+          43,
+          444,
+          821
+        ],
+        "bbox_width_height": 0.5408038976857491,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "105.32633972167969",
+        "chest": "120.33712005615234",
+        "hip": "108.79192352294922"
+      },
+      "targets_log": [
+        -0.03237357167344342,
+        0.1008600384396767
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R44"
+    },
+    {
+      "subject_key": "BodyM:train:loDW8BPQvxL-u20OmdRtorKTBUD3qagDBzTDsJvnZTs",
+      "subject_id": "loDW8BPQvxL-u20OmdRtorKTBUD3qagDBzTDsJvnZTs",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/4087005bc3396000adbe263c171f0033.png",
+      "key": "train/mask/4087005bc3396000adbe263c171f0033.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8320263129844223,
+        "torso_center_drift_fraction_height": 0.041868932038834954,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.059375,
+        "main_bbox_xywh": [
+          139,
+          79,
+          447,
+          824
+        ],
+        "bbox_width_height": 0.5424757281553398,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "86.45857238769531",
+        "chest": "93.17164611816406",
+        "hip": "108.13265991210938"
+      },
+      "targets_log": [
+        -0.22369343858141774,
+        -0.148915356655152
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 3,
+      "training_run_started": false,
+      "display_id": "R45"
+    },
+    {
+      "subject_key": "BodyM:train:ytf4AiJs29Zl0YhmcryHTenc9awbx5rimRO5Xixg4Po",
+      "subject_id": "ytf4AiJs29Zl0YhmcryHTenc9awbx5rimRO5Xixg4Po",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/637301ab75ac2156c12d4a7f4d668c2a.png",
+      "key": "train/mask/637301ab75ac2156c12d4a7f4d668c2a.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8050639720290468,
+        "torso_center_drift_fraction_height": 0.004146919431279621,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.05416666666666667,
+        "main_bbox_xywh": [
+          182,
+          64,
+          380,
+          844
+        ],
+        "bbox_width_height": 0.45023696682464454,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "74.29235076904297",
+        "chest": "87.93464660644531",
+        "hip": "91.24952697753906"
+      },
+      "targets_log": [
+        -0.20558981283597236,
+        -0.0370039222654054
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R46"
+    },
+    {
+      "subject_key": "BodyM:train:D5MxWVqkLBI5d_PXrkDBVQF0KdH11UceoNFdxhby5Lo",
+      "subject_id": "D5MxWVqkLBI5d_PXrkDBVQF0KdH11UceoNFdxhby5Lo",
+      "source_split": "train",
+      "split_role": "calibration",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/d0432e85a7dd49f9865a22b9e0a62789.png",
+      "key": "train/mask/d0432e85a7dd49f9865a22b9e0a62789.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.837795262736904,
+        "torso_center_drift_fraction_height": 0.004320987654320987,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.071875,
+        "main_bbox_xywh": [
+          141,
+          69,
+          436,
+          810
+        ],
+        "bbox_width_height": 0.5382716049382716,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "93.608154296875",
+        "chest": "105.39884948730469",
+        "hip": "106.06813049316406"
+      },
+      "targets_log": [
+        -0.12496412989910259,
+        -0.006329907776940398
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 4,
+      "training_run_started": false,
+      "display_id": "R47"
+    },
+    {
+      "subject_key": "BodyM:train:7n0boQVkWn9FXZQC47-m98LfqkDcA8eBXtxbVJTFZxE",
+      "subject_id": "7n0boQVkWn9FXZQC47-m98LfqkDcA8eBXtxbVJTFZxE",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/f8082bfaad1a0dc803224b54a2c04544.png",
+      "key": "train/mask/f8082bfaad1a0dc803224b54a2c04544.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9030738237587731,
+        "torso_center_drift_fraction_height": 0.00428921568627451,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04375,
+        "main_bbox_xywh": [
+          135,
+          42,
+          462,
+          816
+        ],
+        "bbox_width_height": 0.5661764705882353,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "92.97161102294922",
+        "chest": "98.1243896484375",
+        "hip": "100.08882141113281"
+      },
+      "targets_log": [
+        -0.07376381713583384,
+        -0.019822049930772842
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R48"
+    },
+    {
+      "subject_key": "BodyM:train:KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ",
+      "subject_id": "KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/63c71208563740208a188a8242d0094e.png",
+      "key": "train/mask/63c71208563740208a188a8242d0094e.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8420181968569065,
+        "torso_center_drift_fraction_height": 0.012995049504950494,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.06145833333333333,
+        "main_bbox_xywh": [
+          134,
+          59,
+          459,
+          808
+        ],
+        "bbox_width_height": 0.568069306930693,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "71.04784393310547",
+        "chest": "88.17984008789062",
+        "hip": "89.2940444946289"
+      },
+      "targets_log": [
+        -0.22858128635534466,
+        -0.01255642821444835
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R49"
+    },
+    {
+      "subject_key": "BodyM:train:meW7irc04rTSjma1qnGWxm0czU9rn_s-d2g8j1DczZE",
+      "subject_id": "meW7irc04rTSjma1qnGWxm0czU9rn_s-d2g8j1DczZE",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/249b14d47cf14492021660079ab437cf.png",
+      "key": "train/mask/249b14d47cf14492021660079ab437cf.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9128498208373022,
+        "torso_center_drift_fraction_height": 0.03346456692913386,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.075,
+        "main_bbox_xywh": [
+          170,
+          126,
+          366,
+          762
+        ],
+        "bbox_width_height": 0.48031496062992124,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "90.10877990722656",
+        "chest": "99.89594268798828",
+        "hip": "111.13776397705078"
+      },
+      "targets_log": [
+        -0.20975294255593463,
+        -0.10664147757787985
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R50"
+    },
+    {
+      "subject_key": "BodyM:train:kyz1oqvKhlrRuTU_bXVI1qgTBQkB6FqPDJLRCm7WysU",
+      "subject_id": "kyz1oqvKhlrRuTU_bXVI1qgTBQkB6FqPDJLRCm7WysU",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/950a965e87d927916004ff4ad1e0e3d3.png",
+      "key": "train/mask/950a965e87d927916004ff4ad1e0e3d3.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.7209196090912495,
+        "torso_center_drift_fraction_height": 0.00830367734282325,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.03854166666666667,
+        "main_bbox_xywh": [
+          125,
+          80,
+          495,
+          843
+        ],
+        "bbox_width_height": 0.5871886120996441,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "91.34332275390625",
+        "chest": "106.46385955810547",
+        "hip": "104.51976013183594"
+      },
+      "targets_log": [
+        -0.13475096074277554,
+        0.0184294349861781
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R51"
+    },
+    {
+      "subject_key": "BodyM:train:0-XhQ-_PmaT9DVwpTEiOdhAFo0CD2e5T-32D899sQpw",
+      "subject_id": "0-XhQ-_PmaT9DVwpTEiOdhAFo0CD2e5T-32D899sQpw",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/6541800b63e3f708f961befaa94d2603.png",
+      "key": "train/mask/6541800b63e3f708f961befaa94d2603.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.6470588235294118,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9146634211851603,
+        "torso_center_drift_fraction_height": 0.006157635467980296,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.07083333333333333,
+        "main_bbox_xywh": [
+          206,
+          80,
+          316,
+          812
+        ],
+        "bbox_width_height": 0.3891625615763547,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "98.824951171875",
+        "chest": "105.03558349609375",
+        "hip": "105.42310333251953"
+      },
+      "targets_log": [
+        -0.06463169369453833,
+        -0.003682625604279118
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R52"
+    },
+    {
+      "subject_key": "BodyM:train:v82IZNN3sKt0SWeSUQM7c4TOAsem_w9oplTgAyvo6qg",
+      "subject_id": "v82IZNN3sKt0SWeSUQM7c4TOAsem_w9oplTgAyvo6qg",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/bdd9b7ec9a91d6a2b831055f7f65f066.png",
+      "key": "train/mask/bdd9b7ec9a91d6a2b831055f7f65f066.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8456975090045098,
+        "torso_center_drift_fraction_height": 0.004694835680751174,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.05416666666666667,
+        "main_bbox_xywh": [
+          170,
+          52,
+          378,
+          852
+        ],
+        "bbox_width_height": 0.44366197183098594,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "70.07381439208984",
+        "chest": "83.37869262695312",
+        "hip": "92.21625518798828"
+      },
+      "targets_log": [
+        -0.2745872408007592,
+        -0.10074362594646868
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R53"
+    },
+    {
+      "subject_key": "BodyM:train:_inbvNfmzAhTXq7VF6CCfnykaeMIB2VlJjOmLKr7TzY",
+      "subject_id": "_inbvNfmzAhTXq7VF6CCfnykaeMIB2VlJjOmLKr7TzY",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/e768a88d29f5dfa5c3ac0d2230c9700e.png",
+      "key": "train/mask/e768a88d29f5dfa5c3ac0d2230c9700e.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8315186463826397,
+        "torso_center_drift_fraction_height": 0.02788339670468948,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.06770833333333333,
+        "main_bbox_xywh": [
+          183,
+          106,
+          345,
+          789
+        ],
+        "bbox_width_height": 0.4372623574144487,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "78.02105712890625",
+        "chest": "91.70951843261719",
+        "hip": "90.9737319946289"
+      },
+      "targets_log": [
+        -0.1535920519998318,
+        0.008055368129965948
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R54"
+    },
+    {
+      "subject_key": "BodyM:train:Z-g2MFyi63K-yqzGH-3_zgDuR0ceW84OSOoGZWbYSD4",
+      "subject_id": "Z-g2MFyi63K-yqzGH-3_zgDuR0ceW84OSOoGZWbYSD4",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/3c3f46577f4e87d11ab137892e10e6cd.png",
+      "key": "train/mask/3c3f46577f4e87d11ab137892e10e6cd.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8989254056798919,
+        "torso_center_drift_fraction_height": 0.03544776119402985,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.07395833333333333,
+        "main_bbox_xywh": [
+          173,
+          85,
+          417,
+          804
+        ],
+        "bbox_width_height": 0.5186567164179104,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": true,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "128.47161865234375",
+        "chest": "132.4700164794922",
+        "hip": "129.16146850585938"
+      },
+      "targets_log": [
+        -0.005355302067935444,
+        0.025293013607972217
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R55"
+    },
+    {
+      "subject_key": "BodyM:train:LrAkx-cGKYisCnYZom4wNlYDzVxCmrTznPmszYNooFM",
+      "subject_id": "LrAkx-cGKYisCnYZom4wNlYDzVxCmrTznPmszYNooFM",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/3c9b7a24f357c5c97c90bfbce153f66b.png",
+      "key": "train/mask/3c9b7a24f357c5c97c90bfbce153f66b.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7647058823529411,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8530939687622422,
+        "torso_center_drift_fraction_height": 0.005263157894736842,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.08958333333333333,
+        "main_bbox_xywh": [
+          175,
+          114,
+          357,
+          760
+        ],
+        "bbox_width_height": 0.4697368421052632,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "95.62506103515625",
+        "chest": "101.9268569946289",
+        "hip": "109.920654296875"
+      },
+      "targets_log": [
+        -0.13932385051617055,
+        -0.07550331317327652
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 3,
+      "training_run_started": false,
+      "display_id": "R56"
+    },
+    {
+      "subject_key": "BodyM:train:EdIZ4UZyPF9NeVOxjGlJKATWntX22ts3CfBx99chEmw",
+      "subject_id": "EdIZ4UZyPF9NeVOxjGlJKATWntX22ts3CfBx99chEmw",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/6a1ee7ade67a3dc0da5c94911fa02db1.png",
+      "key": "train/mask/6a1ee7ade67a3dc0da5c94911fa02db1.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.8235294117647058,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.9037793944516558,
+        "torso_center_drift_fraction_height": 0.006455399061032864,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.04479166666666667,
+        "main_bbox_xywh": [
+          107,
+          43,
+          499,
+          852
+        ],
+        "bbox_width_height": 0.5856807511737089,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "82.6569595336914",
+        "chest": "94.46862030029297",
+        "hip": "91.27165985107422"
+      },
+      "targets_log": [
+        -0.09914130691982048,
+        0.03442738651493289
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 2,
+      "training_run_started": false,
+      "display_id": "R57"
+    },
+    {
+      "subject_key": "BodyM:train:XChq7P1lqOo--lFR5_wmw1iL9KE3a4-ARks2xlDKFD4",
+      "subject_id": "XChq7P1lqOo--lFR5_wmw1iL9KE3a4-ARks2xlDKFD4",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/39b58057ed7d7bbea6ef5c515d7dde58.png",
+      "key": "train/mask/39b58057ed7d7bbea6ef5c515d7dde58.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.5882352941176471,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8117899784378722,
+        "torso_center_drift_fraction_height": 0.005389221556886228,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.03125,
+        "main_bbox_xywh": [
+          176,
+          95,
+          392,
+          835
+        ],
+        "bbox_width_height": 0.4694610778443114,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "68.5206298828125",
+        "chest": "79.41500854492188",
+        "hip": "87.43217468261719"
+      },
+      "targets_log": [
+        -0.2437284801986214,
+        -0.09617597141236904
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 1,
+      "training_run_started": false,
+      "display_id": "R58"
+    },
+    {
+      "subject_key": "BodyM:train:59bc2767681516389ccf4608",
+      "subject_id": "59bc2767681516389ccf4608",
+      "source_split": "train",
+      "split_role": "validation",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/1ea44ab67da408791060851f2233e42a.png",
+      "key": "train/mask/1ea44ab67da408791060851f2233e42a.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.5882352941176471,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8521932612841704,
+        "torso_center_drift_fraction_height": 0.010550996483001172,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.034375,
+        "main_bbox_xywh": [
+          155,
+          74,
+          437,
+          853
+        ],
+        "bbox_width_height": 0.5123094958968347,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": true,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "120.43757629394531",
+        "chest": "120.8363037109375",
+        "hip": "121.95130157470703"
+      },
+      "targets_log": [
+        -0.01249021797657701,
+        -0.009185029864479399
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 7,
+      "training_run_started": false,
+      "display_id": "R59"
+    },
+    {
+      "subject_key": "BodyM:train:59bc2767681516389ccf45da",
+      "subject_id": "59bc2767681516389ccf45da",
+      "source_split": "train",
+      "split_role": "fit",
+      "image_path": "datasets/bodym_full_v1/images/train/mask/95df1e4852f50abe5dd931a7e3af10b4.png",
+      "key": "train/mask/95df1e4852f50abe5dd931a7e3af10b4.png",
+      "source_variant": "mask",
+      "estimated_view": "frontal_projection_like",
+      "official_view": "unknown",
+      "view_evidence_level": "image_geometry_not_official_camera_mapping",
+      "quality_flags": [],
+      "boundary_review_flags": [],
+      "features": {
+        "upper_three_run_fraction": 0.7058823529411765,
+        "analysis_band_three_run_fraction": 1.0,
+        "lower_two_run_fraction": 1.0,
+        "feet_two_run_fraction": 1.0,
+        "symmetry_iou": 0.8879848304696182,
+        "torso_center_drift_fraction_height": 0.0066344993968636915,
+        "internal_hole_fraction_foreground": 0.0,
+        "main_area_share": 1.0,
+        "main_frame_margin_fraction": 0.05625,
+        "main_bbox_xywh": [
+          157,
+          77,
+          403,
+          829
+        ],
+        "bbox_width_height": 0.48612786489746684,
+        "pixel_width": 720,
+        "pixel_height": 960
+      },
+      "filter_pass": true,
+      "review_status": "not_individually_reviewed",
+      "human_approved": false,
+      "statistical_measurement_flags_retained": false,
+      "hard_holds": [],
+      "filter_config_sha256": "936d93b80203ad4460c8c800deee74812eb1e4f2e2c77ca475e85ab434a6af6a",
+      "target_measurements_cm": {
+        "waist": "112.24396514892578",
+        "chest": "115.73131561279297",
+        "hip": "112.57652282714844"
+      },
+      "targets_log": [
+        -0.0029584307352990944,
+        0.027638066425534666
+      ],
+      "model_input_fields": [
+        "image_tensor"
+      ],
+      "metadata_model_inputs": [],
+      "passing_photo_count": 8,
+      "training_run_started": false,
+      "display_id": "R60"
+    }
+  ]
+}

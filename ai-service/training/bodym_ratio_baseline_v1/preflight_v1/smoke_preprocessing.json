@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "scope": "CPU_preprocessing_and_targets_only_not_finetuning_smoke",
+  "real_subjects": 48,
+  "input_shape": [
+    48,
+    3,
+    256,
+    256
+  ],
+  "target_shape": [
+    48,
+    2
+  ],
+  "letterbox_resize": [
+    192,
+    256
+  ],
+  "canvas": [
+    256,
+    256
+  ],
+  "targets": [
+    "log(W/H)",
+    "log(C/H)"
+  ],
+  "device": "cpu",
+  "torch": "2.14.1+cpu",
+  "torchvision": "0.29.1+cpu",
+  "finite": true,
+  "elapsed_seconds": 0.156,
+  "model_loaded": false,
+  "weights_downloaded": false,
+  "optimizer_steps": 0,
+  "training_performed": false
+}
