@@ -10,8 +10,24 @@ namespace FashionAI.API.Controllers.Merchant;
 [ApiController]
 [Route("api/v1/campaigns")]
 [Authorize(Roles = "Merchant")]
-public sealed class CampaignsController(ICampaignService campaignService) : ControllerBase
+public sealed class CampaignsController(ICampaignService campaignService, ICampaignImageStorage imageStorage) : ControllerBase
 {
+    [HttpPost("images")]
+    [RequestSizeLimit(11 * 1024 * 1024)]
+    public async Task<IActionResult> UploadImage([FromForm] IFormFile? file, CancellationToken cancellationToken)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId)) return Unauthorized(ApiResponse<CampaignImageResponse>.Fail("Invalid user identity."));
+        if (file is null || file.Length == 0 || file.Length > 10 * 1024 * 1024)
+            return BadRequest(ApiResponse<CampaignImageResponse>.Fail("Chọn ảnh có kích thước từ 1 byte đến 10 MB."));
+        try
+        {
+            await using var stream = file.OpenReadStream();
+            var url = await imageStorage.SaveAsync(userId, stream, file.FileName, cancellationToken);
+            return Ok(ApiResponse<CampaignImageResponse>.Ok(new CampaignImageResponse(url), "Ảnh đã được tải lên."));
+        }
+        catch (ArgumentException ex) { return BadRequest(ApiResponse<CampaignImageResponse>.Fail(ex.Message)); }
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponse<CampaignResponse>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<CampaignResponse>), StatusCodes.Status400BadRequest)]

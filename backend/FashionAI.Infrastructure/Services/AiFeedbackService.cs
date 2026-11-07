@@ -74,6 +74,7 @@ public class AiFeedbackService : IAiFeedbackService
         {
             existingFeedback.Rating = request.Rating;
             existingFeedback.Comment = comment;
+            existingFeedback.UpdatedAt = DateTime.UtcNow;
 
             await _dbContext.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Updated existing feedback {FeedbackId} for user {UserId}, run {RunId}, item {ItemId}.",
@@ -93,7 +94,12 @@ public class AiFeedbackService : IAiFeedbackService
         };
 
         _dbContext.AiFeedback.Add(feedback);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        try { await _dbContext.SaveChangesAsync(cancellationToken); }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            _dbContext.Entry(feedback).State = EntityState.Detached;
+            return await SubmitFeedbackAsync(userId, request, cancellationToken);
+        }
 
         _logger.LogInformation("Created feedback {FeedbackId} for user {UserId}, run {RunId}, item {ItemId}.",
             feedback.Id, userId, request.RunId, request.ItemId);
@@ -113,6 +119,7 @@ public class AiFeedbackService : IAiFeedbackService
 
         var query = _dbContext.AiFeedback
             .AsNoTracking()
+            .Include(f => f.Item)
             .Where(f => f.UserId == userId);
 
         if (runId.HasValue && runId.Value > 0)
@@ -157,6 +164,9 @@ public class AiFeedbackService : IAiFeedbackService
                 ItemId = f.ItemId,
                 Rating = f.Rating,
                 Comment = f.Comment,
+                CreatedAt = f.CreatedAt,
+                UpdatedAt = f.UpdatedAt,
+                ProductId = f.Item?.ProductId?.ToString() ?? f.Item?.ExternalProductCode,
                 ItemName = itemName,
                 ItemImageUrl = itemImageUrl
             };
@@ -215,6 +225,7 @@ public class AiFeedbackService : IAiFeedbackService
             feedback.Comment = comment;
         }
 
+        feedback.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Updated feedback {FeedbackId} for user {UserId}.", feedbackId, userId);
 
@@ -426,6 +437,9 @@ public class AiFeedbackService : IAiFeedbackService
             ItemId = feedback.ItemId,
             Rating = feedback.Rating,
             Comment = feedback.Comment,
+            CreatedAt = feedback.CreatedAt,
+            UpdatedAt = feedback.UpdatedAt,
+            ProductId = feedback.ItemId.HasValue ? await _dbContext.AiRecommendationItems.Where(i => i.Id == feedback.ItemId).Select(i => i.ProductId.HasValue ? i.ProductId.Value.ToString() : i.ExternalProductCode).FirstOrDefaultAsync(cancellationToken) : null,
             ItemName = itemName,
             ItemImageUrl = itemImageUrl
         };
@@ -440,6 +454,7 @@ public class AiFeedbackService : IAiFeedbackService
             .Select(i => new
             {
                 i.Id,
+                i.ProductSnapshotJson,
                 InternalName = i.Product == null ? null : i.Product.Name,
                 InternalImage = i.Product == null ? null : _dbContext.ProductImages
                     .Where(img => img.ProductId == i.Product.Id)
@@ -456,6 +471,12 @@ public class AiFeedbackService : IAiFeedbackService
         {
             var name = item.InternalName ?? item.ExternalName;
             var imageUrl = item.InternalImage ?? item.ExternalImage;
+            if (item.ProductSnapshotJson is { } snapshot)
+            {
+                using var doc = JsonDocument.Parse(snapshot);
+                name = doc.RootElement.GetProperty("name").GetString();
+                imageUrl = doc.RootElement.GetProperty("image_url").GetString();
+            }
             result[item.Id] = (name, imageUrl);
         }
 

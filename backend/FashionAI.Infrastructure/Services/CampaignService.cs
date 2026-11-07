@@ -18,8 +18,10 @@ public sealed class CampaignService(ICampaignRepository campaignRepository) : IC
             return new CampaignCreationResult(null, "EndAt must be later than a valid StartAt.");
         if (request.MaxBudget <= 0)
             return new CampaignCreationResult(null, "MaxBudget must be greater than zero.");
-        if (!Uri.TryCreate(request.ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps)
-            return new CampaignCreationResult(null, "ImageUrl must be an absolute HTTPS URL.");
+        var ownUpload = System.Text.RegularExpressions.Regex.IsMatch(request.ImageUrl ?? "",
+            $@"^/uploads/campaigns/{userId}/[a-f0-9]{{32}}\.(jpg|jpeg|png|webp)$");
+        if (!ownUpload && (!Uri.TryCreate(request.ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps))
+            return new CampaignCreationResult(null, "Chọn ảnh đã tải lên hoặc nhập URL HTTPS hợp lệ.");
 
         var merchantId = await campaignRepository.FindMerchantIdByOwnerAsync(userId, cancellationToken);
         if (merchantId is null)

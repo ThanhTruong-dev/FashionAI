@@ -12,6 +12,8 @@ import {
   setSave,
   postComment,
   removeComment,
+  getCommentLikeStatus,
+  setCommentLike,
   publishPost,
   postView,
   creatorView,
@@ -119,7 +121,7 @@ function LiveCommunityProvider({ children }) {
             authorAvatar: normalizeImageUrl(c.userAvatar),
             text: c.content,
             createdAt: c.createdAt,
-            likeCount: 0,
+            likeCount: c.totalLikes || 0,
             replies: [],
           });
         });
@@ -134,6 +136,11 @@ function LiveCommunityProvider({ children }) {
         });
 
         mapped.comments = rootComments;
+        const likeStates = await Promise.all(rawItems.map((c) => getCommentLikeStatus(id, c.commentId)));
+        setData((current) => ({ ...current, likedCommentIds: [
+          ...current.likedCommentIds.filter((key) => !commentMap.has(key)),
+          ...likeStates.filter((s) => s.isLiked).map((s) => String(s.commentId)),
+        ] }));
         people.push(...rawItems.map((comment) => creatorView(comment.userId, comment.userName, comment.userAvatar)));
         const liked = await getLikeStatus(id);
         const followed = await getFollowStatus(post.authorId);
@@ -154,7 +161,6 @@ function LiveCommunityProvider({ children }) {
       merge([mapped], people);
     } catch (failure) { setActionError(errorMessage(failure)); }
   }, [session, merge]);
-  const unavailable = (name) => { setActionError(`${name}: chưa có API máy chủ cho thao tác này.`); return null; };
   const value = {
     ...data, status, error, busy, isLive: true,
     actionError,
@@ -186,7 +192,14 @@ function LiveCommunityProvider({ children }) {
     addComment: (id, text) => perform(async () => { await postComment(id, text); await loadPost(id); return true; }),
     deleteComment: (postId, id) => perform(async () => { await removeComment(postId, id); await loadPost(postId); }),
     addReply: (postId, commentId, text) => perform(async () => { await postComment(postId, text, Number(commentId)); await loadPost(postId); return true; }),
-    toggleCommentLike: () => unavailable("Thích bình luận"),
+    toggleCommentLike: (commentId) => perform(async () => {
+      const containsComment = (comments) => comments.some((c) => c.id === String(commentId) || containsComment(c.replies || []));
+      const post = data.posts.find((p) => containsComment(p.comments || []));
+      if (!post) throw new Error("Không tìm thấy bình luận.");
+      const state = await getCommentLikeStatus(post.id, commentId);
+      await setCommentLike(post.id, commentId, !state.isLiked);
+      await loadPost(post.id);
+    }),
     toggleSave: (id) => perform(async () => {
       if (!session) {
         setActionError("Vui lòng đăng nhập để lưu bài viết.");

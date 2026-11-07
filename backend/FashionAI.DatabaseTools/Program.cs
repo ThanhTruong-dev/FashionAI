@@ -52,7 +52,7 @@ if (command == "verify" || command == "migrate")
 {
     await SchemaVerification.VerifyDatabaseAsync(db);
     await RecommendationChecks.RunAsync(db);
-    Console.WriteLine("PASS: database schema matches all 42 model tables; relational integration checks rolled back.");
+    Console.WriteLine("PASS: database schema matches all specified model tables; relational integration checks rolled back.");
 }
 else
 {

@@ -114,7 +114,7 @@ public sealed class MasterDataRepository(AppDbContext dbContext) : IMasterDataRe
     {
         "StyleTag" => await dbContext.Styles.AsNoTracking().Where(style => style.IsActive)
             .OrderBy(style => style.DisplayOrder).ThenBy(style => style.Name)
-            .Select(style => new MasterDataOptionDto { GroupType = "StyleTag", DisplayName = style.Name, Code = style.Code, DisplayOrder = style.DisplayOrder })
+            .Select(style => new MasterDataOptionDto { Id = style.Id, GroupType = "StyleTag", DisplayName = style.Name, Code = style.Code, DisplayOrder = style.DisplayOrder })
             .ToListAsync(cancellationToken),
         "Occasion" => await dbContext.Occasions.AsNoTracking().Where(occasion => occasion.IsActive)
             .OrderBy(occasion => occasion.DisplayOrder).ThenBy(occasion => occasion.DisplayName)

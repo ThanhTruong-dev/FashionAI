@@ -23,7 +23,6 @@ public sealed class CreateCampaignRequest : IValidatableObject
     public decimal MaxBudget { get; init; }
 
     [Required]
-    [Url]
     [StringLength(2048)]
     public string ImageUrl { get; init; } = string.Empty;
 
@@ -50,7 +49,8 @@ public sealed class CreateCampaignRequest : IValidatableObject
         if (StyleTagIds is not null && StyleTagIds.Count != StyleTagIds.Distinct().Count())
             yield return new ValidationResult("StyleTagIds must not contain duplicates.", [nameof(StyleTagIds)]);
 
-        if (!Uri.TryCreate(ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps)
-            yield return new ValidationResult("ImageUrl must be an absolute HTTPS URL.", [nameof(ImageUrl)]);
+        if (!System.Text.RegularExpressions.Regex.IsMatch(ImageUrl ?? "", @"^/uploads/campaigns/[1-9][0-9]*/[a-f0-9]{32}\.(jpg|jpeg|png|webp)$") &&
+            (!Uri.TryCreate(ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps))
+            yield return new ValidationResult("Chọn ảnh tải lên hoặc URL HTTPS hợp lệ.", [nameof(ImageUrl)]);
     }
 }

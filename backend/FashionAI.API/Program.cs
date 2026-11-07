@@ -45,11 +45,6 @@ builder.Services.AddScoped<IAdminAccountManagementService, AdminAccountManagemen
 builder.Services.AddScoped<IAdminFinancialAnalyticsRepository, AdminFinancialAnalyticsRepository>();
 builder.Services.AddScoped<IAdminFinancialAnalyticsService, AdminFinancialAnalyticsService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(connectionString) && builder.Environment.IsDevelopment())
-{
-    connectionString = "Server=localhost,1433;Database=fashionai_db;User Id=sa;Password=FashionAI_Local_Dev_Only_ChangeMe!2026;Encrypt=True;TrustServerCertificate=True;";
-}
-
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
@@ -61,6 +56,7 @@ builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredSe
 builder.Services.AddScoped<IAiHistoryService, AiHistoryService>();
 builder.Services.AddScoped<ISavedOutfitService, SavedOutfitService>();
 builder.Services.AddScoped<IAiFeedbackService, AiFeedbackService>();
+builder.Services.AddScoped<IRecommendationFeedbackRanking, RecommendationFeedbackRanking>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
 // Register AI Recommendation Service with typed HttpClient
@@ -82,6 +78,7 @@ builder.Services.AddScoped<IAccountManagementService, AccountManagementService>(
 builder.Services.AddScoped<IFashionProfileService, FashionProfileService>();
 builder.Services.AddScoped<ICampaignRepository, CampaignRepository>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddScoped<ICampaignImageStorage, CampaignImageStorage>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IEngagementService, EngagementService>();
 builder.Services.AddScoped<IAdminPostService, AdminPostService>();
@@ -223,6 +220,21 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// An explicit, guarded marker lets the acceptance runner refuse writes to any other database.
+if (builder.Configuration.GetValue<bool>("Testing:Enabled"))
+{
+    var testConnection = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
+    if (!app.Environment.IsDevelopment() ||
+        !System.Text.RegularExpressions.Regex.IsMatch(testConnection.InitialCatalog, "^fashionai_test_[a-zA-Z0-9_]+$") ||
+        !new[] { @"lpc:.\SQLEXPRESS", @".\SQLEXPRESS", "localhost,1433", "127.0.0.1,1433" }.Contains(testConnection.DataSource, StringComparer.OrdinalIgnoreCase))
+        throw new InvalidOperationException("Testing mode requires a separate local fashionai_test_* database in Development.");
+    app.Use(async (context, next) =>
+    {
+        context.Response.Headers["X-FashionAI-Test-Database"] = testConnection.InitialCatalog;
+        await next(context);
+    });
+}
 
 app.UseMiddleware<ApiExceptionMiddleware>();
 

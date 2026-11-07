@@ -219,6 +219,12 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(2000)")
                         .HasColumnName("comment");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
                     b.Property<int?>("ItemId")
                         .HasColumnType("int")
                         .HasColumnName("item_id");
@@ -231,17 +237,24 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasColumnName("run_id");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
                     b.Property<int>("UserId")
                         .HasColumnType("int")
                         .HasColumnName("user_id");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
-
                     b.HasIndex("ItemId", "RunId");
 
                     b.HasIndex("RunId", "UserId");
+
+                    b.HasIndex("UserId", "RunId", "ItemId")
+                        .IsUnique();
 
                     b.ToTable("ai_feedback", "dbo", t =>
                         {
@@ -334,6 +347,10 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasColumnName("product_id");
 
+                    b.Property<string>("ProductSnapshotJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("product_snapshot_json");
+
                     b.Property<int>("Rank")
                         .HasColumnType("int")
                         .HasColumnName("rank");
@@ -371,9 +388,11 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.ToTable("ai_recommendation_items", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_ai_recommendation_items_product_target", "([product_id] IS NOT NULL AND [external_product_id] IS NULL AND [external_product_code] IS NULL) OR ([product_id] IS NULL AND [external_product_id] IS NOT NULL)");
+                            t.HasCheckConstraint("CK_ai_recommendation_items_product_target", "([product_id] IS NOT NULL AND [external_product_id] IS NULL AND [external_product_code] IS NULL) OR ([product_id] IS NULL AND [external_product_id] IS NOT NULL) OR ([product_id] IS NULL AND [external_product_id] IS NULL AND [external_product_code] IS NOT NULL AND [product_snapshot_json] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_ai_recommendation_items_rank", "[rank] > 0");
+
+                            t.HasCheckConstraint("CK_ai_recommendation_items_snapshot", "[product_snapshot_json] IS NULL OR ISJSON([product_snapshot_json]) = 1");
                         });
                 });
 
@@ -662,6 +681,29 @@ namespace FashionAI.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_comments_not_self", "[parent_id] IS NULL OR [parent_id] <> [id]");
                         });
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CommentLike", b =>
+                {
+                    b.Property<int>("CommentId")
+                        .HasColumnType("int")
+                        .HasColumnName("comment_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("CommentId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CommentLikes", "dbo");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.DataExportRequest", b =>
@@ -2574,6 +2616,25 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Parent");
 
                     b.Navigation("Post");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CommentLike", b =>
+                {
+                    b.HasOne("FashionAI.Core.Entities.Comment", "Comment")
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("FashionAI.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Comment");
 
                     b.Navigation("User");
                 });

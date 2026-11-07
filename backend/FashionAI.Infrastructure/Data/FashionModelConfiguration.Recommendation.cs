@@ -40,7 +40,8 @@ internal static partial class FashionModelConfiguration
         {
             entity.ToTable("ai_recommendation_items", table =>
             {
-                table.HasCheckConstraint("CK_ai_recommendation_items_product_target", "([product_id] IS NOT NULL AND [external_product_id] IS NULL AND [external_product_code] IS NULL) OR ([product_id] IS NULL AND [external_product_id] IS NOT NULL)");
+                table.HasCheckConstraint("CK_ai_recommendation_items_product_target", "([product_id] IS NOT NULL AND [external_product_id] IS NULL AND [external_product_code] IS NULL) OR ([product_id] IS NULL AND [external_product_id] IS NOT NULL) OR ([product_id] IS NULL AND [external_product_id] IS NULL AND [external_product_code] IS NOT NULL AND [product_snapshot_json] IS NOT NULL)");
+                table.HasCheckConstraint("CK_ai_recommendation_items_snapshot", "[product_snapshot_json] IS NULL OR ISJSON([product_snapshot_json]) = 1");
                 table.HasCheckConstraint("CK_ai_recommendation_items_rank", "[rank] > 0");
             });
             entity.HasOne(x => x.Run).WithMany().HasForeignKey(x => x.RunId).OnDelete(DeleteBehavior.NoAction);
@@ -49,6 +50,7 @@ internal static partial class FashionModelConfiguration
             entity.Property(x => x.ExternalProductCode).HasMaxLength(200);
             entity.Property(x => x.Score).HasPrecision(18, 8);
             entity.Property(x => x.Reason).HasMaxLength(2000);
+            entity.Property(x => x.ProductSnapshotJson).HasColumnType("nvarchar(max)");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.RunId, x.Rank }).IsUnique();
             entity.HasIndex(x => new { x.RunId, x.ProductId }).IsUnique();
@@ -65,8 +67,11 @@ internal static partial class FashionModelConfiguration
             entity.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Run).WithMany().HasForeignKey(x => x.RunId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Comment).HasMaxLength(2000);
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.RunId, x.UserId });
+            entity.HasIndex(x => new { x.UserId, x.RunId, x.ItemId }).IsUnique().HasFilter(null);
             entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => new { x.ItemId, x.RunId })
                 .HasPrincipalKey(x => new { x.Id, x.RunId }).OnDelete(DeleteBehavior.NoAction);
         });

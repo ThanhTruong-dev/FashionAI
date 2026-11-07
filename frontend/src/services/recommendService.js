@@ -64,15 +64,14 @@ export async function getRecommendations(input) {
   const preferences = {
     styles: input.style ? [input.style] : (profile.styles || []),
     occasions: input.occasion ? [input.occasion] : (profile.occasions || []),
-    budget_min: Number(input.budgetMin) || 0,
-    budget_max: Number(input.budgetMax) || 2000000,
   };
 
   const filters = {
-    gender: "all",
+    min_price: Number(input.budgetMin) || 0,
+    max_price: Number(input.budgetMax) || 2000000,
   };
 
-  const limit = Number(input.topN) || 3;
+  const limit = 1000;
   let response;
   let runId = null;
   let historyItems = [];
@@ -152,6 +151,9 @@ export async function getRecommendations(input) {
   }
 
   const data = response.data;
+  if (data.items?.some((item) => item.source === "csv")) {
+    historyWarning = [historyWarning, "Gợi ý từ catalog tham khảo: chưa có giá hoặc tồn kho, chưa thể xác minh ngân sách và chưa có mặt hàng để mua."].filter(Boolean).join(" ");
+  }
   if (data.engine_version !== "recommendation_3.5_ml_rf_v1") {
     throw new Error(
       `Dịch vụ AI trả về engine '${data.engine_version || "không xác định"}' thay vì Random Forest AI 3.5. Kết quả không được hiển thị.`,
@@ -184,9 +186,11 @@ export async function getRecommendations(input) {
           recommendationItemId: historyItems.find((saved) => saved.rank === item.rank)?.item_id || null,
           marketplace: item.marketplace || null,
           name: item.name,
-          price: itemPrice,
+          price: item.price == null ? null : itemPrice,
           source: sourceLabel,
-          shopUrl: item.product_url || null,
+          catalogSource: item.source,
+          shopUrl: item.source === "csv" ? null : item.product_url || null,
+          isPurchasable: item.source !== "csv" && Boolean(item.product_url),
           category: item.category,
         },
       ],

@@ -21,8 +21,8 @@ class UnifiedRankingTests(unittest.TestCase):
 
     def test_mixed_sources_same_score_and_collision_safe(self):
         result = self.rank(mock_request())
-        self.assertEqual(len(result['items']), 10)
-        self.assertEqual(len({p['product_key'] for p in result['items']}), 10)
+        self.assertEqual(len(result['items']), 3)
+        self.assertEqual(len({p['product_key'] for p in result['items']}), 3)
         self.assertEqual(len({p['score'] for p in result['items']}), 1)
         self.assertEqual({p['source'] for p in result['items']}, {'sql_server', 'external'})
 
@@ -94,7 +94,7 @@ class UnifiedApiTests(unittest.TestCase):
 
     def test_empty_catalog_and_missing_catalog_are_distinct(self):
         self.assertEqual(self.client.post('/v1/recommendations', json={}).status_code, 422)
-        result = self.client.post('/v1/recommendations', json={'products': []}).json()
+        result = self.client.post('/v1/recommendations', json={'products': [], 'filters': {'sources': ['sql_server']}}).json()
         self.assertEqual(result['returned_count'], 0)
         self.assertEqual(result['status'], 'insufficient_matches')
 

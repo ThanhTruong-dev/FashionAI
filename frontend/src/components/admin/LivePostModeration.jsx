@@ -38,7 +38,7 @@ export default function LivePostModeration() {
     finally { setLoading(false); }
   }
   return <AdminCard title="Quản trị bài đăng">
-    <p className="mb-4 text-xs text-muted">Danh sách bài đăng từ máy chủ. Chưa có API hàng đợi báo cáo hoặc kiểm duyệt bình luận.</p>
+    <p className="mb-4 text-xs text-muted">Danh sách và trạng thái bài đăng từ máy chủ.</p>
     <select aria-label="Trạng thái bài đăng" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className="mb-3 rounded border p-2"><option value="">Tất cả trạng thái</option>{["active", "hidden", "deleted"].map((value) => <option key={value}>{value}</option>)}</select>
     <Input label="Lý do xử lý" value={reason} onChange={(event) => setReason(event.target.value)} />
     {error && <p role="alert" className="my-3 text-danger">{error}</p>}{message && <p role="status" className="my-3">{message}</p>}{loading && <p role="status">Đang tải…</p>}

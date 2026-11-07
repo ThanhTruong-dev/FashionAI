@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 from app.schemas.body_shape import ImageProcessingResponse
 
 Shape = Literal['apple', 'pear', 'hourglass', 'rectangle', 'inverted_triangle', 'unknown']
-Source = Literal['sql_server', 'external']
+Source = Literal['sql_server', 'external', 'csv']
 Text = Annotated[str, Field(strict=True, min_length=1, max_length=200, pattern=r'\S')]
 Values = Annotated[list[Text], Field(max_length=50)]
 Money = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
@@ -111,7 +111,7 @@ class RecommendationResponse(Contract):
     api_version: Literal['1.0'] = '1.0'
     engine_version: str = 'recommendation_3.5_unified_v1'
     status: Literal['ok', 'insufficient_matches']
-    requested_count: Literal[10] = 10
+    requested_count: Literal[3] = 3
     returned_count: int
     eligible_count: int
     warnings: list[str]

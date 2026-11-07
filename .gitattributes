@@ -1,0 +1,3 @@
+# The trained BodyM model locks this source file by its exact SHA-256.
+# Keep the training-time LF bytes on Windows checkouts as well.
+ai-service/training/bodym_ratio_baseline_v1/data.py text eol=lf

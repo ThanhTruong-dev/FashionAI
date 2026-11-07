@@ -254,6 +254,18 @@ public sealed class PostsController(IPostService postService, IEngagementService
         }
     }
 
+    [HttpGet("{postId:int}/comments/{commentId:int}/likes/status")]
+    [HttpPost("{postId:int}/comments/{commentId:int}/likes")]
+    [HttpDelete("{postId:int}/comments/{commentId:int}/likes")]
+    [Authorize]
+    public async Task<IActionResult> CommentLike(int postId, int commentId, CancellationToken cancellationToken)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId)) return Unauthorized(ApiResponse<CommentLikeResponse>.Fail("Invalid user identity."));
+        bool? liked = HttpMethods.IsGet(Request.Method) ? null : HttpMethods.IsPost(Request.Method);
+        var result = await engagementService.SetCommentLikeAsync(userId, postId, commentId, liked, cancellationToken);
+        return result is null ? NotFound(ApiResponse<CommentLikeResponse>.Fail("Comment not found.")) : Ok(ApiResponse<CommentLikeResponse>.Ok(result, "Comment like status updated."));
+    }
+
     [HttpDelete("{postId:int}/comments/{commentId:int}")]
     [Authorize]
     public async Task<IActionResult> DeleteComment(int postId, int commentId, CancellationToken cancellationToken)

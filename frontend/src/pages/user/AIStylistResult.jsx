@@ -1,4 +1,3 @@
-import RecommendationFeedback from "../../components/recommendation/RecommendationFeedback";
 import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import {
@@ -84,7 +83,7 @@ export default function AIStylistResult() {
               <Badge variant="neutral">Dữ liệu mẫu (Mock)</Badge>
             ) : (
               <Badge variant="primary" className="bg-emerald-50 text-emerald-700 border-emerald-200">
-                ✦ Kết nối AI Thật (SQL Server)
+                ✦ Kết nối AI thật
               </Badge>
             )}
             {!isMock && engineVersion && (
@@ -245,7 +244,6 @@ export default function AIStylistResult() {
         </div>
       )}
 
-      <RecommendationFeedback key={result.runId} runId={result.runId} />
       <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 py-4">
         <p className="text-sm">
           <span className="text-success font-bold">✓</span> Đã tạo Top-{outfits.length} ·

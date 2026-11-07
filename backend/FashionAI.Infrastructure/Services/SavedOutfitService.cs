@@ -1,4 +1,5 @@
 using System.Text.Json;
+using FashionAI.Core.Contracts.Recommendation;
 using FashionAI.Core.Entities;
 using FashionAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +64,7 @@ public class SavedOutfitService : ISavedOutfitService
                     i.Rank,
                     i.Score,
                     i.Reason,
+                    i.ProductSnapshotJson,
                     InternalProduct = i.Product == null ? null : new
                     {
                         i.Product.Id,
@@ -90,7 +92,17 @@ public class SavedOutfitService : ISavedOutfitService
             items = new List<SavedOutfitItemDto>(recommendationItems.Count);
             foreach (var rec in recommendationItems)
             {
-                if (rec.InternalProduct != null)
+                if (rec.ProductSnapshotJson is { } json)
+                {
+                    var product = JsonSerializer.Deserialize<RankedProduct>(json)!;
+                    items.Add(new SavedOutfitItemDto
+                    {
+                        Source = "csv", ExternalProductCode = product.ProductId, Name = product.Name,
+                        Category = product.Category, Price = product.Price, ImageUrl = product.ImageUrl,
+                        ProductUrl = null, Rank = rec.Rank, Score = rec.Score, Reason = rec.Reason
+                    });
+                }
+                else if (rec.InternalProduct != null)
                 {
                     items.Add(new SavedOutfitItemDto
                     {
