@@ -117,7 +117,7 @@ export async function saveOutfit(payload) {
         product_id: (!isExternal && pId && !isNaN(pId)) ? parseInt(pId, 10) : null,
         external_product_id: (isExternal && extId && !isNaN(extId)) ? parseInt(extId, 10) : null,
         external_product_code: item.externalProductCode || item.external_product_code || null,
-        source: isExternal ? "external" : "sql_server",
+        source: item.catalogSource === "csv" ? "csv" : isExternal ? "external" : "sql_server",
         marketplace: item.marketplace || null,
         name: item.name,
         price: item.price ? Number(item.price) : null,

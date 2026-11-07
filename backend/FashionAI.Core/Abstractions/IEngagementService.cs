@@ -4,6 +4,7 @@ namespace FashionAI.Core.Abstractions;
 
 public interface IEngagementService
 {
+    Task<CommentLikeResponse?> SetCommentLikeAsync(int userId, int postId, int commentId, bool? liked, CancellationToken cancellationToken);
     Task<PostLikeResponse?> LikePostAsync(int userId, int postId, CancellationToken cancellationToken);
     Task<PostLikeResponse?> UnlikePostAsync(int userId, int postId, CancellationToken cancellationToken);
     Task<PostLikeResponse?> GetLikeStatusAsync(int userId, int postId, CancellationToken cancellationToken);

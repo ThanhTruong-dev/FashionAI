@@ -1,4 +1,5 @@
 import { useState } from "react";
+import RecommendationFeedback from "./RecommendationFeedback";
 import { Bookmark, BookmarkCheck, ExternalLink } from "lucide-react";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
@@ -111,11 +112,11 @@ export default function OutfitCard({ outfit, budgetMax }) {
         {outfit.items.map((item, idx) => (
           <li key={item.id || idx}>
             <p className="text-sm font-medium">
-              {item.name} · {formatPrice(item.price)}
+              {item.name} · {item.price == null ? "Chưa có giá" : formatPrice(item.price)}
             </p>
             <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-muted">{item.source}</span>
-              <a
+              {item.shopUrl && item.isPurchasable !== false && <a
                 href={item.shopUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -123,7 +124,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
                 className="text-xs text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
               >
                 Mở cửa hàng ↗
-              </a>
+              </a>}
             </div>
           </li>
         ))}
@@ -131,7 +132,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
 
       <div className="mt-5 flex items-center justify-between gap-2 border-t border-divider pt-3">
         <span className="text-sm text-muted">Tổng outfit</span>
-        <strong className="text-lg text-primary">{formatPrice(total)}</strong>
+        <strong className="text-lg text-primary">{outfit.items.every((item) => item.price == null) ? "Chưa có giá" : formatPrice(total)}</strong>
       </div>
 
       {outfit.reasons?.length > 0 && (
@@ -194,7 +195,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
         >
           {saved ? "Đã lưu outfit" : "Lưu outfit"}
         </Button>
-        <a
+        {outfit.items?.[0]?.shopUrl && outfit.items?.[0]?.isPurchasable !== false ? <a
           href={outfit.items?.[0]?.shopUrl || undefined}
           aria-disabled={!outfit.items?.[0]?.shopUrl}
           target="_blank"
@@ -203,8 +204,9 @@ export default function OutfitCard({ outfit, budgetMax }) {
           className="inline-flex items-center justify-center gap-2 rounded-md border border-primary bg-primary px-3 py-2 text-xs font-medium text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4"
         >
           Xem sản phẩm <ExternalLink size={14} aria-hidden="true" />
-        </a>
+        </a> : <p className="text-xs text-muted">Catalog tham khảo · chưa có mặt hàng để mua.</p>}
       </div>
+      <RecommendationFeedback runId={outfit.runId} itemId={outfit.items?.[0]?.recommendationItemId} productName={outfit.title} />
     </article>
   );
 }

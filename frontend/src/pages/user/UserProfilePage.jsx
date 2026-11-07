@@ -1,4 +1,5 @@
 import { isRealApi } from "../../config/features";
+import RecommendationFeedback from "../../components/recommendation/RecommendationFeedback";
 import {
   getAccount,
   accountView,
@@ -1249,13 +1250,13 @@ export default function UserProfilePage() {
                     Danh sách sản phẩm được AI xếp hạng:
                   </h4>
                   {(selectedHistoryDetail.items || []).map((item, idx) => (
-                    <div key={idx} className="rounded-md border border-line p-3 flex items-center justify-between gap-3">
+                    <div key={item.item_id || idx} className="rounded-md border border-line p-3">
                       <div>
                         <p className="text-xs font-semibold text-ink">
                           Top {item.rank || idx + 1}: {item.name}
                         </p>
                         <p className="text-[11px] text-muted">
-                          {item.category} · {item.source} · {formatPrice(item.price)}
+                          {item.category} · {item.source} · {item.price == null ? "Chưa có giá" : formatPrice(item.price)}
                         </p>
                         {item.reason && (
                           <p className="mt-1 text-xs text-primary leading-relaxed">
@@ -1263,7 +1264,7 @@ export default function UserProfilePage() {
                           </p>
                         )}
                       </div>
-                      {item.product_url && (
+                      {item.source !== "csv" && item.product_url && (
                         <a
                           href={item.product_url}
                           target="_blank"
@@ -1273,6 +1274,7 @@ export default function UserProfilePage() {
                           Mở link <ExternalLink size={12} />
                         </a>
                       )}
+                      <RecommendationFeedback runId={selectedHistoryDetail.run_id} itemId={item.item_id} productName={item.name} />
                     </div>
                   ))}
                 </div>

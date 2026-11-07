@@ -78,6 +78,8 @@ export const setSave = async (id, saved) => (await api[saved ? "post" : "delete"
 export const postComment = async (id, content, parentCommentId = null) =>
   (await api.post(`/posts/${id}/comments`, { content, parentCommentId })).data;
 export const removeComment = async (postId, id) => (await api.delete(`/posts/${postId}/comments/${id}`)).data;
+export const getCommentLikeStatus = async (postId, id) => (await api.get(`/posts/${postId}/comments/${id}/likes/status`)).data;
+export const setCommentLike = async (postId, id, liked) => (await api[liked ? "post" : "delete"](`/posts/${postId}/comments/${id}/likes`)).data;
 
 export async function publishPost(input) {
   const photos = [...input.images];

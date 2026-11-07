@@ -61,6 +61,7 @@ internal static class RecommendationChecks
                     new PostProduct { Post = post, Product = product },
                     new PostSave { Post = post, User = user },
                     new PostLike { Post = post, User = user },
+                    new CommentLike { Comment = comment, User = user },
                     postImage,
                     new PostHashtag { Post = post, Hashtag = hashtag },
                     new ProductImage { Product = product, ImageUrl = "https://example.invalid/product.png", SortOrder = 0 },
@@ -108,7 +109,7 @@ internal static class RecommendationChecks
                 SchemaVerification.Require(await db.AiRecommendationItems.AsNoTracking().Where(i => i.RunId == run.Id && i.ExternalProduct != null).CountAsync() == 1,
                     "External recommendation did not round trip.");
                 SchemaVerification.Require(await RowCountsAsync(db) is var during &&
-                    during.All(row => row.Value > before[row.Key]), "The insert graph did not exercise all 42 tables.");
+                    during.All(row => row.Value > before[row.Key]), "The insert graph did not exercise all specified tables.");
 
                 var count = 0;
                 async Task Reject(string sql, int error, string label)
@@ -143,7 +144,7 @@ internal static class RecommendationChecks
                 await Reject($"INSERT dbo.follows (follower_id,following_id) VALUES ({user.Id},{user.Id})", 547, "self follow");
                 await Reject($"INSERT dbo.reports (reporter_id,reason,status) VALUES ({user.Id},N'test',N'pending')", 547, "report without target");
                 await Reject($"DELETE FROM dbo.products WHERE id={product.Id}", 547, "deletion of referenced product");
-                Console.WriteLine($"PASS: CRUD graph across all 42 tables, internal/external recommendation round trips, {count} rejected invalid writes.");
+                Console.WriteLine($"PASS: CRUD graph across all specified tables, internal/external recommendation round trips, {count} rejected invalid writes.");
             }
             finally
             {
@@ -153,7 +154,7 @@ internal static class RecommendationChecks
         }
         var after = await RowCountsAsync(db);
         SchemaVerification.Require(before.All(pair => after[pair.Key] == pair.Value), "Verification left test data behind.");
-        Console.WriteLine("PASS: row counts in all 42 business tables unchanged after rollback.");
+        Console.WriteLine("PASS: row counts in all specified business tables unchanged after rollback.");
     }
 
     private static async Task<Dictionary<string, long>> RowCountsAsync(AppDbContext db)

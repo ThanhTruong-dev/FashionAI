@@ -2,8 +2,8 @@
 
 Supports two recommendation engines via Feature Flag:
 - Heuristic Baseline (default): Rule-based scoring with preference weights.
-- AI 3.5 Random Forest: Trained Machine Learning model predicting garment suitability
-  for 5 body shapes without using embeddings.
+- AI 3.5 Hybrid: existing Random Forest suitability, content preferences and
+  read-only CSV embedding similarity. No training is performed at inference time.
 """
 import json
 import logging
@@ -120,6 +120,8 @@ def _recommend_ml(
     scorer = get_recommendation_scorer()
     prefs = request.preferences.model_dump()
     items = []
+    from app.services.catalog_hybrid import embedding_scores
+    similarities = embedding_scores(eligible_products, request.preferences)
 
     for product in eligible_products:
         attrs = product.attributes or {}
@@ -175,6 +177,12 @@ def _recommend_ml(
 
         # Scaled score in 0-100 range for display compatibility
         scaled_score = round(suit_score * 100, 2)
+        similarity = similarities.get(product.product_id, 0.0) if product.source == 'csv' else 0.0
+        embedding_points = max(0.0, similarity) * 10
+        scaled_score = round(0.85 * scaled_score + min(pref_points, 5) + embedding_points, 4)
+        score_breakdown['embedding_similarity'] = similarity
+        score_breakdown['embedding_points'] = embedding_points
+        score_breakdown['hybrid_score'] = scaled_score
 
         data = product.to_dict()
         data.pop('namespaced_id', None)
@@ -192,25 +200,25 @@ def _recommend_ml(
 
     # Primary sort: ML suitability descending, tie-break: preferences points descending, product_id, product_key
     items.sort(key=lambda p: (
-        -p['score_breakdown']['ml_suitability_score'],
+        -p['score'],
         -p['score_breakdown']['preference_points'],
         p['product_id'],
         p['product_key']
     ))
 
-    chosen = [dict(p, rank=i + 1) for i, p in enumerate(items[:10])]
+    chosen = [dict(p, rank=i + 1) for i, p in enumerate(items[:3])]
 
     ml_warnings = list(warnings)
     ml_warnings.append('ml_model_random_forest_v1_active')
-    ml_warnings.append('no_embeddings_used')
+    ml_warnings.append('csv_embedding_content_similarity_active' if similarities else 'no_matching_embeddings_for_sql_products')
     if shape == 'unknown':
         ml_warnings.append('body_shape_unknown_neutral_scoring_applied')
 
     return dict(
         api_version='1.0',
         engine_version='recommendation_3.5_ml_rf_v1',
-        status='ok' if len(chosen) == 10 else 'insufficient_matches',
-        requested_count=10,
+        status='ok' if len(chosen) == 3 else 'insufficient_matches',
+        requested_count=3,
         returned_count=len(chosen),
         eligible_count=len(items),
         warnings=ml_warnings,
@@ -218,7 +226,7 @@ def _recommend_ml(
         body_shape=shape,
         body_shape_source=origin,
         shape_verified=bool(analysis.get('shape_verified', False)) if analysis else False,
-        score_is_probability=True,
+        score_is_probability=False,
         analysis=analysis,
         items=chosen
     )
@@ -274,15 +282,15 @@ def _recommend_heuristic(
         ))
 
     items.sort(key=lambda p: (-p['score'], p['product_id'], p['product_key']))
-    chosen = [dict(p, rank=i + 1) for i, p in enumerate(items[:10])]
+    chosen = [dict(p, rank=i + 1) for i, p in enumerate(items[:3])]
 
     heuristic_warnings = ['heuristic_score_not_probability', 'styling_rules_not_verified', 'no_external_embeddings_used'] + warnings
 
     return dict(
         api_version='1.0',
         engine_version='recommendation_3.5_unified_v1',
-        status='ok' if len(chosen) == 10 else 'insufficient_matches',
-        requested_count=10,
+        status='ok' if len(chosen) == 3 else 'insufficient_matches',
+        requested_count=3,
         returned_count=len(chosen),
         eligible_count=len(items),
         warnings=heuristic_warnings,
@@ -302,6 +310,10 @@ def recommend(request: RecommendationRequest, analysis=None, engine_override: Op
     merged = merge_products(products)
     if len(merged) != len(products):
         warnings.append('duplicate_product_keys_first_wins')
+    if not merged and request.catalog_status.sql_server == 'ok' and not request.filters.sources:
+        from app.services.catalog_hybrid import csv_candidates
+        merged, _ = csv_candidates(request.preferences)
+        warnings.extend(['csv_reference_catalog_no_stock_or_purchase_links', 'csv_prices_unknown_budget_not_verified'])
 
     failed = {k for k, v in request.catalog_status.model_dump().items() if v == 'error'}
     warnings.extend(f'{source}_catalog_error' for source in sorted(failed))
@@ -325,9 +337,9 @@ def recommend(request: RecommendationRequest, analysis=None, engine_override: Op
             continue
         if filters.categories and normalized(product.category) not in {normalized(x) for x in filters.categories}:
             continue
-        if filters.min_price is not None and (product.price is None or product.price < filters.min_price):
+        if product.source != 'csv' and filters.min_price is not None and (product.price is None or product.price < filters.min_price):
             continue
-        if filters.max_price is not None and (product.price is None or product.price > filters.max_price):
+        if product.source != 'csv' and filters.max_price is not None and (product.price is None or product.price > filters.max_price):
             continue
         eligible_products.append(product)
 

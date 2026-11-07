@@ -12,7 +12,7 @@ public sealed class AdminReportDto
     public string Status { get; init; } = "pending";
     public string Subject { get; init; } = string.Empty;
     public string? TargetContent { get; init; }
-    public DateTime CreatedAt { get; init; }
+    public DateTime? CreatedAt { get; init; }
 }
 
 public sealed class PagedAdminReportsResponse

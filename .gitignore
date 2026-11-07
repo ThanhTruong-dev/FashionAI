@@ -65,3 +65,18 @@ FashionAI_Archive/
 .env
 .env.*
 !.env.example
+artifacts/local-test/
+
+# Local acceptance-test helpers (not part of the release)
+scripts/test-fe-be-live.py
+backend/FashionAI.DatabaseTools/TestDatabaseSetup.cs
+
+# Local databases and database backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.mdf
+*.ldf
+*.bak

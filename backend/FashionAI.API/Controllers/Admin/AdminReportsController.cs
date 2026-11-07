@@ -75,6 +75,10 @@ public sealed class AdminReportsController(IAdminReportService reportService) : 
 
             return Ok(ApiResponse<AdminReportDto>.Ok(report, "Report resolved."));
         }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ApiResponse<AdminReportDto>.Fail(ex.Message));
+        }
         catch (UnauthorizedAccessException ex)
         {
             return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<AdminReportDto>.Fail(ex.Message));

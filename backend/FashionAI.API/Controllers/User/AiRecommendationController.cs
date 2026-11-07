@@ -16,6 +16,7 @@ public sealed class AiRecommendationController(
     IAiRecommendationService aiService,
     IAiHistoryService historyService,
     IVipService vipService,
+    IRecommendationFeedbackRanking feedbackRanking,
     ILogger<AiRecommendationController> logger) : ControllerBase
 {
     [HttpPost("/api/v1/recommendations/", Name = "GetAiRecommendations")]
@@ -62,6 +63,8 @@ public sealed class AiRecommendationController(
                     cancellationToken: cancellationToken);
             }
 
+            if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
+                response = await feedbackRanking.ApplyAsync(rankingUserId, response, cancellationToken);
             await PersistHistoryAsync(
                 imagePath: null,
                 preferences: query.Preferences,
@@ -147,6 +150,8 @@ public sealed class AiRecommendationController(
                 limit: form.Limit,
                 cancellationToken: cancellationToken);
 
+            if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
+                response = await feedbackRanking.ApplyAsync(rankingUserId, response, cancellationToken);
             await PersistAnalysisHistoryAsync(
                 imageBytes,
                 form.Image,

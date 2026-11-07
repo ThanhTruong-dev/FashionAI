@@ -69,6 +69,15 @@ internal static partial class FashionModelConfiguration
             entity.HasKey(x => new { x.PostId, x.UserId });
         });
 
+        modelBuilder.Entity<CommentLike>(entity =>
+        {
+            entity.ToTable("CommentLikes");
+            entity.HasKey(x => new { x.CommentId, x.UserId });
+            entity.HasOne(x => x.Comment).WithMany().HasForeignKey(x => x.CommentId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        });
+
         modelBuilder.Entity<Comment>(entity =>
         {
             entity.ToTable("comments", table =>

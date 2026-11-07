@@ -77,7 +77,7 @@ export async function getAdminOverviewMetrics() {
   return {
     raw: data,
     stats: formattedStats,
-    reports: mockReports, // Danh sách báo cáo chi tiết vẫn dùng mock danh sách khi chưa có endpoint danh sách
+    reports: [],
     merchants: [],
     isMock: false,
   };

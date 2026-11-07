@@ -222,6 +222,15 @@ public class AiHistoryService : IAiHistoryService
                             Reason = reason
                         });
                     }
+                    else if (item.Source == "csv")
+                    {
+                        _db.AiRecommendationItems.Add(new AiRecommendationItem
+                        {
+                            RunId = recommendationRun.Id, ExternalProductCode = item.ProductId,
+                            ProductSnapshotJson = JsonSerializer.Serialize(item),
+                            Rank = item.Rank, Score = score, Reason = reason
+                        });
+                    }
                 }
 
                 await _db.SaveChangesAsync(cancellationToken);
@@ -388,6 +397,7 @@ public class AiHistoryService : IAiHistoryService
                     i.Rank,
                     i.Score,
                     i.Reason,
+                    i.ProductSnapshotJson,
                     IsInternal = i.ProductId != null,
                     InternalProduct = i.Product == null ? null : new
                     {
@@ -417,6 +427,13 @@ public class AiHistoryService : IAiHistoryService
 
             foreach (var item in dbItems)
             {
+                if (item.ProductSnapshotJson is { } snapshot)
+                {
+                    var p = JsonSerializer.Deserialize<RankedProduct>(snapshot)!;
+                    itemsList.Add(new AiRecommendationItemDetailDto(item.Rank, item.Score, item.Reason,
+                        "csv", p.ProductId, p.Name, p.Price, p.Currency, p.ImageUrl, null, p.Category, item.Id));
+                    continue;
+                }
                 if (item.IsInternal && item.InternalProduct is { } internalProd)
                 {
                     itemsList.Add(new AiRecommendationItemDetailDto(

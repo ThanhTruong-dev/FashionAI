@@ -8,6 +8,24 @@ namespace FashionAI.Infrastructure.Services;
 
 public sealed class EngagementService(AppDbContext dbContext) : IEngagementService
 {
+    public async Task<CommentLikeResponse?> SetCommentLikeAsync(int userId, int postId, int commentId, bool? liked, CancellationToken cancellationToken)
+    {
+        if (!await IsPublicPostAsync(postId, cancellationToken) ||
+            !await dbContext.Comments.AnyAsync(c => c.Id == commentId && c.PostId == postId && !c.IsDeleted, cancellationToken)) return null;
+        await EnsureActiveUserAsync(userId, cancellationToken);
+        if (liked == false)
+            await dbContext.CommentLikes.Where(x => x.UserId == userId && x.CommentId == commentId).ExecuteDeleteAsync(cancellationToken);
+        else if (liked == true && !await dbContext.CommentLikes.AnyAsync(x => x.UserId == userId && x.CommentId == commentId, cancellationToken))
+        {
+            var entry = dbContext.CommentLikes.Add(new CommentLike { UserId = userId, CommentId = commentId });
+            try { await dbContext.SaveChangesAsync(cancellationToken); }
+            catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+            { entry.State = EntityState.Detached; }
+        }
+        return new CommentLikeResponse(commentId,
+            await dbContext.CommentLikes.AnyAsync(x => x.UserId == userId && x.CommentId == commentId, cancellationToken),
+            await dbContext.CommentLikes.CountAsync(x => x.CommentId == commentId, cancellationToken));
+    }
     public async Task<PostLikeResponse?> LikePostAsync(int userId, int postId, CancellationToken cancellationToken)
     {
         if (!await IsPublicPostAsync(postId, cancellationToken)) return null;
@@ -102,6 +120,7 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
                 UserAvatar = dbContext.UserProfiles.Where(profile => profile.UserId == comment.UserId).Select(profile => profile.AvatarUrl).FirstOrDefault(),
                 ParentCommentId = comment.ParentId,
                 Content = comment.Content,
+                TotalLikes = dbContext.CommentLikes.Count(x => x.CommentId == comment.Id),
                 CreatedAt = comment.CreatedAt
             }).ToListAsync(cancellationToken);
         return new PagedCommentsResponse { Items = items, Page = page, PageSize = pageSize, TotalCount = totalCount };

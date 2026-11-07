@@ -10,7 +10,7 @@ import math
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlparse
 
-SUPPORTED_SOURCES = {"sql_server", "external"}
+SUPPORTED_SOURCES = {"sql_server", "external", "csv"}
 SUPPORTED_AVAILABILITY = {"available", "unavailable", "unknown"}
 
 def _text(value: Any, default: str = "") -> str:
@@ -74,7 +74,7 @@ class UnifiedProduct:
 
     @property
     def purchaseable(self) -> bool:
-        return self.availability == "available" and self.product_url is not None
+        return self.source != 'csv' and self.availability == "available" and self.product_url is not None
 
     def to_dict(self) -> dict[str, Any]:
         result = asdict(self)

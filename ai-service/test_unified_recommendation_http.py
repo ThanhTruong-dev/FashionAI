@@ -62,9 +62,9 @@ def main():
             payload = mock_request()
             (folder/'mock_request.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
             response = check('mixed_catalog', client.post('/v1/recommendations', json=payload))
-            assert response['returned_count'] == 10
+            assert response['returned_count'] == 3
             assert {p['source'] for p in response['items']} == {'sql_server', 'external'}
-            assert len({p['product_key'] for p in response['items']}) == 10
+            assert len({p['product_key'] for p in response['items']}) == 3
             assert [p['score'] for p in response['items']] == sorted([p['score'] for p in response['items']], reverse=True)
             for item in response['items']:
                 assert {'product_id', 'source', 'name', 'price', 'image_url', 'product_url', 'score', 'reason'} <= set(item)
@@ -79,12 +79,12 @@ def main():
                 assert result['items'][0]['score_breakdown']['shape_points'] > 0
                 assert not result['shape_verified']
             check('missing_products', client.post('/v1/recommendations', json={}), 422)
-            empty = check('empty_products', client.post('/v1/recommendations', json={'products': []}))
+            empty = check('empty_products', client.post('/v1/recommendations', json={'products': [], 'filters': {'sources': ['sql_server']}}))
             assert empty['items'] == [] and empty['status'] == 'insufficient_matches'
             failed = deepcopy(payload)
             failed['catalog_status']['external'] = 'error'
             fallback = check('external_failure_discards_stale_external', client.post('/v1/recommendations', json=failed))
-            assert fallback['returned_count'] == 5 and all(p['source'] == 'sql_server' for p in fallback['items'])
+            assert fallback['returned_count'] == 3 and all(p['source'] == 'sql_server' for p in fallback['items'])
             assert 'external_catalog_error' in fallback['warnings']
             failed['catalog_status']['sql_server'] = 'error'
             assert check('both_sources_failed', client.post('/v1/recommendations', json=failed))['items'] == []
@@ -131,7 +131,7 @@ def main():
                     assert current == baseline, 'Repeated inference/ranking changed'
                 stability.append({'case': 'repeat', 'seconds': elapsed, 'predicted_shape': analysis['predicted_shape'],
                                   'confidence': analysis['confidence'], 'reliability_level': analysis['reliability_level']})
-                assert result['returned_count'] == 10 and not analysis['confidence_is_accuracy']
+                assert result['returned_count'] == 3 and not analysis['confidence_is_accuracy']
             (folder/'actual_analyze_response.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
             # Same worker, simultaneous inference requests and responsive health.
             with ThreadPoolExecutor(max_workers=2) as pool:

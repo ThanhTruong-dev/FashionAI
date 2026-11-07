@@ -34,6 +34,8 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
         var query = dbContext.Reports
             .AsNoTracking()
             .Include(r => r.Reporter)
+            .Include(r => r.Post)
+            .Include(r => r.Comment)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(status))
@@ -50,7 +52,7 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        var items = reports.Select(r => ToDto(r)).ToList();
+        var items = reports.Select(r => ToDto(r, r.Post?.Caption ?? r.Comment?.Content)).ToList();
 
         return new PagedAdminReportsResponse
         {
@@ -94,11 +96,25 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
 
         if (report is null) return null;
 
+        if (request.Status is not ("resolved" or "dismissed")) throw new ArgumentException("Invalid report status.");
+        if (request.Action is not (null or "none" or "hide_post" or "delete_post" or "delete_comment")) throw new ArgumentException("Invalid moderation action.");
+        if (request.Status == "dismissed" && request.Action is not (null or "none")) throw new ArgumentException("Dismissed reports cannot moderate content.");
+        if (request.Action == "delete_comment" && report.CommentId is null || request.Action is "hide_post" or "delete_post" && report.PostId is null)
+            throw new ArgumentException("Moderation action does not match the report target.");
+        if (report.Status != "pending") return ToDto(report, report.Post?.Caption ?? report.Comment?.Content);
+
         var resolutionStatus = request.Status?.Trim().ToLowerInvariant() == "dismissed" ? "dismissed" : "resolved";
         report.Status = resolutionStatus;
 
         var note = request.Note?.Trim() ?? string.Empty;
+        if (note.Length > 2000 || (request.Action is not (null or "none") && note.Length == 0))
+            throw new ArgumentException("A moderation reason is required and must not exceed 2000 characters.");
         var actionType = resolutionStatus == "dismissed" ? "report_dismissed" : "report_resolved";
+        if (request.Action == "delete_comment" && report.Comment is { } comment)
+        {
+            comment.IsDeleted = true;
+            actionType = "report_resolved_delete_comment";
+        }
 
         // Optional post moderation action attached to report resolution
         if (report.PostId.HasValue && request.Action != null)
@@ -199,7 +215,7 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
             Status = r.Status,
             Subject = subject,
             TargetContent = targetContent,
-            CreatedAt = DateTime.UtcNow // Report entity in schema does not have CreatedAt column; returns current time
+            CreatedAt = null // Legacy reports have no persisted timestamp; do not invent one on every read.
         };
     }
 }

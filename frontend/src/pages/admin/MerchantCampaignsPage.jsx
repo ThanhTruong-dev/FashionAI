@@ -1,4 +1,4 @@
-import { createCampaign, getMerchantCampaigns } from "../../services/campaignService";
+import { createCampaign, getMerchantCampaigns, uploadCampaignImage } from "../../services/campaignService";
 import { errorMessage } from "../../services/apiErrors";
 import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
@@ -41,7 +41,7 @@ export default function MerchantCampaignsPage() {
 
   const startCampaign = () => {
     setCampaignId(`campaign-${crypto.randomUUID()}`);
-    setForm({ ...initialForm, name: "", caption: "", tags: [], productIds: [] });
+    setForm({ ...initialForm, name: "", caption: "", tags: [], productIds: [], startDate: "", endDate: "" });
     setMessage("");
     window.setTimeout(() => {
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -77,10 +77,12 @@ export default function MerchantCampaignsPage() {
     setSubmitting(true);
     try {
         if (!form.productIds.length) throw new Error("Chọn ít nhất một sản phẩm từ catalog nội bộ.");
-        if (!/^https:\/\//i.test(form.imageUrl)) throw new Error("Chiến dịch cần URL ảnh HTTPS. Chưa có API upload ảnh chiến dịch.");
+        const imageUrl = form.imageFile ? (await uploadCampaignImage(form.imageFile)).imageUrl : form.imageUrl;
         if (!form.tags.every((id) => Number.isInteger(Number(id)) && Number(id) > 0)) throw new Error("Thẻ phong cách phải là ID số hợp lệ; có thể để trống.");
-        const result = await createCampaign(form, status === "Bản nháp");
+        const result = await createCampaign({ ...form, imageUrl }, status === "Bản nháp");
         setCampaigns((current) => [mapCampaign(result), ...current]);
+        setCampaignId(result.campaignId);
+        setForm((current) => ({ ...current, imageFile: null, imageUrl }));
         setMessage("Đã tạo chiến dịch trên máy chủ.");
     } catch (failure) { setMessage(errorMessage(failure)); }
     finally { setSubmitting(false); }
