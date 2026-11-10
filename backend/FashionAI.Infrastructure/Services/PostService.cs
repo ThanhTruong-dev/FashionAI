@@ -48,9 +48,10 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         return (await BuildResponses([post.Id], cancellationToken))[0];
     }
 
-    public async Task<PagedPostsResponse> GetPageAsync(int page, int pageSize, CancellationToken cancellationToken)
+    public async Task<PagedPostsResponse> GetPageAsync(int page, int pageSize, int? authorId, CancellationToken cancellationToken)
     {
         var posts = dbContext.Posts.AsNoTracking().Where(post => post.Status == "active" && post.Visibility == "public");
+        if (authorId.HasValue) posts = posts.Where(post => post.UserId == authorId.Value);
         var totalCount = await posts.CountAsync(cancellationToken);
         var ids = await posts.OrderByDescending(post => post.CreatedAt).ThenByDescending(post => post.Id)
             .Skip((page - 1) * pageSize).Take(pageSize).Select(post => post.Id).ToListAsync(cancellationToken);

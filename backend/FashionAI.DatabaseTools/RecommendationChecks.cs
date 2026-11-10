@@ -17,8 +17,8 @@ internal static class RecommendationChecks
             {
                 await db.Database.ExecuteSqlRawAsync("SET XACT_ABORT OFF;");
                 var suffix = Guid.NewGuid().ToString("N");
-                var user = new User { Email = $"schema-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
-                var otherUser = new User { Email = $"other-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
+                var user = new User { Username = $"schema-{suffix}", Email = $"schema-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
+                var otherUser = new User { Username = $"other-{suffix}", Email = $"other-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
                 var role = new Role { Code = suffix, Name = "Schema verification" };
                 var style = new Style { Name = suffix };
                 var profile = new FashionProfile { User = user, BodyShape = "rectangle", BudgetMin = 0, BudgetMax = 1000000 };

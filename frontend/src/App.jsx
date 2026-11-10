@@ -17,6 +17,7 @@ import MerchantProductsPage from "./pages/merchant/MerchantProductsPage";
 import CommunityPage from "./pages/user/CommunityPage";
 import CommunityPostDetail from "./pages/user/CommunityPostDetail";
 import CommunityCreatePost from "./pages/user/CommunityCreatePost";
+import CommunityCreatorProfilePage from "./pages/user/CommunityCreatorProfilePage";
 import AdminModerationPage from "./pages/admin/AdminModerationPage";
 import AuthLayout from "./layouts/AuthLayout";
 import LoginPage from "./pages/auth/LoginPage";
@@ -69,6 +70,7 @@ export default function App() {
               <Route path="community" element={<RequireAuth><CommunityPage /></RequireAuth>} />
               <Route path="community/create" element={<RequireAuth><CommunityCreatePost /></RequireAuth>} />
               <Route path="community/:postId" element={<RequireAuth><CommunityPostDetail /></RequireAuth>} />
+              <Route path="profile/:creatorId" element={<RequireAuth><CommunityCreatorProfilePage /></RequireAuth>} />
               <Route path="profile" element={<Suspense fallback={<p className="mx-auto max-w-6xl px-5 py-12 text-sm text-muted">Đang tải tài khoản…</p>}><RequireAuth><UserProfilePage /></RequireAuth></Suspense>} />
               <Route path="*" element={<NotFound />} />
             </Route>

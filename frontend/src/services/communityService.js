@@ -62,7 +62,7 @@ export const creatorView = (id, name, avatar = null) => ({
   bio: ""
 });
 
-export const getPosts = async (page = 1) => (await api.get("/posts", { params: { page, pageSize: 20 } })).data;
+export const getPosts = async (page = 1, authorId = null) => (await api.get("/posts", { params: { page, pageSize: 20, ...(authorId == null ? {} : { authorId }) } })).data;
 export const getPost = async (id) => (await api.get(`/posts/${id}`)).data;
 export const getComments = async (id, page = 1) => (await api.get(`/posts/${id}/comments`, { params: { page, pageSize: 100 } })).data;
 export const getLikeStatus = async (id) => (await api.get(`/posts/${id}/likes/status`)).data;
