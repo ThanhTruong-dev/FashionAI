@@ -41,12 +41,13 @@ export default function MerchantProductsPage() {
     Promise.all([listProducts(controller.signal), listCategories(controller.signal)])
       .then(([items, categoryItems]) => {
         if (controller.signal.aborted) return;
+        setNotice(null);
         setProducts(items); setCategories(categoryItems); setSelectedId(items[0]?.id);
       })
       .catch(error => { if (!controller.signal.aborted) setNotice({ type: 'error', text: apiError(error) }); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [reload]);
+  }, [reload, canManage]);
 
   const styles = useMemo(() => [...new Set(products.map((product) => product.style).filter(Boolean))], [products]);
   const filteredProducts = useMemo(() => {
