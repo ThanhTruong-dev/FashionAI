@@ -1,0 +1,49 @@
+{
+  "new_unit_tests_passed": 20,
+  "new_unit_tests_total": 20,
+  "existing_rgb_regression_passed": 22,
+  "existing_outline_regression_passed": 45,
+  "total_tests_in_three_suites_passed": 87,
+  "entire_project_test_suite_run": false,
+  "preexisting_files_checked": 189,
+  "changed_preexisting_files": [],
+  "final_run_engine_inputs_unchanged": true,
+  "html_articles": 15,
+  "html_asset_references_checked": 138,
+  "missing_html_assets": [],
+  "all_pngs_decode": true,
+  "masks_binary_and_not_modified_by_checker": true,
+  "all_uncertain_unsuitable_public_labels_unknown": true,
+  "resnet_scores_not_checker_inputs": true,
+  "final_batch": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\body_observability_v1\\20261022T090000_7540a589",
+  "final_summary": {
+    "input_count": 15,
+    "observability_counts": {
+      "uncertain": 14,
+      "suitable": 1,
+      "unsuitable": 0
+    },
+    "shape_debug_available": 15,
+    "trusted_shape_conclusions": 0,
+    "mobilenet_invoked": 0,
+    "training": false,
+    "accuracy_or_mae_computed": false,
+    "thresholds_tuned_on_test_images": false,
+    "reason_counts_overlap": {
+      "arm_shared_contour": 13,
+      "frame_clipped": 1,
+      "arms_occlude_torso": 3,
+      "arm_projected_over_torso": 2,
+      "keypoints_outside_mask": 1,
+      "possible_side_view_or_twist": 1,
+      "outline_unstable": 1,
+      "outline_extent_ambiguous": 1
+    },
+    "suitable_meaning": "provisional visible CLOTHED contour support, not fitted clothes or true anatomy",
+    "report": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\body_observability_v1\\20261022T090000_7540a589\\index.html"
+  },
+  "training_run": false,
+  "threshold_values_changed": false,
+  "accuracy_mae_computed": false,
+  "integration_into_old_pipeline": false
+}

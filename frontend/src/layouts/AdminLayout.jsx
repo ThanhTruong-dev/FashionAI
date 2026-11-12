@@ -1,7 +1,10 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import AdminIcon from '../components/admin/AdminIcon';
+import { useAuth } from '../hooks/useAuth';
+import MerchantSupportBell from '../components/common/MerchantSupportBell';
 
 const navigation = [
+  ['/admin/merchant-feedback', 'users', 'Phản hồi nhà bán hàng'],
   ['/admin', 'grid', 'Tổng quan'],
   ['/admin/accounts', 'users', 'Người dùng & nhà bán hàng'],
   ['/admin/moderation', 'shield', 'Kiểm duyệt nội dung'],
@@ -10,6 +13,14 @@ const navigation = [
 ];
 
 export default function AdminLayout() {
+  const { session, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <div className="min-h-svh bg-[#fbf8f7] font-[Arial,sans-serif] text-[13px] leading-[1.55] text-[#252424] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-[#68182c] [&_a:focus-visible]:outline-offset-3 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-[#68182c] [&_select:focus-visible]:outline-2 [&_select:focus-visible]:outline-[#68182c]">
       <a className="fixed -top-25 left-4 z-30 bg-white p-3 focus:top-2.5" href="#admin-content">Đến nội dung chính</a>
@@ -17,12 +28,14 @@ export default function AdminLayout() {
         <Link className="whitespace-nowrap font-[Georgia,serif] text-[22px] font-bold [&_span]:text-[#68182c]" to="/">FashionAI <span>✦</span></Link>
         <span className="rounded-[5px] bg-[#f5ebed] px-[9px] py-[5px] text-[10px] font-bold text-[#68182c] max-[700px]:text-[8px]">QUẢN TRỊ HỆ THỐNG</span>
         <div className="ml-auto flex items-center gap-4 text-xs max-[700px]:gap-2 max-[700px]:[&>span:last-child]:hidden">
-          <details className="relative [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:p-[5px] [&>div]:absolute [&>div]:top-[35px] [&>div]:right-0 [&>div]:z-5 [&>div]:w-60 [&>div]:rounded-lg [&>div]:border [&>div]:border-[#e8e2df] [&>div]:bg-white [&>div]:p-4 [&>div]:shadow-[0_8px_24px_#25121b10]">
-            <summary aria-label="Thông báo"><AdminIcon name="bell" /></summary>
-            <div>Không có thông báo mới trong bản minh họa.</div>
-          </details>
-          <span className="grid size-[29px] place-items-center rounded-full bg-[#e4e1da] font-[Georgia,serif] text-[#685e50]" aria-hidden="true">A</span>
-          <span>Quản trị viên</span>
+          <MerchantSupportBell />
+          <span className="grid size-[29px] place-items-center rounded-full bg-[#e4e1da] font-[Georgia,serif] text-[#685e50]" aria-hidden="true">
+            {session?.name ? session.name.charAt(0).toUpperCase() : 'A'}
+          </span>
+          <span>{session?.name || 'Quản trị viên'}</span>
+          <button type="button" onClick={handleLogout} className="rounded border border-[#e8e2df] px-2 py-1 text-[10px] text-muted hover:border-danger hover:text-danger">
+            Đăng xuất
+          </button>
         </div>
       </header>
       <div className="grid min-h-[calc(100svh-68px)] grid-cols-[186px_minmax(0,1fr)] max-[1000px]:grid-cols-[164px_minmax(0,1fr)] max-[700px]:flex max-[700px]:flex-col">

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FashionAI · Rà soát baseline ResNet18 v1</title>
+<style>
+:root{font:15px/1.55 system-ui,'Segoe UI',sans-serif;color:#1a2940;background:#edf2f7;--line:#d5dfe9;--muted:#52637b;--blue:#175a95}
+*{box-sizing:border-box}body{margin:0}header{background:#142a43;color:#f3f7fc;padding:30px max(24px,4vw)}h1{font-size:clamp(23px,3vw,34px);margin:0 0 9px}header p{max-width:1000px;margin:6px 0;color:#d5e3f4}main{padding:22px max(16px,3vw) 70px;margin:auto;max-width:2000px}a{color:var(--blue);text-underline-offset:3px}button,select,input,textarea{font:inherit;border:1px solid #b5c6d8;border-radius:6px;background:white;color:#1a2940;padding:8px}button{cursor:pointer}button:hover{background:#e6f0fc}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #d78b00;outline-offset:2px}button.primary{background:var(--blue);color:white}label{display:flex;flex-direction:column;gap:4px;color:#394e69;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 18px}.metric,.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:16px}.metric strong{display:block;font-size:25px;color:#142a43}.metric span{font-size:13px;color:var(--muted)}.notice{background:#fff8e7;border-left:4px solid #d49a20;padding:13px 17px;margin:16px 0}.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px;background:white;border:1px solid var(--line);border-radius:10px}.toolbar input{min-width:240px}.shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.status{color:var(--muted);margin:12px 0}.scroll{overflow:auto;background:white;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;min-width:1160px}thead{background:#e2ebf5}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:14px}th{font-size:13px;color:#2a4564}td:nth-child(1){width:170px}td:nth-child(2){width:225px}td:nth-child(3){width:200px}td:nth-child(4){min-width:260px}td:nth-child(5){width:270px}td img{display:block;background:#eff2f5;object-fit:contain;border:1px solid var(--line);border-radius:5px}td p{margin:7px 0}small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}td b{overflow-wrap:anywhere}details{font-size:12px;margin:8px 0}summary{cursor:pointer;color:var(--blue)}pre{max-width:350px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}ul{padding-left:18px}.badge{display:inline-block;background:#e9eff8;border-radius:4px;padding:3px 6px;font-size:12px}tr[data-error="true"] .badge{background:#fff0ea;color:#9d3422}tr[data-priority="P0"] .badge{background:#f3e8fc;color:#672c95}tr[hidden]{display:none}.manual label{margin-bottom:10px}.manual textarea{width:100%;min-width:210px;resize:vertical}body.hide-predictions .prediction{visibility:hidden}body.hide-predictions .badge{visibility:hidden}.review-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}.review-actions input[type=file]{max-width:265px}.panel{margin:16px 0}.panel h2{font-size:18px;margin:0 0 10px}code{background:#e9eff6;padding:2px 5px;border-radius:3px}footer{font-size:13px;color:var(--muted)}.links{overflow-wrap:anywhere;margin:12px 0}#message{min-height:24px;color:#175331}noscript{display:block;background:#ffecd9;padding:14px}
+@media print{.toolbar,.shortcuts,.manual,.review-actions{display:none}main{padding:0}header{color:black;background:white}header p{color:#333}.scroll{overflow:visible}table{min-width:0}td img{max-width:90px;height:120px}a{color:black}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>FashionAI · Rà soát ResNet18 v1</h1><p>Ảnh dự đoán đúng/sai theo nhãn tham khảo và hàng chờ 313 ảnh. Nhãn gốc chưa được xác minh bằng số đo cơ thể.</p><p>Trang mở hoàn toàn offline. Chỉ đọc dự đoán đã lưu; không chạy lại model, không sửa nhãn hoặc dataset.</p></header>
+<main>
+<div class="metrics" id="metrics" aria-label="Tổng quan"></div>
+<div class="notice"><b>Confidence cao vẫn có thể sai.</b> Confidence là điểm softmax chưa hiệu chuẩn, không phải xác suất đúng dáng cơ thể thật. Dự đoán khác nhãn gốc cũng chưa đủ chứng minh nhãn sai. Mọi cờ chất lượng đều cần con người xác nhận trên ảnh lớn và hồ sơ nguồn.</div>
+<div class="links">{{LINKS}}</div>
+<div class="toolbar" aria-label="Bộ lọc ảnh">
+<label>Tập ảnh<select id="kind"><option value="test">31 ảnh test đã lưu</option><option value="queue">313 ảnh chờ</option><option value="all">Tất cả 344 ảnh</option></select></label>
+<label>Kết quả<select id="result"><option value="all">Tất cả</option><option value="wrong" selected>Không khớp nhãn gốc</option><option value="correct">Khớp nhãn gốc</option><option value="high_wrong">Sai · confidence ≥90%</option></select></label>
+<label>Nhãn tham khảo<select id="label"><option value="all">Tất cả 5 nhãn</option>{{CLASS_OPTIONS}}</select></label>
+<label>Ưu tiên<select id="priority"><option value="all">Tất cả</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select></label>
+<label>Tìm ảnh / lý do<input id="search" type="search" placeholder="VD: apple_51, occlusion, sát mép"></label>
+<label>Sắp xếp<select id="sort"><option value="priority">Ưu tiên trước</option><option value="confidence_desc">Confidence cao trước</option><option value="confidence_asc">Confidence thấp trước</option><option value="margin">Chênh top 1–2 thấp trước</option><option value="id">ID ảnh</option></select></label>
+</div>
+<div class="shortcuts"><button id="errors">11 ảnh sai</button><button id="correct">20 ảnh khớp</button><button id="queue">313 ảnh chờ</button><button id="conflicts">P0 · mâu thuẫn nhãn</button><button id="frame">Chỉ cờ sát mép</button><button id="blind" aria-pressed="false">Ẩn dự đoán khi rà chất lượng</button></div>
+<p id="count" class="status" aria-live="polite"></p>
+<noscript>Bảng vẫn hiển thị đủ ảnh. Cần bật JavaScript để lọc và xuất nhận xét.</noscript>
+<div class="scroll"><table><thead><tr><th>Ảnh · bấm để phóng lớn</th><th>Hồ sơ / trạng thái</th><th>Nhãn gốc / dự đoán</th><th>Quan sát và việc cần kiểm tra</th><th class="manual">Nhận xét của bạn</th></tr></thead><tbody id="rows">{{ROWS}}</tbody></table></div>
+<section class="panel"><h2>Ghi nhận xét riêng, không đổi dataset</h2><p>Nhận xét giữ trong trang cho đến khi bạn tải JSON xuống. <b>Đóng hoặc tải lại trang sẽ mất phần chưa xuất.</b> Không có nút đổi nhãn hay tự đưa ảnh vào train. Muốn tiếp tục một lần rà soát, nhập lại file JSON đã tải xuống.</p>
+<div class="review-actions"><label>Tên / mã người rà soát<input id="reviewer" placeholder="Nhập để xuất nhận xét"></label><button class="primary" id="export">Tải JSON nhận xét đã ghi</button><label>Nhập lại nhận xét JSON<input type="file" id="import" accept=".json,application/json"></label></div><p id="message" role="status"></p></section>
+<section class="panel"><h2>Cách kiểm tra từng ảnh</h2><ol><li>Bắt đầu với <b>11 ảnh sai</b>, bấm ảnh để xem bản lớn. Dùng nút ẩn dự đoán khi đánh giá chất lượng để giảm ảnh hưởng từ kết quả model.</li><li>Kiểm tra một người/toàn thân/chính diện, tay hoặc đồ vật che thân, váy xòe/quần áo rộng, ảnh ghép/gương, góc camera. Mô tả điều nhìn thấy; đừng đoán số đo hoặc nhãn mới.</li><li>Trong hàng chờ, xem P0 rồi P1. Mở phần <b>Lý do gốc / bằng chứng liên quan</b> để đối chiếu hai ảnh. Cùng nguồn phải ở chung nhóm; thiếu chứng cứ thì tiếp tục cách ly.</li><li>Cờ nhiều người hoặc sát mép có thể báo nhầm. Chỉ cân nhắc ảnh cho dataset sau khi kiểm tra toàn bộ chất lượng và hồ sơ nhãn. Ảnh không có ghi chú riêng chưa được xem là đạt.</li><li>Ghi nhận xét, nhập mã người rà soát và tải JSON. File này chỉ là ý kiến rà soát, chưa được áp dụng lên raw/cleaned_v1. Nhãn thật cần protocol và bằng chứng độc lập.</li></ol></section>
+<details class="panel"><summary>Contact sheet toàn bộ ảnh đã rà sơ bộ</summary><p>Thumbnail chỉ để sàng lọc; mở ảnh gốc để xác nhận.</p><div class="links">{{SHEETS}}</div></details>
+<footer>Không dùng 31 ảnh test đã xem để chọn tiếp siêu tham số. Phiên bản sau cần bộ đánh giá mới độc lập theo người/nguồn và được khóa trước khi chọn model.</footer>
+</main>
+<script id="review-data" type="application/json">{{DATA}}</script>
+<script>
+'use strict';
+const payload=JSON.parse(document.getElementById('review-data').textContent), records=payload.records, summary=payload.summary;
+const byId=new Map(records.map(r=>[r.id,r])), rows=new Map([...document.querySelectorAll('#rows tr')].map(tr=>[tr.dataset.id,tr]));
+const $=id=>document.getElementById(id), controls=['kind','result','label','priority','search','sort'];
+const cards=[['31','Ảnh test · dự đoán đã lưu'],[String(summary.wrong),'Không khớp nhãn gốc'],[String(summary.high_confidence_mismatches),'Sai dù confidence ≥90%'],[String(summary.queue_images),'Ảnh chờ · chưa suy luận'],[(100*summary.accuracy).toFixed(2)+'%','Accuracy · nhãn tham khảo'],[summary.macro_f1.toFixed(4),'Macro-F1 · nhãn tham khảo']];
+for(const [value,label] of cards){const card=document.createElement('div');card.className='metric';const strong=document.createElement('strong'),span=document.createElement('span');strong.textContent=value;span.textContent=label;card.append(strong,span);$('metrics').append(card);}
+for(const r of records){const tr=rows.get(r.id);tr.dataset.error=String(r.correct===false);tr.dataset.priority=r.priority;}
+function visible(r){
+ if($('kind').value!=='all' && r.kind!==$('kind').value)return false;
+ const outcome=$('result').value;
+ if(outcome==='wrong'&&r.correct!==false || outcome==='correct'&&r.correct!==true || outcome==='high_wrong'&&!r.high_confidence_mismatch)return false;
+ if($('label').value!=='all'&&r.reference_label!==$('label').value)return false;
+ if($('priority').value!=='all'&&r.priority!==$('priority').value)return false;
+ const query=$('search').value.trim().toLowerCase();
+ return !query || [r.id,r.family,r.reference_label,r.predicted_reference_label,r.source_group_id,r.visual_note,...r.visual_flags,...r.reason_codes,...r.reason_text].join(' ').toLowerCase().includes(query);
+}
+function apply(){
+ const mode=$('sort').value, sorted=[...records].sort((a,b)=>{
+  if(mode==='confidence_desc')return (b.confidence??-1)-(a.confidence??-1)||a.id.localeCompare(b.id);
+  if(mode==='confidence_asc')return (a.confidence??2)-(b.confidence??2)||a.id.localeCompare(b.id);
+  if(mode==='margin')return (a.margin??2)-(b.margin??2)||a.id.localeCompare(b.id);
+  if(mode==='priority')return a.priority.localeCompare(b.priority)||(b.confidence??-1)-(a.confidence??-1)||a.id.localeCompare(b.id);
+  return a.id.localeCompare(b.id);
+ });
+ let n=0; const fragment=document.createDocumentFragment();
+ for(const r of sorted){const tr=rows.get(r.id);tr.hidden=!visible(r);if(!tr.hidden)n++;fragment.append(tr);}
+ $('rows').append(fragment);$('count').textContent=`Hiển thị ${n}/${records.length} ảnh · hàng chờ không có dự đoán mới · ưu tiên chỉ là đề xuất rà soát.`;
+}
+for(const id of controls)$(id).addEventListener(id==='search'?'input':'change',apply);
+function quick(kind,result='all',priority='all'){ $('kind').value=kind;$('result').value=result;$('priority').value=priority;$('label').value='all';$('search').value='';apply();}
+$('errors').onclick=()=>quick('test','wrong');$('correct').onclick=()=>quick('test','correct');$('queue').onclick=()=>quick('queue');$('conflicts').onclick=()=>quick('queue','all','P0');$('frame').onclick=()=>quick('queue','all','P4');
+$('blind').onclick=()=>{const hidden=document.body.classList.toggle('hide-predictions');$('blind').setAttribute('aria-pressed',String(hidden));$('blind').textContent=hidden?'Hiện lại dự đoán':'Ẩn dự đoán khi rà chất lượng';};
+function field(tr,name){return tr.querySelector(`[data-field="${name}"]`);}
+$('export').onclick=()=>{
+ const reviewer=$('reviewer').value.trim();if(!reviewer){$('message').textContent='Nhập mã người rà soát trước khi xuất.';$('reviewer').focus();return;}
+ const items=[];
+ for(const [id,tr] of rows){const quality=field(tr,'quality').value,label=field(tr,'label_evidence').value,note=field(tr,'note').value.trim();if(quality==='unreviewed'&&label==='not_checked'&&!note)continue;const r=byId.get(id);items.push({id,family:r.family,raw_path:r.raw_path,raw_sha256:r.raw_sha256,quality,label_evidence:label,note,label_change:null,measurement_verified:false});}
+ if(!items.length){$('message').textContent='Chưa có nhận xét để xuất.';return;}
+ const data={schema_version:1,purpose:'human_review_notes_only_not_dataset_edits',created_at:new Date().toISOString(),reviewer,checkpoint_sha256:summary.checkpoint_sha256,items};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='fashionai_resnet18_v1_review_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('message').textContent=`Đã xuất ${items.length} nhận xét; hãy giữ file JSON để tiếp tục. Dataset không đổi.`;
+};
+$('import').onchange=async event=>{
+ try{const file=event.target.files[0];if(!file)return;if(file.size>2000000)throw Error('File quá lớn.');const data=JSON.parse(await file.text());if(data.purpose!=='human_review_notes_only_not_dataset_edits'||data.schema_version!==1||data.checkpoint_sha256!==summary.checkpoint_sha256||!Array.isArray(data.items)||typeof data.reviewer!=='string')throw Error('Hồ sơ không khớp phiên bản.');
+ const seen=new Set();for(const item of data.items){const r=byId.get(item.id),tr=rows.get(item.id);if(!r||seen.has(item.id)||item.raw_sha256!==r.raw_sha256||item.raw_path!==r.raw_path||item.label_change!==null||item.measurement_verified!==false||typeof item.note!=='string'||![...field(tr,'quality').options].some(o=>o.value===item.quality)||![...field(tr,'label_evidence').options].some(o=>o.value===item.label_evidence))throw Error('Ảnh/hash hoặc nội dung nhận xét không khớp.');seen.add(item.id);}
+ for(const item of data.items){const tr=rows.get(item.id);field(tr,'quality').value=item.quality;field(tr,'label_evidence').value=item.label_evidence;field(tr,'note').value=item.note;}$('reviewer').value=data.reviewer;$('message').textContent=`Đã nhập ${data.items.length} nhận xét (các ảnh khác giữ nhận xét đang có).`;
+ }catch(error){$('message').textContent='Không nhập: '+error.message;}
+};
+apply();
+</script>
+</body></html>

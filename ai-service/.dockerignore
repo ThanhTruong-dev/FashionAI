@@ -3,8 +3,6 @@
 __pycache__
 .pytest_cache
 *.pyc
-training
 datasets
-weights
 uploads
 tests

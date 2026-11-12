@@ -1,0 +1,51 @@
+{
+  "image_id": "",
+  "image_path": "",
+  "include": true,
+  "domain": "unknown",
+  "subject_id": "",
+  "leakage_group_id": "",
+  "fingerprint": {},
+  "source": {
+    "reference": "",
+    "rights_status": "pending",
+    "license_or_permission": "",
+    "evidence_path": "",
+    "evidence_sha256": ""
+  },
+  "synthetic": {
+    "generator": "",
+    "version": "",
+    "family_id": "",
+    "mesh_path": "",
+    "mesh_sha256": "",
+    "parameters_path": "",
+    "parameters_sha256": "",
+    "render_settings_path": "",
+    "render_settings_sha256": ""
+  },
+  "capture": {
+    "view": "unknown",
+    "pose": "unknown",
+    "full_body": "unknown",
+    "occlusion": "unknown",
+    "clothing_fit": "unknown"
+  },
+  "label": {
+    "value": "unknown",
+    "status": "pending",
+    "protocol_version": "",
+    "evidence_path": "",
+    "evidence_sha256": "",
+    "reviewers": [],
+    "rationale": ""
+  },
+  "visual_review": {
+    "status": "pending",
+    "reviewer_id": "",
+    "reviewed_at": "",
+    "observability": "uncertain",
+    "reason": ""
+  },
+  "notes": ""
+}

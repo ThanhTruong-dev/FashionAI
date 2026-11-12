@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "protocol_id": "fashionai_five_shapes",
+  "version": "draft_1",
+  "status": "draft",
+  "scope": "Chưa chốt quần thể áp dụng. Cần thẩm định trước khi xác nhận nhãn.",
+  "source_references": [
+    "https://proc.3dbody.tech/papers/2020/2022sokolowski.pdf"
+  ],
+  "class_definitions": {
+    "pear": "Hông trội so với phần thân trên; cần quy tắc định lượng đã thẩm định.",
+    "apple": "Phần eo/bụng trội; không suy từ BMI hoặc riêng vòng ngực lớn.",
+    "hourglass": "Phần trên và hông tương đối cân bằng, eo thắt rõ.",
+    "rectangle": "Ít thắt eo, phần trên và hông tương đối cân bằng.",
+    "inverted_triangle": "Phần thân trên trội so với hông; không đồng nhất vai với vòng ngực."
+  },
+  "measurement_names": [
+    "bust_circumference", "waist_circumference", "high_hip_circumference",
+    "hip_circumference", "shoulder_breadth"
+  ],
+  "decision_rules": {
+    "pear": null,
+    "apple": null,
+    "hourglass": null,
+    "rectangle": null,
+    "inverted_triangle": null
+  },
+  "boundary_policy": "unknown nếu thiếu chứng cứ, sai số đo vượt biên quyết định, quy tắc chồng lấn, ngoài phạm vi hoặc người đánh giá bất đồng. Không dùng tỷ lệ pixel Model 2.2 làm số đo thật.",
+  "validation_evidence_path": "",
+  "validation_evidence_sha256": "",
+  "approvals": []
+}

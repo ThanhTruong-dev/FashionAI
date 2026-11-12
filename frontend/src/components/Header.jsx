@@ -1,8 +1,9 @@
-﻿import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Bell, ShieldCheck, Store } from "lucide-react";
 import { useAiQuota } from "../contexts/AiQuotaContext";
 import Badge from "./common/Badge";
 import { useAuth } from "../hooks/useAuth";
+import MerchantSupportBell from "./common/MerchantSupportBell";
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4";
@@ -10,7 +11,7 @@ export default function Header() {
   const { quota } = useAiQuota();
   const { session } = useAuth();
   const role = String(session?.role || "").trim().toLowerCase();
-  const roleLink = role === "admin"
+  const roleLink = (role === "admin" || role === "administrator")
     ? { to: "/admin", label: "Trang quản trị", Icon: ShieldCheck }
     : role === "merchant"
       ? { to: "/merchant/analytics", label: "Kênh nhà bán hàng", Icon: Store }
@@ -35,7 +36,6 @@ export default function Header() {
         >
           {[
             ["/", "Khám phá"],
-            ['/community/catalog', 'Sản phẩm'],
             ["/ai-stylist", "AI Stylist"],
             ["/community", "Cộng đồng"],
           ].map(([to, label]) => (
@@ -68,7 +68,7 @@ export default function Header() {
               ✦ {quota} lượt AI
             </Badge>
           </Link>
-          <details className="relative">
+          {role === "merchant" || role === "admin" ? <MerchantSupportBell /> : <details className="relative">
             <summary
               className={`cursor-pointer list-none p-1.5 ${focus}`}
               aria-label="Thông báo"
@@ -78,7 +78,7 @@ export default function Header() {
             <div className="absolute top-full right-0 z-20 mt-3 w-56 rounded-lg border border-line bg-white p-5 text-xs text-muted shadow-lg">
               Chưa có thông báo mới.
             </div>
-          </details>
+          </details>}
           <Link
             to={session ? "/profile" : "/login"}
             className={`flex items-center gap-3 whitespace-nowrap ${focus}`}

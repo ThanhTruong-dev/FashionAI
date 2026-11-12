@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "scope": "Capture observations only; no body shape labels, measurements, or correctness judgments",
+  "images": [
+    {
+      "image_path": "../../uploads/body.jpg",
+      "sha256": "b154635cadb919f10b74c422f415bdbd00ec659e3c4eaa387ee0f62b04e65ced",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_inspection_2026-10-22_NOT_measurement_ground_truth",
+      "view": "front",
+      "clothing": "unknown",
+      "occlusion": "none_or_minor",
+      "notes": "Tay xu?i s?t th?n; ?o thun che eo. Ch? quan s?t g?c nh?n g?n ch?nh di?n, kh?ng x?c nh?n s? ?o."
+    },
+    {
+      "image_path": "../../uploads/body_test_01.jpg",
+      "sha256": "2b308ea622e8315c940aab772e6b20cf66f3a10efa37b0f625396abe558ff458",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_inspection_2026-10-22_NOT_measurement_ground_truth",
+      "view": "front",
+      "clothing": "fitted",
+      "occlusion": "none_or_minor",
+      "notes": "Tay xu?i g?n th?n; trang ph?c t??ng ??i ?m theo quan s?t. Kh?ng x?c nh?n ???ng vi?n c? th? th?t."
+    },
+    {
+      "image_path": "../../uploads/test.jpg",
+      "sha256": "cf1099aaaa04a0ff5463199900314a1294c49f3693f289f83f440e7ad791c2fe",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_inspection_2026-10-22_NOT_measurement_ground_truth",
+      "view": "front",
+      "clothing": "loose",
+      "occlusion": "unknown",
+      "notes": "?o d?i che ???ng vi?n h?ng/eo; hai b?n tay ph?a tr??c eo. Unknown cho ph?n lo?i, kh?ng coi softmax l? b?ng ch?ng."
+    },
+    {
+      "image_path": "../../uploads/test02.jpg",
+      "sha256": "accf1c24c1c01c76c4c226a4d7c48442094a04fe07c592729d137f3b17481859",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_inspection_2026-10-22_NOT_measurement_ground_truth",
+      "view": "front",
+      "clothing": "fitted",
+      "occlusion": "none_or_minor",
+      "notes": "?nh c?t d??i v?ng g?i; thi?u c?ng ch?n/b?n ch?n. Kh?ng x?c nh?n to?n th?n cho nh?nh t? l?."
+    },
+    {
+      "image_path": "../../uploads/ao.jpg",
+      "sha256": "4f1f3defc405760020bd63343947e4027ef524ed7e6c13f7b4e10f39a83c62a6",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_inspection_2026-10-22_NOT_measurement_ground_truth",
+      "view": "back",
+      "clothing": "unknown",
+      "occlusion": "unknown",
+      "notes": "?nh nh?n t? l?ng, thi?u ph?n l?n ch?n."
+    },
+    {
+      "image_path": "../../uploads/pose_test_inputs/single_person.jpg",
+      "sha256": "8c3fd3dbfebaa1d42f460c32a54445959392e7c0367548aa05a75206c13f1786",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_inspection_2026-10-22_NOT_measurement_ground_truth",
+      "view": "unknown",
+      "clothing": "loose",
+      "occlusion": "unknown",
+      "notes": "M?t ng??i b?t ch?o ch?n, ?o kho?c che th?n v? m?t tay v?t tr??c ng?c. Ch?a x?c minh g?c nh?n ch?nh x?c."
+    },
+    {
+      "image_path": "../../uploads/pose_test_inputs/upper_body.jpg",
+      "sha256": "a8cc9f07ea759a806db93d2735dea340bde0ccaf9fa00331921767abf5d10ed3",
+      "review_status": "reviewed",
+      "reviewer": "assistant_visual_inspection_2026-10-22_NOT_measurement_ground_truth",
+      "view": "unknown",
+      "clothing": "loose",
+      "occlusion": "unknown",
+      "notes": "B?n c?t th?n tr?n t? c?ng ?nh single_person, kh?ng ph?i ng??i ??c l?p."
+    }
+  ]
+}

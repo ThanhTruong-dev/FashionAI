@@ -1,0 +1,234 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>BodyM · Chỉ 13 ảnh cần xác nhận nếu muốn đưa lại</title><style>
+      *{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#eef3f7;color:#17314a}
+      main{max-width:1200px;margin:auto;padding:24px}header,section,article{background:white;border:1px solid #cbd8e3;border-radius:12px;padding:20px;margin-bottom:20px}
+      h1{font-size:28px;line-height:1.2}h2{font-size:19px;overflow-wrap:anywhere}.images,.form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      figure{margin:0;background:#f5f7fa;padding:12px;border:1px solid #d6e0e8;border-radius:8px}img{width:100%;height:390px;object-fit:contain}
+      figcaption,code{font-size:13px;overflow-wrap:anywhere}.notice{background:#fff1ce;border-left:4px solid #a77000;padding:10px}
+      label{display:block}select,input,button{font:inherit;width:100%;padding:10px;margin-top:5px}button{background:#17517e;color:white;border:0;border-radius:6px;cursor:pointer}
+      .form{margin-top:16px}.form label:last-child{grid-column:1/-1}a{color:#075d9f}[hidden]{display:none!important}
+      @media(max-width:650px){.images,.form{grid-template-columns:1fr}main{padding:10px}}
+      </style><main><header>
+      <h1>Chỉ các ca cần xem thêm: R31 và B01–B12</h1>
+      <p>Không cần duyệt toàn bộ 1.889 ảnh. Cohort baseline bảo thủ đã tạm giữ ngoài
+      130 ca sát ngưỡng và R31; còn 1.758 ảnh. Trang này giúp xác nhận nếu muốn đưa lại các ảnh này.</p>
+      <p>12 B là mẫu ưu tiên trong nhóm 130, không phải yêu cầu duyệt cả nhóm.
+      Kết quả duyệt 12 ảnh cũng không tự chấp nhận 118 ảnh còn lại.</p>
+      <p><a href="#R31">R31</a> · <a href="#B01">B01</a> · <a href="#B02">B02</a> · <a href="#B03">B03</a> · <a href="#B04">B04</a> · <a href="#B05">B05</a> · <a href="#B06">B06</a> · <a href="#B07">B07</a> · <a href="#B08">B08</a> · <a href="#B09">B09</a> · <a href="#B10">B10</a> · <a href="#B11">B11</a> · <a href="#B12">B12</a></p><p><a href="review.html">Các mẫu ngẫu nhiên và 48 cặp đầy đủ</a> ·
+      <a href="REPORT_VI.md">Báo cáo preflight</a> · <a href="baseline_release.json">Phạm vi cohort</a></p>
+      <label>Người rà soát<input id="reviewer" placeholder="Tên hoặc mã người rà"></label>
+      <button id="export">Xuất kết quả duyệt các ảnh này</button><p id="progress"></p>
+      <p>Hướng là quan sát hình chiếu; mapping camera chính thức vẫn unknown. Không tạo nhãn 5 dáng.</p></header>
+      <article id="R31" data-group="random" data-image-key="train/mask/f729dbc33ad8f3ade2c81106052653e1.png" data-subject="BodyM:train:nABobY93RIm5CgL2YfJ3aZnXF6_za1yd1oNPrC3bszI">
+          <h2>R31 · BodyM:train:nABobY93RIm5CgL2YfJ3aZnXF6_za1yd1oNPrC3bszI</h2><p>Cờ kiểm tra thêm: Không có cờ sát ngưỡng đã định nghĩa</p>
+          <p>Đối xứng=0.746; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.043.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">R31: mức nghiêng đầu/thân và độ bất đối xứng cần xác nhận trước khi đưa lại.</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/f729dbc33ad8f3ade2c81106052653e1.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/f729dbc33ad8f3ade2c81106052653e1.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/f729dbc33ad8f3ade2c81106052653e1.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B01" data-group="boundary" data-image-key="train/mask/2cbf0a5960cd350b238dcc796655efa3.png" data-subject="BodyM:train:9o4N8k59ukMvsfOgGMLp66-rLPw8OP-P-xvJ7PVGnek">
+          <h2>B01 · BodyM:train:9o4N8k59ukMvsfOgGMLp66-rLPw8OP-P-xvJ7PVGnek</h2><p>Cờ kiểm tra thêm: symmetry_near_limit, small_frame_margin</p>
+          <p>Đối xứng=0.651; khoảng tay ở dải thân=0.882;
+          hai chân dưới=1.000; lề ảnh=0.018.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit, small_frame_margin</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/2cbf0a5960cd350b238dcc796655efa3.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/2cbf0a5960cd350b238dcc796655efa3.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/2cbf0a5960cd350b238dcc796655efa3.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B02" data-group="boundary" data-image-key="train/mask/8d55ad8e4e979f9a7275aaa5d5361248.png" data-subject="BodyM:train:iAId7twJViYUsBFd2uVqfBelqyHlDID2sG1XfGguFHw">
+          <h2>B02 · BodyM:train:iAId7twJViYUsBFd2uVqfBelqyHlDID2sG1XfGguFHw</h2><p>Cờ kiểm tra thêm: symmetry_near_limit, small_frame_margin</p>
+          <p>Đối xứng=0.688; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.013.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit, small_frame_margin</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/8d55ad8e4e979f9a7275aaa5d5361248.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/8d55ad8e4e979f9a7275aaa5d5361248.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/8d55ad8e4e979f9a7275aaa5d5361248.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B03" data-group="boundary" data-image-key="train/mask/61ccb37c73c4e56f464f1f083c01dfda.png" data-subject="BodyM:train:3Vo8ABg89h201AlXzvzagbw0IIvECoAtA3-Bl8PxAoo">
+          <h2>B03 · BodyM:train:3Vo8ABg89h201AlXzvzagbw0IIvECoAtA3-Bl8PxAoo</h2><p>Cờ kiểm tra thêm: symmetry_near_limit, small_frame_margin</p>
+          <p>Đối xứng=0.698; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.010.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit, small_frame_margin</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/61ccb37c73c4e56f464f1f083c01dfda.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/61ccb37c73c4e56f464f1f083c01dfda.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/61ccb37c73c4e56f464f1f083c01dfda.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B04" data-group="boundary" data-image-key="train/mask/cb4a8ed8248cb5cc602009aeaeb802b2.png" data-subject="BodyM:train:Dakw_gp54cuK-Oa6-S5oqbUodfgWsnLoDW-8ur0oX54">
+          <h2>B04 · BodyM:train:Dakw_gp54cuK-Oa6-S5oqbUodfgWsnLoDW-8ur0oX54</h2><p>Cờ kiểm tra thêm: symmetry_near_limit, small_frame_margin</p>
+          <p>Đối xứng=0.706; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.020.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit, small_frame_margin</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/cb4a8ed8248cb5cc602009aeaeb802b2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/cb4a8ed8248cb5cc602009aeaeb802b2.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/cb4a8ed8248cb5cc602009aeaeb802b2.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B05" data-group="boundary" data-image-key="train/mask/9379a6e7b54859d3756313f0f8fb452f.png" data-subject="BodyM:train:qeRW33RGf_zYM3td6IuiK2CDD_9-kpNG12W6DWZ991A">
+          <h2>B05 · BodyM:train:qeRW33RGf_zYM3td6IuiK2CDD_9-kpNG12W6DWZ991A</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.651; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.037.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/9379a6e7b54859d3756313f0f8fb452f.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/9379a6e7b54859d3756313f0f8fb452f.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/9379a6e7b54859d3756313f0f8fb452f.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B06" data-group="boundary" data-image-key="train/mask/7bbe1a4a87b48f72fbaef6558a8768e6.png" data-subject="BodyM:train:Qhq5WBZPQIcW7PhH7-lgUiX7qqU3fjqH1CD-Bf2j13k">
+          <h2>B06 · BodyM:train:Qhq5WBZPQIcW7PhH7-lgUiX7qqU3fjqH1CD-Bf2j13k</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.651; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.042.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/7bbe1a4a87b48f72fbaef6558a8768e6.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/7bbe1a4a87b48f72fbaef6558a8768e6.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/7bbe1a4a87b48f72fbaef6558a8768e6.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B07" data-group="boundary" data-image-key="train/mask/1438c754a3db1fbbc43ff7a7f5f7dffd.png" data-subject="BodyM:train:bEEVIiPPqqwP38kdKJrb5pnbM5L3-1-Q4K0D5R-Xp10">
+          <h2>B07 · BodyM:train:bEEVIiPPqqwP38kdKJrb5pnbM5L3-1-Q4K0D5R-Xp10</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.652; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.035.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/1438c754a3db1fbbc43ff7a7f5f7dffd.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/1438c754a3db1fbbc43ff7a7f5f7dffd.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/1438c754a3db1fbbc43ff7a7f5f7dffd.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B08" data-group="boundary" data-image-key="train/mask/b7baea7f0849e6951130b82965ad4fc9.png" data-subject="BodyM:train:yZU_zkLPyhJZVu9TszgzRx5eBR1gqAyaRarQj5M1b-Q">
+          <h2>B08 · BodyM:train:yZU_zkLPyhJZVu9TszgzRx5eBR1gqAyaRarQj5M1b-Q</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.653; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.037.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/b7baea7f0849e6951130b82965ad4fc9.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/b7baea7f0849e6951130b82965ad4fc9.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/b7baea7f0849e6951130b82965ad4fc9.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B09" data-group="boundary" data-image-key="train/mask/9cec59753375a34373ef83006f01a59a.png" data-subject="BodyM:train:Mb3jqMAc-x1zRUhGxkpbGYT-zSWg4PPvzVTWtPamncU">
+          <h2>B09 · BodyM:train:Mb3jqMAc-x1zRUhGxkpbGYT-zSWg4PPvzVTWtPamncU</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.653; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.042.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/9cec59753375a34373ef83006f01a59a.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/9cec59753375a34373ef83006f01a59a.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/9cec59753375a34373ef83006f01a59a.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B10" data-group="boundary" data-image-key="train/mask/e8325acb5e16194d3e3ba1b53ab893bc.png" data-subject="BodyM:train:VoRwylOhzaK94MfUvYDcqvzUjivRhBwzDjaYxQQ9ZyM">
+          <h2>B10 · BodyM:train:VoRwylOhzaK94MfUvYDcqvzUjivRhBwzDjaYxQQ9ZyM</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.654; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.054.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/e8325acb5e16194d3e3ba1b53ab893bc.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/e8325acb5e16194d3e3ba1b53ab893bc.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/e8325acb5e16194d3e3ba1b53ab893bc.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B11" data-group="boundary" data-image-key="train/mask/ce509a825eeae6a4beb02dced928196a.png" data-subject="BodyM:train:7tXOo2zQVaooe8RHfl4Db8bshORuWkeNqa-z90Ou4lc">
+          <h2>B11 · BodyM:train:7tXOo2zQVaooe8RHfl4Db8bshORuWkeNqa-z90Ou4lc</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.654; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.059.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/ce509a825eeae6a4beb02dced928196a.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/ce509a825eeae6a4beb02dced928196a.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/ce509a825eeae6a4beb02dced928196a.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><article id="B12" data-group="boundary" data-image-key="train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png" data-subject="BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso">
+          <h2>B12 · BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso</h2><p>Cờ kiểm tra thêm: symmetry_near_limit</p>
+          <p>Đối xứng=0.655; khoảng tay ở dải thân=1.000;
+          hai chân dưới=1.000; lề ảnh=0.057.
+          Điểm hình học không phải xác suất đúng.</p><p class="notice">Ca sát giới hạn đối xứng/lề ảnh: symmetry_near_limit</p><div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png" alt="Ảnh BodyM train mask"></a>
+          <figcaption>mask · ước lượng: frontal_projection_like<br>
+          <code>train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png</code></figcaption></figure></div>
+          <div class="form"><label>Ảnh mask đạt mục đích baseline?<select data-field="quality_decision">
+          <option value="unreviewed">Chưa duyệt</option><option value="accepted">Đạt theo quan sát</option>
+          <option value="rejected">Không đạt</option><option value="uncertain">Chưa rõ</option></select></label>
+          <label>Hướng quan sát<select data-field="observed_projection"><option value="unreviewed">Chưa xem</option>
+          <option value="frontal_like">Giống hình chiếu chính diện</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định</option></select></label>
+          <label>Ghi chú<input data-field="note" placeholder="Đầu/chân, tay che thân, lỗ/mất mask, tư thế..."></label></div>
+          <p class="notice">Hướng camera chính thức vẫn unknown; không tạo nhãn 5 dáng. Ghi chú gắn đúng object ảnh này.</p></article><script>
+      const storageKey='fashionai_bodym_preflight_v2_image_reviews';let state={};
+      try{state=JSON.parse(localStorage.getItem(storageKey)||'{}');}catch(error){}
+      const cards=[...document.querySelectorAll('article[data-image-key]')];const keys=new Set(cards.map(card=>card.dataset.imageKey));
+      function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(error){}
+      const n=Object.entries(state).filter(([key,row])=>keys.has(key)&&row.quality_decision!=='unreviewed').length;
+      document.getElementById('progress').textContent=`Đã ghi quyết định ${n} / 13 ảnh cần xem thêm.`;}
+      for(const card of cards)for(const input of card.querySelectorAll('[data-field]')){const key=card.dataset.imageKey;
+      if(state[key]&&state[key][input.dataset.field])input.value=state[key][input.dataset.field];
+      input.addEventListener('change',()=>{state[key]={subject_key:card.dataset.subject,image_key:key,
+      quality_decision:card.querySelector('[data-field="quality_decision"]').value,
+      observed_projection:card.querySelector('[data-field="observed_projection"]').value,note:card.querySelector('[data-field="note"]').value};persist();});}
+      persist();document.getElementById('export').addEventListener('click',()=>{const value={created_at:new Date().toISOString(),
+      reviewer:document.getElementById('reviewer').value.trim(),scope:'targeted_image_observations_only',
+      official_camera_mapping_verified:false,annotations:Object.entries(state).filter(([key,row])=>keys.has(key)).map(([key,row])=>row)};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='bodym_preflight_v2_targeted_reviews.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);});</script></main></html>

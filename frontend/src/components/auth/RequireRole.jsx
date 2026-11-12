@@ -10,7 +10,13 @@ export default function RequireRole({ role, children }) {
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
   }
 
-  if (String(session.role || "").trim().toLowerCase() !== role) {
+  const currentRole = String(session.role || "").trim().toLowerCase();
+  const targetRole = String(role || "").trim().toLowerCase();
+  const matches = targetRole === "admin"
+    ? (currentRole === "admin" || currentRole === "administrator")
+    : currentRole === targetRole;
+
+  if (!matches) {
     return <Navigate to="/" replace />;
   }
 

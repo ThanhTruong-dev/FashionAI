@@ -1,3 +1,5 @@
+import LivePostModeration from "../../components/admin/LivePostModeration";
+import LiveReportModeration from "../../components/admin/LiveReportModeration";
 import ResolvedDecision from "../../components/admin/ResolvedDecision";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -96,7 +98,7 @@ function findComment(comments, commentId) {
   return null;
 }
 
-export default function AdminModerationPage() {
+export function MockModerationPage() {
   const [reports, setReports] = useState([]);
   const [posts, setPosts] = useState([]);
   const [status, setStatus] = useState("loading");
@@ -753,3 +755,6 @@ export default function AdminModerationPage() {
     </div>
   );
 }
+
+// Moderation has a supported backend endpoint; do not silently fall back to browser-local reports.
+export default function AdminModerationPage() { return <div className="space-y-5"><LiveReportModeration /><LivePostModeration /></div>; }

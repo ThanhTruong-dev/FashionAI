@@ -1,37 +1,9 @@
 import { Link } from 'react-router-dom';
-import FeaturedOutfitCard from '../../components/home/FeaturedOutfitCard';
-
-const featuredOutfits = [
-  {
-    "id": "1",
-    "image": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=60",
-    "alt": "Outfit Minimalist",
-    "tag": "#Minimalist",
-    "title": "Minimalist Công Sở Tối Giản",
-    "description": "Phù hợp: 1m60 - 50kg • Đi làm • Phong cách Hàn Quốc",
-    "price": 1097000
-  },
-  {
-    "id": "2",
-    "image": "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&auto=format&fit=crop&q=60",
-    "alt": "Outfit Smart Casual",
-    "tag": "#SmartCasual",
-    "title": "Soft Tailoring Năng Động",
-    "description": "Phù hợp: 1m65 - 55kg • Đi chơi, Sự kiện",
-    "price": 1250000
-  },
-  {
-    "id": "3",
-    "image": "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&auto=format&fit=crop&q=60",
-    "alt": "Outfit Streetwear",
-    "tag": "#Streetwear",
-    "title": "Casual Friday Cá Tính",
-    "description": "Phù hợp: 1m70 - 62kg • Dạo phố cuối tuần",
-    "price": 897000
-  }
-];
+import { useCommunity } from '../../contexts/CommunityContext';
 
 export default function Home() {
+  const { posts, creators, status, error } = useCommunity();
+  const featuredPosts = [...posts].sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0) || new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-gray-800">
       {/* Hero Section */}
@@ -57,16 +29,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Gợi ý Outfit Demo */}
+      {/* Gợi ý Sản phẩm / Outfit */}
       <section className="max-w-7xl mx-auto px-4 py-16">
-        <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">Outfit Nổi Bật Hôm Nay</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          
-          {featuredOutfits.map((outfit) => <FeaturedOutfitCard key={outfit.id} outfit={outfit} />)}
-
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div><h2 className="text-2xl font-bold text-gray-900">Cảm hứng phối đồ từ cộng đồng</h2><p className="mt-2 text-sm text-gray-500">Khám phá những outfit được chia sẻ và yêu thích trong cộng đồng.</p></div>
+          <Link to="/community" className="text-sm font-semibold text-primary hover:underline">Xem cộng đồng →</Link>
         </div>
+        {status === 'loading' ? <p role="status" className="py-12 text-center text-gray-500">Đang tải cảm hứng phối đồ…</p>
+          : status === 'error' ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">{error}<Link to="/community" className="ml-3 underline">Mở cộng đồng</Link></div>
+          : featuredPosts.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featuredPosts.map(post => (
+            <Link key={post.id} to={`/community/${post.id}`} className="overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:shadow-md">
+              <img src={post.image} alt={post.title || 'Outfit từ cộng đồng'} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              <div className="space-y-2 p-5"><h3 className="font-semibold">{post.title || 'Cảm hứng phối đồ'}</h3><p className="text-sm text-gray-500">{creators.find(person => person.id === post.authorId)?.name || 'Thành viên cộng đồng'}</p><p className="text-xs text-gray-500">{post.likeCount || 0} lượt thích · {post.commentCount || 0} bình luận</p></div>
+            </Link>
+          ))}</div> : <div className="rounded-xl border border-gray-200 bg-white p-8 text-center"><h3 className="font-semibold">Chưa có outfit được chia sẻ</h3><p className="mt-2 text-sm text-gray-500">Hãy chia sẻ outfit đầu tiên hoặc tạo gợi ý riêng bằng AI Stylist.</p><div className="mt-5 flex flex-wrap justify-center gap-4"><Link to="/community/create" className="rounded-lg bg-primary px-4 py-2 text-white">Chia sẻ outfit</Link><Link to="/ai-stylist" className="rounded-lg border border-gray-200 px-4 py-2 text-primary">Tạo gợi ý AI</Link></div></div>}
       </section>
-
     </div>
   );
 }

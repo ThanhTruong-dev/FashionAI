@@ -1,0 +1,223 @@
+{
+  "unit_tests": {
+    "passed": 20,
+    "failed": 0
+  },
+  "old_regression_tests": {
+    "passed": 82,
+    "failed": 0
+  },
+  "real_model_demo": {
+    "runs": 25,
+    "unique_image_paths": 25,
+    "reference_predictions": 20,
+    "unknown": 5,
+    "reference_shape_recommendation_runs": 20,
+    "preferences_only_runs": 5,
+    "runs_with_actual_shape_bonus_in_top10": 20,
+    "runs_with_top10_changed": 20,
+    "reliability_counts": {
+      "medium": 10,
+      "high": 1,
+      "low": 9
+    },
+    "image_status_counts": {
+      "processed_reference": 20,
+      "input_rejected": 5
+    },
+    "all_returned_top10": true,
+    "groups": {
+      "other_RGB_software_test": {
+        "runs": 6,
+        "reference_predictions": 4,
+        "unknown": 2
+      },
+      "pose_input_software_test": {
+        "runs": 4,
+        "reference_predictions": 1,
+        "unknown": 3
+      },
+      "synthetic_AI_software_test": {
+        "runs": 15,
+        "reference_predictions": 15,
+        "unknown": 0
+      }
+    },
+    "accuracy_computed": false,
+    "training": false
+  },
+  "five_shape_rule_checks": [
+    {
+      "shape": "apple",
+      "shape_rules_enabled": true,
+      "effective_budget": 0.024,
+      "returned_products_with_shape_bonus": 10,
+      "top10_changed_order_or_membership": true,
+      "new_top10_members": [
+        "0509018001",
+        "0509041005",
+        "0523555001",
+        "0528232001",
+        "0530776001",
+        "0534268004",
+        "0545720001",
+        "0554937001",
+        "0561731001",
+        "0586664012"
+      ],
+      "top10_without_shape": [
+        "0186372011",
+        "0189626001",
+        "0189654001",
+        "0202017055",
+        "0212629033",
+        "0220094001",
+        "0252229001",
+        "0252298002",
+        "0262277009",
+        "0272591026"
+      ],
+      "no_match_is_allowed": true,
+      "normalized_scores_not_compared_as_probability": true
+    },
+    {
+      "shape": "pear",
+      "shape_rules_enabled": true,
+      "effective_budget": 0.024,
+      "returned_products_with_shape_bonus": 10,
+      "top10_changed_order_or_membership": true,
+      "new_top10_members": [
+        "0448509001",
+        "0463670002",
+        "0500399003",
+        "0500764001",
+        "0504388001",
+        "0510933005",
+        "0514691001",
+        "0514865004",
+        "0522028001",
+        "0523554001"
+      ],
+      "top10_without_shape": [
+        "0186372011",
+        "0189626001",
+        "0189654001",
+        "0202017055",
+        "0212629033",
+        "0220094001",
+        "0252229001",
+        "0252298002",
+        "0262277009",
+        "0272591026"
+      ],
+      "no_match_is_allowed": true,
+      "normalized_scores_not_compared_as_probability": true
+    },
+    {
+      "shape": "hourglass",
+      "shape_rules_enabled": true,
+      "effective_budget": 0.024,
+      "returned_products_with_shape_bonus": 10,
+      "top10_changed_order_or_membership": true,
+      "new_top10_members": [
+        "0457292010",
+        "0485591001",
+        "0509018001",
+        "0509041005",
+        "0522078004",
+        "0528232001",
+        "0530232001",
+        "0530776001",
+        "0534268004",
+        "0536494001"
+      ],
+      "top10_without_shape": [
+        "0186372011",
+        "0189626001",
+        "0189654001",
+        "0202017055",
+        "0212629033",
+        "0220094001",
+        "0252229001",
+        "0252298002",
+        "0262277009",
+        "0272591026"
+      ],
+      "no_match_is_allowed": true,
+      "normalized_scores_not_compared_as_probability": true
+    },
+    {
+      "shape": "rectangle",
+      "shape_rules_enabled": true,
+      "effective_budget": 0.024,
+      "returned_products_with_shape_bonus": 10,
+      "top10_changed_order_or_membership": true,
+      "new_top10_members": [
+        "0649274001",
+        "0702495001",
+        "0865374001",
+        "0868069001",
+        "0485591001",
+        "0500399003",
+        "0519818001",
+        "0522078004",
+        "0523554001",
+        "0530232001"
+      ],
+      "top10_without_shape": [
+        "0186372011",
+        "0189626001",
+        "0189654001",
+        "0202017055",
+        "0212629033",
+        "0220094001",
+        "0252229001",
+        "0252298002",
+        "0262277009",
+        "0272591026"
+      ],
+      "no_match_is_allowed": true,
+      "normalized_scores_not_compared_as_probability": true
+    },
+    {
+      "shape": "inverted_triangle",
+      "shape_rules_enabled": true,
+      "effective_budget": 0.024,
+      "returned_products_with_shape_bonus": 10,
+      "top10_changed_order_or_membership": true,
+      "new_top10_members": [
+        "0471456002",
+        "0493398003",
+        "0501323003",
+        "0506269001",
+        "0510045006",
+        "0510789002",
+        "0514865004",
+        "0523552002",
+        "0526608001",
+        "0530776001"
+      ],
+      "top10_without_shape": [
+        "0186372011",
+        "0189626001",
+        "0189654001",
+        "0202017055",
+        "0212629033",
+        "0220094001",
+        "0252229001",
+        "0252298002",
+        "0262277009",
+        "0272591026"
+      ],
+      "no_match_is_allowed": true,
+      "normalized_scores_not_compared_as_probability": true
+    }
+  ],
+  "html_reports_checked": 26,
+  "local_asset_links_checked": 177,
+  "raw_softmax_and_top1_preserved": true,
+  "reference_labels_reach_engine": true,
+  "no_fabricated_product_images_prices": true,
+  "accuracy_computed": false,
+  "smoke_report": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\ai_stylist_v2\\20261022T144036_bd8ae273\\index.html"
+}

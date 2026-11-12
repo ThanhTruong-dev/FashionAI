@@ -1,0 +1,71 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FashionAI — Phiếu đánh giá thủ công</title><style>
+body{font:16px/1.5 system-ui,sans-serif;color:#19324a;background:#edf2f7;max-width:1500px;margin:auto;padding:24px}header,section{background:white;border-radius:10px;padding:22px;margin:0 0 18px}h1{font-size:27px}h2{font-size:21px}.notice{background:#fff3d6;padding:14px;border-left:4px solid #ae7500}.bar,.fields{display:flex;flex-wrap:wrap;gap:14px;align-items:end}label{display:flex;flex-direction:column;gap:5px;font-size:14px}input,select,textarea,button{font:inherit;padding:8px;border:1px solid #a7b8ca;border-radius:5px}button{cursor:pointer;background:#185d92;color:white}textarea{width:min(850px,90%);min-height:80px}img{width:250px;height:350px;object-fit:contain;background:#e4eaf0}.variants{display:grid;grid-template-columns:1fr 1fr;gap:18px}.variant{border:1px solid #d2dce7;border-radius:8px;padding:16px}.products{max-height:600px;overflow:auto}li{margin-bottom:15px}small{color:#52667b}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.check{flex-direction:row;align-items:center}#message{color:#17583b;min-height:24px}#caseview{margin-top:18px}input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #dd9700}details{margin:9px 0}@media(max-width:850px){body{padding:9px}.variants{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>FashionAI — Phiếu đánh giá thủ công</h1><p id="intro"></p>
+<div class="notice">Các ô bắt đầu để trống. Nhãn tham chiếu phải do người đánh giá cung cấp độc lập, không sao chép dự đoán AI. Điểm chấm là ý kiến của người đánh giá, chưa phải kết luận khoa học về chất lượng toàn hệ thống.</div>
+<p>Trang chạy offline, không gửi ảnh hoặc nhận xét ra mạng. Đóng/tải lại trang sẽ mất phần chưa xuất. Xuất JSON để lưu và nhập lại JSON đó khi cần tiếp tục.</p>
+<div class="bar"><label>Ảnh / trường hợp<select id="case"></select></label><label id="globalReviewerLabel">Mã người đánh giá<input id="reviewer" autocomplete="off"></label><button id="export">Tải JSON đã nhập</button><label>Nhập lại JSON<input id="import" type="file" accept=".json"></label></div><p id="message" aria-live="polite"></p>
+</header><section id="caseview"></section>
+<script id="data" type="application/json">__ASSESSMENT_DATA__</script><script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
+const REFERENCE=DATA.purpose==='human_reference_collection';
+const CLASSES=['apple','pear','hourglass','rectangle','inverted_triangle'];
+const DIMS={preference_fit:'Phù hợp sở thích',shape_fit:'Phù hợp dáng tham chiếu',diversity:'Đa dạng / ít quá giống nhau',explanation_quality:'Lý do rõ, có căn cứ từ thông tin sản phẩm'};
+const entries=REFERENCE?DATA.images:DATA.cases;
+let state=REFERENCE?structuredClone(DATA):{schema_version:1,purpose:'human_recommendation_ratings',comparison_path:DATA.binding_path,comparison_sha256:DATA.binding_sha256,reviewer:'',cases:entries.map(c=>({case_id:c.case_id,status:'pending',reviewed_at:'',notes:'',scores:{A:Object.fromEntries(Object.keys(DIMS).map(d=>[d,null])),B:Object.fromEntries(Object.keys(DIMS).map(d=>[d,null]))}}))};
+if(REFERENCE){state.binding_path=DATA.binding_path;state.binding_sha256=DATA.binding_sha256;state.images.forEach(r=>delete r.image_url);$('globalReviewerLabel').hidden=true;}
+$('intro').textContent=REFERENCE?'Nhập nhãn tham chiếu trước khi xem dự đoán. Trang này không chứa nhãn hoặc confidence từ model.':'Chấm hai danh sách A/B trên cùng ảnh và sở thích. Tên phiên bản trước/sau được ẩn trong giao diện; chọn “Chưa thể chấm” nếu thiếu căn cứ.';
+entries.forEach((c,i)=>{let o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+c.image_path.split('/').pop();$('case').append(o);});
+function el(tag,text,parent){let e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e;}
+function field(parent,text,value,choices,onchange){let l=el('label',text,parent),e=el('select',undefined,l);choices.forEach(([v,t])=>{let o=el('option',t,e);o.value=v;});e.value=value??'';e.onchange=()=>onchange(e.value);return e;}
+function input(parent,text,value,onchange){let l=el('label',text,parent),e=el('input',undefined,l);e.value=value||'';e.oninput=()=>onchange(e.value);return e;}
+function check(parent,text,value,onchange){let l=el('label',undefined,parent);l.className='check';let e=el('input',undefined,l);e.type='checkbox';e.checked=value===true;l.append(document.createTextNode(text));e.onchange=()=>onchange(e.checked);}
+function render(){
+ let i=Number($('case').value||0),data=entries[i],row=REFERENCE?state.images[i]:state.cases[i],view=$('caseview');view.replaceChildren();
+ if(!data){el('p','Chưa có ảnh. Dùng lệnh reference-form --image để nhập ảnh thật trong ai-service.',view);return;}
+ el('h2',data.image_path.split('/').pop(),view);let img=el('img',undefined,view);img.src=data.image_url;img.alt='Ảnh nguồn để đánh giá';
+ if(REFERENCE){
+  let grid=el('div',undefined,view);grid.className='fields';
+  field(grid,'Nguồn ảnh (không tự coi ảnh AI là người thật)',row.domain,[['unknown','Chưa xác nhận'],['real','Ảnh RGB người thật'],['synthetic_ai','Ảnh AI/tổng hợp — không chấm nhãn thật']],v=>row.domain=v);
+  input(grid,'Mã người trong ảnh',row.subject_id,v=>row.subject_id=v);input(grid,'Mã người gán nhãn',row.reviewer,v=>row.reviewer=v);
+  field(grid,'Nhãn tham chiếu do bạn cung cấp',row.reference_label,[['','Chưa có nhãn'],...CLASSES.map(s=>[s,s]),['unknown','Không đủ căn cứ xác định']],v=>row.reference_label=v||null);
+  input(grid,'Cơ sở gán nhãn / hồ sơ tham chiếu',row.reference_basis,v=>row.reference_basis=v);
+  input(grid,'Giấy phép / bằng chứng đồng ý sử dụng ảnh',row.permission_reference,v=>row.permission_reference=v);
+  check(view,'Đã xác nhận quyền sử dụng ảnh cho đánh giá',row.permission_confirmed,v=>row.permission_confirmed=v);
+  check(view,'Nhãn được đánh giá độc lập, không lấy từ chính dự đoán AI',row.independent_of_model,v=>row.independent_of_model=v);
+  el('p','Nhãn thủ công chưa tự trở thành nhãn đã kiểm chứng bằng số đo. Muốn đánh giá nhãn đã xác minh, dùng registry và lệnh score hiện có.',view);
+ }else{
+  el('h3','Sở thích và bộ lọc giữ nguyên cho hai phiên bản',view);el('pre',JSON.stringify(data.preferences,null,2),view);
+  el('p',data.human_reference_shape?'Dáng tham chiếu do người đánh giá cung cấp: '+data.human_reference_shape+' (chưa xác minh bằng số đo).':'Chưa có nhãn tham chiếu độc lập: không chấm mức phù hợp theo dáng từ chính dự đoán AI.',view);
+  let variants=el('div',undefined,view);variants.className='variants';
+  for(let v of ['A','B']){
+   let box=el('div',undefined,variants);box.className='variant';el('h3','Danh sách '+v,box);
+   let list=el('ol',undefined,box);list.className='products';
+   for(let p of data.variants[v].items){let li=el('li',undefined,list);el('b',p.name+' · '+p.product_id,li);el('p',[p.attributes.product_type_name,p.attributes.colour_group_name,p.attributes.graphical_appearance_name].filter(Boolean).join(' · '),li);let reasons=el('ul',undefined,li);p.reasons.forEach(r=>el('li',r.text_vi,reasons));}
+   for(let [d,label] of Object.entries(DIMS)){
+    let selector=field(box,label,row.scores[v][d],[['','Chưa thể chấm'],['1','1 — Rất kém'],['2','2 — Kém'],['3','3 — Trung bình'],['4','4 — Tốt'],['5','5 — Rất tốt']],n=>row.scores[v][d]=n?Number(n):null);
+    if(d==='shape_fit'&&!data.human_reference_shape){selector.disabled=true;row.scores[v][d]=null;}
+    if(d==='preference_fit'&&!Object.values(data.preferences.preferences).some(x=>x.length)&&!data.preferences.liked_product_ids.length){selector.disabled=true;row.scores[v][d]=null;}
+   }
+  }
+  el('small','Không có ảnh/giá/URL sản phẩm trong nguồn. Nếu thiếu thông tin để chấm, để trống thay vì đoán.',view);
+ }
+ let l=el('label','Ghi chú / căn cứ / sản phẩm cần xem lại',view),note=el('textarea',undefined,l);note.value=row.notes||'';note.oninput=()=>row.notes=note.value;
+ check(view,'Tôi đã hoàn tất phần có đủ căn cứ để đánh giá',row.review_status==='reviewed'||row.status==='reviewed',v=>{if(REFERENCE)row.review_status=v?'reviewed':'pending';else row.status=v?'reviewed':'pending';row.reviewed_at=v?new Date().toISOString():'';});
+}
+$('case').onchange=render;
+$('export').onclick=()=>{
+ if(!REFERENCE){state.reviewer=$('reviewer').value.trim();if(state.cases.some(c=>c.status==='reviewed')&&!state.reviewer){$('message').textContent='Nhập mã người đánh giá trước khi xuất phần đã chấm.';return;}}
+ let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=REFERENCE?'human_references.json':'recommendation_ratings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('message').textContent='Đã xuất dữ liệu bạn nhập; chương trình Python sẽ kiểm tra tính hợp lệ trước khi chấm.';
+};
+$('import').onchange=async event=>{try{let incoming=JSON.parse(await event.target.files[0].text());
+ if(REFERENCE){if(incoming.purpose!==state.purpose||incoming.binding_sha256!==DATA.binding_sha256||JSON.stringify(incoming.images.map(r=>[r.image_path,r.sha256]))!==JSON.stringify(state.images.map(r=>[r.image_path,r.sha256])))throw Error('Khác tập ảnh hoặc biểu mẫu.');}
+ else{if(incoming.purpose!==state.purpose||incoming.comparison_sha256!==DATA.binding_sha256||JSON.stringify(incoming.cases.map(r=>r.case_id))!==JSON.stringify(state.cases.map(r=>r.case_id)))throw Error('Khác phép so sánh.');$('reviewer').value=incoming.reviewer||'';}
+ state=incoming;render();$('message').textContent='Đã nhập lại. Chỉ tải JSON do bạn tin cậy; Python sẽ kiểm tra lại nội dung.';
+ }catch(error){$('message').textContent='Không nhập: '+error.message;}};
+render();
+</script></body></html>

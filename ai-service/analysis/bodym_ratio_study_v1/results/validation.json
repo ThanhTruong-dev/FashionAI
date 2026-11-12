@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "train_only_2005_unique_subjects",
+    "derived_ratios_consistent_with_two_primary_targets_all_subjects",
+    "independent_median_and_finiteness_checks",
+    "hourglass_nominal_t_condition_absent_in_analyzed_train",
+    "CSV_has_8_metrics_for_3_cohorts",
+    "subject_split_complete_disjoint_training_disabled",
+    "one_image_proposals_never_auto_approve_views_or_shape_labels",
+    "testA_testB_image_access_guard_rejects_before_open",
+    "all_report_local_links_and_figures_exist",
+    "analysis_code_parses",
+    "all_51_protected_dataset_code_and_model_files_unchanged",
+    "no_bulk_shape_labeling_no_model_loading_no_training_no_heldout_analysis"
+  ],
+  "passed_count": 12,
+  "changed_protected_inputs": [],
+  "report_local_links_checked": 17,
+  "training_performed": false
+}

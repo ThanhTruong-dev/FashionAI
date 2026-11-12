@@ -1,0 +1,870 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>FashionAI · Cổng kiểm tra ảnh BodyM trước train</title><style>
+      *{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;background:#edf2f7;color:#183249;margin:0}
+      main{max-width:1180px;margin:auto;padding:24px}header,section,article{background:white;border:1px solid #cbd8e3;border-radius:12px;padding:22px;margin-bottom:20px}
+      h1{font-size:28px;line-height:1.25}h2{font-size:21px}.notice{background:#fff0cd;border-left:4px solid #a16b00;padding:12px}
+      .images,.review,.negative{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:0;background:#f6f8fa;padding:12px;border:1px solid #d8e1e8;border-radius:8px}
+      img{width:100%;height:350px;object-fit:contain}figcaption,code{font-size:13px;overflow-wrap:anywhere}a{color:#075d9f}
+      select,input,button{font:inherit;padding:10px;width:100%;margin-top:6px}button{cursor:pointer;background:#164f7d;color:white;border:0;border-radius:6px}
+      label{display:block}.review{margin-top:16px}.review label:last-child{grid-column:1/-1}[hidden]{display:none!important}
+      @media(max-width:650px){.images,.review,.negative{grid-template-columns:1fr}main{padding:10px}}
+      </style><main><header><h1>Kiểm tra ảnh BodyM trước MobileNetV3</h1>
+      <p class="notice"><b>TRAIN CHƯA ĐƯỢC BẬT.</b> 1.981 ảnh ứng viên không đồng nghĩa 1.981 ảnh đã được duyệt.
+      Mapping số đo/ảnh đã có; hướng chụp và mức phù hợp của ảnh vẫn thiếu bản ghi xác minh.</p>
+      <p>Mẫu 48 subject: 24 female + 24 male, trải các nhóm W/H và C/H theo thống kê train đã có.
+      Không dùng nhãn 5 dáng, testA hoặc testB để chọn mẫu. Bên phải chỉ là object mask_left cùng photo_id để đối chiếu,
+      không tự coi là cặp trước/nghiêng hoặc cùng phiên chụp đã được xác nhận.</p>
+      <p>Silhouette có thể không phân biệt trước/sau. Mask liền khối có thể vẫn mất vùng cơ thể hoặc bao gồm trang phục.
+      Chọn đúng loại ảnh nhất quán cần căn cứ hướng và protocol chất lượng, không chỉ tên thư mục.</p>
+      <p><a href="preflight.json">Kết quả cổng dữ liệu</a> · <a href="smoke_preprocessing.json">Smoke tiền xử lý CPU</a> ·
+      <a href="REPORT_VI.md">Báo cáo</a> · <a href="review_sample.json">Danh sách mẫu</a> ·
+      <a href="https://registry.opendata.aws/bodym/">Nguồn AWS</a></p>
+      <label>Người rà soát<input id="reviewer" placeholder="Tên hoặc mã người rà"></label>
+      <label>Lọc nhóm<select id="filter"><option value="all">Toàn bộ 48 mẫu</option><option value="female">Female (24)</option><option value="male">Male (24)</option></select></label>
+      <button id="export">Xuất ghi chú rà soát ra JSON mới</button><p id="progress">Chưa có ghi chú.</p>
+      <p>Ghi chú chỉ giữ trong trang đang mở đến khi xuất. Không ghi đè dataset hoặc tự cấp quyền train.</p></header><article data-key="BodyM:train:vHjdwaRY5naOAXKux5fSUNFfUgRqIqfRUXY8v35nVaU" data-gender="female">
+          <h2>01 · female · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:vHjdwaRY5naOAXKux5fSUNFfUgRqIqfRUXY8v35nVaU</code></p><p>W/H=0.7433; C/H=0.8281.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/bae2c30d2115afece65509eb8a8413a4.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/bae2c30d2115afece65509eb8a8413a4.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/bae2c30d2115afece65509eb8a8413a4.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/bae2c30d2115afece65509eb8a8413a4.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/bae2c30d2115afece65509eb8a8413a4.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/bae2c30d2115afece65509eb8a8413a4.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:5_m2-TYDAgPpC0RM31LQ6jzDxAXdYr9vW4q1fXj7ypM" data-gender="female">
+          <h2>02 · female · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:5_m2-TYDAgPpC0RM31LQ6jzDxAXdYr9vW4q1fXj7ypM</code></p><p>W/H=0.7876; C/H=0.8923.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/642f4d19f3f7e89abe212c27bbd6e4a7.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/642f4d19f3f7e89abe212c27bbd6e4a7.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/642f4d19f3f7e89abe212c27bbd6e4a7.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:3DHVh6yH4O8Yxk5pCf44wqCFmoSfAeKW5YIorkkBRXU" data-gender="female">
+          <h2>03 · female · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:3DHVh6yH4O8Yxk5pCf44wqCFmoSfAeKW5YIorkkBRXU</code></p><p>W/H=0.7763; C/H=0.9133.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/f31f372a99f7f40e6868ab5bb3b5466e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/f31f372a99f7f40e6868ab5bb3b5466e.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/f31f372a99f7f40e6868ab5bb3b5466e.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:4bITwZfmlJUYVTWFNlQsWqjmpXd7p_B1KyqLCAdWbVQ" data-gender="female">
+          <h2>04 · female · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:4bITwZfmlJUYVTWFNlQsWqjmpXd7p_B1KyqLCAdWbVQ</code></p><p>W/H=0.7697; C/H=0.9332.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/5ed5427551a2d7ada250c427fac3cd12.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/5ed5427551a2d7ada250c427fac3cd12.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/5ed5427551a2d7ada250c427fac3cd12.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/5ed5427551a2d7ada250c427fac3cd12.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/5ed5427551a2d7ada250c427fac3cd12.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/5ed5427551a2d7ada250c427fac3cd12.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:WiLlmi5NWoSW3MbBNMNt7ZmBu-wivficyavg2i4ryhM" data-gender="female">
+          <h2>05 · female · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:WiLlmi5NWoSW3MbBNMNt7ZmBu-wivficyavg2i4ryhM</code></p><p>W/H=0.7881; C/H=0.9585.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/0a8202989125aafc65a439143f02af25.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/0a8202989125aafc65a439143f02af25.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/0a8202989125aafc65a439143f02af25.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/0a8202989125aafc65a439143f02af25.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/0a8202989125aafc65a439143f02af25.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/0a8202989125aafc65a439143f02af25.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:TJjX3J-3iPEpXzXvRTGzscpZesSkq8B20bxBlVHSY-0" data-gender="female">
+          <h2>06 · female · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:TJjX3J-3iPEpXzXvRTGzscpZesSkq8B20bxBlVHSY-0</code></p><p>W/H=0.7568; C/H=1.0559.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/ea613cc5b287d31f382b91736643186a.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/ea613cc5b287d31f382b91736643186a.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/ea613cc5b287d31f382b91736643186a.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/ea613cc5b287d31f382b91736643186a.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/ea613cc5b287d31f382b91736643186a.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/ea613cc5b287d31f382b91736643186a.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:59bc2758681516389ccf4077" data-gender="female">
+          <h2>07 · female · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:59bc2758681516389ccf4077</code></p><p>W/H=0.8148; C/H=0.8345.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/e076001ef056a627b5d0c2f0ce3f1ab7.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/e076001ef056a627b5d0c2f0ce3f1ab7.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/e076001ef056a627b5d0c2f0ce3f1ab7.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:r51xiWOSHi5mURV_03yspWiI8q1wvlXqwlVn88NNcb0" data-gender="female">
+          <h2>08 · female · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:r51xiWOSHi5mURV_03yspWiI8q1wvlXqwlVn88NNcb0</code></p><p>W/H=0.7973; C/H=0.9018.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/a3e92ba1768f55b8d816dde5722c7fe9.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/a3e92ba1768f55b8d816dde5722c7fe9.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/a3e92ba1768f55b8d816dde5722c7fe9.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:X-q9VE1Jm8Nt7O3_HYRJe_Xask4oljYK2_N6kA3TUKE" data-gender="female">
+          <h2>09 · female · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:X-q9VE1Jm8Nt7O3_HYRJe_Xask4oljYK2_N6kA3TUKE</code></p><p>W/H=0.8018; C/H=0.9249.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/d330aad7ac3b75edc62318b00f39793c.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/d330aad7ac3b75edc62318b00f39793c.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/d330aad7ac3b75edc62318b00f39793c.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/d330aad7ac3b75edc62318b00f39793c.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/d330aad7ac3b75edc62318b00f39793c.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/d330aad7ac3b75edc62318b00f39793c.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:18UYtlOrWXTtl9rdyTZn15jBQQas9SHzofFmCJwC3Xw" data-gender="female">
+          <h2>10 · female · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:18UYtlOrWXTtl9rdyTZn15jBQQas9SHzofFmCJwC3Xw</code></p><p>W/H=0.8184; C/H=0.9430.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/3c1974ae686ce13209a16fe1aec7ec1d.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/3c1974ae686ce13209a16fe1aec7ec1d.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/3c1974ae686ce13209a16fe1aec7ec1d.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:rLy5q5GzDMlUYUv7CAo2X89t0qncU_-j15zxHuxCHoQ" data-gender="female">
+          <h2>11 · female · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:rLy5q5GzDMlUYUv7CAo2X89t0qncU_-j15zxHuxCHoQ</code></p><p>W/H=0.8132; C/H=0.9696.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/9b63bd035785a87f3bd85a69219e6e68.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/9b63bd035785a87f3bd85a69219e6e68.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/9b63bd035785a87f3bd85a69219e6e68.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/9b63bd035785a87f3bd85a69219e6e68.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/9b63bd035785a87f3bd85a69219e6e68.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/9b63bd035785a87f3bd85a69219e6e68.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:SeU7Oa1_lbmjnPf7Ia-FHrIGFRH9rMXzK6XlsB8wg6I" data-gender="female">
+          <h2>12 · female · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:SeU7Oa1_lbmjnPf7Ia-FHrIGFRH9rMXzK6XlsB8wg6I</code></p><p>W/H=0.7998; C/H=1.0470.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/39bf242371a44b98dc74e5e938bb68c2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/39bf242371a44b98dc74e5e938bb68c2.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/39bf242371a44b98dc74e5e938bb68c2.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/39bf242371a44b98dc74e5e938bb68c2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/39bf242371a44b98dc74e5e938bb68c2.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/39bf242371a44b98dc74e5e938bb68c2.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:_x-J8YMlFxdNhTxS7CgWEVrwalRrh9fpCt0D-_22pq4" data-gender="female">
+          <h2>13 · female · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:_x-J8YMlFxdNhTxS7CgWEVrwalRrh9fpCt0D-_22pq4</code></p><p>W/H=0.8444; C/H=0.8520.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/589564b0427171a5d26b583b5290f4a2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/589564b0427171a5d26b583b5290f4a2.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/589564b0427171a5d26b583b5290f4a2.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/589564b0427171a5d26b583b5290f4a2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/589564b0427171a5d26b583b5290f4a2.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/589564b0427171a5d26b583b5290f4a2.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:R1D_E6s-GP4mOhzN9yvgHcF-8vXl9GVKmbq1XL_g5_o" data-gender="female">
+          <h2>14 · female · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:R1D_E6s-GP4mOhzN9yvgHcF-8vXl9GVKmbq1XL_g5_o</code></p><p>W/H=0.8306; C/H=0.9262.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/0d1494b76d8a7833cd3a404a23a5f35e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/0d1494b76d8a7833cd3a404a23a5f35e.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/0d1494b76d8a7833cd3a404a23a5f35e.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:8_NeFeMY4mHqhfRnmfSscbTTByzF7e5kO78ewuBIvtg" data-gender="female">
+          <h2>15 · female · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:8_NeFeMY4mHqhfRnmfSscbTTByzF7e5kO78ewuBIvtg</code></p><p>W/H=0.8425; C/H=0.9489.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/089ffa3e458c624ef0c2510c857fa1cd.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/089ffa3e458c624ef0c2510c857fa1cd.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/089ffa3e458c624ef0c2510c857fa1cd.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/089ffa3e458c624ef0c2510c857fa1cd.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/089ffa3e458c624ef0c2510c857fa1cd.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/089ffa3e458c624ef0c2510c857fa1cd.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:VQDsKkfK8ABIqEsMta11j61WsZK6VYMZBo1Kv7NmoJI" data-gender="female">
+          <h2>16 · female · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:VQDsKkfK8ABIqEsMta11j61WsZK6VYMZBo1Kv7NmoJI</code></p><p>W/H=0.8369; C/H=0.9682.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/f054a490333496a0a8fc0a682fc3d090.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/f054a490333496a0a8fc0a682fc3d090.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/f054a490333496a0a8fc0a682fc3d090.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/f054a490333496a0a8fc0a682fc3d090.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/f054a490333496a0a8fc0a682fc3d090.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/f054a490333496a0a8fc0a682fc3d090.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:jdzOAe8rM_L8GfeiqwYr9xgWfIuoC7G6TmENCBf1xvU" data-gender="female">
+          <h2>17 · female · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:jdzOAe8rM_L8GfeiqwYr9xgWfIuoC7G6TmENCBf1xvU</code></p><p>W/H=0.8452; C/H=1.0020.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/18fb0d9dfcfae96993ca2ff568ba86a0.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/18fb0d9dfcfae96993ca2ff568ba86a0.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/18fb0d9dfcfae96993ca2ff568ba86a0.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:EN45bXeRCREnNHm6nZ-FCHtpgW5bGuJSdWlVLEebsL0" data-gender="female">
+          <h2>18 · female · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:EN45bXeRCREnNHm6nZ-FCHtpgW5bGuJSdWlVLEebsL0</code></p><p>W/H=0.8332; C/H=1.0816.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/76f04b0b363c3971eee7b3101091513e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/76f04b0b363c3971eee7b3101091513e.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/76f04b0b363c3971eee7b3101091513e.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/76f04b0b363c3971eee7b3101091513e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/76f04b0b363c3971eee7b3101091513e.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/76f04b0b363c3971eee7b3101091513e.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:59bc2764681516389ccf448d" data-gender="female">
+          <h2>19 · female · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:59bc2764681516389ccf448d</code></p><p>W/H=0.8907; C/H=0.8923.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/411dbf8b697f4899edf26471c8c133eb.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/411dbf8b697f4899edf26471c8c133eb.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/411dbf8b697f4899edf26471c8c133eb.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/411dbf8b697f4899edf26471c8c133eb.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/411dbf8b697f4899edf26471c8c133eb.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/411dbf8b697f4899edf26471c8c133eb.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:C2_TbTQS8mt1iDuch-2UdIl07Aw7vZ9jqRFmU-5u0Ns" data-gender="female">
+          <h2>20 · female · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:C2_TbTQS8mt1iDuch-2UdIl07Aw7vZ9jqRFmU-5u0Ns</code></p><p>W/H=0.8990; C/H=0.9599.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/cf130f5b9c72a2b36f8be27ecfd9d689.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/cf130f5b9c72a2b36f8be27ecfd9d689.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/cf130f5b9c72a2b36f8be27ecfd9d689.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:___N-yQ2K98VMoiVyAIsDEB-mM-r-eIaMuX0ihKxeyo" data-gender="female">
+          <h2>21 · female · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:___N-yQ2K98VMoiVyAIsDEB-mM-r-eIaMuX0ihKxeyo</code></p><p>W/H=0.8964; C/H=0.9893.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/b3c62d220cafd3390b3efb0b62e31276.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/b3c62d220cafd3390b3efb0b62e31276.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/b3c62d220cafd3390b3efb0b62e31276.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/b3c62d220cafd3390b3efb0b62e31276.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/b3c62d220cafd3390b3efb0b62e31276.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/b3c62d220cafd3390b3efb0b62e31276.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:X3IgwE33Fglksdvp53AKTMnTL1txWK09MjhB-g_tOA8" data-gender="female">
+          <h2>22 · female · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:X3IgwE33Fglksdvp53AKTMnTL1txWK09MjhB-g_tOA8</code></p><p>W/H=0.9388; C/H=1.0141.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/35720fa95dfb5afdd2852a7e8627589e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/35720fa95dfb5afdd2852a7e8627589e.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/35720fa95dfb5afdd2852a7e8627589e.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/35720fa95dfb5afdd2852a7e8627589e.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/35720fa95dfb5afdd2852a7e8627589e.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/35720fa95dfb5afdd2852a7e8627589e.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:GZz1_lA8IKwVLSHb5fZCKDqucfDREPVT6ljopD4SUtY" data-gender="female">
+          <h2>23 · female · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:GZz1_lA8IKwVLSHb5fZCKDqucfDREPVT6ljopD4SUtY</code></p><p>W/H=1.0415; C/H=1.0491.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/5f41d1baf425473129066ffdee2f28cc.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/5f41d1baf425473129066ffdee2f28cc.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/5f41d1baf425473129066ffdee2f28cc.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/5f41d1baf425473129066ffdee2f28cc.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/5f41d1baf425473129066ffdee2f28cc.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/5f41d1baf425473129066ffdee2f28cc.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:enOqRteWy9sBYoAJJFatZC4hglVw_YtG_wRJ_lfJp18" data-gender="female">
+          <h2>24 · female · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:enOqRteWy9sBYoAJJFatZC4hglVw_YtG_wRJ_lfJp18</code></p><p>W/H=0.9872; C/H=1.2013.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/5de91de13079e825e5be8a58baa4e159.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/5de91de13079e825e5be8a58baa4e159.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/5de91de13079e825e5be8a58baa4e159.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/5de91de13079e825e5be8a58baa4e159.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/5de91de13079e825e5be8a58baa4e159.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/5de91de13079e825e5be8a58baa4e159.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:pPjzmrsxYBEszhwDcZQV900uT3FQYYtzNqwFhyGZB6o" data-gender="male">
+          <h2>25 · male · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:pPjzmrsxYBEszhwDcZQV900uT3FQYYtzNqwFhyGZB6o</code></p><p>W/H=0.8459; C/H=0.8604.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/402b3b09e50f89d158d4e283e0a8d8f4.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/402b3b09e50f89d158d4e283e0a8d8f4.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/402b3b09e50f89d158d4e283e0a8d8f4.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:vTUMTWfXk8YXmiaksxKYyFQNIi0ThhUPaIoydVb21cY" data-gender="male">
+          <h2>26 · male · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:vTUMTWfXk8YXmiaksxKYyFQNIi0ThhUPaIoydVb21cY</code></p><p>W/H=0.8049; C/H=0.9639.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/e1fad200fb5be2107063b2a87a16b408.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/e1fad200fb5be2107063b2a87a16b408.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/e1fad200fb5be2107063b2a87a16b408.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/e1fad200fb5be2107063b2a87a16b408.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/e1fad200fb5be2107063b2a87a16b408.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/e1fad200fb5be2107063b2a87a16b408.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ" data-gender="male">
+          <h2>27 · male · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ</code></p><p>W/H=0.7957; C/H=0.9875.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/5115eeef0bec5a85c2f4d9a1b272d969.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/5115eeef0bec5a85c2f4d9a1b272d969.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/5115eeef0bec5a85c2f4d9a1b272d969.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:6hQEpAyrUfCQudE4eKvFP1w_0VuqsO3PeA4xnmk_fhA" data-gender="male">
+          <h2>28 · male · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:6hQEpAyrUfCQudE4eKvFP1w_0VuqsO3PeA4xnmk_fhA</code></p><p>W/H=0.8154; C/H=1.0069.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/0cd4afb56ddea190206ad70ab7be8b89.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/0cd4afb56ddea190206ad70ab7be8b89.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/0cd4afb56ddea190206ad70ab7be8b89.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/0cd4afb56ddea190206ad70ab7be8b89.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/0cd4afb56ddea190206ad70ab7be8b89.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/0cd4afb56ddea190206ad70ab7be8b89.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:m3-xxrOtkDHwzPWWmH0k2JhHuxoCvZySmVljoy4F8JI" data-gender="male">
+          <h2>29 · male · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:m3-xxrOtkDHwzPWWmH0k2JhHuxoCvZySmVljoy4F8JI</code></p><p>W/H=0.8049; C/H=1.0297.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/fe4eadbec5840fd5801270d02ab65ab1.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/fe4eadbec5840fd5801270d02ab65ab1.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/fe4eadbec5840fd5801270d02ab65ab1.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/fe4eadbec5840fd5801270d02ab65ab1.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/fe4eadbec5840fd5801270d02ab65ab1.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/fe4eadbec5840fd5801270d02ab65ab1.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:bMHM7SdGME-vAeg4QMc9bvY3jgg3t360D0VHzjHE3jI" data-gender="male">
+          <h2>30 · male · nhóm W/H Q1</h2>
+          <p><code>BodyM:train:bMHM7SdGME-vAeg4QMc9bvY3jgg3t360D0VHzjHE3jI</code></p><p>W/H=0.8448; C/H=1.1176.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/1c104a5db4158ac6e877b5b69a9792d8.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/1c104a5db4158ac6e877b5b69a9792d8.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/1c104a5db4158ac6e877b5b69a9792d8.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/1c104a5db4158ac6e877b5b69a9792d8.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/1c104a5db4158ac6e877b5b69a9792d8.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/1c104a5db4158ac6e877b5b69a9792d8.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:dbt18VXZsn32dZboXFWZcnvkrxQT_J1t_swsv7rIUww" data-gender="male">
+          <h2>31 · male · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:dbt18VXZsn32dZboXFWZcnvkrxQT_J1t_swsv7rIUww</code></p><p>W/H=0.8610; C/H=0.9114.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/44043ac9e217c64e56dcb19fe84f7571.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/44043ac9e217c64e56dcb19fe84f7571.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/44043ac9e217c64e56dcb19fe84f7571.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/44043ac9e217c64e56dcb19fe84f7571.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/44043ac9e217c64e56dcb19fe84f7571.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/44043ac9e217c64e56dcb19fe84f7571.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:3r0Bgj_s78jIbt2dgsX--_axAQCopMgv6saMICYamno" data-gender="male">
+          <h2>32 · male · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:3r0Bgj_s78jIbt2dgsX--_axAQCopMgv6saMICYamno</code></p><p>W/H=0.8666; C/H=0.9803.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/d0684010afadaeb3d7b8c4b19a9110c2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/d0684010afadaeb3d7b8c4b19a9110c2.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/d0684010afadaeb3d7b8c4b19a9110c2.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:G0JQDSEOFc82uzcGLgqG8w9ILqIp4Ue43akzOWs-KJ0" data-gender="male">
+          <h2>33 · male · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:G0JQDSEOFc82uzcGLgqG8w9ILqIp4Ue43akzOWs-KJ0</code></p><p>W/H=0.8645; C/H=1.0009.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:P7PpDV6HKTYXWgAL-1kAoYYPIrFdsoOAa8Xl7rfXUWI" data-gender="male">
+          <h2>34 · male · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:P7PpDV6HKTYXWgAL-1kAoYYPIrFdsoOAa8Xl7rfXUWI</code></p><p>W/H=0.8768; C/H=1.0189.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/57f92aba81e6e9fc65f1a0f27ca67af2.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/57f92aba81e6e9fc65f1a0f27ca67af2.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/57f92aba81e6e9fc65f1a0f27ca67af2.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:ApDFanKIPc6JqHd_e9JRDA9_V-Th51KFbTd5PhChc2o" data-gender="male">
+          <h2>35 · male · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:ApDFanKIPc6JqHd_e9JRDA9_V-Th51KFbTd5PhChc2o</code></p><p>W/H=0.8675; C/H=1.0376.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/1f954d578f5bc45fe35dce02a95b6bea.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/1f954d578f5bc45fe35dce02a95b6bea.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/1f954d578f5bc45fe35dce02a95b6bea.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/1f954d578f5bc45fe35dce02a95b6bea.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/1f954d578f5bc45fe35dce02a95b6bea.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/1f954d578f5bc45fe35dce02a95b6bea.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:eK6B2j-oqVYLvrMxZs7P5QDCWM1XxRB30IfeNv_hlDI" data-gender="male">
+          <h2>36 · male · nhóm W/H Q2</h2>
+          <p><code>BodyM:train:eK6B2j-oqVYLvrMxZs7P5QDCWM1XxRB30IfeNv_hlDI</code></p><p>W/H=0.8774; C/H=1.1193.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/8d8820e13496b926253ab7d62724ffab.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/8d8820e13496b926253ab7d62724ffab.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/8d8820e13496b926253ab7d62724ffab.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/8d8820e13496b926253ab7d62724ffab.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/8d8820e13496b926253ab7d62724ffab.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/8d8820e13496b926253ab7d62724ffab.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:5a1eefd69f17b800040cc793" data-gender="male">
+          <h2>37 · male · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:5a1eefd69f17b800040cc793</code></p><p>W/H=0.9332; C/H=0.9041.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/85cd5f498c570cf99595a23958f4cb75.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/85cd5f498c570cf99595a23958f4cb75.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/85cd5f498c570cf99595a23958f4cb75.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/85cd5f498c570cf99595a23958f4cb75.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/85cd5f498c570cf99595a23958f4cb75.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/85cd5f498c570cf99595a23958f4cb75.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:K3p89zXx-UsYBby3S4aWeV9R5aM-T_lwmxb2dLf-LNk" data-gender="male">
+          <h2>38 · male · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:K3p89zXx-UsYBby3S4aWeV9R5aM-T_lwmxb2dLf-LNk</code></p><p>W/H=0.9148; C/H=0.9863.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/e2b00e32f4a776740337c08771026d44.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/e2b00e32f4a776740337c08771026d44.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/e2b00e32f4a776740337c08771026d44.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/e2b00e32f4a776740337c08771026d44.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/e2b00e32f4a776740337c08771026d44.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/e2b00e32f4a776740337c08771026d44.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:_8Xwb8m26YfSLXyT3W3ktgvdeUz2ecTolNqd6uZhCQ0" data-gender="male">
+          <h2>39 · male · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:_8Xwb8m26YfSLXyT3W3ktgvdeUz2ecTolNqd6uZhCQ0</code></p><p>W/H=0.9027; C/H=1.0064.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/dbc05d845213dfd5f0cec7abca68a4ff.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/dbc05d845213dfd5f0cec7abca68a4ff.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/dbc05d845213dfd5f0cec7abca68a4ff.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:BcfLjoZiAgGyAvozpMYCkbXsM37U12f0bmXpYN3dp58" data-gender="male">
+          <h2>40 · male · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:BcfLjoZiAgGyAvozpMYCkbXsM37U12f0bmXpYN3dp58</code></p><p>W/H=0.9128; C/H=1.0248.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/6697197be7684e6184649ebdcd8bb25b.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/6697197be7684e6184649ebdcd8bb25b.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/6697197be7684e6184649ebdcd8bb25b.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/6697197be7684e6184649ebdcd8bb25b.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/6697197be7684e6184649ebdcd8bb25b.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/6697197be7684e6184649ebdcd8bb25b.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso" data-gender="male">
+          <h2>41 · male · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso</code></p><p>W/H=0.9072; C/H=1.0459.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/aa4fc08a53c52c08f54f8de71e6766e4.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/aa4fc08a53c52c08f54f8de71e6766e4.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/aa4fc08a53c52c08f54f8de71e6766e4.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:cXSxzUabb0JDPlCDbrdV9_JCKvd0rSEG27KGN5i7G6s" data-gender="male">
+          <h2>42 · male · nhóm W/H Q3</h2>
+          <p><code>BodyM:train:cXSxzUabb0JDPlCDbrdV9_JCKvd0rSEG27KGN5i7G6s</code></p><p>W/H=0.9121; C/H=1.1409.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/2afe38c1765424e32548461fae9e4d38.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/2afe38c1765424e32548461fae9e4d38.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/2afe38c1765424e32548461fae9e4d38.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/2afe38c1765424e32548461fae9e4d38.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/2afe38c1765424e32548461fae9e4d38.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/2afe38c1765424e32548461fae9e4d38.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:Xgshyw2K_FeeM3GNCyfoS5pJoTNIfEGMf1qKQxiO5YU" data-gender="male">
+          <h2>43 · male · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:Xgshyw2K_FeeM3GNCyfoS5pJoTNIfEGMf1qKQxiO5YU</code></p><p>W/H=0.9847; C/H=0.8897.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/8ae9aed074c4c49bfcf2f0faeede7270.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/8ae9aed074c4c49bfcf2f0faeede7270.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/8ae9aed074c4c49bfcf2f0faeede7270.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:h6dLO_4PhgepvgtNkD46WhnTIxOsTrxyASLvODgcGk0" data-gender="male">
+          <h2>44 · male · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:h6dLO_4PhgepvgtNkD46WhnTIxOsTrxyASLvODgcGk0</code></p><p>W/H=0.9379; C/H=1.0136.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/b1d17de19d1e9422a3ffc0d0e843e6ac.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/b1d17de19d1e9422a3ffc0d0e843e6ac.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/b1d17de19d1e9422a3ffc0d0e843e6ac.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:GEWn-MPLn3WOANj4qOij0sGoggtdTBgs7syRY0uXul0" data-gender="male">
+          <h2>45 · male · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:GEWn-MPLn3WOANj4qOij0sGoggtdTBgs7syRY0uXul0</code></p><p>W/H=0.9629; C/H=1.0348.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/466ac15349a0419c6a7178808891b67d.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/466ac15349a0419c6a7178808891b67d.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/466ac15349a0419c6a7178808891b67d.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/466ac15349a0419c6a7178808891b67d.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/466ac15349a0419c6a7178808891b67d.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/466ac15349a0419c6a7178808891b67d.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:fO2jnSR3u6zmkSHUY9WmMNpn0EAiZOuAGDwzKfoWQJI" data-gender="male">
+          <h2>46 · male · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:fO2jnSR3u6zmkSHUY9WmMNpn0EAiZOuAGDwzKfoWQJI</code></p><p>W/H=0.9654; C/H=1.0559.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/9d7f4ba0f07d3caa1e323b4daed0d955.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/9d7f4ba0f07d3caa1e323b4daed0d955.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/9d7f4ba0f07d3caa1e323b4daed0d955.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:hE7KFBMgARfu6_0zBBt6QDRaF1pKI0Gp4kzm2RGlICI" data-gender="male">
+          <h2>47 · male · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:hE7KFBMgARfu6_0zBBt6QDRaF1pKI0Gp4kzm2RGlICI</code></p><p>W/H=1.0226; C/H=1.0819.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/adeec04c9b00ba3f3beacd43d816fa41.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/adeec04c9b00ba3f3beacd43d816fa41.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/adeec04c9b00ba3f3beacd43d816fa41.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/adeec04c9b00ba3f3beacd43d816fa41.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/adeec04c9b00ba3f3beacd43d816fa41.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/adeec04c9b00ba3f3beacd43d816fa41.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><article data-key="BodyM:train:1zV_8OcOolQ2Lfl_SQut9J1viE38kW9FW8Qz7ztlxIs" data-gender="male">
+          <h2>48 · male · nhóm W/H Q4</h2>
+          <p><code>BodyM:train:1zV_8OcOolQ2Lfl_SQut9J1viE38kW9FW8Qz7ztlxIs</code></p><p>W/H=1.0948; C/H=1.1805.
+          Đây là tỷ lệ số đo nguồn, không phải dự đoán model hoặc nhãn dáng.</p>
+          <p>Kiểm tra cấu trúc ứng viên đã đạt; tay che thân, tư thế, trang phục và hướng chưa được duyệt.</p>
+          <div class="images"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/3894e688af892fbea3637989d4fe53b3.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/3894e688af892fbea3637989d4fe53b3.png" alt="BodyM mask, hướng chưa xác minh"></a>
+          <figcaption>mask · hướng chưa xác minh<br><code>train/mask/3894e688af892fbea3637989d4fe53b3.png</code></figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask_left/3894e688af892fbea3637989d4fe53b3.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask_left/3894e688af892fbea3637989d4fe53b3.png" alt="BodyM mask_left, hướng chưa xác minh"></a>
+          <figcaption>mask_left · hướng chưa xác minh<br><code>train/mask_left/3894e688af892fbea3637989d4fe53b3.png</code></figcaption></figure></div><div class="review">
+          <label>Hướng quan sát của ảnh mask<select data-field="observed_view"><option value="unreviewed">Chưa rà soát</option>
+          <option value="frontal_like">Giống hình chiếu chính diện (chưa xác nhận camera)</option><option value="side_like">Giống nghiêng</option>
+          <option value="uncertain">Không xác định được</option></select></label>
+          <label>Chất lượng ảnh mask<select data-field="quality"><option value="unreviewed">Chưa rà soát</option>
+          <option value="appears_suitable">Quan sát thấy phù hợp, cần lưu bằng chứng</option><option value="reject">Không phù hợp</option>
+          <option value="uncertain">Chưa đủ căn cứ</option></select></label>
+          <label>Ghi chú / căn cứ xác minh<input data-field="evidence" placeholder="Mô tả tay, đầu–chân, phần mất mask, tài liệu hướng..."></label>
+          </div><p class="notice">Quan sát này không tự chuyển thành ảnh được chấp nhận train hoặc camera view chính thức.</p></article><section><h2>8 ảnh đối chứng mang cờ từ phân tích đã có</h2><p>Để nhận biết nguy cơ cắt khung và mất đoạn mask; không dùng các ảnh này làm dữ liệu train đã duyệt.</p><div class="negative"><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/13582870f6250dfe26802ed4200c8d49.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/13582870f6250dfe26802ed4200c8d49.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/13582870f6250dfe26802ed4200c8d49.png</code><br>more_than_2pct_foreground_outside_main_component</figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/2bdf0d2809368c3baa494c98f1fec717.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/2bdf0d2809368c3baa494c98f1fec717.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/2bdf0d2809368c3baa494c98f1fec717.png</code><br>more_than_2pct_foreground_outside_main_component</figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/4294c6e80185efd3cd3ff1dd695c7e78.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/4294c6e80185efd3cd3ff1dd695c7e78.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/4294c6e80185efd3cd3ff1dd695c7e78.png</code><br>more_than_2pct_foreground_outside_main_component</figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/4573a95064c5506ba00d842a1a06a42a.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/4573a95064c5506ba00d842a1a06a42a.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/4573a95064c5506ba00d842a1a06a42a.png</code><br>more_than_2pct_foreground_outside_main_component</figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/007ec205cc5dd598e68659994b7fc508.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/007ec205cc5dd598e68659994b7fc508.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/007ec205cc5dd598e68659994b7fc508.png</code><br>main_component_within_1pct_frame</figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/05fcda51734c28ea92ca15cb3017ce14.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/05fcda51734c28ea92ca15cb3017ce14.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/05fcda51734c28ea92ca15cb3017ce14.png</code><br>main_component_within_1pct_frame</figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/080acc8fe1b480a6e78cc7e12b2b0674.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/080acc8fe1b480a6e78cc7e12b2b0674.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/080acc8fe1b480a6e78cc7e12b2b0674.png</code><br>main_component_within_1pct_frame</figcaption></figure><figure><a href="../../../datasets/bodym_full_v1/images/train/mask/08c91bdf0901111efbac55765a74b3a1.png" target="_blank" rel="noopener">
+      <img loading="lazy" src="../../../datasets/bodym_full_v1/images/train/mask/08c91bdf0901111efbac55765a74b3a1.png" alt="Ví dụ ảnh mang cờ cấu trúc"></a>
+      <figcaption><code>train/mask/08c91bdf0901111efbac55765a74b3a1.png</code><br>main_component_within_1pct_frame</figcaption></figure></div></section><script>const samples=[{"index": 1, "subject_key": "BodyM:train:vHjdwaRY5naOAXKux5fSUNFfUgRqIqfRUXY8v35nVaU", "gender": "female", "waist_hip_quartile": 1, "waist_hip": 0.7433168744064451, "chest_hip": 0.8280588610606995, "candidate_local_path": "images/train/mask/bae2c30d2115afece65509eb8a8413a4.png", "candidate_key": "train/mask/bae2c30d2115afece65509eb8a8413a4.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/bae2c30d2115afece65509eb8a8413a4.png", "variant": "mask", "key": "train/mask/bae2c30d2115afece65509eb8a8413a4.png", "sha256": "1ae3766299391c83efcf8cebddd0c5b263b9107bee809ee5e925c4d00c85946f"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/bae2c30d2115afece65509eb8a8413a4.png", "variant": "mask_left", "key": "train/mask_left/bae2c30d2115afece65509eb8a8413a4.png", "sha256": "825d5ca82ed9e070044f546f68fa2dfdfcafd7a34bc54a2cf6c4adbabd00d0c9"}], "official_view": "unknown", "approved_for_training": false}, {"index": 2, "subject_key": "BodyM:train:5_m2-TYDAgPpC0RM31LQ6jzDxAXdYr9vW4q1fXj7ypM", "gender": "female", "waist_hip_quartile": 1, "waist_hip": 0.7875862268717972, "chest_hip": 0.8922904993039715, "candidate_local_path": "images/train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png", "candidate_key": "train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png", "variant": "mask", "key": "train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png", "sha256": "0693c223d685bbeccbbe4be0403655502d4464d2a6a8ca320fe9c592a8fb0de3"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/642f4d19f3f7e89abe212c27bbd6e4a7.png", "variant": "mask_left", "key": "train/mask_left/642f4d19f3f7e89abe212c27bbd6e4a7.png", "sha256": "a4b7904dc420b0cee0217de4281f275a432d5f97206adc696b97e2ebd367ffba"}], "official_view": "unknown", "approved_for_training": false}, {"index": 3, "subject_key": "BodyM:train:3DHVh6yH4O8Yxk5pCf44wqCFmoSfAeKW5YIorkkBRXU", "gender": "female", "waist_hip_quartile": 1, "waist_hip": 0.7762957860811354, "chest_hip": 0.913257332528457, "candidate_local_path": "images/train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png", "candidate_key": "train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png", "variant": "mask", "key": "train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png", "sha256": "5b81460fa3a820639c2760e0f6427315f6b62bd44323af923c6c7050933da337"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/f31f372a99f7f40e6868ab5bb3b5466e.png", "variant": "mask_left", "key": "train/mask_left/f31f372a99f7f40e6868ab5bb3b5466e.png", "sha256": "ce5b843c2d388bf55d39182ff99501d8cc199e1a13a8645730624bcbe649b574"}], "official_view": "unknown", "approved_for_training": false}, {"index": 4, "subject_key": "BodyM:train:4bITwZfmlJUYVTWFNlQsWqjmpXd7p_B1KyqLCAdWbVQ", "gender": "female", "waist_hip_quartile": 1, "waist_hip": 0.7696587227331598, "chest_hip": 0.9332134320979584, "candidate_local_path": "images/train/mask/5ed5427551a2d7ada250c427fac3cd12.png", "candidate_key": "train/mask/5ed5427551a2d7ada250c427fac3cd12.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/5ed5427551a2d7ada250c427fac3cd12.png", "variant": "mask", "key": "train/mask/5ed5427551a2d7ada250c427fac3cd12.png", "sha256": "5452cd7d4aaa942f0937357f3ccd87bf33aebd294739026c4fd2d77f821ad28c"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/5ed5427551a2d7ada250c427fac3cd12.png", "variant": "mask_left", "key": "train/mask_left/5ed5427551a2d7ada250c427fac3cd12.png", "sha256": "78f5f7ac16e5512cef0a54a68ba8fa8dccf57ddfdace63e3e9d836ff2ed9d450"}], "official_view": "unknown", "approved_for_training": false}, {"index": 5, "subject_key": "BodyM:train:WiLlmi5NWoSW3MbBNMNt7ZmBu-wivficyavg2i4ryhM", "gender": "female", "waist_hip_quartile": 1, "waist_hip": 0.7881376392906344, "chest_hip": 0.9585346844966834, "candidate_local_path": "images/train/mask/0a8202989125aafc65a439143f02af25.png", "candidate_key": "train/mask/0a8202989125aafc65a439143f02af25.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/0a8202989125aafc65a439143f02af25.png", "variant": "mask", "key": "train/mask/0a8202989125aafc65a439143f02af25.png", "sha256": "d6f93c47963ad9faf57a08f60026f3a25b527a844e7b24883fff9da8d8622ab0"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/0a8202989125aafc65a439143f02af25.png", "variant": "mask_left", "key": "train/mask_left/0a8202989125aafc65a439143f02af25.png", "sha256": "22a7dd972a42c6399e7463242cf78c48017e37b6f4a6965e3d746e86563448b6"}], "official_view": "unknown", "approved_for_training": false}, {"index": 6, "subject_key": "BodyM:train:TJjX3J-3iPEpXzXvRTGzscpZesSkq8B20bxBlVHSY-0", "gender": "female", "waist_hip_quartile": 1, "waist_hip": 0.7568447733660641, "chest_hip": 1.0558992067801563, "candidate_local_path": "images/train/mask/ea613cc5b287d31f382b91736643186a.png", "candidate_key": "train/mask/ea613cc5b287d31f382b91736643186a.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/ea613cc5b287d31f382b91736643186a.png", "variant": "mask", "key": "train/mask/ea613cc5b287d31f382b91736643186a.png", "sha256": "cd1c01bf6c550f6fd6ec8fffa95a69d0e33eb09348f6d4bfeac98f485b5aebc0"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/ea613cc5b287d31f382b91736643186a.png", "variant": "mask_left", "key": "train/mask_left/ea613cc5b287d31f382b91736643186a.png", "sha256": "463ea3e54f37e0116ce91b8f5537e16fc90ac8583dd0fb6fe33be89d80093e1c"}], "official_view": "unknown", "approved_for_training": false}, {"index": 7, "subject_key": "BodyM:train:59bc2758681516389ccf4077", "gender": "female", "waist_hip_quartile": 2, "waist_hip": 0.8148130684113413, "chest_hip": 0.8345489911322266, "candidate_local_path": "images/train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png", "candidate_key": "train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png", "variant": "mask", "key": "train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png", "sha256": "880ee70957215c0be95f841e8243a800fa2465630ced191d1e081846bba3e42c"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/e076001ef056a627b5d0c2f0ce3f1ab7.png", "variant": "mask_left", "key": "train/mask_left/e076001ef056a627b5d0c2f0ce3f1ab7.png", "sha256": "04ff5fc148e7780e26d3cb872b2349a95b44b5854a319d2abfe58f2c37140c8e"}], "official_view": "unknown", "approved_for_training": false}, {"index": 8, "subject_key": "BodyM:train:r51xiWOSHi5mURV_03yspWiI8q1wvlXqwlVn88NNcb0", "gender": "female", "waist_hip_quartile": 2, "waist_hip": 0.7972913474115898, "chest_hip": 0.9018403370575995, "candidate_local_path": "images/train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png", "candidate_key": "train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png", "variant": "mask", "key": "train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png", "sha256": "330a698e4d8f3dfd93523849997266c06f29bcf0f4c3b82eb68b9501ace1dfe3"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/a3e92ba1768f55b8d816dde5722c7fe9.png", "variant": "mask_left", "key": "train/mask_left/a3e92ba1768f55b8d816dde5722c7fe9.png", "sha256": "c74296e4c7b229519c0436c42dd6d2a1914443c8ee5efdfc4e18c13ccf3f5b33"}], "official_view": "unknown", "approved_for_training": false}, {"index": 9, "subject_key": "BodyM:train:X-q9VE1Jm8Nt7O3_HYRJe_Xask4oljYK2_N6kA3TUKE", "gender": "female", "waist_hip_quartile": 2, "waist_hip": 0.8017818838290302, "chest_hip": 0.9248879946537643, "candidate_local_path": "images/train/mask/d330aad7ac3b75edc62318b00f39793c.png", "candidate_key": "train/mask/d330aad7ac3b75edc62318b00f39793c.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/d330aad7ac3b75edc62318b00f39793c.png", "variant": "mask", "key": "train/mask/d330aad7ac3b75edc62318b00f39793c.png", "sha256": "c12f9e384be292d85b7cd31cec23650054015333fc443c0d8fe8398da6f16bb4"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/d330aad7ac3b75edc62318b00f39793c.png", "variant": "mask_left", "key": "train/mask_left/d330aad7ac3b75edc62318b00f39793c.png", "sha256": "d11e2eaffc6ac5675431aad5c5f3465ccd9722d0a6f7855835f50ba037fa3dab"}], "official_view": "unknown", "approved_for_training": false}, {"index": 10, "subject_key": "BodyM:train:18UYtlOrWXTtl9rdyTZn15jBQQas9SHzofFmCJwC3Xw", "gender": "female", "waist_hip_quartile": 2, "waist_hip": 0.8183578662934006, "chest_hip": 0.9430134616553493, "candidate_local_path": "images/train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png", "candidate_key": "train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png", "variant": "mask", "key": "train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png", "sha256": "18ac68acf25d9a07130e4d30a43f2b88a7f284d8e7e591be3d06db495c45f18d"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/3c1974ae686ce13209a16fe1aec7ec1d.png", "variant": "mask_left", "key": "train/mask_left/3c1974ae686ce13209a16fe1aec7ec1d.png", "sha256": "cf42ca4faabd723957826806c67eaa3b3ad44c790596b6b2c3b46f4e0f375fae"}], "official_view": "unknown", "approved_for_training": false}, {"index": 11, "subject_key": "BodyM:train:rLy5q5GzDMlUYUv7CAo2X89t0qncU_-j15zxHuxCHoQ", "gender": "female", "waist_hip_quartile": 2, "waist_hip": 0.8131811781786255, "chest_hip": 0.9696491519183019, "candidate_local_path": "images/train/mask/9b63bd035785a87f3bd85a69219e6e68.png", "candidate_key": "train/mask/9b63bd035785a87f3bd85a69219e6e68.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/9b63bd035785a87f3bd85a69219e6e68.png", "variant": "mask", "key": "train/mask/9b63bd035785a87f3bd85a69219e6e68.png", "sha256": "db75f4072e0a314a221e0d756b7e77999bb9613465686e730606cfb6078af3ae"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/9b63bd035785a87f3bd85a69219e6e68.png", "variant": "mask_left", "key": "train/mask_left/9b63bd035785a87f3bd85a69219e6e68.png", "sha256": "f92f76c88701d26b5eba64f05fa0d9297b94b0fef5fa1f875fd7fb0d16ba152d"}], "official_view": "unknown", "approved_for_training": false}, {"index": 12, "subject_key": "BodyM:train:SeU7Oa1_lbmjnPf7Ia-FHrIGFRH9rMXzK6XlsB8wg6I", "gender": "female", "waist_hip_quartile": 2, "waist_hip": 0.7997528517959094, "chest_hip": 1.0470444005915829, "candidate_local_path": "images/train/mask/39bf242371a44b98dc74e5e938bb68c2.png", "candidate_key": "train/mask/39bf242371a44b98dc74e5e938bb68c2.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/39bf242371a44b98dc74e5e938bb68c2.png", "variant": "mask", "key": "train/mask/39bf242371a44b98dc74e5e938bb68c2.png", "sha256": "b3eaa0d301a5e48b63ca6737ac45c4c489d7de1ce33855971b5db5739515c4ba"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/39bf242371a44b98dc74e5e938bb68c2.png", "variant": "mask_left", "key": "train/mask_left/39bf242371a44b98dc74e5e938bb68c2.png", "sha256": "87da3fa312cf61a8501933d1e5a5409b0c7974bbc8606b38a0df82eefc19e604"}], "official_view": "unknown", "approved_for_training": false}, {"index": 13, "subject_key": "BodyM:train:_x-J8YMlFxdNhTxS7CgWEVrwalRrh9fpCt0D-_22pq4", "gender": "female", "waist_hip_quartile": 3, "waist_hip": 0.844440951263584, "chest_hip": 0.851950396259715, "candidate_local_path": "images/train/mask/589564b0427171a5d26b583b5290f4a2.png", "candidate_key": "train/mask/589564b0427171a5d26b583b5290f4a2.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/589564b0427171a5d26b583b5290f4a2.png", "variant": "mask", "key": "train/mask/589564b0427171a5d26b583b5290f4a2.png", "sha256": "54300b4935c8cc81f308738db6ffa269079997d7e93214ebd01e934bd9ba2053"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/589564b0427171a5d26b583b5290f4a2.png", "variant": "mask_left", "key": "train/mask_left/589564b0427171a5d26b583b5290f4a2.png", "sha256": "80186345c9c56c339beff78cc7a0d3e1d0dd51c86a9fcbc0281983df2f993f9c"}], "official_view": "unknown", "approved_for_training": false}, {"index": 14, "subject_key": "BodyM:train:R1D_E6s-GP4mOhzN9yvgHcF-8vXl9GVKmbq1XL_g5_o", "gender": "female", "waist_hip_quartile": 3, "waist_hip": 0.8306394568420634, "chest_hip": 0.9262359405758938, "candidate_local_path": "images/train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png", "candidate_key": "train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png", "variant": "mask", "key": "train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png", "sha256": "26b01eb8a17aa2e6d0f96fd20627de26ac663f1b2557cab9bae3d0f556e71201"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/0d1494b76d8a7833cd3a404a23a5f35e.png", "variant": "mask_left", "key": "train/mask_left/0d1494b76d8a7833cd3a404a23a5f35e.png", "sha256": "0bcb7bb0ddefd1aebe25b269ab89f56f944da814ac6b961b809e7633829c4846"}], "official_view": "unknown", "approved_for_training": false}, {"index": 15, "subject_key": "BodyM:train:8_NeFeMY4mHqhfRnmfSscbTTByzF7e5kO78ewuBIvtg", "gender": "female", "waist_hip_quartile": 3, "waist_hip": 0.8424896221505429, "chest_hip": 0.9488549015812262, "candidate_local_path": "images/train/mask/089ffa3e458c624ef0c2510c857fa1cd.png", "candidate_key": "train/mask/089ffa3e458c624ef0c2510c857fa1cd.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/089ffa3e458c624ef0c2510c857fa1cd.png", "variant": "mask", "key": "train/mask/089ffa3e458c624ef0c2510c857fa1cd.png", "sha256": "8e3ad3c51cc088485f2d583c9b612c63eda28aa67816551e1fad9df1ccd658e8"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/089ffa3e458c624ef0c2510c857fa1cd.png", "variant": "mask_left", "key": "train/mask_left/089ffa3e458c624ef0c2510c857fa1cd.png", "sha256": "547f8685cf9b112121fccceab0a978b55da818bebfd2deb807685ecc8e560ecb"}], "official_view": "unknown", "approved_for_training": false}, {"index": 16, "subject_key": "BodyM:train:VQDsKkfK8ABIqEsMta11j61WsZK6VYMZBo1Kv7NmoJI", "gender": "female", "waist_hip_quartile": 3, "waist_hip": 0.8368825062171094, "chest_hip": 0.9682083990400221, "candidate_local_path": "images/train/mask/f054a490333496a0a8fc0a682fc3d090.png", "candidate_key": "train/mask/f054a490333496a0a8fc0a682fc3d090.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/f054a490333496a0a8fc0a682fc3d090.png", "variant": "mask", "key": "train/mask/f054a490333496a0a8fc0a682fc3d090.png", "sha256": "9bb288a6d218d393b79c43ba0e9a149a45f124f8e961f4b385979102f08c810a"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/f054a490333496a0a8fc0a682fc3d090.png", "variant": "mask_left", "key": "train/mask_left/f054a490333496a0a8fc0a682fc3d090.png", "sha256": "9e38f350686b1428edce11929749b1280e54306511369830999ffa7e12fa338a"}], "official_view": "unknown", "approved_for_training": false}, {"index": 17, "subject_key": "BodyM:train:jdzOAe8rM_L8GfeiqwYr9xgWfIuoC7G6TmENCBf1xvU", "gender": "female", "waist_hip_quartile": 3, "waist_hip": 0.8451545436851502, "chest_hip": 1.0019907319403594, "candidate_local_path": "images/train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png", "candidate_key": "train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png", "variant": "mask", "key": "train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png", "sha256": "d76bf030bb6a4fe49423d6592bd7f4dda3ae2c352c88703fc1feae7cc094f55d"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/18fb0d9dfcfae96993ca2ff568ba86a0.png", "variant": "mask_left", "key": "train/mask_left/18fb0d9dfcfae96993ca2ff568ba86a0.png", "sha256": "5943a8833f6892a7dd7b57d8b7143a882ab3737824e7249a0d35a0e1ba71ecfb"}], "official_view": "unknown", "approved_for_training": false}, {"index": 18, "subject_key": "BodyM:train:EN45bXeRCREnNHm6nZ-FCHtpgW5bGuJSdWlVLEebsL0", "gender": "female", "waist_hip_quartile": 3, "waist_hip": 0.833213868105049, "chest_hip": 1.0815524304857573, "candidate_local_path": "images/train/mask/76f04b0b363c3971eee7b3101091513e.png", "candidate_key": "train/mask/76f04b0b363c3971eee7b3101091513e.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/76f04b0b363c3971eee7b3101091513e.png", "variant": "mask", "key": "train/mask/76f04b0b363c3971eee7b3101091513e.png", "sha256": "ecf0e19697e439dc56ea6842b4ac37371d34f88e6c64d0f8aae1865c12de1caa"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/76f04b0b363c3971eee7b3101091513e.png", "variant": "mask_left", "key": "train/mask_left/76f04b0b363c3971eee7b3101091513e.png", "sha256": "27c5c5c4b91f0665da4713e10b471a1c81dbd9c37c7b46ddcc66257e6207dc08"}], "official_view": "unknown", "approved_for_training": false}, {"index": 19, "subject_key": "BodyM:train:59bc2764681516389ccf448d", "gender": "female", "waist_hip_quartile": 4, "waist_hip": 0.8906951394962583, "chest_hip": 0.8922636476480782, "candidate_local_path": "images/train/mask/411dbf8b697f4899edf26471c8c133eb.png", "candidate_key": "train/mask/411dbf8b697f4899edf26471c8c133eb.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/411dbf8b697f4899edf26471c8c133eb.png", "variant": "mask", "key": "train/mask/411dbf8b697f4899edf26471c8c133eb.png", "sha256": "6ca1c20252967f2234dc7f2a2b63b89d63546265ef3e4074c898bc6aab2e532f"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/411dbf8b697f4899edf26471c8c133eb.png", "variant": "mask_left", "key": "train/mask_left/411dbf8b697f4899edf26471c8c133eb.png", "sha256": "c33cc33bfdb7e40f4231d08f8b7a4631a67d10cca6c16f046f28b94deee26c1a"}], "official_view": "unknown", "approved_for_training": false}, {"index": 20, "subject_key": "BodyM:train:C2_TbTQS8mt1iDuch-2UdIl07Aw7vZ9jqRFmU-5u0Ns", "gender": "female", "waist_hip_quartile": 4, "waist_hip": 0.8989584493433096, "chest_hip": 0.9598963192734478, "candidate_local_path": "images/train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png", "candidate_key": "train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png", "variant": "mask", "key": "train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png", "sha256": "aa73b0d2acdc122b18b6ced6c68e4af3e371d1b0caaa1871a42e0e113e66b44f"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/cf130f5b9c72a2b36f8be27ecfd9d689.png", "variant": "mask_left", "key": "train/mask_left/cf130f5b9c72a2b36f8be27ecfd9d689.png", "sha256": "4eae8f5784c2ce1b8ef7614693c3de7460c50d35e492a65806546d4ddff0887f"}], "official_view": "unknown", "approved_for_training": false}, {"index": 21, "subject_key": "BodyM:train:___N-yQ2K98VMoiVyAIsDEB-mM-r-eIaMuX0ihKxeyo", "gender": "female", "waist_hip_quartile": 4, "waist_hip": 0.8963667611351396, "chest_hip": 0.9893131955470812, "candidate_local_path": "images/train/mask/b3c62d220cafd3390b3efb0b62e31276.png", "candidate_key": "train/mask/b3c62d220cafd3390b3efb0b62e31276.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/b3c62d220cafd3390b3efb0b62e31276.png", "variant": "mask", "key": "train/mask/b3c62d220cafd3390b3efb0b62e31276.png", "sha256": "4dccceed649a01739973ac6fc1b895b8b7addb995455db532c0a1295eadf3857"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/b3c62d220cafd3390b3efb0b62e31276.png", "variant": "mask_left", "key": "train/mask_left/b3c62d220cafd3390b3efb0b62e31276.png", "sha256": "ee7550f298d9ab7f8db43bde91cab19ee390f56cc542184f74c1c4eb28195c0f"}], "official_view": "unknown", "approved_for_training": false}, {"index": 22, "subject_key": "BodyM:train:X3IgwE33Fglksdvp53AKTMnTL1txWK09MjhB-g_tOA8", "gender": "female", "waist_hip_quartile": 4, "waist_hip": 0.9387711762255272, "chest_hip": 1.0141309370765905, "candidate_local_path": "images/train/mask/35720fa95dfb5afdd2852a7e8627589e.png", "candidate_key": "train/mask/35720fa95dfb5afdd2852a7e8627589e.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/35720fa95dfb5afdd2852a7e8627589e.png", "variant": "mask", "key": "train/mask/35720fa95dfb5afdd2852a7e8627589e.png", "sha256": "b811473b69337e915f3dfa2fbb2da0c2ac7e69f10e835134e12d91017734c902"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/35720fa95dfb5afdd2852a7e8627589e.png", "variant": "mask_left", "key": "train/mask_left/35720fa95dfb5afdd2852a7e8627589e.png", "sha256": "bd688c2a78963904320ad6b3ef47b90f9b594c491b2a0105e1e2dbd8329a99c8"}], "official_view": "unknown", "approved_for_training": false}, {"index": 23, "subject_key": "BodyM:train:GZz1_lA8IKwVLSHb5fZCKDqucfDREPVT6ljopD4SUtY", "gender": "female", "waist_hip_quartile": 4, "waist_hip": 1.0414791468187699, "chest_hip": 1.049084603512168, "candidate_local_path": "images/train/mask/5f41d1baf425473129066ffdee2f28cc.png", "candidate_key": "train/mask/5f41d1baf425473129066ffdee2f28cc.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/5f41d1baf425473129066ffdee2f28cc.png", "variant": "mask", "key": "train/mask/5f41d1baf425473129066ffdee2f28cc.png", "sha256": "430fc965f6f234a72024ab87d62ec41211684f0405d0ab88f7b4578daa8f0668"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/5f41d1baf425473129066ffdee2f28cc.png", "variant": "mask_left", "key": "train/mask_left/5f41d1baf425473129066ffdee2f28cc.png", "sha256": "f5f3d596740ab48a55bba0c502ab2c49a474f036e20dde57778f38a7e0e861df"}], "official_view": "unknown", "approved_for_training": false}, {"index": 24, "subject_key": "BodyM:train:enOqRteWy9sBYoAJJFatZC4hglVw_YtG_wRJ_lfJp18", "gender": "female", "waist_hip_quartile": 4, "waist_hip": 0.9872136191955778, "chest_hip": 1.2012570768367308, "candidate_local_path": "images/train/mask/5de91de13079e825e5be8a58baa4e159.png", "candidate_key": "train/mask/5de91de13079e825e5be8a58baa4e159.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/5de91de13079e825e5be8a58baa4e159.png", "variant": "mask", "key": "train/mask/5de91de13079e825e5be8a58baa4e159.png", "sha256": "0d5314e1e9c77cf859edcfdc2098c6d419c27ea6e49c2b781e88c78798584459"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/5de91de13079e825e5be8a58baa4e159.png", "variant": "mask_left", "key": "train/mask_left/5de91de13079e825e5be8a58baa4e159.png", "sha256": "ad131ede7ff4b3a450deeb6d4b40858837419a60588d5487b94fdc55fd4c4e02"}], "official_view": "unknown", "approved_for_training": false}, {"index": 25, "subject_key": "BodyM:train:pPjzmrsxYBEszhwDcZQV900uT3FQYYtzNqwFhyGZB6o", "gender": "male", "waist_hip_quartile": 1, "waist_hip": 0.8458527861490419, "chest_hip": 0.8604327653782955, "candidate_local_path": "images/train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png", "candidate_key": "train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png", "variant": "mask", "key": "train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png", "sha256": "a4a89e7051fe1a817389b9da930b085c92ee0ae12ca33e7125c9877041ad2805"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/402b3b09e50f89d158d4e283e0a8d8f4.png", "variant": "mask_left", "key": "train/mask_left/402b3b09e50f89d158d4e283e0a8d8f4.png", "sha256": "ac8aa63c7298a249e17327b81a5443bc68f34c14cad8102e50e258256739375e"}], "official_view": "unknown", "approved_for_training": false}, {"index": 26, "subject_key": "BodyM:train:vTUMTWfXk8YXmiaksxKYyFQNIi0ThhUPaIoydVb21cY", "gender": "male", "waist_hip_quartile": 1, "waist_hip": 0.8049495175656589, "chest_hip": 0.9638751739622944, "candidate_local_path": "images/train/mask/e1fad200fb5be2107063b2a87a16b408.png", "candidate_key": "train/mask/e1fad200fb5be2107063b2a87a16b408.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/e1fad200fb5be2107063b2a87a16b408.png", "variant": "mask", "key": "train/mask/e1fad200fb5be2107063b2a87a16b408.png", "sha256": "0970eddcbdac0a66ae60e7f33df38721cf1c737b51fce750436bf04b5b7d4ad4"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/e1fad200fb5be2107063b2a87a16b408.png", "variant": "mask_left", "key": "train/mask_left/e1fad200fb5be2107063b2a87a16b408.png", "sha256": "9210563e9adb72b5b372f60a053f993ae3c98ec16c8ac4ff0f12a333f85db29b"}], "official_view": "unknown", "approved_for_training": false}, {"index": 27, "subject_key": "BodyM:train:KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ", "gender": "male", "waist_hip_quartile": 1, "waist_hip": 0.7956616181427312, "chest_hip": 0.9875220748142358, "candidate_local_path": "images/train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png", "candidate_key": "train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png", "variant": "mask", "key": "train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png", "sha256": "af20d1eab1e7945d24c52422f19e2aaba48b01fa0a40f8a424497be0d05b3541"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/5115eeef0bec5a85c2f4d9a1b272d969.png", "variant": "mask_left", "key": "train/mask_left/5115eeef0bec5a85c2f4d9a1b272d969.png", "sha256": "648faa59f6c1b0941243d9c94870e033a91865774fe055b49cdefc1ca79f778d"}], "official_view": "unknown", "approved_for_training": false}, {"index": 28, "subject_key": "BodyM:train:6hQEpAyrUfCQudE4eKvFP1w_0VuqsO3PeA4xnmk_fhA", "gender": "male", "waist_hip_quartile": 1, "waist_hip": 0.8153817446045356, "chest_hip": 1.0068790536729564, "candidate_local_path": "images/train/mask/0cd4afb56ddea190206ad70ab7be8b89.png", "candidate_key": "train/mask/0cd4afb56ddea190206ad70ab7be8b89.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/0cd4afb56ddea190206ad70ab7be8b89.png", "variant": "mask", "key": "train/mask/0cd4afb56ddea190206ad70ab7be8b89.png", "sha256": "315160a33c8d6a16f596795341164d3e1ee9962c2f92852b3df388c1ecf5cf9c"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/0cd4afb56ddea190206ad70ab7be8b89.png", "variant": "mask_left", "key": "train/mask_left/0cd4afb56ddea190206ad70ab7be8b89.png", "sha256": "041dc249b68d021ba90251200efe53b1cff54c7cbb77f84c4d51258444454fe4"}], "official_view": "unknown", "approved_for_training": false}, {"index": 29, "subject_key": "BodyM:train:m3-xxrOtkDHwzPWWmH0k2JhHuxoCvZySmVljoy4F8JI", "gender": "male", "waist_hip_quartile": 1, "waist_hip": 0.8049431396254092, "chest_hip": 1.0296613458248898, "candidate_local_path": "images/train/mask/fe4eadbec5840fd5801270d02ab65ab1.png", "candidate_key": "train/mask/fe4eadbec5840fd5801270d02ab65ab1.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/fe4eadbec5840fd5801270d02ab65ab1.png", "variant": "mask", "key": "train/mask/fe4eadbec5840fd5801270d02ab65ab1.png", "sha256": "4308001424b599488e63d9e8ab06b47a70164bae687b89270001692d34ff1ebd"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/fe4eadbec5840fd5801270d02ab65ab1.png", "variant": "mask_left", "key": "train/mask_left/fe4eadbec5840fd5801270d02ab65ab1.png", "sha256": "49b04ccd7f65d3572c9de41792fbaf6ee1f5ccd32642bbd9e28a78acad05a673"}], "official_view": "unknown", "approved_for_training": false}, {"index": 30, "subject_key": "BodyM:train:bMHM7SdGME-vAeg4QMc9bvY3jgg3t360D0VHzjHE3jI", "gender": "male", "waist_hip_quartile": 1, "waist_hip": 0.8447766556641889, "chest_hip": 1.117641459363884, "candidate_local_path": "images/train/mask/1c104a5db4158ac6e877b5b69a9792d8.png", "candidate_key": "train/mask/1c104a5db4158ac6e877b5b69a9792d8.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/1c104a5db4158ac6e877b5b69a9792d8.png", "variant": "mask", "key": "train/mask/1c104a5db4158ac6e877b5b69a9792d8.png", "sha256": "7f8bc0c06a1bacb2138d02793dfa11e0a1ba656e9af94d7ffd69ad565576842e"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/1c104a5db4158ac6e877b5b69a9792d8.png", "variant": "mask_left", "key": "train/mask_left/1c104a5db4158ac6e877b5b69a9792d8.png", "sha256": "ba37c1e4feb1b1b994cfaab1c98d2e7075010fc7f43a88b93de32fc91f98abf3"}], "official_view": "unknown", "approved_for_training": false}, {"index": 31, "subject_key": "BodyM:train:dbt18VXZsn32dZboXFWZcnvkrxQT_J1t_swsv7rIUww", "gender": "male", "waist_hip_quartile": 2, "waist_hip": 0.861043579240456, "chest_hip": 0.9114213716827082, "candidate_local_path": "images/train/mask/44043ac9e217c64e56dcb19fe84f7571.png", "candidate_key": "train/mask/44043ac9e217c64e56dcb19fe84f7571.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/44043ac9e217c64e56dcb19fe84f7571.png", "variant": "mask", "key": "train/mask/44043ac9e217c64e56dcb19fe84f7571.png", "sha256": "8964070b223d931f12b106ed0b8119175c41ee6bfe6a990b682f04e1988813a9"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/44043ac9e217c64e56dcb19fe84f7571.png", "variant": "mask_left", "key": "train/mask_left/44043ac9e217c64e56dcb19fe84f7571.png", "sha256": "74004da533d7984a7eae600ac5b5e145afd3a3a8da71c3e9e6818bcbc5403d66"}], "official_view": "unknown", "approved_for_training": false}, {"index": 32, "subject_key": "BodyM:train:3r0Bgj_s78jIbt2dgsX--_axAQCopMgv6saMICYamno", "gender": "male", "waist_hip_quartile": 2, "waist_hip": 0.8666220069862269, "chest_hip": 0.9803036775719662, "candidate_local_path": "images/train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png", "candidate_key": "train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png", "variant": "mask", "key": "train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png", "sha256": "b36aeb0a2d068e1375085c04be00d5970351729ab35541a7779ebf3449a63897"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/d0684010afadaeb3d7b8c4b19a9110c2.png", "variant": "mask_left", "key": "train/mask_left/d0684010afadaeb3d7b8c4b19a9110c2.png", "sha256": "a531d876119e752239f8bf5876071d827b2384b07605ab4042fd0148358eeec8"}], "official_view": "unknown", "approved_for_training": false}, {"index": 33, "subject_key": "BodyM:train:G0JQDSEOFc82uzcGLgqG8w9ILqIp4Ue43akzOWs-KJ0", "gender": "male", "waist_hip_quartile": 2, "waist_hip": 0.8645196339272033, "chest_hip": 1.0008899003673442, "candidate_local_path": "images/train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png", "candidate_key": "train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png", "variant": "mask", "key": "train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png", "sha256": "33ffec763c346daa0fef92052045a952515707fd06daf393c2ccea75a5fe3b86"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png", "variant": "mask_left", "key": "train/mask_left/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png", "sha256": "803b2f0153922f2d3572f87313f130d4ddf31c0c44c2b40bf9c20f8230093d89"}], "official_view": "unknown", "approved_for_training": false}, {"index": 34, "subject_key": "BodyM:train:P7PpDV6HKTYXWgAL-1kAoYYPIrFdsoOAa8Xl7rfXUWI", "gender": "male", "waist_hip_quartile": 2, "waist_hip": 0.876833228406125, "chest_hip": 1.0188573130410856, "candidate_local_path": "images/train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png", "candidate_key": "train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png", "variant": "mask", "key": "train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png", "sha256": "6be3b6c9fb8b96ce0dc075aa032a7c77399703bfbf4afe054b05db835f113755"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/57f92aba81e6e9fc65f1a0f27ca67af2.png", "variant": "mask_left", "key": "train/mask_left/57f92aba81e6e9fc65f1a0f27ca67af2.png", "sha256": "00b2c18326dadc2946800062644abe2f9d48131d65be2ddd8d51cb704e6dea3d"}], "official_view": "unknown", "approved_for_training": false}, {"index": 35, "subject_key": "BodyM:train:ApDFanKIPc6JqHd_e9JRDA9_V-Th51KFbTd5PhChc2o", "gender": "male", "waist_hip_quartile": 2, "waist_hip": 0.867478480935249, "chest_hip": 1.0375750304569336, "candidate_local_path": "images/train/mask/1f954d578f5bc45fe35dce02a95b6bea.png", "candidate_key": "train/mask/1f954d578f5bc45fe35dce02a95b6bea.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/1f954d578f5bc45fe35dce02a95b6bea.png", "variant": "mask", "key": "train/mask/1f954d578f5bc45fe35dce02a95b6bea.png", "sha256": "295c85168890c3343156996765ca87e46ee20330cd7a147b82a96a82072bd5a2"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/1f954d578f5bc45fe35dce02a95b6bea.png", "variant": "mask_left", "key": "train/mask_left/1f954d578f5bc45fe35dce02a95b6bea.png", "sha256": "9d369abc6a0be4b2e701fff7beb536dd1a98ef979c39153d9e2ae2dec548007d"}], "official_view": "unknown", "approved_for_training": false}, {"index": 36, "subject_key": "BodyM:train:eK6B2j-oqVYLvrMxZs7P5QDCWM1XxRB30IfeNv_hlDI", "gender": "male", "waist_hip_quartile": 2, "waist_hip": 0.8774013195619479, "chest_hip": 1.1192824957131344, "candidate_local_path": "images/train/mask/8d8820e13496b926253ab7d62724ffab.png", "candidate_key": "train/mask/8d8820e13496b926253ab7d62724ffab.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/8d8820e13496b926253ab7d62724ffab.png", "variant": "mask", "key": "train/mask/8d8820e13496b926253ab7d62724ffab.png", "sha256": "0606f1770fb82ea7c1d117badf3edf00f1b786a2266095c6077087b9b4c4e71e"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/8d8820e13496b926253ab7d62724ffab.png", "variant": "mask_left", "key": "train/mask_left/8d8820e13496b926253ab7d62724ffab.png", "sha256": "2bfd660df6c66ebb71285524baad24277e4fff8a58563bff6915e4f95052f22b"}], "official_view": "unknown", "approved_for_training": false}, {"index": 37, "subject_key": "BodyM:train:5a1eefd69f17b800040cc793", "gender": "male", "waist_hip_quartile": 3, "waist_hip": 0.9332320190758359, "chest_hip": 0.9040755792322693, "candidate_local_path": "images/train/mask/85cd5f498c570cf99595a23958f4cb75.png", "candidate_key": "train/mask/85cd5f498c570cf99595a23958f4cb75.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/85cd5f498c570cf99595a23958f4cb75.png", "variant": "mask", "key": "train/mask/85cd5f498c570cf99595a23958f4cb75.png", "sha256": "82b4cb2dcc0b00ba580a00e04cbdf1dc37b6f0ae6a3a6f73a4a7384fe45a63ab"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/85cd5f498c570cf99595a23958f4cb75.png", "variant": "mask_left", "key": "train/mask_left/85cd5f498c570cf99595a23958f4cb75.png", "sha256": "2db94d7eb17a09ea9ff206038f2099a2459e959e22f00d34ca9c76474dc284d1"}], "official_view": "unknown", "approved_for_training": false}, {"index": 38, "subject_key": "BodyM:train:K3p89zXx-UsYBby3S4aWeV9R5aM-T_lwmxb2dLf-LNk", "gender": "male", "waist_hip_quartile": 3, "waist_hip": 0.9148407033397928, "chest_hip": 0.9862720199433251, "candidate_local_path": "images/train/mask/e2b00e32f4a776740337c08771026d44.png", "candidate_key": "train/mask/e2b00e32f4a776740337c08771026d44.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/e2b00e32f4a776740337c08771026d44.png", "variant": "mask", "key": "train/mask/e2b00e32f4a776740337c08771026d44.png", "sha256": "0239016dc15ef3ca009fa6a910b3301464c8e43cd80774b295930426a85385c8"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/e2b00e32f4a776740337c08771026d44.png", "variant": "mask_left", "key": "train/mask_left/e2b00e32f4a776740337c08771026d44.png", "sha256": "e560c5e719a12452db1404994ad102bdf5b718738b2133137121871f59aba17b"}], "official_view": "unknown", "approved_for_training": false}, {"index": 39, "subject_key": "BodyM:train:_8Xwb8m26YfSLXyT3W3ktgvdeUz2ecTolNqd6uZhCQ0", "gender": "male", "waist_hip_quartile": 3, "waist_hip": 0.9027113999057685, "chest_hip": 1.0063621165594485, "candidate_local_path": "images/train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png", "candidate_key": "train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png", "variant": "mask", "key": "train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png", "sha256": "3448cf5dbdc52c8a37d9bddd85ad2705d6be98bf45b7c5e9523d698a75aac050"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/dbc05d845213dfd5f0cec7abca68a4ff.png", "variant": "mask_left", "key": "train/mask_left/dbc05d845213dfd5f0cec7abca68a4ff.png", "sha256": "cc1307bd6f5d9e2a17220fa665a8e67276eb14d565dd2e0955eac5dba4e0f622"}], "official_view": "unknown", "approved_for_training": false}, {"index": 40, "subject_key": "BodyM:train:BcfLjoZiAgGyAvozpMYCkbXsM37U12f0bmXpYN3dp58", "gender": "male", "waist_hip_quartile": 3, "waist_hip": 0.9127932727442539, "chest_hip": 1.0248240949269565, "candidate_local_path": "images/train/mask/6697197be7684e6184649ebdcd8bb25b.png", "candidate_key": "train/mask/6697197be7684e6184649ebdcd8bb25b.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/6697197be7684e6184649ebdcd8bb25b.png", "variant": "mask", "key": "train/mask/6697197be7684e6184649ebdcd8bb25b.png", "sha256": "2b8d3897e13d1be41b6bef60b2227198e02c53c18ef754601c4f4563976cbcf5"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/6697197be7684e6184649ebdcd8bb25b.png", "variant": "mask_left", "key": "train/mask_left/6697197be7684e6184649ebdcd8bb25b.png", "sha256": "0bc0ac241660d2108ddccac3d1989e819fcfed4016e6e96b6b813108679f2947"}], "official_view": "unknown", "approved_for_training": false}, {"index": 41, "subject_key": "BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso", "gender": "male", "waist_hip_quartile": 3, "waist_hip": 0.9071607721196796, "chest_hip": 1.0458964138889442, "candidate_local_path": "images/train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png", "candidate_key": "train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png", "variant": "mask", "key": "train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png", "sha256": "e0da77650949aecbca033ea02df7507bd10e95c55e66f0b39737f9b209f0858e"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/aa4fc08a53c52c08f54f8de71e6766e4.png", "variant": "mask_left", "key": "train/mask_left/aa4fc08a53c52c08f54f8de71e6766e4.png", "sha256": "dace2511d7ce0aa49dc7f0dd9d677a98890b78f2ba5bc19e28f61425725a01c7"}], "official_view": "unknown", "approved_for_training": false}, {"index": 42, "subject_key": "BodyM:train:cXSxzUabb0JDPlCDbrdV9_JCKvd0rSEG27KGN5i7G6s", "gender": "male", "waist_hip_quartile": 3, "waist_hip": 0.9121422080100035, "chest_hip": 1.1408679886152577, "candidate_local_path": "images/train/mask/2afe38c1765424e32548461fae9e4d38.png", "candidate_key": "train/mask/2afe38c1765424e32548461fae9e4d38.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/2afe38c1765424e32548461fae9e4d38.png", "variant": "mask", "key": "train/mask/2afe38c1765424e32548461fae9e4d38.png", "sha256": "f06e50cdfd3fc792b34cb13fb2689fef43437c1673b6cb591f2f546cfba5a615"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/2afe38c1765424e32548461fae9e4d38.png", "variant": "mask_left", "key": "train/mask_left/2afe38c1765424e32548461fae9e4d38.png", "sha256": "02c496897c9e08f75605eeabb0fd78925613b258492fbdfd0e7d720146789a45"}], "official_view": "unknown", "approved_for_training": false}, {"index": 43, "subject_key": "BodyM:train:Xgshyw2K_FeeM3GNCyfoS5pJoTNIfEGMf1qKQxiO5YU", "gender": "male", "waist_hip_quartile": 4, "waist_hip": 0.984686758816017, "chest_hip": 0.889671081781672, "candidate_local_path": "images/train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png", "candidate_key": "train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png", "variant": "mask", "key": "train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png", "sha256": "2d40184d50c467796cc0c5c4b164f6f0e6441bd4b0c8fef3fc29d7effc484d61"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/8ae9aed074c4c49bfcf2f0faeede7270.png", "variant": "mask_left", "key": "train/mask_left/8ae9aed074c4c49bfcf2f0faeede7270.png", "sha256": "7290741157665c0e8a1867cf763c5a973762f8b1e5c2abbfc97923cc68c855e9"}], "official_view": "unknown", "approved_for_training": false}, {"index": 44, "subject_key": "BodyM:train:h6dLO_4PhgepvgtNkD46WhnTIxOsTrxyASLvODgcGk0", "gender": "male", "waist_hip_quartile": 4, "waist_hip": 0.9379482570280947, "chest_hip": 1.013575464996304, "candidate_local_path": "images/train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png", "candidate_key": "train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png", "variant": "mask", "key": "train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png", "sha256": "1c4170342a5d80ce48649a4a5ae9a74d8bb8395a5fdc366d994c7624ced99084"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/b1d17de19d1e9422a3ffc0d0e843e6ac.png", "variant": "mask_left", "key": "train/mask_left/b1d17de19d1e9422a3ffc0d0e843e6ac.png", "sha256": "c5a16d02bffd3201b73e9edb5fc9727f6a9a7af6af381b12d5ea1ddab316e240"}], "official_view": "unknown", "approved_for_training": false}, {"index": 45, "subject_key": "BodyM:train:GEWn-MPLn3WOANj4qOij0sGoggtdTBgs7syRY0uXul0", "gender": "male", "waist_hip_quartile": 4, "waist_hip": 0.9628530916128523, "chest_hip": 1.0347671465529158, "candidate_local_path": "images/train/mask/466ac15349a0419c6a7178808891b67d.png", "candidate_key": "train/mask/466ac15349a0419c6a7178808891b67d.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/466ac15349a0419c6a7178808891b67d.png", "variant": "mask", "key": "train/mask/466ac15349a0419c6a7178808891b67d.png", "sha256": "cbe6b87711648d5e0ab763d7829421d1c1f2c8db21c45ac01fcf6bcbedea4ff9"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/466ac15349a0419c6a7178808891b67d.png", "variant": "mask_left", "key": "train/mask_left/466ac15349a0419c6a7178808891b67d.png", "sha256": "69b739ff1a35f05fe78c3311285fb4c1d2ef6e3c231abca18b3323208c7b1afa"}], "official_view": "unknown", "approved_for_training": false}, {"index": 46, "subject_key": "BodyM:train:fO2jnSR3u6zmkSHUY9WmMNpn0EAiZOuAGDwzKfoWQJI", "gender": "male", "waist_hip_quartile": 4, "waist_hip": 0.9654324323701889, "chest_hip": 1.0559181602326961, "candidate_local_path": "images/train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png", "candidate_key": "train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png", "variant": "mask", "key": "train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png", "sha256": "f958c4610c86b5fd6b15314111056c30ad8aafbdc17cdf9576700cb6a1c1c0c2"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/9d7f4ba0f07d3caa1e323b4daed0d955.png", "variant": "mask_left", "key": "train/mask_left/9d7f4ba0f07d3caa1e323b4daed0d955.png", "sha256": "42e9c1af5dcf11cfe324b1ad684ac308d0f4cc98111e28d2d8c42a840bd44cea"}], "official_view": "unknown", "approved_for_training": false}, {"index": 47, "subject_key": "BodyM:train:hE7KFBMgARfu6_0zBBt6QDRaF1pKI0Gp4kzm2RGlICI", "gender": "male", "waist_hip_quartile": 4, "waist_hip": 1.022637164431844, "chest_hip": 1.0818918680397358, "candidate_local_path": "images/train/mask/adeec04c9b00ba3f3beacd43d816fa41.png", "candidate_key": "train/mask/adeec04c9b00ba3f3beacd43d816fa41.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/adeec04c9b00ba3f3beacd43d816fa41.png", "variant": "mask", "key": "train/mask/adeec04c9b00ba3f3beacd43d816fa41.png", "sha256": "fdccbffe6cfa7772702d52824ede2f4b281ee2d8a01cbd192e554199dc225986"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/adeec04c9b00ba3f3beacd43d816fa41.png", "variant": "mask_left", "key": "train/mask_left/adeec04c9b00ba3f3beacd43d816fa41.png", "sha256": "61aaac0272b5e03c3df4bdbbb8c6f1c7bc453873cd404548019193cf98edb8ce"}], "official_view": "unknown", "approved_for_training": false}, {"index": 48, "subject_key": "BodyM:train:1zV_8OcOolQ2Lfl_SQut9J1viE38kW9FW8Qz7ztlxIs", "gender": "male", "waist_hip_quartile": 4, "waist_hip": 1.0947778354921962, "chest_hip": 1.1805120289293174, "candidate_local_path": "images/train/mask/3894e688af892fbea3637989d4fe53b3.png", "candidate_key": "train/mask/3894e688af892fbea3637989d4fe53b3.png", "images": [{"path": "../../../datasets/bodym_full_v1/images/train/mask/3894e688af892fbea3637989d4fe53b3.png", "variant": "mask", "key": "train/mask/3894e688af892fbea3637989d4fe53b3.png", "sha256": "c2d194674bcec4fde295cb8f4ba98b68e5272bd044b1a0af8a09f28539b9c493"}, {"path": "../../../datasets/bodym_full_v1/images/train/mask_left/3894e688af892fbea3637989d4fe53b3.png", "variant": "mask_left", "key": "train/mask_left/3894e688af892fbea3637989d4fe53b3.png", "sha256": "d27c9d99d442523cad653cd78024f3028157fe2ed462bc4900864fdd34e1eafc"}], "official_view": "unknown", "approved_for_training": false}];
+      const cards=[...document.querySelectorAll('article[data-key]')];
+      function reviews(){return cards.map(card=>{const fields={};card.querySelectorAll('[data-field]').forEach(input=>fields[input.dataset.field]=input.value);
+      return {subject_key:card.dataset.key,...fields};}).filter(row=>row.observed_view!=='unreviewed'||row.quality!=='unreviewed'||row.evidence.trim());}
+      function progress(){document.getElementById('progress').textContent=`Đã ghi chú ${reviews().length} / 48 subject; chưa tự duyệt ảnh train.`;}
+      document.querySelectorAll('[data-field]').forEach(input=>input.addEventListener('change',progress));
+      document.getElementById('filter').addEventListener('change',event=>cards.forEach(card=>card.hidden=event.target.value!=='all'&&card.dataset.gender!==event.target.value));
+      document.getElementById('export').addEventListener('click',()=>{
+      const value={created_at:new Date().toISOString(),reviewer:document.getElementById('reviewer').value.trim(),
+      scope:'manual_observations_only_not_training_approval',source_sample_count:samples.length,approved_for_training:false,
+      official_camera_view_verified:false,annotations:reviews()};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+      const link=document.createElement('a');link.href=url;link.download='bodym_view_quality_observations.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      });</script></main></html>

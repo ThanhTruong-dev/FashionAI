@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "stage": "pose_detection",
+  "model": "yolov8n-pose",
+  "status": "pose_ready",
+  "message": "Một người có đủ các mốc pose yêu cầu; chưa phân loại dáng người.",
+  "person_count": 1,
+  "image": {
+    "width": 160,
+    "height": 580,
+    "coordinates": "exif_corrected_pixels"
+  },
+  "thresholds": {
+    "detection": 0.25,
+    "keypoint": 0.5
+  },
+  "required_keypoints": [
+    "left_shoulder",
+    "right_shoulder",
+    "left_hip",
+    "right_hip",
+    "left_knee",
+    "right_knee",
+    "left_ankle",
+    "right_ankle"
+  ],
+  "persons": [
+    {
+      "person_id": 1,
+      "bbox_xyxy": [
+        22.40987205505371,
+        48.22346496582031,
+        146.44651794433594,
+        500.8515319824219
+      ],
+      "confidence": 0.8909070491790771,
+      "keypoints": [
+        {
+          "index": 0,
+          "name": "nose",
+          "x": 92.12940979003906,
+          "y": 83.67811584472656,
+          "confidence": 0.9866881966590881,
+          "reliable": true
+        },
+        {
+          "index": 1,
+          "name": "left_eye",
+          "x": 100.653076171875,
+          "y": 76.41185760498047,
+          "confidence": 0.9097272753715515,
+          "reliable": true
+        },
+        {
+          "index": 2,
+          "name": "right_eye",
+          "x": 83.01887512207031,
+          "y": 75.0279769897461,
+          "confidence": 0.9814499616622925,
+          "reliable": true
+        },
+        {
+          "index": 3,
+          "name": "left_ear",
+          "x": 107.9594955444336,
+          "y": 82.62528991699219,
+          "confidence": 0.37133803963661194,
+          "reliable": false
+        },
+        {
+          "index": 4,
+          "name": "right_ear",
+          "x": 63.92793273925781,
+          "y": 80.2276840209961,
+          "confidence": 0.8908429741859436,
+          "reliable": true
+        },
+        {
+          "index": 5,
+          "name": "left_shoulder",
+          "x": 115.65997314453125,
+          "y": 134.00184631347656,
+          "confidence": 0.9728078842163086,
+          "reliable": true
+        },
+        {
+          "index": 6,
+          "name": "right_shoulder",
+          "x": 49.167930603027344,
+          "y": 138.65301513671875,
+          "confidence": 0.9959126114845276,
+          "reliable": true
+        },
+        {
+          "index": 7,
+          "name": "left_elbow",
+          "x": 128.81788635253906,
+          "y": 186.18710327148438,
+          "confidence": 0.8583886027336121,
+          "reliable": true
+        },
+        {
+          "index": 8,
+          "name": "right_elbow",
+          "x": 49.80607223510742,
+          "y": 224.97003173828125,
+          "confidence": 0.9857119917869568,
+          "reliable": true
+        },
+        {
+          "index": 9,
+          "name": "left_wrist",
+          "x": 79.76424407958984,
+          "y": 166.9671173095703,
+          "confidence": 0.8745138645172119,
+          "reliable": true
+        },
+        {
+          "index": 10,
+          "name": "right_wrist",
+          "x": 66.68299865722656,
+          "y": 279.9028625488281,
+          "confidence": 0.9799302816390991,
+          "reliable": true
+        },
+        {
+          "index": 11,
+          "name": "left_hip",
+          "x": 106.67183685302734,
+          "y": 270.17535400390625,
+          "confidence": 0.9949058294296265,
+          "reliable": true
+        },
+        {
+          "index": 12,
+          "name": "right_hip",
+          "x": 62.15306854248047,
+          "y": 271.7795715332031,
+          "confidence": 0.9980155229568481,
+          "reliable": true
+        },
+        {
+          "index": 13,
+          "name": "left_knee",
+          "x": 105.4310073852539,
+          "y": 358.552001953125,
+          "confidence": 0.9933353662490845,
+          "reliable": true
+        },
+        {
+          "index": 14,
+          "name": "right_knee",
+          "x": 72.03760528564453,
+          "y": 371.7139587402344,
+          "confidence": 0.9976040720939636,
+          "reliable": true
+        },
+        {
+          "index": 15,
+          "name": "left_ankle",
+          "x": 82.75914764404297,
+          "y": 424.70648193359375,
+          "confidence": 0.9623644948005676,
+          "reliable": true
+        },
+        {
+          "index": 16,
+          "name": "right_ankle",
+          "x": 66.71619415283203,
+          "y": 457.1295471191406,
+          "confidence": 0.9790574312210083,
+          "reliable": true
+        }
+      ],
+      "missing_required_keypoints": []
+    }
+  ],
+  "body_shape": null,
+  "body_measurements": null,
+  "limitations": [
+    "Detected people and keypoints may be missed or incorrect.",
+    "Pose-ready does not confirm a frontal full-body view or accurate measurements.",
+    "COCO joints do not include waist points or silhouette widths."
+  ],
+  "inference": {
+    "device": "cpu",
+    "image_size": 640
+  }
+}

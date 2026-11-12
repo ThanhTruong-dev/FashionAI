@@ -1,12 +1,12 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { getFashionProfile } from "../../services/recommendService";
-import { mockFashionProfile } from "../../mocks/recommend";
 import { useAiQuota } from "../../contexts/AiQuotaContext";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import ImageUploadBox from "../../components/recommendation/ImageUploadBox";
+import BodyMeasurementsBox from "../../components/recommendation/BodyMeasurementsBox";
 import PreferenceForm from "../../components/recommendation/PreferenceForm";
 import AiQuotaBox from "../../components/recommendation/AiQuotaBox";
 import LoadingAnalysis from "../../components/recommendation/LoadingAnalysis";
@@ -16,8 +16,8 @@ export default function AIStylist() {
   const location = useLocation();
   const criteria = location.state?.criteria;
   const [values, setValues] = useState(() => ({
-    occasion: criteria?.occasion || "Đi làm",
-    style: criteria?.style || mockFashionProfile.style,
+    occasion: criteria?.occasion || "",
+    style: criteria?.style || "",
     budgetMin: criteria?.budgetMin ?? 500000,
     budgetMax: criteria?.budgetMax ?? 1200000,
     topN: criteria?.topN ?? 3,
@@ -25,10 +25,14 @@ export default function AIStylist() {
   const [image, setImage] = useState(criteria?.image || null);
   const [isPrivate, setIsPrivate] = useState(criteria?.isPrivate ?? true);
   const [imageInvalid, setImageInvalid] = useState(false);
+  const [bust, setBust] = useState(criteria?.bust ? String(criteria.bust) : "");
+  const [waist, setWaist] = useState(criteria?.waist ? String(criteria.waist) : "");
+  const [hip, setHip] = useState(criteria?.hip ? String(criteria.hip) : "");
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState("");
   const { quota } = useAiQuota();
   const { generate, loading, error } = useGenerateRecommendations();
+
   useEffect(() => {
     let active = true;
     getFashionProfile()
@@ -54,6 +58,7 @@ export default function AIStylist() {
       active = false;
     };
   }, [criteria?.budgetMax, criteria?.budgetMin, criteria?.occasion, criteria?.style]);
+
   const errors = {};
   if (
     values.budgetMin === "" ||
@@ -73,12 +78,48 @@ export default function AIStylist() {
     values.budgetMin > values.budgetMax
   )
     errors.budgetMax = "Ngân sách đến phải lớn hơn hoặc bằng ngân sách từ.";
-  const invalid = Object.keys(errors).length > 0 || imageInvalid;
+
+  // Kiểm tra tính hợp lệ của số đo 3 vòng (nếu người dùng có nhập)
+  let measurementsError = "";
+  const hasAnyMeas = Boolean(bust || waist || hip);
+  const hasAllMeas = Boolean(bust && waist && hip);
+  if (hasAnyMeas && !hasAllMeas) {
+    measurementsError = "Vui lòng nhập đầy đủ cả 3 vòng (Ngực, Eo, Hông) hoặc xóa trống cả 3.";
+  } else if (hasAllMeas) {
+    const b = parseFloat(bust);
+    const w = parseFloat(waist);
+    const h = parseFloat(hip);
+    if (isNaN(b) || isNaN(w) || isNaN(h)) {
+      measurementsError = "Số đo các vòng phải là số hợp lệ.";
+    } else if (b < 40 || b > 180 || w < 40 || w > 180 || h < 40 || h > 180) {
+      measurementsError = "Số đo từng vòng nên nằm trong khoảng thực tế từ 40cm đến 180cm.";
+    }
+  }
+
+  const invalid = Object.keys(errors).length > 0 || imageInvalid || Boolean(measurementsError);
+
+  function clearMeasurements() {
+    setBust("");
+    setWaist("");
+    setHip("");
+  }
+
   function submit(event) {
     event.preventDefault();
     if (invalid || !profile || quota <= 0 || loading) return;
-    generate({ ...values, image, isPrivate });
+
+    const payload = {
+      ...values,
+      image,
+      isPrivate,
+      bust: hasAllMeas ? Number(bust) : null,
+      waist: hasAllMeas ? Number(waist) : null,
+      hip: hasAllMeas ? Number(hip) : null,
+    };
+
+    generate(payload);
   }
+
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 lg:py-12">
       <div className="mb-7">
@@ -105,6 +146,17 @@ export default function AIStylist() {
             isPrivate={isPrivate}
             onPrivacyChange={setIsPrivate}
             onValidationChange={setImageInvalid}
+            disabled={loading}
+          />
+          <BodyMeasurementsBox
+            bust={bust}
+            waist={waist}
+            hip={hip}
+            onChangeBust={setBust}
+            onChangeWaist={setWaist}
+            onChangeHip={setHip}
+            onClear={clearMeasurements}
+            error={measurementsError}
             disabled={loading}
           />
           <Card className="flex items-start gap-3">

@@ -1,0 +1,17 @@
+{
+  "core_subjects": 1758,
+  "deferred_subjects": 131,
+  "role_counts": {
+    "validation": 179,
+    "fit": 1404,
+    "calibration": 175
+  },
+  "statistical_flag_subjects_retained_in_core": 101,
+  "random_QA": {
+    "no_obvious_major_issue": 59,
+    "uncertain": 1,
+    "total": 60
+  },
+  "optional_targeted_human_review_count": 13,
+  "full_training_performed": false
+}

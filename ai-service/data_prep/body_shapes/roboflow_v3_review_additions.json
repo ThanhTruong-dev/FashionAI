@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "purpose": "image_content_review_only_not_body_shape_ground_truth",
+  "reviewer": "codex_visual_content_review",
+  "review_basis": "Đối chiếu contact sheet của 214 ảnh dự kiến giữ và ảnh nền phòng lớn hơn; chỉ đánh giá nội dung/chất lượng, không xác nhận nhãn hoặc danh tính.",
+  "relations": [
+    {
+      "a": "hourglass_80_jpg",
+      "b": "hourglass_81_jpg",
+      "type": "shared_scene",
+      "note": "Đã xem trực quan: cùng cửa kính, phòng và bố cục nền; gom nguồn thận trọng, không xác nhận danh tính.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/hourglass/hourglass_80_jpg.rf.0f72c0275b837feed995690eba81e5e9.jpg": "b3dbbc57b6ac01217ab2c6c5d14ff8526be6b66d20f09574e9836e258ec8b572",
+        "train/hourglass/hourglass_80_jpg.rf.2b2a18129d02ada9dce737826ebef9c8.jpg": "5f26e8ad63ae9152d3c04f95de2fc5334b035e780f5f0415742006d0568352cc",
+        "train/hourglass/hourglass_80_jpg.rf.d5c902f71fc70b28096e22d7fcae467d.jpg": "9f6794269701da55afc9471758bba404560b3084b732bde65a993a9f4f879b5b",
+        "train/hourglass/hourglass_81_jpg.rf.412e0b23956f430c30861109b09e268e.jpg": "a329dd05dcdeae97ec0966fd3cda6e85068ffb90677e424e03e1d364a1eff537",
+        "train/hourglass/hourglass_81_jpg.rf.4ca7e306dc7a17990b9004134e5223a2.jpg": "8e0724d3399578b5a6f42a068c78aba1903465c7fe32614ff0168fb45d3021aa",
+        "train/hourglass/hourglass_81_jpg.rf.7878b8ca5935748e473bc7a6798ef0c7.jpg": "d37bdb782a7bdd09b2151a959e8378ab2560ad14b2083711024de5aa9a9a631a"
+      }
+    },
+    {
+      "a": "hourglass_3_jpg",
+      "b": "hourglass_44_jpg",
+      "type": "shared_scene",
+      "note": "Cùng bố cục cửa kính và nền phòng trong ảnh selfie; chưa xác nhận người.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/hourglass/hourglass_3_jpg.rf.12eb7c31be3accc3ad1a693b8e2af2dc.jpg": "aa55dbe0bb49bce7af1d38e1f40d1223ab26458a8080b79b61c54a30e10e88d3",
+        "train/hourglass/hourglass_3_jpg.rf.29eba1c26348eed2d54c61c71424c0f5.jpg": "bbb94efdd5812d1e6be9240f425d5218275fb0046a8f4d25a39f2eb97f5c807b",
+        "train/hourglass/hourglass_3_jpg.rf.3cc13ac51dfefae9166860c0c39fd017.jpg": "f2813b9fc09d922c1e95e1c4d89f1c0b11c08f91178dbbef0224996b631453a2",
+        "valid/hourglass/hourglass_44_jpg.rf.d368ca3433db2abf534038da774d35ff.jpg": "a79557a2093c8f332e2e42eaf9160ea555b36d19044b453734b595529a72b42d"
+      }
+    },
+    {
+      "a": "hourglass_3_jpg",
+      "b": "hourglass_80_jpg",
+      "type": "shared_scene",
+      "note": "Cùng căn phòng/cửa kính sau khi đối chiếu ảnh, cần giữ chung nguồn.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/hourglass/hourglass_3_jpg.rf.12eb7c31be3accc3ad1a693b8e2af2dc.jpg": "aa55dbe0bb49bce7af1d38e1f40d1223ab26458a8080b79b61c54a30e10e88d3",
+        "train/hourglass/hourglass_3_jpg.rf.29eba1c26348eed2d54c61c71424c0f5.jpg": "bbb94efdd5812d1e6be9240f425d5218275fb0046a8f4d25a39f2eb97f5c807b",
+        "train/hourglass/hourglass_3_jpg.rf.3cc13ac51dfefae9166860c0c39fd017.jpg": "f2813b9fc09d922c1e95e1c4d89f1c0b11c08f91178dbbef0224996b631453a2",
+        "train/hourglass/hourglass_80_jpg.rf.0f72c0275b837feed995690eba81e5e9.jpg": "b3dbbc57b6ac01217ab2c6c5d14ff8526be6b66d20f09574e9836e258ec8b572",
+        "train/hourglass/hourglass_80_jpg.rf.2b2a18129d02ada9dce737826ebef9c8.jpg": "5f26e8ad63ae9152d3c04f95de2fc5334b035e780f5f0415742006d0568352cc",
+        "train/hourglass/hourglass_80_jpg.rf.d5c902f71fc70b28096e22d7fcae467d.jpg": "9f6794269701da55afc9471758bba404560b3084b732bde65a993a9f4f879b5b"
+      }
+    },
+    {
+      "a": "pear_11_jpg",
+      "b": "pear_44_jpg",
+      "type": "shared_scene",
+      "note": "Cùng bộ trang phục cutout và phông studio; gom bộ ảnh, không coi hai ảnh là bản sao.",
+      "preferred_keep": null,
+      "bindings": {
+        "test/pear/pear_11_jpg.rf.8ed9d9121d5ef6975a20ad1ed03b24ed.jpg": "8f2c420e3b65151761c551009536dc2eadaf2063422e27da23dc32a4f995f26a",
+        "test/pear/pear_44_jpg.rf.d5ac5d8955d7e7bb7c0af91343520f7b.jpg": "8def84b1203a8da0b608e3e173347ef5b2936420966134dfb96c55e73d3c1551"
+      }
+    },
+    {
+      "a": "pear_35_jpg",
+      "b": "pear_37_jpg",
+      "type": "shared_scene",
+      "note": "Ảnh selfie có bố cục nền/trang phục liên quan; gom thận trọng để giảm rò nguồn.",
+      "preferred_keep": null,
+      "bindings": {
+        "train/pear/pear_35_jpg.rf.00963540b533752d94276a24cbbee3a0.jpg": "91d4e3ce4e3f3f986c59b0833f98a4c884098d8156aa160912eb6ef5454882ff",
+        "train/pear/pear_35_jpg.rf.17951bffca343beea6628c2133c671ec.jpg": "12e5d858fe317c579e152ab06bec4d6e7b70c565f76690452fd252a6be846869",
+        "train/pear/pear_35_jpg.rf.5713e04c9155fae680bb0336efea9994.jpg": "af4146ebb48417953832d7f7384cace779c74f2e72d84707d9d07e90ce511608",
+        "train/pear/pear_37_jpg.rf.be070f9a1fbd51147439084f7fe893de.jpg": "2cdb834cb17b787b9ed96cb9f8d9ce44bb700a5308c8a91b5d18b7beba9f07e5",
+        "train/pear/pear_37_jpg.rf.c62dc9ada85171cf454802e98a716bd0.jpg": "c76353aceab4a8ebbbeb8ad9b33ef80fdf84af73ee1f5770f1ce7f61a5f9600d",
+        "train/pear/pear_37_jpg.rf.fdf3f8bad8e81466b1c7bf0d023d4c8f.jpg": "e163bfc827f0ee758b867ed7931d3e17ab2c4f6ab6124d2a07c315005d715392"
+      }
+    }
+  ],
+  "flags": [
+    {
+      "family": "inverted_triangle_94_jpg",
+      "reason": "body_cropped",
+      "note": "Ảnh cắt đầu; Pose vẫn vượt kiểm tra cơ bản. Xác nhận từ ảnh đại diện.",
+      "bindings": {
+        "valid/inverted_triangle/inverted_triangle_94_jpg.rf.b0a32fe15324b98c895e0142573a1bbf.jpg": "afa50e9bfe0803ead494b4331b81c5ba16dfe15e419f3d687578ddb30ef9cfbb"
+      }
+    },
+    {
+      "family": "rectangle_88_jpg",
+      "reason": "nonfrontal_view_needs_review",
+      "note": "Ảnh quay lưng; không tự coi đủ điều kiện ảnh chính diện.",
+      "bindings": {
+        "train/rectangle/rectangle_88_jpg.rf.1697c3d552c41e1aca0cc6975a1bb19f.jpg": "4a56981f0be38a1d6a90e743a143e88d488818d2862c05bda20742fbc1d49a6c",
+        "train/rectangle/rectangle_88_jpg.rf.6d2ddb065dd4d32df0f2e5705e4f976a.jpg": "4a171a8c0d54c9f6dea8ea4d67cb074756812858958eb3294758eae9371968fb",
+        "train/rectangle/rectangle_88_jpg.rf.6ff02cf7e0a337003f573399a61cc512.jpg": "a2cefc0e88d75a0f4a450926db87fe3ad798da03940e316df8b6de910184243d"
+      }
+    },
+    {
+      "family": "hourglass_82_jpg",
+      "reason": "nonfrontal_view_needs_review",
+      "note": "Ảnh quay lưng/nghiêng mạnh.",
+      "bindings": {
+        "train/hourglass/hourglass_82_jpg.rf.2a359626a4b326a2cb136097dce9db30.jpg": "251c38cb6dba9b0f45b80791c9d1df141aa9ce13120103b684cf568e0782e6a5",
+        "train/hourglass/hourglass_82_jpg.rf.61a032250b7425e72b770f4b7b6b26ad.jpg": "88b8862d9a8b4ccca440c4a5bdcfeed7f39530341f0f9037fb548dd2cc08bfa0",
+        "train/hourglass/hourglass_82_jpg.rf.fd300b3be3929b33cfc78d3d7a38ae27.jpg": "2c4bfc3cdbf4c9d4ef0b9905347cffbcbcd53ef1928d16ad382b06252f672342"
+      }
+    },
+    {
+      "family": "pear_103_jpg",
+      "reason": "nonfrontal_view_needs_review",
+      "note": "Ảnh quay lưng.",
+      "bindings": {
+        "valid/pear/pear_103_jpg.rf.08e4f8fef6d2f8968acf4520855e06d9.jpg": "71a5c48b8d4700541b3f4d13662bf05ff97e89919e2fad5fd05b106b2859a314"
+      }
+    },
+    {
+      "family": "pear_60_jpg",
+      "reason": "nonfrontal_view_needs_review",
+      "note": "Ảnh nghiêng rõ, cần đánh giá khả năng quan sát thân.",
+      "bindings": {
+        "valid/pear/pear_60_jpg.rf.6ebb8c9a16b7313adc0abd20bc53d520.jpg": "8e96e40ce1354a89865b5222d29c4a0758ecf62bd7d1f5a4526cf688e5ab34ef"
+      }
+    },
+    {
+      "family": "rectangle_12_jpg",
+      "reason": "nonfrontal_view_needs_review",
+      "note": "Ảnh quay lưng.",
+      "bindings": {
+        "train/rectangle/rectangle_12_jpg.rf.76b2fe9815add0003c9bb31896c97126.jpg": "d0b6abb2e49e0271a26cf9677444647de261944e5a4c20f3ac38020ad1f284d2",
+        "train/rectangle/rectangle_12_jpg.rf.807e0ea8b49b81758823014c47b8f90b.jpg": "6634ec4ef94baa27c18e5dd276a93c858e8e06537824531a31a2d50ffa4f419e",
+        "train/rectangle/rectangle_12_jpg.rf.f3f8439ecbae34ae2cdb6c50cf80d2da.jpg": "0ba0960b8b6612fc53b0df100460de36ed2a3c9f08a18d0786ced38f9e520488"
+      }
+    },
+    {
+      "family": "inverted_triangle_93_jpg",
+      "reason": "person_small_in_frame_needs_review",
+      "note": "Người chiếm phần nhỏ khung hình, ít chi tiết thân; cần kiểm tra độ phân giải hữu ích.",
+      "bindings": {
+        "train/inverted_triangle/inverted_triangle_93_jpg.rf.09c305d22a591d28d5cc689d7a0d0fa8.jpg": "475e8c344a1666a7e0b4f4585d865be440a403e473c6d75a73d4378433ac05cd",
+        "train/inverted_triangle/inverted_triangle_93_jpg.rf.62102ed3355aae6b4055e073ffe4a196.jpg": "1a7221511521c6b096f4c4e60c10c07871f297c01a5e5863d98f8014a69e6713",
+        "train/inverted_triangle/inverted_triangle_93_jpg.rf.f0f794f52239e9ff1b1d705dea843b46.jpg": "df988da199a9d36804d5805b28787a9c26afd8ebcec2c7aa87c254547112733e"
+      }
+    }
+  ]
+}

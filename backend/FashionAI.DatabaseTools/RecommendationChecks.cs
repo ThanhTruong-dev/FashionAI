@@ -33,11 +33,22 @@ internal static class RecommendationChecks
                 var externalItem = new AiRecommendationItem { Run = run, ExternalProduct = external, ExternalProductCode = suffix, Rank = 2, Score = 0.8m };
                 var post = new Post { User = user, Caption = "Schema verification" };
                 var comment = new Comment { Post = post, User = user, Content = "Schema verification" };
+                var postImage = new PostImage { Post = post, ImageUrl = "https://example.invalid/post.png", SortOrder = 0 };
                 var hashtag = new Hashtag { Name = suffix };
                 var report = new Report { Reporter = otherUser, Post = post, Reason = "Schema verification" };
                 var plan = new VipPlan { Name = "Schema verification", CreditsPerPeriod = 10, DurationDays = 30, DemoPrice = 0 };
                 var subscription = new VipSubscription { User = user, Plan = plan, StartsAt = DateTime.UtcNow, EndsAt = DateTime.UtcNow.AddDays(30) };
-                var campaign = new Campaign { Merchant = merchant, Name = "Schema verification", StartAt = DateTime.UtcNow, EndAt = DateTime.UtcNow.AddDays(7) };
+                var campaign = new Campaign
+                {
+                    Merchant = merchant,
+                    Name = "Schema verification",
+                    StartAt = DateTime.UtcNow,
+                    EndAt = DateTime.UtcNow.AddDays(7),
+                    PlacementLocation = "feed",
+                    MaxBudget = 100000,
+                    ImageUrl = "https://example.invalid/campaign.png",
+                    Caption = "Schema verification"
+                };
                 var impression = new CampaignImpression { Campaign = campaign, Product = product, User = user };
 
                 db.AddRange(user, otherUser, role, style, profile, merchant, category, product, external, request, run, otherRun,
@@ -50,14 +61,19 @@ internal static class RecommendationChecks
                     new PostProduct { Post = post, Product = product },
                     new PostSave { Post = post, User = user },
                     new PostLike { Post = post, User = user },
-                    new PostImage { Post = post, ImageUrl = "https://example.invalid/post.png", SortOrder = 0 },
+                    new CommentLike { Comment = comment, User = user },
+                    postImage,
                     new PostHashtag { Post = post, Hashtag = hashtag },
                     new ProductImage { Product = product, ImageUrl = "https://example.invalid/product.png", SortOrder = 0 },
                     new CampaignProduct { Campaign = campaign, Product = product },
+                    new CampaignStyleTag { Campaign = campaign, Style = style },
                     new CampaignClick { Campaign = campaign, Product = product, User = user, Impression = impression },
                     new AiCreditTransaction { User = user, Subscription = subscription, Request = request, CreditChange = -1, Reason = "Schema verification" },
                     new SavedOutfit { User = user, Run = run, ItemsSnapshotJson = "[]" },
-                    new AdminModerationAction { AdminUser = user, Report = report, TargetUser = otherUser, Merchant = merchant, Action = "review" });
+                    new AdminModerationAction { AdminUser = user, Report = report, Post = post, TargetUser = otherUser, Merchant = merchant, Action = "review", Reason = "Schema verification" });
+                await db.SaveChangesAsync();
+
+                db.PostProductTags.Add(new PostProductTag { PostId = post.Id, PostImageId = postImage.Id, ProductId = product.Id, PositionX = 0.5m, PositionY = 0.5m });
                 await db.SaveChangesAsync();
 
                 product.Name = "Updated internal product";
@@ -93,7 +109,7 @@ internal static class RecommendationChecks
                 SchemaVerification.Require(await db.AiRecommendationItems.AsNoTracking().Where(i => i.RunId == run.Id && i.ExternalProduct != null).CountAsync() == 1,
                     "External recommendation did not round trip.");
                 SchemaVerification.Require(await RowCountsAsync(db) is var during &&
-                    during.All(row => row.Value > before[row.Key]), "The insert graph did not exercise all 37 tables.");
+                    during.All(row => row.Value > before[row.Key]), "The insert graph did not exercise all specified tables.");
 
                 var count = 0;
                 async Task Reject(string sql, int error, string label)
@@ -128,7 +144,7 @@ internal static class RecommendationChecks
                 await Reject($"INSERT dbo.follows (follower_id,following_id) VALUES ({user.Id},{user.Id})", 547, "self follow");
                 await Reject($"INSERT dbo.reports (reporter_id,reason,status) VALUES ({user.Id},N'test',N'pending')", 547, "report without target");
                 await Reject($"DELETE FROM dbo.products WHERE id={product.Id}", 547, "deletion of referenced product");
-                Console.WriteLine($"PASS: CRUD graph across all 37 tables, internal/external recommendation round trips, {count} rejected invalid writes.");
+                Console.WriteLine($"PASS: CRUD graph across all specified tables, internal/external recommendation round trips, {count} rejected invalid writes.");
             }
             finally
             {
@@ -138,7 +154,7 @@ internal static class RecommendationChecks
         }
         var after = await RowCountsAsync(db);
         SchemaVerification.Require(before.All(pair => after[pair.Key] == pair.Value), "Verification left test data behind.");
-        Console.WriteLine("PASS: row counts in all 37 business tables unchanged after rollback.");
+        Console.WriteLine("PASS: row counts in all specified business tables unchanged after rollback.");
     }
 
     private static async Task<Dictionary<string, long>> RowCountsAsync(AppDbContext db)

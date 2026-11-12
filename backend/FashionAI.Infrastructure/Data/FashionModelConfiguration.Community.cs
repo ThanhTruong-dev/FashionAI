@@ -69,6 +69,15 @@ internal static partial class FashionModelConfiguration
             entity.HasKey(x => new { x.PostId, x.UserId });
         });
 
+        modelBuilder.Entity<CommentLike>(entity =>
+        {
+            entity.ToTable("CommentLikes");
+            entity.HasKey(x => new { x.CommentId, x.UserId });
+            entity.HasOne(x => x.Comment).WithMany().HasForeignKey(x => x.CommentId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        });
+
         modelBuilder.Entity<Comment>(entity =>
         {
             entity.ToTable("comments", table =>
@@ -79,6 +88,7 @@ internal static partial class FashionModelConfiguration
             entity.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Parent).WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Content).HasMaxLength(4000);
+            entity.Property(x => x.IsDeleted).HasDefaultValue(false);
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.PostId, x.CreatedAt });
@@ -91,9 +101,25 @@ internal static partial class FashionModelConfiguration
                 table.HasCheckConstraint("CK_post_images_sort_order", "[sort_order] >= 0");
             });
             entity.HasOne(x => x.Post).WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.NoAction);
-            entity.Property(x => x.ImageUrl).HasMaxLength(2048);
+            entity.Property(x => x.ImageUrl).HasColumnType("nvarchar(max)");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.PostId, x.SortOrder }).IsUnique();
+        });
+
+        modelBuilder.Entity<PostProductTag>(entity =>
+        {
+            entity.ToTable("post_product_tags", table =>
+            {
+                table.HasCheckConstraint("CK_post_product_tags_position_x", "[position_x] >= 0 AND [position_x] <= 1");
+                table.HasCheckConstraint("CK_post_product_tags_position_y", "[position_y] >= 0 AND [position_y] <= 1");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.PositionX).HasPrecision(9, 8);
+            entity.Property(x => x.PositionY).HasPrecision(9, 8);
+            entity.HasOne<Post>().WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne<PostImage>().WithMany().HasForeignKey(x => x.PostImageId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasIndex(x => new { x.PostId, x.Id });
         });
 
         modelBuilder.Entity<Hashtag>(entity =>
@@ -139,12 +165,15 @@ internal static partial class FashionModelConfiguration
             });
             entity.HasOne(x => x.AdminUser).WithMany().HasForeignKey(x => x.AdminUserId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Report).WithMany().HasForeignKey(x => x.ReportId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(x => x.Post).WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.TargetUser).WithMany().HasForeignKey(x => x.TargetUserId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Merchant).WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Action).HasMaxLength(100);
+            entity.Property(x => x.Reason).HasMaxLength(2000);
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.AdminUserId, x.CreatedAt });
+            entity.HasIndex(x => new { x.PostId, x.CreatedAt });
         });
 
     }

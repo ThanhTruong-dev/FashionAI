@@ -1,0 +1,35 @@
+{
+  "unit_tests_passed": 21,
+  "unit_tests_total": 21,
+  "actual_catalog_products": 105100,
+  "embedding_shape": [
+    105100,
+    256
+  ],
+  "catalog_identity_matches_saved_audit": true,
+  "ordered_id_ledger_verified": true,
+  "default_eligible_adult_garments": 50382,
+  "protected_preexisting_files_checked": 192,
+  "changed_preexisting_files": [],
+  "real_catalog_runs": [
+    {
+      "run": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\recommendation_v1\\20261022T124634_895fdbe4",
+      "scenarios": 9,
+      "recommendations_checked": 90,
+      "missing_assets": [],
+      "source_hashes_unchanged": true
+    },
+    {
+      "run": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\uploads\\recommendation_v1\\20261022T124854_31314edd",
+      "scenarios": 1,
+      "recommendations_checked": 10,
+      "missing_assets": [],
+      "source_hashes_unchanged": true
+    }
+  ],
+  "low_confidence_and_uncertain_shape_match_unknown_ranking": true,
+  "semantic_alignment_independently_recomputed_from_original_images": false,
+  "old_models_or_source_datasets_modified": false,
+  "backend_frontend_db_api_modified": false,
+  "training_or_model_inference_run": false
+}

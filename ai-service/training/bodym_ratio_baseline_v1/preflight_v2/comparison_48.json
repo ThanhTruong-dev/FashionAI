@@ -1,0 +1,3720 @@
+[
+  {
+    "display_id": "C01",
+    "subject_key": "BodyM:train:vHjdwaRY5naOAXKux5fSUNFfUgRqIqfRUXY8v35nVaU",
+    "images": [
+      {
+        "key": "train/mask/bae2c30d2115afece65509eb8a8413a4.png",
+        "subject_key": "BodyM:train:vHjdwaRY5naOAXKux5fSUNFfUgRqIqfRUXY8v35nVaU",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/bae2c30d2115afece65509eb8a8413a4.png",
+        "features": {
+          "upper_three_run_fraction": 0.6470588235294118,
+          "analysis_band_three_run_fraction": 0.8235294117647058,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.75037732921445,
+          "torso_center_drift_fraction_height": 0.014598540145985401,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.057291666666666664,
+          "main_bbox_xywh": [
+            94,
+            83,
+            544,
+            822
+          ],
+          "bbox_width_height": 0.6618004866180048,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/bae2c30d2115afece65509eb8a8413a4.png",
+        "subject_key": "BodyM:train:vHjdwaRY5naOAXKux5fSUNFfUgRqIqfRUXY8v35nVaU",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/bae2c30d2115afece65509eb8a8413a4.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5303116595475399,
+          "torso_center_drift_fraction_height": 0.04124860646599777,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.011458333333333333,
+          "main_bbox_xywh": [
+            264,
+            52,
+            191,
+            897
+          ],
+          "bbox_width_height": 0.2129319955406912,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C02",
+    "subject_key": "BodyM:train:5_m2-TYDAgPpC0RM31LQ6jzDxAXdYr9vW4q1fXj7ypM",
+    "images": [
+      {
+        "key": "train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png",
+        "subject_key": "BodyM:train:5_m2-TYDAgPpC0RM31LQ6jzDxAXdYr9vW4q1fXj7ypM",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/642f4d19f3f7e89abe212c27bbd6e4a7.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8782608695652174,
+          "torso_center_drift_fraction_height": 0.006892230576441102,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.07395833333333333,
+          "main_bbox_xywh": [
+            177,
+            91,
+            358,
+            798
+          ],
+          "bbox_width_height": 0.44862155388471175,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/642f4d19f3f7e89abe212c27bbd6e4a7.png",
+        "subject_key": "BodyM:train:5_m2-TYDAgPpC0RM31LQ6jzDxAXdYr9vW4q1fXj7ypM",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/642f4d19f3f7e89abe212c27bbd6e4a7.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5646837549130718,
+          "torso_center_drift_fraction_height": 0.014952153110047847,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.057291666666666664,
+          "main_bbox_xywh": [
+            290,
+            55,
+            124,
+            836
+          ],
+          "bbox_width_height": 0.14832535885167464,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C03",
+    "subject_key": "BodyM:train:3DHVh6yH4O8Yxk5pCf44wqCFmoSfAeKW5YIorkkBRXU",
+    "images": [
+      {
+        "key": "train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png",
+        "subject_key": "BodyM:train:3DHVh6yH4O8Yxk5pCf44wqCFmoSfAeKW5YIorkkBRXU",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/f31f372a99f7f40e6868ab5bb3b5466e.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 0.9411764705882353,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8716975284729217,
+          "torso_center_drift_fraction_height": 0.006105006105006105,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.053125,
+          "main_bbox_xywh": [
+            106,
+            51,
+            534,
+            819
+          ],
+          "bbox_width_height": 0.652014652014652,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/f31f372a99f7f40e6868ab5bb3b5466e.png",
+        "subject_key": "BodyM:train:3DHVh6yH4O8Yxk5pCf44wqCFmoSfAeKW5YIorkkBRXU",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/f31f372a99f7f40e6868ab5bb3b5466e.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5678882827435072,
+          "torso_center_drift_fraction_height": 0.019024970273483946,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9979284152376569,
+          "main_frame_margin_fraction": 0.06041666666666667,
+          "main_bbox_xywh": [
+            286,
+            61,
+            130,
+            841
+          ],
+          "bbox_width_height": 0.1545778834720571,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C04",
+    "subject_key": "BodyM:train:4bITwZfmlJUYVTWFNlQsWqjmpXd7p_B1KyqLCAdWbVQ",
+    "images": [
+      {
+        "key": "train/mask/5ed5427551a2d7ada250c427fac3cd12.png",
+        "subject_key": "BodyM:train:4bITwZfmlJUYVTWFNlQsWqjmpXd7p_B1KyqLCAdWbVQ",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/5ed5427551a2d7ada250c427fac3cd12.png",
+        "features": {
+          "upper_three_run_fraction": 0.5882352941176471,
+          "analysis_band_three_run_fraction": 0.9411764705882353,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7712329343753946,
+          "torso_center_drift_fraction_height": 0.04550827423167849,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.05416666666666667,
+          "main_bbox_xywh": [
+            111,
+            52,
+            546,
+            846
+          ],
+          "bbox_width_height": 0.6453900709219859,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/5ed5427551a2d7ada250c427fac3cd12.png",
+        "subject_key": "BodyM:train:4bITwZfmlJUYVTWFNlQsWqjmpXd7p_B1KyqLCAdWbVQ",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/5ed5427551a2d7ada250c427fac3cd12.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.7311728257477823,
+          "torso_center_drift_fraction_height": 0.014590347923681257,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            280,
+            69,
+            175,
+            891
+          ],
+          "bbox_width_height": 0.19640852974186307,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C05",
+    "subject_key": "BodyM:train:WiLlmi5NWoSW3MbBNMNt7ZmBu-wivficyavg2i4ryhM",
+    "images": [
+      {
+        "key": "train/mask/0a8202989125aafc65a439143f02af25.png",
+        "subject_key": "BodyM:train:WiLlmi5NWoSW3MbBNMNt7ZmBu-wivficyavg2i4ryhM",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/0a8202989125aafc65a439143f02af25.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8235611753588624,
+          "torso_center_drift_fraction_height": 0.03263403263403263,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.046875,
+          "main_bbox_xywh": [
+            134,
+            57,
+            462,
+            858
+          ],
+          "bbox_width_height": 0.5384615384615384,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/0a8202989125aafc65a439143f02af25.png",
+        "subject_key": "BodyM:train:WiLlmi5NWoSW3MbBNMNt7ZmBu-wivficyavg2i4ryhM",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/0a8202989125aafc65a439143f02af25.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6409246125558182,
+          "torso_center_drift_fraction_height": 0.020374449339207047,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9996698253376036,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            264,
+            0,
+            190,
+            908
+          ],
+          "bbox_width_height": 0.2092511013215859,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C06",
+    "subject_key": "BodyM:train:TJjX3J-3iPEpXzXvRTGzscpZesSkq8B20bxBlVHSY-0",
+    "images": [
+      {
+        "key": "train/mask/ea613cc5b287d31f382b91736643186a.png",
+        "subject_key": "BodyM:train:TJjX3J-3iPEpXzXvRTGzscpZesSkq8B20bxBlVHSY-0",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/ea613cc5b287d31f382b91736643186a.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7906882317114434,
+          "torso_center_drift_fraction_height": 0.026869158878504672,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.05416666666666667,
+          "main_bbox_xywh": [
+            158,
+            52,
+            412,
+            856
+          ],
+          "bbox_width_height": 0.48130841121495327,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/ea613cc5b287d31f382b91736643186a.png",
+        "subject_key": "BodyM:train:TJjX3J-3iPEpXzXvRTGzscpZesSkq8B20bxBlVHSY-0",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/ea613cc5b287d31f382b91736643186a.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.058823529411764705,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.4622409213409078,
+          "torso_center_drift_fraction_height": 0.02719200887902331,
+          "internal_hole_fraction_foreground": 0.0004209806217357557,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            272,
+            59,
+            153,
+            901
+          ],
+          "bbox_width_height": 0.16981132075471697,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C07",
+    "subject_key": "BodyM:train:59bc2758681516389ccf4077",
+    "images": [
+      {
+        "key": "train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png",
+        "subject_key": "BodyM:train:59bc2758681516389ccf4077",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/e076001ef056a627b5d0c2f0ce3f1ab7.png",
+        "features": {
+          "upper_three_run_fraction": 0.8823529411764706,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8626443111818219,
+          "torso_center_drift_fraction_height": 0.040780141843971635,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.059375,
+          "main_bbox_xywh": [
+            125,
+            57,
+            466,
+            846
+          ],
+          "bbox_width_height": 0.5508274231678487,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/e076001ef056a627b5d0c2f0ce3f1ab7.png",
+        "subject_key": "BodyM:train:59bc2758681516389ccf4077",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/e076001ef056a627b5d0c2f0ce3f1ab7.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.058823529411764705,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5148453299378324,
+          "torso_center_drift_fraction_height": 0.04185267857142857,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.013541666666666667,
+          "main_bbox_xywh": [
+            254,
+            51,
+            222,
+            896
+          ],
+          "bbox_width_height": 0.24776785714285715,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C08",
+    "subject_key": "BodyM:train:r51xiWOSHi5mURV_03yspWiI8q1wvlXqwlVn88NNcb0",
+    "images": [
+      {
+        "key": "train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png",
+        "subject_key": "BodyM:train:r51xiWOSHi5mURV_03yspWiI8q1wvlXqwlVn88NNcb0",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/a3e92ba1768f55b8d816dde5722c7fe9.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8308849381659201,
+          "torso_center_drift_fraction_height": 0.006618531889290012,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.022916666666666665,
+          "main_bbox_xywh": [
+            174,
+            107,
+            371,
+            831
+          ],
+          "bbox_width_height": 0.4464500601684717,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/a3e92ba1768f55b8d816dde5722c7fe9.png",
+        "subject_key": "BodyM:train:r51xiWOSHi5mURV_03yspWiI8q1wvlXqwlVn88NNcb0",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/a3e92ba1768f55b8d816dde5722c7fe9.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5820068902359251,
+          "torso_center_drift_fraction_height": 0.027846534653465347,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.034375,
+          "main_bbox_xywh": [
+            276,
+            33,
+            145,
+            808
+          ],
+          "bbox_width_height": 0.17945544554455445,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C09",
+    "subject_key": "BodyM:train:X-q9VE1Jm8Nt7O3_HYRJe_Xask4oljYK2_N6kA3TUKE",
+    "images": [
+      {
+        "key": "train/mask/d330aad7ac3b75edc62318b00f39793c.png",
+        "subject_key": "BodyM:train:X-q9VE1Jm8Nt7O3_HYRJe_Xask4oljYK2_N6kA3TUKE",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/d330aad7ac3b75edc62318b00f39793c.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8605981549293561,
+          "torso_center_drift_fraction_height": 0.004142011834319527,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.03958333333333333,
+          "main_bbox_xywh": [
+            163,
+            38,
+            401,
+            845
+          ],
+          "bbox_width_height": 0.47455621301775147,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/d330aad7ac3b75edc62318b00f39793c.png",
+        "subject_key": "BodyM:train:X-q9VE1Jm8Nt7O3_HYRJe_Xask4oljYK2_N6kA3TUKE",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/d330aad7ac3b75edc62318b00f39793c.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5950682274710812,
+          "torso_center_drift_fraction_height": 0.03017241379310345,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.0625,
+          "main_bbox_xywh": [
+            288,
+            60,
+            141,
+            812
+          ],
+          "bbox_width_height": 0.17364532019704434,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C10",
+    "subject_key": "BodyM:train:18UYtlOrWXTtl9rdyTZn15jBQQas9SHzofFmCJwC3Xw",
+    "images": [
+      {
+        "key": "train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png",
+        "subject_key": "BodyM:train:18UYtlOrWXTtl9rdyTZn15jBQQas9SHzofFmCJwC3Xw",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/3c1974ae686ce13209a16fe1aec7ec1d.png",
+        "features": {
+          "upper_three_run_fraction": 0.5294117647058824,
+          "analysis_band_three_run_fraction": 0.8823529411764706,
+          "lower_two_run_fraction": 0.9411764705882353,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7189803314737142,
+          "torso_center_drift_fraction_height": 0.0364963503649635,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06666666666666667,
+          "main_bbox_xywh": [
+            129,
+            74,
+            477,
+            822
+          ],
+          "bbox_width_height": 0.5802919708029197,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [
+          "symmetry_near_limit"
+        ],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/3c1974ae686ce13209a16fe1aec7ec1d.png",
+        "subject_key": "BodyM:train:18UYtlOrWXTtl9rdyTZn15jBQQas9SHzofFmCJwC3Xw",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/3c1974ae686ce13209a16fe1aec7ec1d.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.058823529411764705,
+          "symmetry_iou": 0.6087424548085894,
+          "torso_center_drift_fraction_height": 0.024376417233560092,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9997923321104002,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            256,
+            78,
+            208,
+            882
+          ],
+          "bbox_width_height": 0.23582766439909297,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C11",
+    "subject_key": "BodyM:train:rLy5q5GzDMlUYUv7CAo2X89t0qncU_-j15zxHuxCHoQ",
+    "images": [
+      {
+        "key": "train/mask/9b63bd035785a87f3bd85a69219e6e68.png",
+        "subject_key": "BodyM:train:rLy5q5GzDMlUYUv7CAo2X89t0qncU_-j15zxHuxCHoQ",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/9b63bd035785a87f3bd85a69219e6e68.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8597443837226643,
+          "torso_center_drift_fraction_height": 0.007078507078507079,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.071875,
+          "main_bbox_xywh": [
+            173,
+            114,
+            368,
+            777
+          ],
+          "bbox_width_height": 0.47361647361647363,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/9b63bd035785a87f3bd85a69219e6e68.png",
+        "subject_key": "BodyM:train:rLy5q5GzDMlUYUv7CAo2X89t0qncU_-j15zxHuxCHoQ",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/9b63bd035785a87f3bd85a69219e6e68.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5911738746690203,
+          "torso_center_drift_fraction_height": 0.023086269744835967,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.051041666666666666,
+          "main_bbox_xywh": [
+            264,
+            49,
+            162,
+            823
+          ],
+          "bbox_width_height": 0.1968408262454435,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C12",
+    "subject_key": "BodyM:train:SeU7Oa1_lbmjnPf7Ia-FHrIGFRH9rMXzK6XlsB8wg6I",
+    "images": [
+      {
+        "key": "train/mask/39bf242371a44b98dc74e5e938bb68c2.png",
+        "subject_key": "BodyM:train:SeU7Oa1_lbmjnPf7Ia-FHrIGFRH9rMXzK6XlsB8wg6I",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/39bf242371a44b98dc74e5e938bb68c2.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7725842254629239,
+          "torso_center_drift_fraction_height": 0.04352941176470588,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.046875,
+          "main_bbox_xywh": [
+            128,
+            65,
+            524,
+            850
+          ],
+          "bbox_width_height": 0.6164705882352941,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/39bf242371a44b98dc74e5e938bb68c2.png",
+        "subject_key": "BodyM:train:SeU7Oa1_lbmjnPf7Ia-FHrIGFRH9rMXzK6XlsB8wg6I",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/39bf242371a44b98dc74e5e938bb68c2.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.4822156828250196,
+          "torso_center_drift_fraction_height": 0.04966887417218543,
+          "internal_hole_fraction_foreground": 0.0006472422088219113,
+          "main_area_share": 0.999859783851414,
+          "main_frame_margin_fraction": 0.003125,
+          "main_bbox_xywh": [
+            272,
+            3,
+            183,
+            906
+          ],
+          "bbox_width_height": 0.20198675496688742,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C13",
+    "subject_key": "BodyM:train:_x-J8YMlFxdNhTxS7CgWEVrwalRrh9fpCt0D-_22pq4",
+    "images": [
+      {
+        "key": "train/mask/589564b0427171a5d26b583b5290f4a2.png",
+        "subject_key": "BodyM:train:_x-J8YMlFxdNhTxS7CgWEVrwalRrh9fpCt0D-_22pq4",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/589564b0427171a5d26b583b5290f4a2.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.9151616082656425,
+          "torso_center_drift_fraction_height": 0.004914004914004914,
+          "internal_hole_fraction_foreground": 5.673477203259413e-05,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.0625,
+          "main_bbox_xywh": [
+            130,
+            60,
+            462,
+            814
+          ],
+          "bbox_width_height": 0.5675675675675675,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/589564b0427171a5d26b583b5290f4a2.png",
+        "subject_key": "BodyM:train:_x-J8YMlFxdNhTxS7CgWEVrwalRrh9fpCt0D-_22pq4",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/589564b0427171a5d26b583b5290f4a2.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.058823529411764705,
+          "symmetry_iou": 0.6299535647017138,
+          "torso_center_drift_fraction_height": 0.033825338253382534,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.07291666666666667,
+          "main_bbox_xywh": [
+            272,
+            77,
+            188,
+            813
+          ],
+          "bbox_width_height": 0.23124231242312424,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C14",
+    "subject_key": "BodyM:train:R1D_E6s-GP4mOhzN9yvgHcF-8vXl9GVKmbq1XL_g5_o",
+    "images": [
+      {
+        "key": "train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png",
+        "subject_key": "BodyM:train:R1D_E6s-GP4mOhzN9yvgHcF-8vXl9GVKmbq1XL_g5_o",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/0d1494b76d8a7833cd3a404a23a5f35e.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8815368971528181,
+          "torso_center_drift_fraction_height": 0.0031887755102040817,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08020833333333334,
+          "main_bbox_xywh": [
+            139,
+            77,
+            441,
+            784
+          ],
+          "bbox_width_height": 0.5625,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/0d1494b76d8a7833cd3a404a23a5f35e.png",
+        "subject_key": "BodyM:train:R1D_E6s-GP4mOhzN9yvgHcF-8vXl9GVKmbq1XL_g5_o",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/0d1494b76d8a7833cd3a404a23a5f35e.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5321065949539973,
+          "torso_center_drift_fraction_height": 0.031927710843373494,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.01875,
+          "main_bbox_xywh": [
+            276,
+            112,
+            158,
+            830
+          ],
+          "bbox_width_height": 0.19036144578313252,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C15",
+    "subject_key": "BodyM:train:8_NeFeMY4mHqhfRnmfSscbTTByzF7e5kO78ewuBIvtg",
+    "images": [
+      {
+        "key": "train/mask/089ffa3e458c624ef0c2510c857fa1cd.png",
+        "subject_key": "BodyM:train:8_NeFeMY4mHqhfRnmfSscbTTByzF7e5kO78ewuBIvtg",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/089ffa3e458c624ef0c2510c857fa1cd.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.9144764988633218,
+          "torso_center_drift_fraction_height": 0.0031446540880503146,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.07708333333333334,
+          "main_bbox_xywh": [
+            184,
+            91,
+            366,
+            795
+          ],
+          "bbox_width_height": 0.46037735849056605,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/089ffa3e458c624ef0c2510c857fa1cd.png",
+        "subject_key": "BodyM:train:8_NeFeMY4mHqhfRnmfSscbTTByzF7e5kO78ewuBIvtg",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/089ffa3e458c624ef0c2510c857fa1cd.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5412031047865459,
+          "torso_center_drift_fraction_height": 0.026254375729288213,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.04583333333333333,
+          "main_bbox_xywh": [
+            280,
+            59,
+            161,
+            857
+          ],
+          "bbox_width_height": 0.18786464410735124,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C16",
+    "subject_key": "BodyM:train:VQDsKkfK8ABIqEsMta11j61WsZK6VYMZBo1Kv7NmoJI",
+    "images": [
+      {
+        "key": "train/mask/f054a490333496a0a8fc0a682fc3d090.png",
+        "subject_key": "BodyM:train:VQDsKkfK8ABIqEsMta11j61WsZK6VYMZBo1Kv7NmoJI",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/f054a490333496a0a8fc0a682fc3d090.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 0.9411764705882353,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.6693260080963146,
+          "torso_center_drift_fraction_height": 0.01575262543757293,
+          "internal_hole_fraction_foreground": 0.000243614931237721,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.040625,
+          "main_bbox_xywh": [
+            111,
+            64,
+            528,
+            857
+          ],
+          "bbox_width_height": 0.6161026837806302,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [
+          "symmetry_near_limit"
+        ],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/f054a490333496a0a8fc0a682fc3d090.png",
+        "subject_key": "BodyM:train:VQDsKkfK8ABIqEsMta11j61WsZK6VYMZBo1Kv7NmoJI",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/f054a490333496a0a8fc0a682fc3d090.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5674791914387634,
+          "torso_center_drift_fraction_height": 0.027149321266968326,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9963617293257727,
+          "main_frame_margin_fraction": 0.008333333333333333,
+          "main_bbox_xywh": [
+            250,
+            8,
+            231,
+            884
+          ],
+          "bbox_width_height": 0.26131221719457015,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C17",
+    "subject_key": "BodyM:train:jdzOAe8rM_L8GfeiqwYr9xgWfIuoC7G6TmENCBf1xvU",
+    "images": [
+      {
+        "key": "train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png",
+        "subject_key": "BodyM:train:jdzOAe8rM_L8GfeiqwYr9xgWfIuoC7G6TmENCBf1xvU",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/18fb0d9dfcfae96993ca2ff568ba86a0.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.6324188112650717,
+          "torso_center_drift_fraction_height": 0.006802721088435374,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.03229166666666667,
+          "main_bbox_xywh": [
+            174,
+            47,
+            376,
+            882
+          ],
+          "bbox_width_height": 0.42630385487528344,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/18fb0d9dfcfae96993ca2ff568ba86a0.png",
+        "subject_key": "BodyM:train:jdzOAe8rM_L8GfeiqwYr9xgWfIuoC7G6TmENCBf1xvU",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/18fb0d9dfcfae96993ca2ff568ba86a0.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5186135181975736,
+          "torso_center_drift_fraction_height": 0.015591397849462365,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.008333333333333333,
+          "main_bbox_xywh": [
+            248,
+            22,
+            204,
+            930
+          ],
+          "bbox_width_height": 0.21935483870967742,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C18",
+    "subject_key": "BodyM:train:EN45bXeRCREnNHm6nZ-FCHtpgW5bGuJSdWlVLEebsL0",
+    "images": [
+      {
+        "key": "train/mask/76f04b0b363c3971eee7b3101091513e.png",
+        "subject_key": "BodyM:train:EN45bXeRCREnNHm6nZ-FCHtpgW5bGuJSdWlVLEebsL0",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/76f04b0b363c3971eee7b3101091513e.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8775888021869647,
+          "torso_center_drift_fraction_height": 0.029411764705882353,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.07395833333333333,
+          "main_bbox_xywh": [
+            200,
+            71,
+            326,
+            816
+          ],
+          "bbox_width_height": 0.39950980392156865,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/76f04b0b363c3971eee7b3101091513e.png",
+        "subject_key": "BodyM:train:EN45bXeRCREnNHm6nZ-FCHtpgW5bGuJSdWlVLEebsL0",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/76f04b0b363c3971eee7b3101091513e.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5361322682519042,
+          "torso_center_drift_fraction_height": 0.02662037037037037,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.010416666666666666,
+          "main_bbox_xywh": [
+            281,
+            10,
+            154,
+            864
+          ],
+          "bbox_width_height": 0.17824074074074073,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C19",
+    "subject_key": "BodyM:train:59bc2764681516389ccf448d",
+    "images": [
+      {
+        "key": "train/mask/411dbf8b697f4899edf26471c8c133eb.png",
+        "subject_key": "BodyM:train:59bc2764681516389ccf448d",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/411dbf8b697f4899edf26471c8c133eb.png",
+        "features": {
+          "upper_three_run_fraction": 0.5882352941176471,
+          "analysis_band_three_run_fraction": 0.9411764705882353,
+          "lower_two_run_fraction": 0.8823529411764706,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7120790910432345,
+          "torso_center_drift_fraction_height": 0.04797047970479705,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06875,
+          "main_bbox_xywh": [
+            114,
+            81,
+            457,
+            813
+          ],
+          "bbox_width_height": 0.5621156211562116,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [
+          "symmetry_near_limit"
+        ],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/411dbf8b697f4899edf26471c8c133eb.png",
+        "subject_key": "BodyM:train:59bc2764681516389ccf448d",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/411dbf8b697f4899edf26471c8c133eb.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.644254052673752,
+          "torso_center_drift_fraction_height": 0.03058676654182272,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.020833333333333332,
+          "main_bbox_xywh": [
+            262,
+            20,
+            197,
+            801
+          ],
+          "bbox_width_height": 0.2459425717852684,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C20",
+    "subject_key": "BodyM:train:C2_TbTQS8mt1iDuch-2UdIl07Aw7vZ9jqRFmU-5u0Ns",
+    "images": [
+      {
+        "key": "train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png",
+        "subject_key": "BodyM:train:C2_TbTQS8mt1iDuch-2UdIl07Aw7vZ9jqRFmU-5u0Ns",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/cf130f5b9c72a2b36f8be27ecfd9d689.png",
+        "features": {
+          "upper_three_run_fraction": 0.47058823529411764,
+          "analysis_band_three_run_fraction": 0.7647058823529411,
+          "lower_two_run_fraction": 0.9411764705882353,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7723741682056694,
+          "torso_center_drift_fraction_height": 0.04431818181818182,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.03854166666666667,
+          "main_bbox_xywh": [
+            165,
+            37,
+            420,
+            880
+          ],
+          "bbox_width_height": 0.4772727272727273,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/cf130f5b9c72a2b36f8be27ecfd9d689.png",
+        "subject_key": "BodyM:train:C2_TbTQS8mt1iDuch-2UdIl07Aw7vZ9jqRFmU-5u0Ns",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/cf130f5b9c72a2b36f8be27ecfd9d689.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5137214072600697,
+          "torso_center_drift_fraction_height": 0.03583426651735722,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.019791666666666666,
+          "main_bbox_xywh": [
+            260,
+            48,
+            197,
+            893
+          ],
+          "bbox_width_height": 0.2206047032474804,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C21",
+    "subject_key": "BodyM:train:___N-yQ2K98VMoiVyAIsDEB-mM-r-eIaMuX0ihKxeyo",
+    "images": [
+      {
+        "key": "train/mask/b3c62d220cafd3390b3efb0b62e31276.png",
+        "subject_key": "BodyM:train:___N-yQ2K98VMoiVyAIsDEB-mM-r-eIaMuX0ihKxeyo",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/b3c62d220cafd3390b3efb0b62e31276.png",
+        "features": {
+          "upper_three_run_fraction": 0.5882352941176471,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8836315028107891,
+          "torso_center_drift_fraction_height": 0.005096262740656852,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.03854166666666667,
+          "main_bbox_xywh": [
+            83,
+            37,
+            591,
+            883
+          ],
+          "bbox_width_height": 0.6693091732729332,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/b3c62d220cafd3390b3efb0b62e31276.png",
+        "subject_key": "BodyM:train:___N-yQ2K98VMoiVyAIsDEB-mM-r-eIaMuX0ihKxeyo",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/b3c62d220cafd3390b3efb0b62e31276.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6945772471539132,
+          "torso_center_drift_fraction_height": 0.029411764705882353,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            276,
+            76,
+            172,
+            884
+          ],
+          "bbox_width_height": 0.19457013574660634,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C22",
+    "subject_key": "BodyM:train:X3IgwE33Fglksdvp53AKTMnTL1txWK09MjhB-g_tOA8",
+    "images": [
+      {
+        "key": "train/mask/35720fa95dfb5afdd2852a7e8627589e.png",
+        "subject_key": "BodyM:train:X3IgwE33Fglksdvp53AKTMnTL1txWK09MjhB-g_tOA8",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/35720fa95dfb5afdd2852a7e8627589e.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.9009641121592474,
+          "torso_center_drift_fraction_height": 0.006435006435006435,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.084375,
+          "main_bbox_xywh": [
+            163,
+            102,
+            397,
+            777
+          ],
+          "bbox_width_height": 0.510939510939511,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/35720fa95dfb5afdd2852a7e8627589e.png",
+        "subject_key": "BodyM:train:X3IgwE33Fglksdvp53AKTMnTL1txWK09MjhB-g_tOA8",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/35720fa95dfb5afdd2852a7e8627589e.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.058823529411764705,
+          "feet_two_run_fraction": 0.058823529411764705,
+          "symmetry_iou": 0.44637860840719085,
+          "torso_center_drift_fraction_height": 0.03482880755608028,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.053125,
+          "main_bbox_xywh": [
+            286,
+            51,
+            173,
+            847
+          ],
+          "bbox_width_height": 0.20425029515938606,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C23",
+    "subject_key": "BodyM:train:GZz1_lA8IKwVLSHb5fZCKDqucfDREPVT6ljopD4SUtY",
+    "images": [
+      {
+        "key": "train/mask/5f41d1baf425473129066ffdee2f28cc.png",
+        "subject_key": "BodyM:train:GZz1_lA8IKwVLSHb5fZCKDqucfDREPVT6ljopD4SUtY",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/5f41d1baf425473129066ffdee2f28cc.png",
+        "features": {
+          "upper_three_run_fraction": 0.6470588235294118,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8115989127865753,
+          "torso_center_drift_fraction_height": 0.006345177664974619,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08645833333333333,
+          "main_bbox_xywh": [
+            141,
+            83,
+            434,
+            788
+          ],
+          "bbox_width_height": 0.550761421319797,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/5f41d1baf425473129066ffdee2f28cc.png",
+        "subject_key": "BodyM:train:GZz1_lA8IKwVLSHb5fZCKDqucfDREPVT6ljopD4SUtY",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/5f41d1baf425473129066ffdee2f28cc.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6116992223060317,
+          "torso_center_drift_fraction_height": 0.02567237163814181,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9992170994069259,
+          "main_frame_margin_fraction": 0.04479166666666667,
+          "main_bbox_xywh": [
+            256,
+            43,
+            192,
+            818
+          ],
+          "bbox_width_height": 0.23471882640586797,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C24",
+    "subject_key": "BodyM:train:enOqRteWy9sBYoAJJFatZC4hglVw_YtG_wRJ_lfJp18",
+    "images": [
+      {
+        "key": "train/mask/5de91de13079e825e5be8a58baa4e159.png",
+        "subject_key": "BodyM:train:enOqRteWy9sBYoAJJFatZC4hglVw_YtG_wRJ_lfJp18",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/5de91de13079e825e5be8a58baa4e159.png",
+        "features": {
+          "upper_three_run_fraction": 0.5882352941176471,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.6913260798222806,
+          "torso_center_drift_fraction_height": 0.015060240963855422,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06666666666666667,
+          "main_bbox_xywh": [
+            101,
+            66,
+            510,
+            830
+          ],
+          "bbox_width_height": 0.6144578313253012,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [
+          "symmetry_near_limit"
+        ],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/5de91de13079e825e5be8a58baa4e159.png",
+        "subject_key": "BodyM:train:enOqRteWy9sBYoAJJFatZC4hglVw_YtG_wRJ_lfJp18",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/5de91de13079e825e5be8a58baa4e159.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.7550896784218705,
+          "torso_center_drift_fraction_height": 0.024321266968325792,
+          "internal_hole_fraction_foreground": 7.437598548180764e-06,
+          "main_area_share": 0.9998661411467242,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            234,
+            76,
+            268,
+            884
+          ],
+          "bbox_width_height": 0.3031674208144796,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C25",
+    "subject_key": "BodyM:train:pPjzmrsxYBEszhwDcZQV900uT3FQYYtzNqwFhyGZB6o",
+    "images": [
+      {
+        "key": "train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png",
+        "subject_key": "BodyM:train:pPjzmrsxYBEszhwDcZQV900uT3FQYYtzNqwFhyGZB6o",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/402b3b09e50f89d158d4e283e0a8d8f4.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.6299421636484308,
+          "torso_center_drift_fraction_height": 0.03537735849056604,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.053125,
+          "main_bbox_xywh": [
+            118,
+            61,
+            523,
+            848
+          ],
+          "bbox_width_height": 0.6167452830188679,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/402b3b09e50f89d158d4e283e0a8d8f4.png",
+        "subject_key": "BodyM:train:pPjzmrsxYBEszhwDcZQV900uT3FQYYtzNqwFhyGZB6o",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/402b3b09e50f89d158d4e283e0a8d8f4.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.495792932716395,
+          "torso_center_drift_fraction_height": 0.037305122494432075,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9940957564451454,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            215,
+            62,
+            245,
+            898
+          ],
+          "bbox_width_height": 0.2728285077951002,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C26",
+    "subject_key": "BodyM:train:vTUMTWfXk8YXmiaksxKYyFQNIi0ThhUPaIoydVb21cY",
+    "images": [
+      {
+        "key": "train/mask/e1fad200fb5be2107063b2a87a16b408.png",
+        "subject_key": "BodyM:train:vTUMTWfXk8YXmiaksxKYyFQNIi0ThhUPaIoydVb21cY",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/e1fad200fb5be2107063b2a87a16b408.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8091048924629625,
+          "torso_center_drift_fraction_height": 0.03032258064516129,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08020833333333334,
+          "main_bbox_xywh": [
+            189,
+            108,
+            380,
+            775
+          ],
+          "bbox_width_height": 0.49032258064516127,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/e1fad200fb5be2107063b2a87a16b408.png",
+        "subject_key": "BodyM:train:vTUMTWfXk8YXmiaksxKYyFQNIi0ThhUPaIoydVb21cY",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/e1fad200fb5be2107063b2a87a16b408.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.058823529411764705,
+          "symmetry_iou": 0.6198094758871493,
+          "torso_center_drift_fraction_height": 0.022643818849449205,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.071875,
+          "main_bbox_xywh": [
+            288,
+            74,
+            138,
+            817
+          ],
+          "bbox_width_height": 0.1689106487148103,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C27",
+    "subject_key": "BodyM:train:KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ",
+    "images": [
+      {
+        "key": "train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png",
+        "subject_key": "BodyM:train:KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/5115eeef0bec5a85c2f4d9a1b272d969.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7978158444376082,
+          "torso_center_drift_fraction_height": 0.016069221260815822,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.078125,
+          "main_bbox_xywh": [
+            117,
+            75,
+            455,
+            809
+          ],
+          "bbox_width_height": 0.5624227441285538,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/5115eeef0bec5a85c2f4d9a1b272d969.png",
+        "subject_key": "BodyM:train:KzVubtjZ59Pk0KE1g03Exy5v9B9VfsKWtn1oiNfoguQ",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/5115eeef0bec5a85c2f4d9a1b272d969.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5190020203469259,
+          "torso_center_drift_fraction_height": 0.02119700748129676,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06666666666666667,
+          "main_bbox_xywh": [
+            281,
+            94,
+            143,
+            802
+          ],
+          "bbox_width_height": 0.17830423940149626,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C28",
+    "subject_key": "BodyM:train:6hQEpAyrUfCQudE4eKvFP1w_0VuqsO3PeA4xnmk_fhA",
+    "images": [
+      {
+        "key": "train/mask/0cd4afb56ddea190206ad70ab7be8b89.png",
+        "subject_key": "BodyM:train:6hQEpAyrUfCQudE4eKvFP1w_0VuqsO3PeA4xnmk_fhA",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/0cd4afb56ddea190206ad70ab7be8b89.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.6956077481133315,
+          "torso_center_drift_fraction_height": 0.007237635705669481,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.040625,
+          "main_bbox_xywh": [
+            160,
+            92,
+            370,
+            829
+          ],
+          "bbox_width_height": 0.44632086851628466,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [
+          "symmetry_near_limit"
+        ],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/0cd4afb56ddea190206ad70ab7be8b89.png",
+        "subject_key": "BodyM:train:6hQEpAyrUfCQudE4eKvFP1w_0VuqsO3PeA4xnmk_fhA",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/0cd4afb56ddea190206ad70ab7be8b89.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5554442154619879,
+          "torso_center_drift_fraction_height": 0.03424657534246575,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.028125,
+          "main_bbox_xywh": [
+            278,
+            57,
+            170,
+            876
+          ],
+          "bbox_width_height": 0.19406392694063926,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C29",
+    "subject_key": "BodyM:train:m3-xxrOtkDHwzPWWmH0k2JhHuxoCvZySmVljoy4F8JI",
+    "images": [
+      {
+        "key": "train/mask/fe4eadbec5840fd5801270d02ab65ab1.png",
+        "subject_key": "BodyM:train:m3-xxrOtkDHwzPWWmH0k2JhHuxoCvZySmVljoy4F8JI",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/fe4eadbec5840fd5801270d02ab65ab1.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8684179367039361,
+          "torso_center_drift_fraction_height": 0.007281553398058253,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06458333333333334,
+          "main_bbox_xywh": [
+            148,
+            62,
+            425,
+            824
+          ],
+          "bbox_width_height": 0.5157766990291263,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/fe4eadbec5840fd5801270d02ab65ab1.png",
+        "subject_key": "BodyM:train:m3-xxrOtkDHwzPWWmH0k2JhHuxoCvZySmVljoy4F8JI",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/fe4eadbec5840fd5801270d02ab65ab1.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.560564827262096,
+          "torso_center_drift_fraction_height": 0.012790697674418604,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.04895833333333333,
+          "main_bbox_xywh": [
+            282,
+            53,
+            143,
+            860
+          ],
+          "bbox_width_height": 0.16627906976744186,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C30",
+    "subject_key": "BodyM:train:bMHM7SdGME-vAeg4QMc9bvY3jgg3t360D0VHzjHE3jI",
+    "images": [
+      {
+        "key": "train/mask/1c104a5db4158ac6e877b5b69a9792d8.png",
+        "subject_key": "BodyM:train:bMHM7SdGME-vAeg4QMc9bvY3jgg3t360D0VHzjHE3jI",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/1c104a5db4158ac6e877b5b69a9792d8.png",
+        "features": {
+          "upper_three_run_fraction": 0.6470588235294118,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 0.9411764705882353,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7875285408364415,
+          "torso_center_drift_fraction_height": 0.034688995215311005,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.057291666666666664,
+          "main_bbox_xywh": [
+            131,
+            69,
+            446,
+            836
+          ],
+          "bbox_width_height": 0.5334928229665071,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/1c104a5db4158ac6e877b5b69a9792d8.png",
+        "subject_key": "BodyM:train:bMHM7SdGME-vAeg4QMc9bvY3jgg3t360D0VHzjHE3jI",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/1c104a5db4158ac6e877b5b69a9792d8.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6065481558200373,
+          "torso_center_drift_fraction_height": 0.03166666666666667,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.028125,
+          "main_bbox_xywh": [
+            271,
+            27,
+            178,
+            900
+          ],
+          "bbox_width_height": 0.19777777777777777,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C31",
+    "subject_key": "BodyM:train:dbt18VXZsn32dZboXFWZcnvkrxQT_J1t_swsv7rIUww",
+    "images": [
+      {
+        "key": "train/mask/44043ac9e217c64e56dcb19fe84f7571.png",
+        "subject_key": "BodyM:train:dbt18VXZsn32dZboXFWZcnvkrxQT_J1t_swsv7rIUww",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/44043ac9e217c64e56dcb19fe84f7571.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8097461024498886,
+          "torso_center_drift_fraction_height": 0.024173027989821884,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08333333333333333,
+          "main_bbox_xywh": [
+            198,
+            94,
+            325,
+            786
+          ],
+          "bbox_width_height": 0.41348600508905853,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/44043ac9e217c64e56dcb19fe84f7571.png",
+        "subject_key": "BodyM:train:dbt18VXZsn32dZboXFWZcnvkrxQT_J1t_swsv7rIUww",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/44043ac9e217c64e56dcb19fe84f7571.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.058823529411764705,
+          "symmetry_iou": 0.6192042644128029,
+          "torso_center_drift_fraction_height": 0.0163727959697733,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08020833333333334,
+          "main_bbox_xywh": [
+            292,
+            77,
+            139,
+            794
+          ],
+          "bbox_width_height": 0.17506297229219145,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C32",
+    "subject_key": "BodyM:train:3r0Bgj_s78jIbt2dgsX--_axAQCopMgv6saMICYamno",
+    "images": [
+      {
+        "key": "train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png",
+        "subject_key": "BodyM:train:3r0Bgj_s78jIbt2dgsX--_axAQCopMgv6saMICYamno",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/d0684010afadaeb3d7b8c4b19a9110c2.png",
+        "features": {
+          "upper_three_run_fraction": 0.8235294117647058,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8460369141648093,
+          "torso_center_drift_fraction_height": 0.002638522427440633,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08541666666666667,
+          "main_bbox_xywh": [
+            169,
+            120,
+            382,
+            758
+          ],
+          "bbox_width_height": 0.503957783641161,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/d0684010afadaeb3d7b8c4b19a9110c2.png",
+        "subject_key": "BodyM:train:3r0Bgj_s78jIbt2dgsX--_axAQCopMgv6saMICYamno",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/d0684010afadaeb3d7b8c4b19a9110c2.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5786031470219133,
+          "torso_center_drift_fraction_height": 0.02457002457002457,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.071875,
+          "main_bbox_xywh": [
+            286,
+            77,
+            138,
+            814
+          ],
+          "bbox_width_height": 0.16953316953316952,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C33",
+    "subject_key": "BodyM:train:G0JQDSEOFc82uzcGLgqG8w9ILqIp4Ue43akzOWs-KJ0",
+    "images": [
+      {
+        "key": "train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png",
+        "subject_key": "BodyM:train:G0JQDSEOFc82uzcGLgqG8w9ILqIp4Ue43akzOWs-KJ0",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png",
+        "features": {
+          "upper_three_run_fraction": 0.8823529411764706,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.84548464084995,
+          "torso_center_drift_fraction_height": 0.004419191919191919,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.07604166666666666,
+          "main_bbox_xywh": [
+            140,
+            73,
+            464,
+            792
+          ],
+          "bbox_width_height": 0.5858585858585859,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png",
+        "subject_key": "BodyM:train:G0JQDSEOFc82uzcGLgqG8w9ILqIp4Ue43akzOWs-KJ0",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/7ff8d8c3f7b1c6fe890e0bfb123a1db9.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5627229958005746,
+          "torso_center_drift_fraction_height": 0.025149700598802394,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.04479166666666667,
+          "main_bbox_xywh": [
+            285,
+            82,
+            144,
+            835
+          ],
+          "bbox_width_height": 0.1724550898203593,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C34",
+    "subject_key": "BodyM:train:P7PpDV6HKTYXWgAL-1kAoYYPIrFdsoOAa8Xl7rfXUWI",
+    "images": [
+      {
+        "key": "train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png",
+        "subject_key": "BodyM:train:P7PpDV6HKTYXWgAL-1kAoYYPIrFdsoOAa8Xl7rfXUWI",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/57f92aba81e6e9fc65f1a0f27ca67af2.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7658306644800673,
+          "torso_center_drift_fraction_height": 0.03128911138923655,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.071875,
+          "main_bbox_xywh": [
+            147,
+            92,
+            432,
+            799
+          ],
+          "bbox_width_height": 0.5406758448060075,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/57f92aba81e6e9fc65f1a0f27ca67af2.png",
+        "subject_key": "BodyM:train:P7PpDV6HKTYXWgAL-1kAoYYPIrFdsoOAa8Xl7rfXUWI",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/57f92aba81e6e9fc65f1a0f27ca67af2.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5840686320621602,
+          "torso_center_drift_fraction_height": 0.02216216216216216,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.013541666666666667,
+          "main_bbox_xywh": [
+            274,
+            22,
+            188,
+            925
+          ],
+          "bbox_width_height": 0.20324324324324325,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C35",
+    "subject_key": "BodyM:train:ApDFanKIPc6JqHd_e9JRDA9_V-Th51KFbTd5PhChc2o",
+    "images": [
+      {
+        "key": "train/mask/1f954d578f5bc45fe35dce02a95b6bea.png",
+        "subject_key": "BodyM:train:ApDFanKIPc6JqHd_e9JRDA9_V-Th51KFbTd5PhChc2o",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/1f954d578f5bc45fe35dce02a95b6bea.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7951801011456291,
+          "torso_center_drift_fraction_height": 0.00655307994757536,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.09583333333333334,
+          "main_bbox_xywh": [
+            136,
+            92,
+            453,
+            763
+          ],
+          "bbox_width_height": 0.5937090432503277,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/1f954d578f5bc45fe35dce02a95b6bea.png",
+        "subject_key": "BodyM:train:ApDFanKIPc6JqHd_e9JRDA9_V-Th51KFbTd5PhChc2o",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/1f954d578f5bc45fe35dce02a95b6bea.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6162429865529887,
+          "torso_center_drift_fraction_height": 0.022129186602870814,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06354166666666666,
+          "main_bbox_xywh": [
+            289,
+            63,
+            148,
+            836
+          ],
+          "bbox_width_height": 0.17703349282296652,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C36",
+    "subject_key": "BodyM:train:eK6B2j-oqVYLvrMxZs7P5QDCWM1XxRB30IfeNv_hlDI",
+    "images": [
+      {
+        "key": "train/mask/8d8820e13496b926253ab7d62724ffab.png",
+        "subject_key": "BodyM:train:eK6B2j-oqVYLvrMxZs7P5QDCWM1XxRB30IfeNv_hlDI",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/8d8820e13496b926253ab7d62724ffab.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8713180074429105,
+          "torso_center_drift_fraction_height": 0.029258777633289986,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08541666666666667,
+          "main_bbox_xywh": [
+            185,
+            109,
+            342,
+            769
+          ],
+          "bbox_width_height": 0.4447334200260078,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/8d8820e13496b926253ab7d62724ffab.png",
+        "subject_key": "BodyM:train:eK6B2j-oqVYLvrMxZs7P5QDCWM1XxRB30IfeNv_hlDI",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/8d8820e13496b926253ab7d62724ffab.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.058823529411764705,
+          "feet_two_run_fraction": 0.058823529411764705,
+          "symmetry_iou": 0.6303246616491348,
+          "torso_center_drift_fraction_height": 0.018912529550827423,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.058333333333333334,
+          "main_bbox_xywh": [
+            279,
+            56,
+            150,
+            846
+          ],
+          "bbox_width_height": 0.1773049645390071,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C37",
+    "subject_key": "BodyM:train:5a1eefd69f17b800040cc793",
+    "images": [
+      {
+        "key": "train/mask/85cd5f498c570cf99595a23958f4cb75.png",
+        "subject_key": "BodyM:train:5a1eefd69f17b800040cc793",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/85cd5f498c570cf99595a23958f4cb75.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7660924688681762,
+          "torso_center_drift_fraction_height": 0.006892230576441102,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.07083333333333333,
+          "main_bbox_xywh": [
+            137,
+            68,
+            477,
+            798
+          ],
+          "bbox_width_height": 0.5977443609022557,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/85cd5f498c570cf99595a23958f4cb75.png",
+        "subject_key": "BodyM:train:5a1eefd69f17b800040cc793",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/85cd5f498c570cf99595a23958f4cb75.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6642168204625672,
+          "torso_center_drift_fraction_height": 0.026254375729288213,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.04375,
+          "main_bbox_xywh": [
+            267,
+            42,
+            178,
+            857
+          ],
+          "bbox_width_height": 0.20770128354725786,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C38",
+    "subject_key": "BodyM:train:K3p89zXx-UsYBby3S4aWeV9R5aM-T_lwmxb2dLf-LNk",
+    "images": [
+      {
+        "key": "train/mask/e2b00e32f4a776740337c08771026d44.png",
+        "subject_key": "BodyM:train:K3p89zXx-UsYBby3S4aWeV9R5aM-T_lwmxb2dLf-LNk",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/e2b00e32f4a776740337c08771026d44.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 0.9411764705882353,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.91189920373509,
+          "torso_center_drift_fraction_height": 0.03428927680798005,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.075,
+          "main_bbox_xywh": [
+            200,
+            86,
+            328,
+            802
+          ],
+          "bbox_width_height": 0.4089775561097257,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/e2b00e32f4a776740337c08771026d44.png",
+        "subject_key": "BodyM:train:K3p89zXx-UsYBby3S4aWeV9R5aM-T_lwmxb2dLf-LNk",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/e2b00e32f4a776740337c08771026d44.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5346689636476525,
+          "torso_center_drift_fraction_height": 0.0273972602739726,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.019791666666666666,
+          "main_bbox_xywh": [
+            265,
+            19,
+            170,
+            876
+          ],
+          "bbox_width_height": 0.19406392694063926,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C39",
+    "subject_key": "BodyM:train:_8Xwb8m26YfSLXyT3W3ktgvdeUz2ecTolNqd6uZhCQ0",
+    "images": [
+      {
+        "key": "train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png",
+        "subject_key": "BodyM:train:_8Xwb8m26YfSLXyT3W3ktgvdeUz2ecTolNqd6uZhCQ0",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/dbc05d845213dfd5f0cec7abca68a4ff.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8996915750297644,
+          "torso_center_drift_fraction_height": 0.03234152652005175,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08854166666666667,
+          "main_bbox_xywh": [
+            173,
+            85,
+            377,
+            773
+          ],
+          "bbox_width_height": 0.48771021992238034,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/dbc05d845213dfd5f0cec7abca68a4ff.png",
+        "subject_key": "BodyM:train:_8Xwb8m26YfSLXyT3W3ktgvdeUz2ecTolNqd6uZhCQ0",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/dbc05d845213dfd5f0cec7abca68a4ff.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6105784543068323,
+          "torso_center_drift_fraction_height": 0.020636792452830188,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.05,
+          "main_bbox_xywh": [
+            295,
+            48,
+            133,
+            848
+          ],
+          "bbox_width_height": 0.15683962264150944,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C40",
+    "subject_key": "BodyM:train:BcfLjoZiAgGyAvozpMYCkbXsM37U12f0bmXpYN3dp58",
+    "images": [
+      {
+        "key": "train/mask/6697197be7684e6184649ebdcd8bb25b.png",
+        "subject_key": "BodyM:train:BcfLjoZiAgGyAvozpMYCkbXsM37U12f0bmXpYN3dp58",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/6697197be7684e6184649ebdcd8bb25b.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8591208220965979,
+          "torso_center_drift_fraction_height": 0.006045949214026602,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06145833333333333,
+          "main_bbox_xywh": [
+            179,
+            74,
+            366,
+            827
+          ],
+          "bbox_width_height": 0.44256348246674726,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/6697197be7684e6184649ebdcd8bb25b.png",
+        "subject_key": "BodyM:train:BcfLjoZiAgGyAvozpMYCkbXsM37U12f0bmXpYN3dp58",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/6697197be7684e6184649ebdcd8bb25b.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6243686354378819,
+          "torso_center_drift_fraction_height": 0.021919431279620854,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9812127016871731,
+          "main_frame_margin_fraction": 0.05,
+          "main_bbox_xywh": [
+            283,
+            68,
+            155,
+            844
+          ],
+          "bbox_width_height": 0.18364928909952608,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C41",
+    "subject_key": "BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso",
+    "images": [
+      {
+        "key": "train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png",
+        "subject_key": "BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/aa4fc08a53c52c08f54f8de71e6766e4.png",
+        "features": {
+          "upper_three_run_fraction": 0.6470588235294118,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.6548016359421838,
+          "torso_center_drift_fraction_height": 0.039285714285714285,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.057291666666666664,
+          "main_bbox_xywh": [
+            110,
+            55,
+            522,
+            840
+          ],
+          "bbox_width_height": 0.6214285714285714,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [
+          "symmetry_near_limit"
+        ],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/aa4fc08a53c52c08f54f8de71e6766e4.png",
+        "subject_key": "BodyM:train:ExHvSn3DH-iqPCP5yp0dHLvKzR9chhSsrs-V5Nztrso",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/aa4fc08a53c52c08f54f8de71e6766e4.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6351106921763942,
+          "torso_center_drift_fraction_height": 0.024972253052164262,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.023958333333333335,
+          "main_bbox_xywh": [
+            267,
+            23,
+            185,
+            901
+          ],
+          "bbox_width_height": 0.20532741398446172,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C42",
+    "subject_key": "BodyM:train:cXSxzUabb0JDPlCDbrdV9_JCKvd0rSEG27KGN5i7G6s",
+    "images": [
+      {
+        "key": "train/mask/2afe38c1765424e32548461fae9e4d38.png",
+        "subject_key": "BodyM:train:cXSxzUabb0JDPlCDbrdV9_JCKvd0rSEG27KGN5i7G6s",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/2afe38c1765424e32548461fae9e4d38.png",
+        "features": {
+          "upper_three_run_fraction": 0.5882352941176471,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 0.7647058823529411,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.7220272794159261,
+          "torso_center_drift_fraction_height": 0.014760147601476014,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.07395833333333333,
+          "main_bbox_xywh": [
+            151,
+            76,
+            372,
+            813
+          ],
+          "bbox_width_height": 0.4575645756457565,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/2afe38c1765424e32548461fae9e4d38.png",
+        "subject_key": "BodyM:train:cXSxzUabb0JDPlCDbrdV9_JCKvd0rSEG27KGN5i7G6s",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/2afe38c1765424e32548461fae9e4d38.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.11764705882352941,
+          "symmetry_iou": 0.6646336242384324,
+          "torso_center_drift_fraction_height": 0.03524229074889868,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 0.9990849281353045,
+          "main_frame_margin_fraction": 0.017708333333333333,
+          "main_bbox_xywh": [
+            244,
+            35,
+            219,
+            908
+          ],
+          "bbox_width_height": 0.24118942731277532,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C43",
+    "subject_key": "BodyM:train:Xgshyw2K_FeeM3GNCyfoS5pJoTNIfEGMf1qKQxiO5YU",
+    "images": [
+      {
+        "key": "train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png",
+        "subject_key": "BodyM:train:Xgshyw2K_FeeM3GNCyfoS5pJoTNIfEGMf1qKQxiO5YU",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/8ae9aed074c4c49bfcf2f0faeede7270.png",
+        "features": {
+          "upper_three_run_fraction": 0.5882352941176471,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 0.8235294117647058,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8862926619384031,
+          "torso_center_drift_fraction_height": 0.0079155672823219,
+          "internal_hole_fraction_foreground": 0.00041916079596429043,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.08541666666666667,
+          "main_bbox_xywh": [
+            127,
+            82,
+            468,
+            758
+          ],
+          "bbox_width_height": 0.6174142480211082,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/8ae9aed074c4c49bfcf2f0faeede7270.png",
+        "subject_key": "BodyM:train:Xgshyw2K_FeeM3GNCyfoS5pJoTNIfEGMf1qKQxiO5YU",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/8ae9aed074c4c49bfcf2f0faeede7270.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.058823529411764705,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6505680073687442,
+          "torso_center_drift_fraction_height": 0.027744270205066344,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.03125,
+          "main_bbox_xywh": [
+            230,
+            101,
+            235,
+            829
+          ],
+          "bbox_width_height": 0.28347406513872137,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C44",
+    "subject_key": "BodyM:train:h6dLO_4PhgepvgtNkD46WhnTIxOsTrxyASLvODgcGk0",
+    "images": [
+      {
+        "key": "train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png",
+        "subject_key": "BodyM:train:h6dLO_4PhgepvgtNkD46WhnTIxOsTrxyASLvODgcGk0",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/b1d17de19d1e9422a3ffc0d0e843e6ac.png",
+        "features": {
+          "upper_three_run_fraction": 0.9411764705882353,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8809320687174855,
+          "torso_center_drift_fraction_height": 0.0049382716049382715,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.078125,
+          "main_bbox_xywh": [
+            137,
+            75,
+            454,
+            810
+          ],
+          "bbox_width_height": 0.5604938271604938,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/b1d17de19d1e9422a3ffc0d0e843e6ac.png",
+        "subject_key": "BodyM:train:h6dLO_4PhgepvgtNkD46WhnTIxOsTrxyASLvODgcGk0",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/b1d17de19d1e9422a3ffc0d0e843e6ac.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5439552348696804,
+          "torso_center_drift_fraction_height": 0.025921658986175114,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.03958333333333333,
+          "main_bbox_xywh": [
+            283,
+            38,
+            148,
+            868
+          ],
+          "bbox_width_height": 0.17050691244239632,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C45",
+    "subject_key": "BodyM:train:GEWn-MPLn3WOANj4qOij0sGoggtdTBgs7syRY0uXul0",
+    "images": [
+      {
+        "key": "train/mask/466ac15349a0419c6a7178808891b67d.png",
+        "subject_key": "BodyM:train:GEWn-MPLn3WOANj4qOij0sGoggtdTBgs7syRY0uXul0",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/466ac15349a0419c6a7178808891b67d.png",
+        "features": {
+          "upper_three_run_fraction": 0.8823529411764706,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8022244603056443,
+          "torso_center_drift_fraction_height": 0.004475703324808184,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.0875,
+          "main_bbox_xywh": [
+            153,
+            94,
+            397,
+            782
+          ],
+          "bbox_width_height": 0.5076726342710998,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/466ac15349a0419c6a7178808891b67d.png",
+        "subject_key": "BodyM:train:GEWn-MPLn3WOANj4qOij0sGoggtdTBgs7syRY0uXul0",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/466ac15349a0419c6a7178808891b67d.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5731710155722632,
+          "torso_center_drift_fraction_height": 0.023838630806845965,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.065625,
+          "main_bbox_xywh": [
+            285,
+            63,
+            130,
+            818
+          ],
+          "bbox_width_height": 0.15892420537897312,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C46",
+    "subject_key": "BodyM:train:fO2jnSR3u6zmkSHUY9WmMNpn0EAiZOuAGDwzKfoWQJI",
+    "images": [
+      {
+        "key": "train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png",
+        "subject_key": "BodyM:train:fO2jnSR3u6zmkSHUY9WmMNpn0EAiZOuAGDwzKfoWQJI",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/9d7f4ba0f07d3caa1e323b4daed0d955.png",
+        "features": {
+          "upper_three_run_fraction": 0.7058823529411765,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8821492047577816,
+          "torso_center_drift_fraction_height": 0.026976160602258468,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.071875,
+          "main_bbox_xywh": [
+            223,
+            94,
+            283,
+            797
+          ],
+          "bbox_width_height": 0.35508155583437895,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/9d7f4ba0f07d3caa1e323b4daed0d955.png",
+        "subject_key": "BodyM:train:fO2jnSR3u6zmkSHUY9WmMNpn0EAiZOuAGDwzKfoWQJI",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/9d7f4ba0f07d3caa1e323b4daed0d955.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.5327230190214627,
+          "torso_center_drift_fraction_height": 0.029553679131483716,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06041666666666667,
+          "main_bbox_xywh": [
+            287,
+            58,
+            145,
+            829
+          ],
+          "bbox_width_height": 0.17490952955367914,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C47",
+    "subject_key": "BodyM:train:hE7KFBMgARfu6_0zBBt6QDRaF1pKI0Gp4kzm2RGlICI",
+    "images": [
+      {
+        "key": "train/mask/adeec04c9b00ba3f3beacd43d816fa41.png",
+        "subject_key": "BodyM:train:hE7KFBMgARfu6_0zBBt6QDRaF1pKI0Gp4kzm2RGlICI",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/adeec04c9b00ba3f3beacd43d816fa41.png",
+        "features": {
+          "upper_three_run_fraction": 0.7647058823529411,
+          "analysis_band_three_run_fraction": 1.0,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.8162004487658938,
+          "torso_center_drift_fraction_height": 0.04238329238329238,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.075,
+          "main_bbox_xywh": [
+            123,
+            74,
+            503,
+            814
+          ],
+          "bbox_width_height": 0.6179361179361179,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/adeec04c9b00ba3f3beacd43d816fa41.png",
+        "subject_key": "BodyM:train:hE7KFBMgARfu6_0zBBt6QDRaF1pKI0Gp4kzm2RGlICI",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/adeec04c9b00ba3f3beacd43d816fa41.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6181073059570519,
+          "torso_center_drift_fraction_height": 0.01992966002344666,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.01875,
+          "main_bbox_xywh": [
+            277,
+            89,
+            173,
+            853
+          ],
+          "bbox_width_height": 0.20281359906213364,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  },
+  {
+    "display_id": "C48",
+    "subject_key": "BodyM:train:1zV_8OcOolQ2Lfl_SQut9J1viE38kW9FW8Qz7ztlxIs",
+    "images": [
+      {
+        "key": "train/mask/3894e688af892fbea3637989d4fe53b3.png",
+        "subject_key": "BodyM:train:1zV_8OcOolQ2Lfl_SQut9J1viE38kW9FW8Qz7ztlxIs",
+        "source_variant": "mask",
+        "image_path": "datasets/bodym_full_v1/images/train/mask/3894e688af892fbea3637989d4fe53b3.png",
+        "features": {
+          "upper_three_run_fraction": 0.5294117647058824,
+          "analysis_band_three_run_fraction": 0.8823529411764706,
+          "lower_two_run_fraction": 1.0,
+          "feet_two_run_fraction": 1.0,
+          "symmetry_iou": 0.9325726011285863,
+          "torso_center_drift_fraction_height": 0.037322274881516584,
+          "internal_hole_fraction_foreground": 0.0,
+          "main_area_share": 1.0,
+          "main_frame_margin_fraction": 0.06041666666666667,
+          "main_bbox_xywh": [
+            155,
+            58,
+            405,
+            844
+          ],
+          "bbox_width_height": 0.47985781990521326,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "frontal_projection_like",
+        "filter_pass": true,
+        "quality_flags": [],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      },
+      {
+        "key": "train/mask_left/3894e688af892fbea3637989d4fe53b3.png",
+        "subject_key": "BodyM:train:1zV_8OcOolQ2Lfl_SQut9J1viE38kW9FW8Qz7ztlxIs",
+        "source_variant": "mask_left",
+        "image_path": "datasets/bodym_full_v1/images/train/mask_left/3894e688af892fbea3637989d4fe53b3.png",
+        "features": {
+          "upper_three_run_fraction": 0.0,
+          "analysis_band_three_run_fraction": 0.0,
+          "lower_two_run_fraction": 0.0,
+          "feet_two_run_fraction": 0.0,
+          "symmetry_iou": 0.6319968085593393,
+          "torso_center_drift_fraction_height": 0.050808314087759814,
+          "internal_hole_fraction_foreground": 0.0038123613413745326,
+          "main_area_share": 0.9993916739372304,
+          "main_frame_margin_fraction": 0.0,
+          "main_bbox_xywh": [
+            243,
+            94,
+            234,
+            866
+          ],
+          "bbox_width_height": 0.2702078521939954,
+          "pixel_width": 720,
+          "pixel_height": 960
+        },
+        "estimated_view": "side_projection_like",
+        "filter_pass": false,
+        "quality_flags": [
+          "frontal_projection_evidence_insufficient",
+          "main_mask_near_frame",
+          "arm_torso_separation_insufficient",
+          "lower_body_evidence_insufficient",
+          "large_projection_asymmetry",
+          "torso_center_drift"
+        ],
+        "boundary_review_flags": [],
+        "official_view": "unknown",
+        "camera_front_back_distinction_verified": false,
+        "view_evidence_level": "image_geometry_estimate_not_official_mapping"
+      }
+    ]
+  }
+]

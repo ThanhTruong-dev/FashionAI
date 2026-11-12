@@ -1,0 +1,60 @@
+{
+  "created_at": "2026-10-21T13:13:19.757397+00:00",
+  "source_train_subjects_without_hard_holds": 2005,
+  "previous_subject_candidates": 1981,
+  "previous_clean_mask_objects": 5923,
+  "new_filter_passing_mask_objects": 5553,
+  "new_filter_passing_subjects_one_image_each": 1889,
+  "excluded_or_uncertain_subjects": 116,
+  "split_counts_preserving_previous_subject_roles": {
+    "validation": 194,
+    "fit": 1506,
+    "calibration": 189
+  },
+  "comparison_48_estimated_views": {
+    "mask": {
+      "frontal_projection_like": 48
+    },
+    "mask_left": {
+      "side_projection_like": 48
+    }
+  },
+  "new_filter_flag_counts": {
+    "large_projection_asymmetry": 201,
+    "torso_center_drift": 174,
+    "frontal_projection_evidence_insufficient": 2,
+    "arm_torso_separation_insufficient": 5,
+    "large_internal_mask_holes": 10,
+    "lower_body_evidence_insufficient": 7
+  },
+  "borderline_subjects_after_filter": 130,
+  "random_audit_subjects": 60,
+  "targeted_review_subjects": 12,
+  "official_camera_mapping_verified": false,
+  "testA_testB_images_opened": 0,
+  "shape_labels_assigned": 0,
+  "model_inputs": [
+    "image_tensor"
+  ],
+  "training_performed": false,
+  "contact_sheets": {
+    "comparison": [
+      "comparison_01.jpg",
+      "comparison_02.jpg",
+      "comparison_03.jpg",
+      "comparison_04.jpg",
+      "comparison_05.jpg",
+      "comparison_06.jpg"
+    ],
+    "random_audit": [
+      "random_audit_01.jpg",
+      "random_audit_02.jpg",
+      "random_audit_03.jpg",
+      "random_audit_04.jpg",
+      "random_audit_05.jpg"
+    ],
+    "borderline": [
+      "borderline_01.jpg"
+    ]
+  }
+}

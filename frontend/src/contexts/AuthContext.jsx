@@ -1,5 +1,10 @@
-import { createContext, useCallback, useMemo, useState } from "react";
-import api from '../services/api';
+import { isRealApi } from "../config/features";
+import { loginAccount, registerAccount } from "../services/authService";
+import { signInGoogle } from "../services/onboardingService";
+import { readSession, writeSession, clearSession, patchSession } from "../services/sessionStore";
+import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
+import { errorMessage, fieldErrors } from "../services/apiErrors";
+import { createContext, useCallback, useMemo, useState, useEffect } from "react";
 import {
   MOCK_USERS,
   clearDemoSession,
@@ -15,45 +20,57 @@ export const AuthContext = createContext(null);
 const SESSION_ERROR = "Không thể lưu phiên demo. Vui lòng cho phép lưu trữ của trình duyệt hoặc giải phóng dung lượng rồi thử lại.";
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() => getDemoSession());
+  const [session, setSession] = useState(() => isRealApi("AUTH_API") ? readSession() : getDemoSession());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const acceptLogin = useCallback((data, remember = false) => {
+    const next = { id: data.userId, accountId: data.accountId, name: data.fullName, email: data.email,
+      avatar: data.avatarUrl, role: data.role.toLowerCase(), accessToken: data.accessToken,
+      expiresAt: Date.now() + data.expiresIn * 1000 };
+    writeSession(next, remember);
+    setSession(next);
+    return next;
+  }, []);
+
+  const loginWithGoogle = useCallback(async (credential, acceptTerms = false) => {
+    setLoading(true); setError(null);
+    try { return { ok: true, user: acceptLogin(await signInGoogle(credential, acceptTerms)) }; }
+    catch (failure) { const message = errorMessage(failure); setError(message); return { ok: false, error: message }; }
+    finally { setLoading(false); }
+  }, [acceptLogin]);
 
   const login = useCallback(async ({ email, password, remember }) => {
     setLoading(true);
     setError(null);
     try {
-      let apiFailure;
-      try {
-        const response = await api.post('/auth/catalog-login', { email: email.trim(), password });
-        const authenticated = response.data.data;
-        const safe = setDemoSession({ id: 'local-catalog', name: 'Quản lý sản phẩm',
-          email: authenticated.email, role: authenticated.role });
-        sessionStorage.setItem('catalogAccessToken', authenticated.accessToken);
-        localStorage.removeItem('accessToken');
-        setSession(safe);
-        return { ok: true, user: safe };
-      } catch (failure) { apiFailure = failure; }
+      if (isRealApi("AUTH_API")) {
+        const data = await loginAccount({ email, password, remember });
+        const next = { id: data.userId, accountId: data.accountId, name: data.fullName, email: data.email, avatar: data.avatarUrl, role: data.role.toLowerCase(), accessToken: data.accessToken, expiresAt: Date.now() + data.expiresIn * 1000 };
+        writeSession(next, remember);
+        setSession(next);
+        if (remember) localStorage.setItem("fashionai_remember_email", email.trim());
+        return { ok: true, user: next };
+      }
       await new Promise((resolve) => setTimeout(resolve, 650));
       const user = MOCK_USERS.find(
         (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item._demoPassword === password,
       );
-      if (!user || user.role?.toLowerCase() === 'merchant') {
-        const message = apiFailure?.response?.data?.message || 'Không thể đăng nhập API. Kiểm tra backend và tài khoản quản lý đã cấu hình.';
+      if (!user) {
+        const message = "Email hoặc mật khẩu không đúng. Tài khoản demo: demo@fashionai.example / Demo@1234 · Admin demo: admin@fashionai.example / Admin@1234";
         setError(message);
         return { ok: false, error: message };
       }
       const safe = setDemoSession(user);
-      sessionStorage.removeItem('catalogAccessToken');
-      localStorage.removeItem('accessToken');
       if (remember) {
         try { localStorage.setItem("fashionai_remember_email", user.email); } catch { /* Storage may be unavailable. */ }
       }
       setSession(safe);
       return { ok: true, user: safe };
-    } catch {
-      setError(SESSION_ERROR);
-      return { ok: false, error: SESSION_ERROR };
+    } catch (failure) {
+      const message = isRealApi("AUTH_API") ? errorMessage(failure) : SESSION_ERROR;
+      setError(message);
+      return { ok: false, error: message };
     } finally {
       setLoading(false);
     }
@@ -64,6 +81,10 @@ export function AuthProvider({ children }) {
     setError(null);
     let createdUser = null;
     try {
+      if (isRealApi("AUTH_API")) {
+        await registerAccount(form);
+        return { ok: true, requiresLogin: true };
+      }
       await new Promise((resolve) => setTimeout(resolve, 550));
       const result = registerDemoUser(form);
       if (!result.ok) {
@@ -72,11 +93,17 @@ export function AuthProvider({ children }) {
       }
       createdUser = result.user;
       const safe = setDemoSession(createdUser);
-      sessionStorage.removeItem('catalogAccessToken');
-      localStorage.removeItem('accessToken');
       setSession(safe);
       return { ok: true, user: safe };
-    } catch {
+    } catch (failure) {
+      if (isRealApi("AUTH_API")) {
+        const message = errorMessage(failure);
+        setError(message);
+        const errors = fieldErrors(failure);
+        const first = Object.keys(errors)[0];
+        const key = { displayName: "name", acceptTerms: "terms" }[first] || first;
+        return { ok: false, error: errors[first] || message, field: key };
+      }
       // Roll back only this failed attempt, so retrying won't hit a duplicate account.
       const index = MOCK_USERS.indexOf(createdUser);
       if (index !== -1) MOCK_USERS.splice(index, 1);
@@ -87,8 +114,14 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const updateProfile = useCallback((updates) => {
+  const updateProfile = useCallback(async (updates) => {
     if (!session) return;
+    if (isRealApi("ACCOUNT_API")) {
+      const changes = updates.fashionProfile ? { fashionProfile: await saveFashion(updates.fashionProfile) } : await saveAccount({ ...session, ...updates });
+      const next = patchSession(changes);
+      setSession(next);
+      return next;
+    }
     const next = { ...session, ...updates };
     updateMockUserProfile(session.id, updates);
     const safe = setDemoSession(next);
@@ -96,15 +129,26 @@ export function AuthProvider({ children }) {
   }, [session]);
 
   const logout = useCallback(() => {
-    sessionStorage.removeItem('catalogAccessToken');
-    localStorage.removeItem('accessToken');
+    clearSession();
     clearDemoSession();
     setSession(null);
   }, []);
 
+  useEffect(() => {
+    const expire = () => { setSession(null); setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."); };
+    window.addEventListener("fashionai-session-expired", expire);
+    return () => window.removeEventListener("fashionai-session-expired", expire);
+  }, []);
+  useEffect(() => {
+    if (!isRealApi("ACCOUNT_API") || !session?.accessToken) return;
+    let active = true;
+    getAccount().then((data) => { if (active) setSession(patchSession(accountView(data))); }).catch((failure) => { if (active) setError(errorMessage(failure)); });
+    return () => { active = false; };
+  }, [session?.accessToken]);
+  const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
   const value = useMemo(
-    () => ({ session, loading, error, login, register, updateProfile, logout, setError }),
-    [session, loading, error, login, register, updateProfile, logout],
+    () => ({ session, loading, error, login, loginWithGoogle, acceptLogin, register, updateProfile, acceptAccount, logout, setError }),
+    [session, loading, error, login, loginWithGoogle, acceptLogin, register, updateProfile, acceptAccount, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "purpose": "human_reference_collection",
+  "images": [
+    {
+      "image_path": "uploads/body_test_01.jpg",
+      "sha256": "2b308ea622e8315c940aab772e6b20cf66f3a10efa37b0f625396abe558ff458",
+      "pixels_sha256": "68073b1c74a47c9c83c13d3e838dcccebfd1fad2bc0fe682df098ea9fd573283",
+      "domain": "unknown",
+      "subject_id": "",
+      "permission_confirmed": false,
+      "permission_reference": "",
+      "review_status": "pending",
+      "reviewer": "",
+      "reviewed_at": "",
+      "reference_label": null,
+      "reference_basis": "",
+      "independent_of_model": false,
+      "notes": ""
+    }
+  ],
+  "labels_prepopulated_from_model": false,
+  "measurement_verified": false
+}

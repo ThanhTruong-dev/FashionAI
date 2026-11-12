@@ -20,6 +20,8 @@ frontend/.env.*
 **/*.suo
 **/appsettings.Development.json
 **/appsettings.json
+backend/FashionAI.API/uploads/*
+!backend/FashionAI.API/uploads/.gitkeep
 
 # ==========================================
 # 3. IDE / OS Files
@@ -28,9 +30,6 @@ frontend/.env.*
 .idea/
 .vscode/
 *.log
-artifacts/
-.codex/merge-backups/
-backend/FashionAI.API/App_Data/
 
 # AI service (Python)
 ai-service/.env
@@ -47,6 +46,37 @@ ai-service/weights/*
 !ai-service/weights/README.md
 ai-service/uploads/*
 !ai-service/uploads/.gitkeep
-# FashionNet - Kaggle trained model
-ai-service/models/*.npy
-ai-service/models/products.csv
+
+# AI heavy models, weights, checkpoints and embeddings (stored on Google Drive)
+*.pt
+*.pth
+*.onnx
+*.joblib
+ai-service/models/*
+!ai-service/models/README.md
+!ai-service/models/.gitkeep
+ai-service/training/*/assets/*.pth
+ai-service/training/*/assets/*.pt
+
+# External archives
+FashionAI_AI_Models_For_Drive/
+FashionAI_Archive/
+# Root environment files
+.env
+.env.*
+!.env.example
+artifacts/local-test/
+
+# Local acceptance-test helpers (not part of the release)
+scripts/test-fe-be-live.py
+backend/FashionAI.DatabaseTools/TestDatabaseSetup.cs
+
+# Local databases and database backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.mdf
+*.ldf
+*.bak

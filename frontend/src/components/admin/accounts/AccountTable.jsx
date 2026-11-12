@@ -9,7 +9,7 @@ function StatusBadge({ status }) {
   return <span className={`inline-flex whitespace-nowrap rounded-[5px] px-2 py-1 text-[9px] font-semibold ${color}`}>{status}</span>;
 }
 
-export default function AccountTable({ accounts, onView, onReview, onLock, onUnlock }) {
+export default function AccountTable({ accounts = [], onView, onReview, onLock, onUnlock }) {
   const columns = [
     { key: "name", label: "Tài khoản", render: (account) => <span className="font-medium text-ink">{account.name}</span> },
     { key: "role", label: "Vai trò" },

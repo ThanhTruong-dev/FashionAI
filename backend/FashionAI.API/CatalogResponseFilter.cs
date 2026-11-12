@@ -10,7 +10,7 @@ public class CatalogResponseFilter : IResultFilter
     {
         if (context.Result is ObjectResult result)
         {
-            if (result.Value?.GetType().IsGenericType == true && result.Value.GetType().GetGenericTypeDefinition() == typeof(ApiResponse<>)) return;
+            if (result.Value?.GetType().Name.StartsWith("ApiResponse", StringComparison.Ordinal) == true) return;
             var success = (result.StatusCode ?? 200) < 400;
             var message = "Yêu cầu không hợp lệ.";
             if (!success && result.Value is not null)

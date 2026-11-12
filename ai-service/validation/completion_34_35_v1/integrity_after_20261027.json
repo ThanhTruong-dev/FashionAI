@@ -1,0 +1,20 @@
+{
+  "checked_existing_files": 19989,
+  "changed_existing_files": [
+    "API_ANALYZE_RECOMMEND_VI.md",
+    "app/schemas/body_shape.py",
+    "app/services/analyze_recommend_service.py",
+    "experiments/ai_stylist_v1/pipeline.py",
+    "experiments/ai_stylist_v2/classification.py",
+    "experiments/ai_stylist_v2/pipeline.py",
+    "experiments/ai_stylist_v2/policy.json",
+    "experiments/ai_stylist_v2/README_VI.md",
+    "experiments/ai_stylist_v2/recommendation.py",
+    "experiments/ai_stylist_v2/report.py",
+    "test_ai_stylist_v2.py",
+    "tests/test_ai_stylist_v2.py"
+  ],
+  "missing_existing_files": [],
+  "models_weights_datasets_training_and_base_recommendation_unchanged": true,
+  "elapsed_seconds": 26.83609919999435
+}

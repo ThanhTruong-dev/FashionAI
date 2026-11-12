@@ -3,6 +3,7 @@ namespace FashionAI.Core.DTOs;
 public sealed class UserProfileDto
 {
     public Guid UserId { get; init; }
+    public int AccountId { get; init; }
     public string? AvatarUrl { get; init; }
     public string DisplayName { get; init; } = string.Empty;
     public string Username { get; init; } = string.Empty;

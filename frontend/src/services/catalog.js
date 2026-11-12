@@ -1,5 +1,5 @@
 import api from './api';
-const data = response => response.data.data;
+const data = response => response.data;
 export const discoverProducts = (params = {}, signal) => api.get('/catalog/products', { params, signal }).then(data);
 export const suggestProducts = (params = {}, signal) => api.get('/catalog/suggestions', { params, signal }).then(data);
 export const getStoreSettings = signal => api.get('/catalog/settings', { signal }).then(data);

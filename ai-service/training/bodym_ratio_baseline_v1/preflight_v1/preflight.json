@@ -1,0 +1,43 @@
+{
+  "created_at": "2026-10-21T12:59:54.080793+00:00",
+  "status": "STOP_BEFORE_TRAIN_VIEW_AND_QUALITY_EVIDENCE_MISSING",
+  "reason_from_user_requirement": "Requirements 2–3: verify suitable images/view; stop before training if evidence is insufficient",
+  "existing_structural_candidates": 1981,
+  "view_and_quality_approved_subjects": 0,
+  "sample_subjects": 48,
+  "sample_pngs_for_comparison": 96,
+  "negative_example_pngs": 8,
+  "camera_directory_semantics_verified": false,
+  "evidence": {
+    "existing_flags": "All candidate front_view_verified and approved_for_training are false",
+    "author_documents": "Describe frontal/lateral silhouettes but do not connect folder/photo_id to camera view",
+    "visual_observations": "front-like projection observations do not establish camera direction or full-cohort quality"
+  },
+  "source_urls": [
+    "https://registry.opendata.aws/bodym/",
+    "https://adversarialbodysim.github.io/",
+    "https://adversarialbodysim.github.io/files/paper.pdf"
+  ],
+  "environment": {
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.1+cpu",
+    "torch-directml": null
+  },
+  "proposed_device": "cpu",
+  "DirectML_installed_or_environment_changed": false,
+  "actual_train_subjects": 0,
+  "actual_train_images": 0,
+  "actual_epochs": 0,
+  "actual_train_seconds": 0,
+  "actual_validation_metrics": null,
+  "actual_calibration_metrics": null,
+  "checkpoint": null,
+  "finetuning_smoke_performed": false,
+  "input_smoke_passed": true,
+  "pretrained_weights_downloaded": false,
+  "new_training_split_frozen": false,
+  "testA_testB_used_for_optimization": false,
+  "shape_labels_assigned": 0,
+  "thresholds_changed": false,
+  "training_performed": false
+}

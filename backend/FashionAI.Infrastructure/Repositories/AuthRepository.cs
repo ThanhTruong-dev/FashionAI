@@ -17,6 +17,7 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
          from userRole in userRoles.DefaultIfEmpty()
          join role in dbContext.Roles.AsNoTracking() on userRole.RoleId equals role.Id into roles
          from role in roles.DefaultIfEmpty()
+         orderby role != null && role.Code == "Admin" ? 0 : role != null && role.Code == "Merchant" ? 1 : 2
          select new AuthUser(
              user.Id,
              user.PublicId,
@@ -27,6 +28,13 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
              profile == null ? null : profile.AvatarUrl,
              role == null || role.Code == "" ? "Shopper" : role.Code))
         .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<AuthUser?> FindByPublicIdAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var email = await dbContext.Users.AsNoTracking().Where(user => user.PublicId == userId)
+            .Select(user => user.Email).SingleOrDefaultAsync(cancellationToken);
+        return email is null ? null : await FindByEmailAsync(email, cancellationToken);
+    }
 
     public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken) =>
         dbContext.Users.AsNoTracking().AnyAsync(user => user.Email.ToLower() == email.ToLower(), cancellationToken);

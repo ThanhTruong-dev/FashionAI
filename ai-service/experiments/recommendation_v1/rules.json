@@ -1,0 +1,36 @@
+{
+  "version": "recommendation_v1",
+  "meaning": "Editable styling preferences for research; not scientific body-shape suitability rules",
+  "catalog_scope": {
+    "product_groups": ["Garment Upper body", "Garment Lower body", "Garment Full body"],
+    "excluded_audiences": ["Baby/Children"]
+  },
+  "preference_weights": {"product_types": 3, "colours": 2, "patterns": 1, "keywords": 1},
+  "similarity_budget": 0.25,
+  "shape_budget_user_selected": 0.1,
+  "shape_budget_predicted_max": 0.05,
+  "minimum_predicted_confidence_for_shape_bonus": 0.6,
+  "confidence_threshold_calibrated": false,
+  "one_result_per_product_code": true,
+  "shape_rules": {
+    "apple": [
+      {"id": "apple_v_neck", "product_types": ["Top", "Blouse", "Dress", "T-shirt"], "keywords": ["v-neck", "v neck"], "weight": 1, "reason_vi": "Gợi ý tham khảo cổ V nếu bạn thích kiểu này; mô tả có từ khóa tương ứng."},
+      {"id": "apple_wrap", "product_types": ["Dress", "Blouse", "Top"], "keywords": ["wrapover", "wrap dress", "wrap front"], "weight": 1, "reason_vi": "Gợi ý tham khảo kiểu vạt chéo, có thể điều chỉnh theo sở thích."}
+    ],
+    "pear": [
+      {"id": "pear_shoulder_detail", "product_types": ["Blouse", "Top", "Dress"], "keywords": ["puff sleeves", "puff-sleeved", "boat neck", "flounces", "frill"], "weight": 1, "reason_vi": "Gợi ý tham khảo chi tiết phần thân trên nếu bạn muốn tạo điểm nhấn ở đó."},
+      {"id": "pear_straight_bottom", "product_types": ["Trousers", "Skirt"], "keywords": ["straight legs", "straight-cut", "a-line"], "weight": 1, "reason_vi": "Gợi ý tham khảo phần dưới dáng thẳng hoặc chữ A theo mô tả sản phẩm."}
+    ],
+    "hourglass": [
+      {"id": "hourglass_waist_detail", "product_types": ["Dress", "Blouse", "Top"], "keywords": ["tie belt", "waist belt", "fitted waist", "wrapover"], "weight": 1, "reason_vi": "Gợi ý tham khảo chi tiết nhấn eo nếu phù hợp sở thích của bạn."}
+    ],
+    "rectangle": [
+      {"id": "rectangle_volume_detail", "product_types": ["Blouse", "Dress", "Top", "Skirt"], "keywords": ["peplum", "flounces", "frills", "gathered waist"], "weight": 1, "reason_vi": "Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả."},
+      {"id": "rectangle_belt", "product_types": ["Dress", "Blouse"], "keywords": ["tie belt", "waist belt"], "weight": 1, "reason_vi": "Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này."}
+    ],
+    "inverted_triangle": [
+      {"id": "inverted_triangle_lower_detail", "product_types": ["Trousers", "Skirt"], "keywords": ["wide legs", "wide-legged", "pleated", "a-line"], "weight": 1, "reason_vi": "Gợi ý tham khảo tạo điểm nhấn phần dưới qua chi tiết có trong mô tả."},
+      {"id": "inverted_triangle_simple_top", "product_types": ["Top", "Blouse", "T-shirt"], "keywords": ["v-neck", "v neck"], "weight": 1, "reason_vi": "Gợi ý tham khảo phần trên cổ V nếu bạn thích kiểu này."}
+    ]
+  }
+}

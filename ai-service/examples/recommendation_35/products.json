@@ -1,0 +1,362 @@
+[
+  {
+    "product_id": "000",
+    "source": "sql_server",
+    "marketplace": null,
+    "name": "MOCK sql_server Dress 0",
+    "category": "clothing",
+    "price": 100000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/sql_server/0.jpg",
+    "product_url": "https://catalog.example/sql_server/0",
+    "attributes": {
+      "product_type_name": "Dress",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "v-neck wrap dress",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "001",
+    "source": "sql_server",
+    "marketplace": null,
+    "name": "MOCK sql_server Blouse 1",
+    "category": "clothing",
+    "price": 110000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/sql_server/1.jpg",
+    "product_url": "https://catalog.example/sql_server/1",
+    "attributes": {
+      "product_type_name": "Blouse",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "puff sleeves",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "002",
+    "source": "sql_server",
+    "marketplace": null,
+    "name": "MOCK sql_server Dress 2",
+    "category": "clothing",
+    "price": 120000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/sql_server/2.jpg",
+    "product_url": "https://catalog.example/sql_server/2",
+    "attributes": {
+      "product_type_name": "Dress",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "fitted waist tie belt",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "003",
+    "source": "sql_server",
+    "marketplace": null,
+    "name": "MOCK sql_server Skirt 3",
+    "category": "clothing",
+    "price": 130000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/sql_server/3.jpg",
+    "product_url": "https://catalog.example/sql_server/3",
+    "attributes": {
+      "product_type_name": "Skirt",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "peplum flounces",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "004",
+    "source": "sql_server",
+    "marketplace": null,
+    "name": "MOCK sql_server Trousers 4",
+    "category": "clothing",
+    "price": 140000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/sql_server/4.jpg",
+    "product_url": "https://catalog.example/sql_server/4",
+    "attributes": {
+      "product_type_name": "Trousers",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "wide legs pleated",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "000",
+    "source": "external",
+    "marketplace": "shopee",
+    "name": "MOCK shopee Dress 0",
+    "category": "clothing",
+    "price": 100000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/shopee/0.jpg",
+    "product_url": "https://catalog.example/shopee/0",
+    "attributes": {
+      "product_type_name": "Dress",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "v-neck wrap dress",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "001",
+    "source": "external",
+    "marketplace": "shopee",
+    "name": "MOCK shopee Blouse 1",
+    "category": "clothing",
+    "price": 110000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/shopee/1.jpg",
+    "product_url": "https://catalog.example/shopee/1",
+    "attributes": {
+      "product_type_name": "Blouse",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "puff sleeves",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "002",
+    "source": "external",
+    "marketplace": "shopee",
+    "name": "MOCK shopee Dress 2",
+    "category": "clothing",
+    "price": 120000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/shopee/2.jpg",
+    "product_url": "https://catalog.example/shopee/2",
+    "attributes": {
+      "product_type_name": "Dress",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "fitted waist tie belt",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "003",
+    "source": "external",
+    "marketplace": "shopee",
+    "name": "MOCK shopee Skirt 3",
+    "category": "clothing",
+    "price": 130000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/shopee/3.jpg",
+    "product_url": "https://catalog.example/shopee/3",
+    "attributes": {
+      "product_type_name": "Skirt",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "peplum flounces",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "004",
+    "source": "external",
+    "marketplace": "shopee",
+    "name": "MOCK shopee Trousers 4",
+    "category": "clothing",
+    "price": 140000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/shopee/4.jpg",
+    "product_url": "https://catalog.example/shopee/4",
+    "attributes": {
+      "product_type_name": "Trousers",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "wide legs pleated",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "000",
+    "source": "external",
+    "marketplace": "lazada",
+    "name": "MOCK lazada Dress 0",
+    "category": "clothing",
+    "price": 100000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/lazada/0.jpg",
+    "product_url": "https://catalog.example/lazada/0",
+    "attributes": {
+      "product_type_name": "Dress",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "v-neck wrap dress",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "001",
+    "source": "external",
+    "marketplace": "lazada",
+    "name": "MOCK lazada Blouse 1",
+    "category": "clothing",
+    "price": 110000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/lazada/1.jpg",
+    "product_url": "https://catalog.example/lazada/1",
+    "attributes": {
+      "product_type_name": "Blouse",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "puff sleeves",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "002",
+    "source": "external",
+    "marketplace": "lazada",
+    "name": "MOCK lazada Dress 2",
+    "category": "clothing",
+    "price": 120000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/lazada/2.jpg",
+    "product_url": "https://catalog.example/lazada/2",
+    "attributes": {
+      "product_type_name": "Dress",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "fitted waist tie belt",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "003",
+    "source": "external",
+    "marketplace": "lazada",
+    "name": "MOCK lazada Skirt 3",
+    "category": "clothing",
+    "price": 130000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/lazada/3.jpg",
+    "product_url": "https://catalog.example/lazada/3",
+    "attributes": {
+      "product_type_name": "Skirt",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "peplum flounces",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  },
+  {
+    "product_id": "004",
+    "source": "external",
+    "marketplace": "lazada",
+    "name": "MOCK lazada Trousers 4",
+    "category": "clothing",
+    "price": 140000,
+    "currency": "VND",
+    "availability": "available",
+    "image_url": "https://catalog.example/lazada/4.jpg",
+    "product_url": "https://catalog.example/lazada/4",
+    "attributes": {
+      "product_type_name": "Trousers",
+      "colour_group_name": "Black",
+      "graphical_appearance_name": "Solid",
+      "detail_desc": "wide legs pleated",
+      "styles": [
+        "casual"
+      ],
+      "occasions": [
+        "daily"
+      ]
+    }
+  }
+]

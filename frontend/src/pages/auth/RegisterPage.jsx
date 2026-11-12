@@ -1,3 +1,4 @@
+import { isRealApi } from "../../config/features";
 import { useState, useId } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -6,12 +7,13 @@ import AuthIntro from "../../components/auth/AuthIntro";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
 import PasswordField from "../../components/common/PasswordField";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 const STYLE_OPTIONS = ["Minimalist", "Casual", "Thanh lịch", "Nữ tính", "Streetwear", "Vintage"];
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { register, loading, error: authError, setError } = useAuth();
+  const { register, loginWithGoogle, loading, error: authError, setError } = useAuth();
   const displayNameId = useId();
   const usernameId = useId();
   const emailId = useId();
@@ -67,7 +69,9 @@ export default function RegisterPage() {
       username: form.username,
       email: form.email,
       password: form.password,
-      role: form.role,
+      confirmPassword: form.confirmPassword,
+      terms: form.terms,
+      role: "user",
       styleProfile: form.styles.join(", "),
     });
     if (!result.ok) {
@@ -75,7 +79,11 @@ export default function RegisterPage() {
       return;
     }
     setSuccess(true);
-    window.setTimeout(() => navigate("/profile", { replace: true }), 500);
+    const destination = "/";
+    window.setTimeout(() => navigate(result.requiresLogin ? "/login?registered=1" : destination, {
+      replace: true,
+      state: result.requiresLogin ? { from: destination } : null,
+    }), 500);
   }
 
   return (
@@ -88,7 +96,18 @@ export default function RegisterPage() {
           <p className="mt-1.5 mb-5 text-xs text-muted">Khám phá, chia sẻ và định hình phong cách cá nhân.</p>
 
           {authError && !success && <div role="alert" className="mb-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2.5 text-xs text-danger">{authError}</div>}
-          {success && <div role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-xs text-success">Tạo tài khoản demo thành công. Đang mở hồ sơ của bạn…</div>}
+          {success && <div role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-xs text-success">{isRealApi("AUTH_API") ? "Tạo tài khoản thành công. Vui lòng đăng nhập." : "Tạo tài khoản demo thành công. Đang mở hồ sơ của bạn…"}</div>}
+
+          <div className="mb-6 space-y-3 rounded-lg border border-line bg-white p-4">
+            <h2 className="text-sm font-semibold">Đăng ký nhanh bằng Google</h2>
+            <p className="text-xs leading-5 text-muted">Bắt đầu với tài khoản người dùng. Bạn có thể đăng ký Studio nhà bán hàng tại trang cá nhân sau.</p>
+            <label className="flex items-start gap-2 text-xs leading-5"><input type="checkbox" name="terms" checked={form.terms} onChange={change} disabled={loading} className="mt-1 accent-primary" /><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>
+            <GoogleSignInButton disabled={loading || !form.terms} onCredential={async credential => {
+              const result = await loginWithGoogle(credential, form.terms);
+              if (result.ok) navigate("/", { replace: true });
+            }} />
+          </div>
+          <p className="mb-4 text-xs text-muted">Hoặc đăng ký bằng email</p>
 
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -101,18 +120,6 @@ export default function RegisterPage() {
               <PasswordField id={confirmId} label="Xác nhận mật khẩu" name="confirmPassword" value={form.confirmPassword} onChange={change} placeholder="Nhập lại mật khẩu" error={errors.confirmPassword} disabled={loading || success} autoComplete="new-password" />
             </div>
 
-            <fieldset>
-              <legend className="mb-2 text-xs font-semibold text-ink">Bạn tham gia với vai trò nào?</legend>
-              <div className="flex flex-wrap gap-2">
-                {[["user", "Người mua sắm / Nhà sáng tạo"], ["merchant", "Nhà bán hàng"]].map(([value, label]) => (
-                  <label key={value} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] ${form.role === value ? "border-primary/20 bg-primary-soft text-primary" : "border-line bg-white text-ink"}`}>
-                    <input type="radio" name="role" value={value} checked={form.role === value} onChange={change} disabled={loading || success} className="accent-primary" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-              {form.role === "merchant" && <p className="mt-2 text-[11px] leading-relaxed text-muted">Nhà bán hàng cần bổ sung thông tin thương hiệu để xác minh. Tài khoản quản trị không đăng ký công khai.</p>}
-            </fieldset>
 
             <fieldset>
               <legend className="mb-2 text-xs font-semibold text-ink">Phong cách bạn yêu thích <span className="font-normal text-muted">(tối đa 3 · đã chọn {form.styles.length}/3)</span></legend>
@@ -141,7 +148,7 @@ export default function RegisterPage() {
           <div className="mt-6 border-t border-line pt-4">
             <p className="text-[11px] leading-relaxed text-muted">Thông tin của bạn được bảo vệ. Không chia sẻ mật khẩu hoặc mã xác thực với bất kỳ ai. Cần trợ giúp? <a href="mailto:support@fashionai.example" className="text-primary hover:underline">support@fashionai.example</a></p>
             <p className="mt-3 text-[11px] text-muted">© 2026 FashionAI • <span title="Trang điều khoản chưa có trong bản demo.">Điều khoản</span> • <span title="Trang quyền riêng tư chưa có trong bản demo.">Quyền riêng tư</span></p>
-            <p className="mt-3 text-[10px] leading-relaxed text-muted">Đăng ký này chỉ tạo dữ liệu demo trong phiên hiện tại. Email chưa được xác minh; mật khẩu không được lưu vào trình duyệt.</p>
+            <p className="mt-3 text-[10px] leading-relaxed text-muted">{isRealApi("AUTH_API") ? "Tài khoản được tạo trên máy chủ. Sau khi đăng ký, vui lòng đăng nhập." : "Đăng ký này chỉ tạo dữ liệu demo trong phiên hiện tại."}</p>
           </div>
         </section>
       </div>

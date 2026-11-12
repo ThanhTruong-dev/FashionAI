@@ -1,0 +1,2 @@
+# Model 2.2 reuses the existing Pose runtime; no additional dependencies.
+-r requirements-pose.txt

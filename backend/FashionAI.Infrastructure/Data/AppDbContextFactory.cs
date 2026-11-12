@@ -24,8 +24,12 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
             throw new InvalidOperationException("Set ConnectionStrings__DefaultConnection explicitly; no credentials are stored in source.");
         }
         var connection = new SqlConnectionStringBuilder(connectionString);
-        if (connection.InitialCatalog != "fashionai_db" ||
-            !new[] { "localhost,1433", "127.0.0.1,1433", "sqlserver,1433" }.Contains(connection.DataSource, StringComparer.OrdinalIgnoreCase))
+        var isLocalTest = connection.InitialCatalog.StartsWith("fashionai_test_", StringComparison.OrdinalIgnoreCase) &&
+            new[] { @"lpc:.\SQLEXPRESS", @".\SQLEXPRESS", "localhost,1433", "127.0.0.1,1433" }.Contains(connection.DataSource, StringComparer.OrdinalIgnoreCase);
+        var isAllowedDatabase = string.Equals(connection.InitialCatalog, "fashionai_db", StringComparison.OrdinalIgnoreCase) ||
+            connection.InitialCatalog.StartsWith("fashionai_migration_", StringComparison.OrdinalIgnoreCase);
+        if (!isLocalTest && (!isAllowedDatabase ||
+            !new[] { "localhost,1433", "127.0.0.1,1433", "sqlserver,1433" }.Contains(connection.DataSource, StringComparer.OrdinalIgnoreCase)))
         {
             throw new InvalidOperationException("EF design-time commands are restricted to the configured local FashionAI development database.");
         }

@@ -1,0 +1,160 @@
+{
+  "purpose": "independent_rgb_evaluation_preparation_not_training",
+  "created_at": "2026-10-27T04:20:56.053048+00:00",
+  "registry": {
+    "root": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\datasets\\body_shape_classification",
+    "registered_items": 0,
+    "included_images": 0,
+    "manifest_sha256": "93ca7fba2b459303835e0031c1bbf69ea454c2bddb8925b29ecbd2bf9f9801b9",
+    "protocol_sha256": "dac5c0fb99fae6691c7db0911b023fbfe94f88906df8bdedc2fde8122fc24694",
+    "valid_inventory_images": 0,
+    "subjects": 0,
+    "independent_groups": 0,
+    "domains": {},
+    "declared_label_counts": {
+      "pear": 0,
+      "apple": 0,
+      "hourglass": 0,
+      "rectangle": 0,
+      "inverted_triangle": 0,
+      "unknown": 0
+    },
+    "verified_label_counts": {
+      "pear": 0,
+      "apple": 0,
+      "hourglass": 0,
+      "rectangle": 0,
+      "inverted_triangle": 0
+    },
+    "label_status_counts": {},
+    "supervised_eligible_images": 0,
+    "protocol_status": "draft",
+    "errors": [],
+    "warnings": [
+      "Dataset is empty: no human or synthetic validation/training evidence.",
+      "Label protocol is draft; no verified supervised labels may be used."
+    ],
+    "exact_duplicates": [],
+    "near_duplicates": [],
+    "unregistered_files": [],
+    "training_readiness": "not_assessed_data_preparation_only"
+  },
+  "trusted_real_label_counts": {
+    "apple": 0,
+    "pear": 0,
+    "hourglass": 0,
+    "rectangle": 0,
+    "inverted_triangle": 0
+  },
+  "trusted_real_registered_images": 0,
+  "missing_trusted_classes": [
+    "apple",
+    "pear",
+    "hourglass",
+    "rectangle",
+    "inverted_triangle"
+  ],
+  "trusted_accuracy": null,
+  "new_model_inferences": 0,
+  "training_performed": false,
+  "historical_reference_results": {
+    "status": "historical_reference_labels_only",
+    "samples": 31,
+    "accuracy": 0.6451612903225806,
+    "macro_f1": 0.6677045177045178,
+    "per_class": {
+      "apple": {
+        "precision": 0.6,
+        "recall": 0.375,
+        "f1": 0.46153846153846156,
+        "support": 8
+      },
+      "pear": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 5
+      },
+      "hourglass": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "support": 5
+      },
+      "rectangle": {
+        "precision": 0.5714285714285714,
+        "recall": 0.5714285714285714,
+        "f1": 0.5714285714285714,
+        "support": 7
+      },
+      "inverted_triangle": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "support": 6
+      }
+    },
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0,
+        3,
+        2
+      ],
+      [
+        1,
+        3,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        4,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        6
+      ]
+    ],
+    "class_order": [
+      "apple",
+      "pear",
+      "hourglass",
+      "rectangle",
+      "inverted_triangle"
+    ],
+    "label_meaning": "unverified_original_reference_labels",
+    "measurement_verified": false,
+    "high_softmax_mismatches": 6,
+    "existing_test_evaluation_count": 1,
+    "new_model_inferences": 0,
+    "source_sha256": {
+      "models\\body_shape_baseline\\resnet18_v1\\test_metrics.json": "4773b267461526eb86d4dc4b5f3e502ce49200e8e90ac9fc3f3925783d983738",
+      "models\\body_shape_baseline\\resnet18_v1\\test_predictions.json": "8a2bc1d793b041f54506e884e18e6d7523f3b505310d7c2b4a4a59ffe3958f25"
+    },
+    "warning": "These are historical unverified reference-label results, NOT trusted anatomical RGB accuracy."
+  },
+  "existing_wrong_image_review": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\models\\body_shape_baseline\\review_v1\\index.html",
+  "missing_prerequisites": [
+    "Register permitted real RGB images, pseudonymous subject and leakage group IDs.",
+    "Approve an independently validated five-shape protocol; attach subject-bound measurements and two reviewer decisions.",
+    "Review pose, image suitability and visible regions independently of model predictions.",
+    "Confirm heldout subject/source independence; never optimize on the old test set."
+  ],
+  "warning": "A validator checks declared evidence completeness/integrity, not scientific truth or reviewer identity."
+}

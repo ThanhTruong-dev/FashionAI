@@ -10,6 +10,7 @@ public class AiRecommendationItem
     public int Rank { get; set; }
     public decimal Score { get; set; }
     public string? Reason { get; set; }
+    public string? ProductSnapshotJson { get; set; }
 
     public AiRecommendationRun Run { get; set; } = null!;
     public Product? Product { get; set; }

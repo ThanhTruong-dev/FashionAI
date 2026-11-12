@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 var command = args.FirstOrDefault() ?? "inspect";
-if (!new[] { "inspect", "migrate", "verify", "model" }.Contains(command))
-    throw new ArgumentException("Usage: dotnet run --project FashionAI.DatabaseTools -- [inspect|migrate|verify|model]");
+if (!new[] { "inspect", "migrate", "verify", "model", "test-crud", "create-demo-admin" }.Contains(command))
+    throw new ArgumentException("Usage: dotnet run --project FashionAI.DatabaseTools -- [inspect|migrate|verify|model|test-crud]");
 
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
 if (command == "model")
@@ -24,7 +24,9 @@ else
     if (string.IsNullOrWhiteSpace(connectionString))
         throw new InvalidOperationException("ConnectionStrings__DefaultConnection is required.");
     var cs = new SqlConnectionStringBuilder(connectionString);
-    if (cs.InitialCatalog != "fashionai_db" ||
+    var isAllowedDatabase = string.Equals(cs.InitialCatalog, "fashionai_db", StringComparison.OrdinalIgnoreCase) ||
+        cs.InitialCatalog.StartsWith("fashionai_migration_", StringComparison.OrdinalIgnoreCase);
+    if (!isAllowedDatabase ||
         !new[] { "localhost,1433", "127.0.0.1,1433", "sqlserver,1433" }.Contains(cs.DataSource, StringComparer.OrdinalIgnoreCase))
         throw new InvalidOperationException("Only the local development fashionai_db on port 1433 is allowed.");
 }
@@ -36,6 +38,16 @@ if (command == "model") return;
 
 // The server edition and target identity are checked even for inspect/verify.
 await DevelopmentDatabase.VerifyServerAsync(connectionString!);
+if (command == "create-demo-admin")
+{
+    await DevelopmentAccounts.CreateDemoAdminAsync(db);
+    return;
+}
+if (command == "test-crud")
+{
+    await IntegrationTestsRunner.RunAllTestsAsync(db);
+    return;
+}
 if (command == "migrate")
 {
     await DevelopmentDatabase.PrepareForMigrationAsync(db);
@@ -45,7 +57,7 @@ if (command == "verify" || command == "migrate")
 {
     await SchemaVerification.VerifyDatabaseAsync(db);
     await RecommendationChecks.RunAsync(db);
-    Console.WriteLine("PASS: database schema matches all 37 model tables; relational integration checks rolled back.");
+    Console.WriteLine("PASS: database schema matches all specified model tables; relational integration checks rolled back.");
 }
 else
 {

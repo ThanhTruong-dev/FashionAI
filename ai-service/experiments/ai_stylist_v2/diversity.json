@@ -1,0 +1,9 @@
+{
+  "version": "reference_diversity_v1",
+  "candidate_pool_size": 100,
+  "embedding_similarity_floor": 0.8,
+  "maximum_embedding_penalty": 0.02,
+  "same_normalized_name_penalty": 0.03,
+  "heuristic_validated": false,
+  "meaning": "Soft deterministic diversification inside equal explicit-preference tiers. Cosine/name similarity is not proof of duplicate products or image identity. No thresholds selected for body-shape accuracy."
+}

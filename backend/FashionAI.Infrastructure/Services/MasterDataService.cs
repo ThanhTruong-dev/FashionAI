@@ -6,6 +6,7 @@ namespace FashionAI.Infrastructure.Services;
 public sealed class MasterDataService(IMasterDataRepository repository) : IMasterDataService
 {
     private static readonly string[] GroupTypes = ["StyleTag", "Occasion", "ProductCategory"];
+    private const int StyleDisplayNameMaxLength = 100;
 
     public async Task<MasterDataOperationResult<MasterDataListDto>> GetListAsync(MasterDataQueryDto query, CancellationToken cancellationToken)
     {
@@ -86,6 +87,12 @@ public sealed class MasterDataService(IMasterDataRepository repository) : IMaste
             return Failure<MasterDataDto>(400, "Nhóm dữ liệu không hợp lệ.", nameof(request.GroupType), "Chọn StyleTag, Occasion hoặc ProductCategory.");
         }
 
+        var displayNameValidation = ValidateDisplayName(groupType, request.DisplayName, nameof(request.DisplayName));
+        if (displayNameValidation is not null)
+        {
+            return displayNameValidation;
+        }
+
         var code = request.Code.Trim().ToLowerInvariant();
         if (groupType == "Occasion" && code.Length > 24)
         {
@@ -114,6 +121,12 @@ public sealed class MasterDataService(IMasterDataRepository repository) : IMaste
         if (normalizedGroupType is null)
         {
             return Failure<MasterDataDto>(400, "Nhóm dữ liệu không hợp lệ.", nameof(groupType), "Chọn StyleTag, Occasion hoặc ProductCategory.");
+        }
+
+        var displayNameValidation = ValidateDisplayName(normalizedGroupType, request.DisplayName, nameof(request.DisplayName));
+        if (displayNameValidation is not null)
+        {
+            return displayNameValidation;
         }
 
         var existing = await repository.FindAsync(normalizedGroupType, id, cancellationToken);
@@ -199,6 +212,16 @@ public sealed class MasterDataService(IMasterDataRepository repository) : IMaste
 
     private static string? NormalizeGroupType(string? groupType) =>
         GroupTypes.FirstOrDefault(group => string.Equals(group, groupType?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private static MasterDataOperationResult<MasterDataDto>? ValidateDisplayName(string groupType, string? displayName, string fieldName)
+    {
+        if (groupType == "StyleTag" && displayName?.Length > StyleDisplayNameMaxLength)
+        {
+            return Failure<MasterDataDto>(400, "Tên Style quá dài.", fieldName, "Tên Style tối đa 100 ký tự.");
+        }
+
+        return null;
+    }
 
     private static MasterDataOperationResult<T> Success<T>(T data, string message) => new(200, data, message);
 

@@ -14,7 +14,7 @@ public sealed class SaveCatalogProductRequest
     [Range(1, int.MaxValue)] public int CategoryId { get; set; }
     [Required, StringLength(2800000)] public string ImageUrl { get; set; } = "";
     [Required, StringLength(100)] public string Sku { get; set; } = "";
-    [Required, StringLength(120)] public string Style { get; set; } = "";
+    [StringLength(120)] public string Style { get; set; } = "";
     [Required, StringLength(50)] public string Marketplace { get; set; } = "";
     [Required, StringLength(2048)] public string StoreUrl { get; set; } = "";
     public bool ImageUsageConfirmed { get; set; }

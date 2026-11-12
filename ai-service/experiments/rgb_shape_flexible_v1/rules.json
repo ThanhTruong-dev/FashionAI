@@ -1,0 +1,18 @@
+{
+  "version": "rgb_shape_flexible_v1",
+  "purpose": "unvalidated research admission and abstention policy; no accuracy guarantee",
+  "frozen_before_local_batch": true,
+  "minimum_person_height_px": 160,
+  "minimum_torso_height_px": 40,
+  "minimum_reliable_torso_joints": 3,
+  "minimum_knee_below_hip_in_torso_units": 0.5,
+  "minimum_person_luminance_range": 12,
+  "minimum_person_laplacian_variance_at_256": 3,
+  "low_pose_detection_score_unknown_below": 0.5,
+  "rgb_candidate_minimum_softmax": 0.6,
+  "rgb_candidate_minimum_top2_gap": 0.15,
+  "score_thresholds_calibrated": false,
+  "threshold_selection": "engineering defaults declared before inference; no heldout/test tuning",
+  "arms_lean_and_leg_crossing_are_not_rgb_rejection_rules": true,
+  "ratios_change_rgb_scores_or_shape_label": false
+}

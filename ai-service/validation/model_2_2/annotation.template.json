@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "protocol": "visible_outline_proxy_v2",
+  "reference_kind": "visible_clothing_outline_not_anatomical_body",
+  "image_id": "",
+  "file_sha256": "",
+  "image_size": {"width": null, "height": null},
+  "reviewer_id": "",
+  "reviewed_at": "",
+  "boundary_quality": "uncertain",
+  "anchors": {
+    "shoulder_left": null,
+    "shoulder_right": null,
+    "hip_left": null,
+    "hip_right": null
+  },
+  "sections": {
+    "shoulder_proxy": {"y": null, "left_x": null, "right_x": null},
+    "waist_proxy": {"y": null, "left_x": null, "right_x": null},
+    "hip_proxy": {"y": null, "left_x": null, "right_x": null}
+  },
+  "person_mask_path": "",
+  "notes": "No model predictions may be copied into this manual reference."
+}

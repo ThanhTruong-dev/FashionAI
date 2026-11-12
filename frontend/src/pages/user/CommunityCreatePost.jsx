@@ -1,3 +1,6 @@
+import { isRealApi } from "../../config/features";
+import { emptyImage } from "../../services/communityService";
+import { getRecommendationProducts } from "../../services/catalogService";
 import CommunityPostPreview from "../../components/community/CommunityPostPreview";
 import getPostTitle from "../../utils/getPostTitle";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -12,15 +15,11 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import Input from "../../components/common/Input";
-import Select from '../../components/common/Select';
-import { discoverProducts, getStoreSettings } from '../../services/catalog';
-import { apiError } from '../../services/products';
-import { toCommunityProducts, matchesCommunityProduct } from '../../utils/communityProductCatalog';
 import { ProductTile } from "../../components/community/CommunityPostCard";
 import { useCommunity } from "../../contexts/CommunityContext";
 import { useAuth } from "../../hooks/useAuth";
@@ -35,6 +34,13 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_STORED_IMAGE_SIZE = 260 * 1024;
 const MAX_CAPTION_LENGTH = 2000;
 
+const productCatalog = [
+  ...new Map(
+    mockCommunityPosts
+      .flatMap((post) => post.products)
+      .map((product) => [product.id, product]),
+  ).values(),
+];
 const hashtagSuggestions = [
   ...new Set(mockCommunityPosts.flatMap((post) => post.hashtags)),
 ];
@@ -97,10 +103,10 @@ export default function CommunityCreatePost() {
     useCommunity();
   const fileInputRef = useRef(null);
   const currentCreator = useMemo(() => ({
-    ...defaultCurrentCreator,
+    ...(isRealApi("COMMUNITY_API") ? { id: "current-user", name: "", avatar: emptyImage, handle: "" } : defaultCurrentCreator),
     name: session?.name || defaultCurrentCreator.name,
-    handle: session?.username ? `@${session.username}` : defaultCurrentCreator.handle,
-    avatar: session?.avatar || defaultCurrentCreator.avatar,
+    handle: session?.username ? `@${session.username}` : (isRealApi("COMMUNITY_API") ? "" : defaultCurrentCreator.handle),
+    avatar: session?.avatar || (isRealApi("COMMUNITY_API") ? emptyImage : defaultCurrentCreator.avatar),
   }), [session]);
   const [photos, setPhotos] = useState([]);
   const [coverPhotoId, setCoverPhotoId] = useState("");
@@ -110,20 +116,6 @@ export default function CommunityCreatePost() {
   const [hashtags, setHashtags] = useState([]);
   const [productQuery, setProductQuery] = useState("");
   const [selectedProductIds, setSelectedProductIds] = useState([]);
-  const [productCatalog, setProductCatalog] = useState([]);
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [catalogError, setCatalogError] = useState('');
-  const [catalogReload, setCatalogReload] = useState(0);
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [platformFilter, setPlatformFilter] = useState('');
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([discoverProducts({}, controller.signal), getStoreSettings(controller.signal)])
-      .then(([products, settings]) => { if (!controller.signal.aborted) setProductCatalog(toCommunityProducts(products, settings.storeName)); })
-      .catch(error => { if (!controller.signal.aborted) setCatalogError(apiError(error)); })
-      .finally(() => { if (!controller.signal.aborted) setCatalogLoading(false); });
-    return () => controller.abort();
-  }, [catalogReload]);
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [sponsored, setSponsored] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -155,19 +147,30 @@ export default function CommunityCreatePost() {
   }, [draft, draftLoaded, status]);
   // oxlint-enable react/set-state-in-effect
 
+  const [liveProducts, setLiveProducts] = useState([]);
+  useEffect(() => {
+    if (!isRealApi("COMMUNITY_API")) return;
+    getRecommendationProducts({ source: "sql_server", pageSize: 200 }).then((data) => setLiveProducts(data.products.map((product) => ({ id: String(product.product_id), name: product.name, price: product.price, image: product.image_url, shopName: product.marketplace || "FashionAI", shopUrl: product.product_url })))).catch((failure) => setFormError(failure.message));
+  }, []);
+  const availableProducts = isRealApi("COMMUNITY_API") ? liveProducts : productCatalog;
   const selectedProducts = useMemo(
     () =>
-      productCatalog.filter((product) =>
+      availableProducts.filter((product) =>
         selectedProductIds.includes(product.id),
       ),
-    [selectedProductIds, productCatalog],
+    [selectedProductIds, availableProducts],
   );
 
   const filteredProducts = useMemo(() => {
-    return productCatalog.filter(product => matchesCommunityProduct(product, productQuery, categoryFilter, platformFilter));
-  }, [productQuery, categoryFilter, platformFilter, productCatalog]);
-  const availableCategories = [...new Map(productCatalog.map(product => [product.categoryId, product.category])).entries()];
-  const unavailableSelectionCount = selectedProductIds.filter(id => !productCatalog.some(product => product.id === id)).length;
+    const query = productQuery.trim().toLocaleLowerCase("vi");
+    if (!query) return availableProducts;
+    return availableProducts.filter((product) =>
+      [product.name, product.shopName, product.shopUrl]
+        .join(" ")
+        .toLocaleLowerCase("vi")
+        .includes(query),
+    );
+  }, [productQuery, availableProducts]);
 
   const currentDraft = () => ({
     photos,
@@ -293,14 +296,10 @@ export default function CommunityCreatePost() {
     }
   }
 
-  function publishPost(event) {
+  async function publishPost(event) {
     event.preventDefault();
     setFormError("");
     setSuccessMessage("");
-    if (selectedProductIds.length && (catalogLoading || catalogError || unavailableSelectionCount)) {
-      setFormError('Danh sách gắn thẻ chưa hợp lệ. Hãy tải lại danh mục hoặc bỏ các lựa chọn cũ trước khi đăng.');
-      return;
-    }
     if (!caption.trim()) {
       setFormError("Hãy thêm chú thích cho outfit trước khi đăng.");
       return;
@@ -315,7 +314,8 @@ export default function CommunityCreatePost() {
     }
 
     const title = getPostTitle(caption);
-    const postId = addPost({
+    try {
+    const postId = await addPost({
       title,
       caption: caption.trim(),
       image: photos.find((photo) => photo.id === coverPhotoId).dataUrl,
@@ -329,6 +329,8 @@ export default function CommunityCreatePost() {
     });
     clearDraft();
     navigate(`/community/${postId}`, { state: { created: true } });
+    } catch (failure) { setFormError(failure.message || "Không thể đăng bài."); }
+
   }
 
   if (status === "loading") {
@@ -622,22 +624,16 @@ export default function CommunityCreatePost() {
                   Gắn thẻ sản phẩm
                 </h2>
                 <p className="mt-1 text-[11px] text-muted">
-                  Chọn sản phẩm đang hiển thị trong catalog cửa hàng. Danh sách không lấy từ dữ liệu mẫu hoặc tìm kiếm toàn bộ Shopee.
+                  Tìm sản phẩm theo tên hoặc cửa hàng.
                 </p>
-                <Link to="/merchant/products" className="mt-1 inline-block text-[11px] text-primary underline">Mở danh mục cửa hàng để thêm sản phẩm/loại mới</Link>
               </div>
               <Input
                 label="Tìm sản phẩm"
-                placeholder="Tên, SKU, danh mục, tag hoặc cửa hàng (có thể nhập không dấu)"
+                placeholder="Tên sản phẩm hoặc cửa hàng"
                 value={productQuery}
                 onChange={(event) => setProductQuery(event.target.value)}
               />
-              <div className="grid gap-3 sm:grid-cols-2"><Select label="Loại sản phẩm" value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} options={[{ value: '', label: 'Tất cả danh mục' }, ...availableCategories.map(([id, name]) => ({ value: String(id), label: name }))]} /><Select label="Nguồn liên kết" value={platformFilter} onChange={event => setPlatformFilter(event.target.value)} options={[{ value: '', label: 'Tất cả sản phẩm cửa hàng' }, { value: 'shopee', label: 'Có liên kết Shopee' }]} /></div>
-              {catalogLoading && <p role="status" className="text-xs text-muted">Đang tải danh mục cửa hàng…</p>}
-              {catalogError && <p role="alert" className="text-xs text-danger">{catalogError} <button type="button" className="underline" onClick={() => { setCatalogLoading(true); setCatalogError(''); setCatalogReload(value => value + 1); }}>Tải lại danh mục</button></p>}
-              {!catalogLoading && !catalogError && <p className="text-xs text-muted">Tìm thấy {filteredProducts.length} / {productCatalog.length} sản phẩm trong catalog.</p>}
-              {!catalogLoading && unavailableSelectionCount > 0 && <p role="status" className="text-xs text-muted">Có {unavailableSelectionCount} lựa chọn cũ không còn thuộc catalog hiện tại. <button type="button" className="text-primary underline" onClick={() => setSelectedProductIds(selectedProducts.map(product => product.id))}>Bỏ lựa chọn cũ</button></p>}
-              <div className="max-h-96 space-y-2 overflow-y-auto">
+              <div className="max-h-64 space-y-2 overflow-y-auto">
                 {filteredProducts.map((product) => {
                   const checked = selectedProductIds.includes(product.id);
                   return (
@@ -650,7 +646,7 @@ export default function CommunityCreatePost() {
                         checked={checked}
                         onChange={() => toggleProduct(product.id)}
                         aria-label={`${checked ? "Bỏ gắn" : "Gắn"} ${product.name}`}
-                        disabled={catalogLoading || Boolean(catalogError)} className="size-4 shrink-0 accent-primary"
+                        className="size-4 shrink-0 accent-primary"
                       />
                       <div className="min-w-0 flex-1">
                         <ProductTile product={product} />
@@ -658,9 +654,9 @@ export default function CommunityCreatePost() {
                     </div>
                   );
                 })}
-                {!catalogLoading && !catalogError && !filteredProducts.length && (
+                {!filteredProducts.length && (
                   <p className="py-4 text-center text-xs text-muted">
-                    Không có sản phẩm phù hợp trong catalog. Hãy bỏ bớt bộ lọc hoặc thêm sản phẩm thật cùng liên kết mua hàng tại mục Danh mục sản phẩm.
+                    Không tìm thấy sản phẩm phù hợp.
                   </p>
                 )}
               </div>

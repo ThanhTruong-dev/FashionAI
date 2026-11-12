@@ -1,0 +1,18 @@
+{
+  "version": "bodym_image_geometry_v2_0",
+  "main_area_share_min": 0.98,
+  "frame_margin_fraction_min": 0.01,
+  "upper_three_runs_min": 0.15,
+  "lower_two_runs_min": 0.25,
+  "analysis_band_three_runs_min": 0.4,
+  "feet_two_runs_min": 0.4,
+  "symmetry_iou_min": 0.65,
+  "torso_center_drift_max_fraction_height": 0.05,
+  "internal_hole_area_max_fraction_foreground": 0.005,
+  "frontal_projection_aspect_min": 0.25,
+  "boundary_review_symmetry_below": 0.72,
+  "boundary_review_margin_below": 0.02,
+  "boundary_review_arm_separation_below": 0.55,
+  "camera_semantics_officially_verified": false,
+  "meaning": "Provisional frontal-like projection / full-body-like mask; not proof of true front, clothing, person count or anatomy"
+}

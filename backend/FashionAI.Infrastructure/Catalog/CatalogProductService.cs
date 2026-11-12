@@ -38,7 +38,7 @@ public class CatalogProductService(CatalogDbContext db) : ICatalogProductService
             throw new CatalogException(400, "Mỗi tag phải có từ 1 đến 50 ký tự.");
         if (await db.FashionProductDetails.AnyAsync(p => p.Sku == sku && p.ProductId != (id ?? 0), ct))
             throw new CatalogException(409, "Mã SKU đã được sử dụng.");
-        if (string.IsNullOrWhiteSpace(sku) || string.IsNullOrWhiteSpace(request.Style) ||
+        if (string.IsNullOrWhiteSpace(sku) ||
             string.IsNullOrWhiteSpace(request.Marketplace) || string.IsNullOrWhiteSpace(request.Description))
             throw new CatalogException(400, "Vui lòng điền đầy đủ thông tin sản phẩm.");
         if (!request.ImageUsageConfirmed)

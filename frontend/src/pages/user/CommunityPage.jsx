@@ -1,6 +1,8 @@
 import formatPrice from "../../utils/formatPrice";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { emptyImage } from "../../services/communityService";
 import {
   ArrowUpRight,
   Check,
@@ -39,7 +41,9 @@ function StatusMessage({ title, children, icon }) {
 }
 
 export default function CommunityPage() {
+  const { session } = useAuth();
   const {
+    isLive, hasMore, loadMore, busy,
     posts,
     creators,
     followingIds,
@@ -133,7 +137,6 @@ export default function CommunityPage() {
         </Button>
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-3"><Button variant="outline" to="/community/catalog">Khám phá sản phẩm từ cửa hàng</Button><Button variant="outline" to="/community/looks">Ảnh phối đồ có ghim sản phẩm</Button></div>
       <div className="mb-6">
         <div className="relative max-w-2xl">
           <Input
@@ -248,10 +251,10 @@ export default function CommunityPage() {
             </div>
           ) : (
             <StatusMessage
-              title="Chưa tìm thấy bài viết phù hợp"
+              title={!posts.length ? "Cộng đồng chưa có bài đăng" : "Chưa tìm thấy bài viết phù hợp"}
               icon={<Search size={20} />}
             >
-              {activeTab === "following" && !followingIds.length
+              {!posts.length ? "Hãy chọn Tạo bài đăng để chia sẻ outfit đầu tiên với cộng đồng." : activeTab === "following" && !followingIds.length
                 ? "Theo dõi một vài nhà sáng tạo để xem bài đăng của họ tại đây."
                 : "Thử từ khóa khác hoặc bỏ bộ lọc phong cách đang chọn."}
             </StatusMessage>
@@ -259,7 +262,7 @@ export default function CommunityPage() {
         </main>
 
         <aside className="order-3 space-y-4">
-          <Card className="overflow-hidden p-0">
+          {!isLive && <Card className="overflow-hidden p-0">
             <div className="flex items-center justify-between px-4 pt-4">
               <h2 className="text-sm font-semibold">Được tài trợ</h2>
               <Badge variant="neutral">Ưu tiên</Badge>
@@ -285,7 +288,7 @@ export default function CommunityPage() {
                 Xem cửa hàng <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             </div>
-          </Card>
+          </Card>}
 
           <Card className="p-4">
             <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
@@ -294,17 +297,18 @@ export default function CommunityPage() {
             </h2>
             <div className="space-y-4">
               {creators
-                .filter((creator) => creator.id !== "current-user")
+                .filter((creator) => creator.id !== "current-user" && String(creator.id) !== String(session?.id || session?.userId))
                 .slice(0, 3)
                 .map((creator) => {
                   const following = followingIds.includes(creator.id);
                   return (
                     <div key={creator.id} className="flex items-center gap-2.5">
                       <img
-                        src={creator.avatar}
+                        src={creator.avatar || emptyImage}
                         alt=""
                         className="size-9 shrink-0 rounded-full object-cover"
                         loading="lazy"
+                        onError={(e) => { e.currentTarget.src = emptyImage; }}
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold">
@@ -337,6 +341,7 @@ export default function CommunityPage() {
           </Card>
         </aside>
       </div>
+      {hasMore && <Button className="mt-4" onClick={loadMore} loading={busy}>Tải thêm bài viết</Button>}
     </div>
   );
 }

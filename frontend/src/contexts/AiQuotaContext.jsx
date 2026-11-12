@@ -1,31 +1,63 @@
-﻿import {
+import { isRealApi } from "../config/features";
+import { getMyAiQuota } from "../services/vipService";
+import { useAuth } from "../hooks/useAuth";
+import {
   createContext,
   useCallback,
   useContext,
   useRef,
   useState,
+  useEffect,
 } from "react";
 
 const AiQuotaContext = createContext(null);
 
 export default function AiQuotaProvider({ children }) {
-  const [quota, setQuota] = useState(12);
-  const remaining = useRef(12);
+  const [quota, setQuota] = useState(2);
+  const remaining = useRef(2);
+  const { session } = useAuth();
+
+  const refreshQuota = useCallback(async () => {
+    if (!isRealApi("RECOMMENDATION_API")) return remaining.current;
+    try {
+      const data = await getMyAiQuota();
+      const value = typeof data?.quotaBalance === "number" ? data.quotaBalance : 2;
+      remaining.current = value;
+      setQuota(value);
+      return value;
+    } catch {
+      return remaining.current;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (session) {
+      refreshQuota().catch(() => {});
+    }
+  }, [session, refreshQuota]);
+
   const addQuota = useCallback((amount) => {
     const value = Number(amount);
     if (!Number.isFinite(value) || value <= 0) return remaining.current;
-    remaining.current += value;
+    remaining.current = (remaining.current ?? 0) + value;
     setQuota(remaining.current);
     return remaining.current;
   }, []);
+
   const useQuota = useCallback(() => {
-    if (remaining.current <= 0) return null;
-    remaining.current -= 1;
-    setQuota(remaining.current);
-    return remaining.current;
-  }, []);
+    const current = remaining.current ?? quota ?? 0;
+    if (current <= 0) return null;
+    const next = Math.max(0, current - 1);
+    remaining.current = next;
+    setQuota(next);
+    if (isRealApi("RECOMMENDATION_API")) {
+      refreshQuota().catch(() => {});
+    }
+    return next;
+  }, [quota, refreshQuota]);
+
   return (
-    <AiQuotaContext.Provider value={{ quota, useQuota, addQuota }}>
+    <AiQuotaContext.Provider value={{ quota, useQuota, addQuota, refreshQuota }}>
       {children}
     </AiQuotaContext.Provider>
   );

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "purpose": "human_recommendation_supervision",
+  "protocol": {
+    "status": "draft",
+    "approved_by": "",
+    "approved_at": "",
+    "rubric": "0=reviewed irrelevant, 1=weak, 2=relevant, 3=highly relevant; leave unreviewed items unlabelled",
+    "evidence_path": "",
+    "evidence_sha256": ""
+  },
+  "product_snapshots": [],
+  "queries": [],
+  "labels": [],
+  "splits": {"train": [], "validation": [], "test": []}
+}

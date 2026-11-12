@@ -1,3 +1,6 @@
+import { isRealApi } from "../../config/features";
+import { forgotPassword, resetPassword } from "../../services/authService";
+import { errorMessage } from "../../services/apiErrors";
 import { useId, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Mail, ShieldCheck } from "lucide-react";
@@ -20,17 +23,21 @@ export default function ResetPasswordPage() {
   const [confirmError, setConfirmError] = useState("");
   const [status, setStatus] = useState("idle");
 
-  function requestReset(event) {
+  async function requestReset(event) {
     event.preventDefault();
     if (!EMAIL_PATTERN.test(email.trim())) {
       setEmailError("Vui lòng nhập địa chỉ email hợp lệ.");
       return;
     }
     setEmailError("");
-    setStatus("sent");
+    if (isRealApi("AUTH_API")) {
+      setStatus("sending");
+      try { await forgotPassword(email.trim()); setStatus("sent"); }
+      catch (failure) { setEmailError(errorMessage(failure)); setStatus("idle"); }
+    } else setStatus("sent");
   }
 
-  function updatePassword(event) {
+  async function updatePassword(event) {
     event.preventDefault();
     let valid = true;
     if (password.length < 8) {
@@ -42,6 +49,11 @@ export default function ResetPasswordPage() {
       valid = false;
     } else setConfirmError("");
     if (valid) {
+      if (isRealApi("AUTH_API")) {
+        setStatus("saving");
+        try { await resetPassword(searchParams.get("token"), password, confirmPassword); }
+        catch (failure) { setPasswordError(errorMessage(failure)); setStatus("idle"); return; }
+      }
       setStatus("complete");
       searchParams.delete("token");
       setSearchParams(searchParams, { replace: true });
@@ -67,7 +79,7 @@ export default function ResetPasswordPage() {
           {status === "sent" && <p role="status" className="mt-3 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-xs text-success">Nếu email này có tài khoản, liên kết đặt lại đã được gửi. Hãy kiểm tra hộp thư của bạn.</p>}
           <form onSubmit={requestReset} noValidate className="mt-4">
             <Input id={emailId} label="Email" name="email" type="email" autoComplete="email" placeholder="Nhập email đăng ký" value={email} onChange={(event) => { setEmail(event.target.value); setEmailError(""); }} error={emailError} />
-            <button type="submit" className="mt-3 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Gửi liên kết đặt lại</button>
+            <button type="submit" disabled={status === "sending" || status === "saving"} className="mt-3 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Gửi liên kết đặt lại</button>
           </form>
           <p className="mt-4 text-[10px] leading-relaxed text-muted">Kiểm tra cả thư mục Spam. Liên kết có hiệu lực trong 15 phút; không chia sẻ liên kết với người khác.</p>
           <Link to="/login" className="mt-3 inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline"><ArrowLeft size={12} aria-hidden="true" /> Quay lại đăng nhập</Link>
@@ -82,7 +94,7 @@ export default function ResetPasswordPage() {
                 <PasswordField id={passwordId} label="Mật khẩu mới" name="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Tạo mật khẩu mới" autoComplete="new-password" error={passwordError} />
                 <PasswordField id={confirmId} label="Xác nhận mật khẩu" name="confirmPassword" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Nhập lại mật khẩu" autoComplete="new-password" error={confirmError} />
                 <p className="text-[10px] leading-relaxed text-muted">Tối thiểu 8 ký tự; chữ hoa, chữ thường và số. Không sử dụng lại mật khẩu cũ.</p>
-                <button type="submit" className="rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Cập nhật mật khẩu</button>
+                <button type="submit" disabled={status === "sending" || status === "saving"} className="rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Cập nhật mật khẩu</button>
               </form>
             ) : <p className="mt-3 text-[11px] leading-relaxed text-muted">Mở liên kết khôi phục trong email để tạo mật khẩu mới cho tài khoản.</p>}
           </section>

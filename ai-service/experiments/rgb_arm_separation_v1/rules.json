@@ -1,0 +1,19 @@
+{
+  "version": "evidence_background_gap_v1",
+  "status": "unvalidated_research_heuristics_not_anatomical_ground_truth",
+  "lab_background_distance_max": 2.0,
+  "background_patch_p90_spread_max": 2.0,
+  "foreground_seed_background_distance_min": 10.0,
+  "gap_edge_background_distance_min": 6.0,
+  "gap_width_min_px": 3,
+  "foreground_guard_radius_px": 3,
+  "background_patch_width_px": 12,
+  "background_patch_offset_px": 8,
+  "background_patch_half_height_px": 2,
+  "max_removed_original_foreground_fraction": 0.02,
+  "critical_band_coverage_required": 1.0,
+  "allow_hidden_contour_interpolation": false,
+  "delete_anatomical_arm_from_model_input": false,
+  "model_input": "full_person_mask_with_arms; only strongly observed background false positives may be removed",
+  "no_threshold_search_on_body_test_01": true
+}

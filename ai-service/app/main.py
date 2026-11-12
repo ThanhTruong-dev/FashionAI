@@ -1,8 +1,59 @@
-﻿from fastapi import FastAPI
-from app.api.routes import health, body_shape, clip
+from contextlib import asynccontextmanager
+import logging
 
-# TODO: Add lifespan model loading when inference is implemented.
-app = FastAPI(title="FashionAI AI Service")
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
+from app.api.routes import health, body_shape, clip, recommendation, virtual_tryon, vision
+from app.services.analyze_recommend_service import AnalyzeRecommendService
+from app.services.virtual_tryon import VirtualTryOnService
+from app.services.vision_models import FashionNetService, VisionModelsService
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    service = AnalyzeRecommendService()
+    app.state.analyze_recommend_service = service
+    app.state.virtual_tryon_service = VirtualTryOnService()
+    app.state.fashionnet_service = FashionNetService()
+    app.state.vision_models_service = VisionModelsService()
+
+    try:
+        from app.services.unified_recommendation import is_ml_recommendation_enabled
+        from app.services.recommendation_scorer import get_recommendation_scorer
+        if is_ml_recommendation_enabled():
+            scorer = get_recommendation_scorer()
+            app.state.recommendation_scorer = scorer
+            logger.info("✓ AI 3.5 RecommendationScorer loaded successfully (model: %s)",
+                        scorer.metadata.get("model_name", "RandomForest"))
+    except Exception as exc:
+        logger.warning("AI 3.5 RecommendationScorer pre-warm note: %s", exc)
+
+    try:
+        yield
+    finally:
+        service.close()
+
+
+app = FastAPI(title="FashionAI AI Service", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error(request, exc):
+    if not request.url.path.startswith('/v1/'):
+        return await request_validation_exception_handler(request, exc)
+    # Do not echo images/catalog inputs or non-finite JSON numbers into errors.
+    errors = [{k: e[k] for k in ('type', 'loc', 'msg')} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={'detail': {
+        'code': 'invalid_contract', 'message': 'Invalid request contract', 'errors': errors}})
+
+
 app.include_router(health.router)
 app.include_router(body_shape.router)
 app.include_router(clip.router)
+app.include_router(recommendation.router)
+app.include_router(virtual_tryon.router)
+app.include_router(vision.router)

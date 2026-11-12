@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "source_domain": "BodyM source train/fit silhouette, NOT real RGB pipeline validation",
+  "source_subject": "BodyM:train:-5OHO2b5mRDY1rvAf07sYYtekEEX7ViEGmvRr7l4tfc",
+  "source_image": "datasets/bodym_full_v1/images/train/mask/69748a13010a169df0f7cb986ac1129e.png",
+  "result": {
+    "ratios": {
+      "waist_hip": 0.8671098016057935,
+      "chest_hip": 1.0247448718902878
+    },
+    "predicted_log_ratios": [
+      -0.14258966476971102,
+      0.024443676135373234
+    ],
+    "standardized_outputs": [
+      -0.13873448967933655,
+      0.546653151512146
+    ],
+    "intervals": {
+      "values": {
+        "waist_hip": {
+          "lower": 0.7952579449177195,
+          "upper": 0.9389616582938676,
+          "half_width": 0.07185185668807403
+        },
+        "chest_hip": {
+          "lower": 0.9587179404933452,
+          "upper": 1.0907718032872304,
+          "half_width": 0.0660269313969426
+        }
+      },
+      "status": "source_BodyM_intervals_extrapolated_to_RGB_NOT_RGB_calibrated",
+      "coverage_guaranteed_for_rgb": false,
+      "rgb_coverage": "unknown",
+      "nominal_source_marginal_coverage": 0.9,
+      "source": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\models\\bodym_ratio_baseline\\mobilenetv3_small_v1\\calibration_intervals.json",
+      "source_sha256": "d24104bac3a2455fe6427b461e7bc678af35955671be179d5e8babd58c10cd63",
+      "warning": "Khoảng từ BodyM chỉ để tham khảo trong thử nghiệm; không bảo đảm độ phủ trên RGB hoặc đồng thời hai tỷ lệ."
+    },
+    "meaning": "model-predicted circumference ratios, not observed pixel-width ratios or real cm measurements",
+    "model": {
+      "checkpoint": "C:\\Users\\LENOVO\\Documents\\GitHub\\FashionAI\\ai-service\\models\\bodym_ratio_baseline\\mobilenetv3_small_v1\\best.pt",
+      "checkpoint_sha256": "be194dcfccca2cbb23fac05477372a0a07f18b4ffffbf1d0c5454a2463e648bf",
+      "architecture": "MobileNetV3-Small, unchanged trained baseline",
+      "device": "cpu",
+      "targets": [
+        "log(waist/hip)",
+        "log(chest/hip)"
+      ],
+      "model_inputs": [
+        "image"
+      ],
+      "metadata_inputs": [],
+      "source_domain": "BodyM silhouette",
+      "rgb_accuracy_validated": false
+    },
+    "calibration_warning": null
+  },
+  "new_training": false,
+  "RGB_prediction_accuracy_measured": false
+}

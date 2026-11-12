@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Heart, Send } from "lucide-react";
 import Input from "../common/Input";
 import Button from "../common/Button";
-
+import { emptyImage } from "../../services/communityService";
 import getCommentTime from "../../utils/getCommentTime";
 
 export default function CommentItem({
@@ -16,8 +16,12 @@ export default function CommentItem({
 }) {
   const [replying, setReplying] = useState(false);
   const [replyText, setReplyText] = useState("");
-  const author = creators.find((creator) => creator.id === comment.authorId);
-  if (!author) return null;
+  const author = creators.find((creator) => String(creator.id) === String(comment.authorId)) || {
+    id: comment.authorId,
+    name: comment.authorName || "Người dùng",
+    avatar: comment.authorAvatar || emptyImage,
+    handle: ""
+  };
 
   function submitReply(event) {
     event.preventDefault();
@@ -34,10 +38,11 @@ export default function CommentItem({
     <article className={depth ? "ml-8 border-l border-line pl-3 sm:ml-10" : ""}>
       <div className="flex items-start gap-2.5 py-3">
         <img
-          src={author.avatar}
+          src={author.avatar || emptyImage}
           alt=""
           className="size-8 shrink-0 rounded-full object-cover"
           loading="lazy"
+          onError={(e) => { e.currentTarget.src = emptyImage; }}
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">

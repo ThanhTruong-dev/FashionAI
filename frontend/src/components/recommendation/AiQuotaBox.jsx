@@ -2,6 +2,7 @@
 
 export default function AiQuotaBox({ topN }) {
   const { quota } = useAiQuota();
+  if (!Number.isFinite(quota)) return <p className="my-4 text-xs text-muted">Máy chủ hiện chưa cung cấp số lượt AI còn lại.</p>;
   return (
     <div className="my-5 border-t border-divider pt-4">
       <div className="flex items-center justify-between gap-3">

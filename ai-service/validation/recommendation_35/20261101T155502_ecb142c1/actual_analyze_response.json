@@ -1,0 +1,397 @@
+{
+  "api_version": "1.0",
+  "engine_version": "recommendation_3.5_unified_v1",
+  "status": "ok",
+  "requested_count": 10,
+  "returned_count": 10,
+  "eligible_count": 15,
+  "warnings": [
+    "heuristic_score_not_probability",
+    "styling_rules_not_verified",
+    "no_external_embeddings_used"
+  ],
+  "catalog_status": {
+    "sql_server": "ok",
+    "external": "ok"
+  },
+  "body_shape": "rectangle",
+  "body_shape_source": "predicted",
+  "shape_verified": false,
+  "score_is_probability": false,
+  "analysis": {
+    "predicted_shape": "rectangle",
+    "confidence": 0.5480589270591736,
+    "reliability_level": "low",
+    "prediction_kind": "reference_prediction",
+    "shape_verified": false,
+    "confidence_is_accuracy": false,
+    "image_processing": {
+      "status": "processed_reference",
+      "rgb_invoked": true,
+      "reasons": []
+    },
+    "warnings": [
+      "Đây là dự đoán tham khảo, chưa xác nhận dáng người thật.",
+      "Softmax và high/medium/low chưa được hiệu chỉnh thành xác suất dự đoán đúng.",
+      "Nhãn train chưa xác minh bằng số đo; baseline đã có dấu hiệu overfitting.",
+      "Chưa xác minh độ ôm trang phục hoặc đường viền cơ thể thật; quần áo rộng có thể làm model nhầm.",
+      "Tay và thân nhập cùng đoạn mask: chưa thấy đường biên riêng, không kết luận là áo rộng.",
+      "Tay và thân nhập cùng đoạn mask: chưa thấy đường biên riêng, không kết luận là áo rộng.",
+      "Dự đoán yếu hoặc có dấu hiệu che khuất; chỉ dùng trọng số phong cách nhỏ, không coi là kết luận."
+    ],
+    "warning_codes": [
+      "clothing_fit_and_true_body_contour_not_verified",
+      "clothing_fit_unconfirmed",
+      "observability_arm_shared_contour",
+      "reference_prediction_not_verified_anatomy",
+      "reference_training_labels_unverified_and_model_overfitting_reported",
+      "severe_occlusion_not_reliably_verified_automatically",
+      "softmax_is_not_real_accuracy",
+      "view_unconfirmed_no_fixed_pose_required_for_RGB",
+      "weak_or_occluded_reference_prediction_use_small_styling_weight"
+    ],
+    "unknown_reasons": []
+  },
+  "items": [
+    {
+      "product_id": "002",
+      "source": "external",
+      "marketplace": "lazada",
+      "name": "MOCK lazada Dress 2",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Dress",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "fitted waist tie belt",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 120000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/lazada/2.jpg",
+      "product_url": "https://catalog.example/lazada/2",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "external:lazada:002",
+      "rank": 1,
+      "score": 18.048877,
+      "reason": "Khớp sở thích colours. Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.003425368294119835
+      }
+    },
+    {
+      "product_id": "002",
+      "source": "external",
+      "marketplace": "shopee",
+      "name": "MOCK shopee Dress 2",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Dress",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "fitted waist tie belt",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 120000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/shopee/2.jpg",
+      "product_url": "https://catalog.example/shopee/2",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "external:shopee:002",
+      "rank": 2,
+      "score": 18.048877,
+      "reason": "Khớp sở thích colours. Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.003425368294119835
+      }
+    },
+    {
+      "product_id": "002",
+      "source": "sql_server",
+      "marketplace": null,
+      "name": "MOCK sql_server Dress 2",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Dress",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "fitted waist tie belt",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 120000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/sql_server/2.jpg",
+      "product_url": "https://catalog.example/sql_server/2",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "sql_server:002",
+      "rank": 3,
+      "score": 18.048877,
+      "reason": "Khớp sở thích colours. Gợi ý tham khảo chi tiết đai eo; không bắt buộc phải chọn kiểu này.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.003425368294119835
+      }
+    },
+    {
+      "product_id": "003",
+      "source": "external",
+      "marketplace": "lazada",
+      "name": "MOCK lazada Skirt 3",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Skirt",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "peplum flounces",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 130000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/lazada/3.jpg",
+      "product_url": "https://catalog.example/lazada/3",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "external:lazada:003",
+      "rank": 4,
+      "score": 18.048877,
+      "reason": "Khớp sở thích colours. Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.003425368294119835
+      }
+    },
+    {
+      "product_id": "003",
+      "source": "external",
+      "marketplace": "shopee",
+      "name": "MOCK shopee Skirt 3",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Skirt",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "peplum flounces",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 130000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/shopee/3.jpg",
+      "product_url": "https://catalog.example/shopee/3",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "external:shopee:003",
+      "rank": 5,
+      "score": 18.048877,
+      "reason": "Khớp sở thích colours. Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.003425368294119835
+      }
+    },
+    {
+      "product_id": "003",
+      "source": "sql_server",
+      "marketplace": null,
+      "name": "MOCK sql_server Skirt 3",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Skirt",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "peplum flounces",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 130000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/sql_server/3.jpg",
+      "product_url": "https://catalog.example/sql_server/3",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "sql_server:003",
+      "rank": 6,
+      "score": 18.048877,
+      "reason": "Khớp sở thích colours. Gợi ý tham khảo bèo hoặc chi tiết tạo điểm nhấn theo mô tả.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.003425368294119835
+      }
+    },
+    {
+      "product_id": "000",
+      "source": "external",
+      "marketplace": "lazada",
+      "name": "MOCK lazada Dress 0",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Dress",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "v-neck wrap dress",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 100000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/lazada/0.jpg",
+      "product_url": "https://catalog.example/lazada/0",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "external:lazada:000",
+      "rank": 7,
+      "score": 18.018018,
+      "reason": "Khớp sở thích colours.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.0
+      }
+    },
+    {
+      "product_id": "000",
+      "source": "external",
+      "marketplace": "shopee",
+      "name": "MOCK shopee Dress 0",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Dress",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "v-neck wrap dress",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 100000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/shopee/0.jpg",
+      "product_url": "https://catalog.example/shopee/0",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "external:shopee:000",
+      "rank": 8,
+      "score": 18.018018,
+      "reason": "Khớp sở thích colours.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.0
+      }
+    },
+    {
+      "product_id": "000",
+      "source": "sql_server",
+      "marketplace": null,
+      "name": "MOCK sql_server Dress 0",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Dress",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "v-neck wrap dress",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 100000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/sql_server/0.jpg",
+      "product_url": "https://catalog.example/sql_server/0",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "sql_server:000",
+      "rank": 9,
+      "score": 18.018018,
+      "reason": "Khớp sở thích colours.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.0
+      }
+    },
+    {
+      "product_id": "001",
+      "source": "external",
+      "marketplace": "lazada",
+      "name": "MOCK lazada Blouse 1",
+      "category": "clothing",
+      "attributes": {
+        "product_type_name": "Blouse",
+        "colour_group_name": "Black",
+        "graphical_appearance_name": "Solid",
+        "detail_desc": "puff sleeves",
+        "styles": [
+          "casual"
+        ],
+        "occasions": [
+          "daily"
+        ]
+      },
+      "price": 110000.0,
+      "currency": "VND",
+      "image_url": "https://catalog.example/lazada/1.jpg",
+      "product_url": "https://catalog.example/lazada/1",
+      "availability": "available",
+      "merchant_id": null,
+      "updated_at": null,
+      "product_key": "external:lazada:001",
+      "rank": 10,
+      "score": 18.018018,
+      "reason": "Khớp sở thích colours.",
+      "score_breakdown": {
+        "preference_points": 2.0,
+        "shape_points": 0.0
+      }
+    }
+  ]
+}

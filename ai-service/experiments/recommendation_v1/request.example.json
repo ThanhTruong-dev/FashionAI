@@ -1,0 +1,17 @@
+{
+  "body_shape": "unknown",
+  "body_shape_source": "unknown",
+  "preferences": {
+    "product_types": ["T-shirt", "Blouse"],
+    "colours": ["Dark Red", "White"],
+    "patterns": ["Solid"],
+    "keywords": ["cotton"]
+  },
+  "filters": {
+    "audiences": ["Ladieswear", "Divided"],
+    "exclude_product_types": ["Hoodie"]
+  },
+  "liked_product_ids": [],
+  "exclude_product_ids": [],
+  "top_k": 10
+}

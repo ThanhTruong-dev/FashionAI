@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "subject_id": "",
+  "kind": "unknown",
+  "units": "cm",
+  "measured_at": "",
+  "assessor_id": "",
+  "method_document_path": "",
+  "method_document_sha256": "",
+  "measurements": {
+    "bust_circumference": {"value": null, "uncertainty": null},
+    "waist_circumference": {"value": null, "uncertainty": null},
+    "high_hip_circumference": {"value": null, "uncertainty": null},
+    "hip_circumference": {"value": null, "uncertainty": null},
+    "shoulder_breadth": {"value": null, "uncertainty": null}
+  },
+  "mesh_sha256": "",
+  "notes": "Chỉ ghi số đo độc lập từ người thật hoặc mesh 3D, không điền từ YOLO/đường viền quần áo."
+}

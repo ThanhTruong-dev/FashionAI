@@ -1,4 +1,26 @@
 import {
+  communityIsLive,
+  getPosts,
+  getPost,
+  getComments,
+  getLikeStatus,
+  getSaveStatus,
+  getSavedPostIds,
+  getFollowStatus,
+  setFollow,
+  setLike,
+  setSave,
+  postComment,
+  removeComment,
+  getCommentLikeStatus,
+  setCommentLike,
+  publishPost,
+  postView,
+  creatorView,
+  normalizeImageUrl,
+} from "../services/communityService";
+import { errorMessage } from "../services/apiErrors";
+import {
   createContext,
   useCallback,
   useContext,
@@ -7,6 +29,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLocation } from "react-router-dom";
 import { getCommunityData } from "../services/communityService";
 import {
   readCommunityState,
@@ -33,6 +56,182 @@ function updateCommentTree(comments, commentId, isLiked) {
 }
 
 export function CommunityProvider({ children }) {
+  return communityIsLive() ? <LiveCommunityProvider>{children}</LiveCommunityProvider> : <MockCommunityProvider>{children}</MockCommunityProvider>;
+}
+function LiveCommunityProvider({ children }) {
+  const { session } = useAuth();
+  const location = useLocation();
+  const [data, setData] = useState({ posts: [], creators: [], likedIds: [], followingIds: [], savedIds: [], likedCommentIds: [], draft: null });
+  const [status, setStatus] = useState("loading");
+  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const inFlight = useRef(false);
+
+  useEffect(() => {
+    setActionError("");
+  }, [location.pathname]);
+
+  const merge = useCallback((posts, creators = []) => setData((current) => ({ ...current, posts: [...new Map([...current.posts, ...posts].map((post) => [post.id, post])).values()], creators: [...new Map([...current.creators, ...creators].map((person) => [person.id, person])).values()] })), []);
+  useEffect(() => {
+    let active = true;
+    getPosts().then(async (result) => {
+      if (!active) return;
+      let userSavedIds = [];
+      if (session) {
+        try {
+          const ids = await getSavedPostIds();
+          userSavedIds = (ids || []).map(String);
+        } catch {
+          userSavedIds = [];
+        }
+      }
+      if (!active) return;
+      setData({ posts: result.items.map(postView), creators: [...new Map(result.items.map((post) => [String(post.authorId), creatorView(post.authorId, post.authorName)])).values()], likedIds: [], followingIds: [], savedIds: userSavedIds, likedCommentIds: [], draft: null });
+      setPage(1); setTotal(result.totalCount); setStatus("ready");
+    }).catch((failure) => { if (active) { setError(errorMessage(failure)); setStatus("error"); } });
+    return () => { active = false; };
+  }, [session?.id]);
+  const perform = useCallback(async (task, rethrow = false) => {
+    if (inFlight.current) return null;
+    inFlight.current = true; setBusy(true); setActionError("");
+    try { return await task(); }
+    catch (failure) { setActionError(errorMessage(failure)); if (rethrow) throw failure; return null; }
+    finally { inFlight.current = false; setBusy(false); }
+  }, []);
+  const loadPost = useCallback(async (id) => {
+    try {
+      const post = await getPost(id);
+      const mapped = postView(post);
+      const people = [creatorView(post.authorId, post.authorName)];
+      if (session) {
+        // Comment reads are authenticated; never substitute demo comments.
+        const comments = await getComments(id);
+        const rawItems = comments.items || [];
+        const commentMap = new Map();
+        const rootComments = [];
+
+        rawItems.forEach((c) => {
+          commentMap.set(String(c.commentId), {
+            id: String(c.commentId),
+            authorId: String(c.userId),
+            authorName: c.userName,
+            authorAvatar: normalizeImageUrl(c.userAvatar),
+            text: c.content,
+            createdAt: c.createdAt,
+            likeCount: c.totalLikes || 0,
+            replies: [],
+          });
+        });
+
+        rawItems.forEach((c) => {
+          const node = commentMap.get(String(c.commentId));
+          if (c.parentCommentId && commentMap.has(String(c.parentCommentId))) {
+            commentMap.get(String(c.parentCommentId)).replies.push(node);
+          } else {
+            rootComments.push(node);
+          }
+        });
+
+        mapped.comments = rootComments;
+        const likeStates = await Promise.all(rawItems.map((c) => getCommentLikeStatus(id, c.commentId)));
+        setData((current) => ({ ...current, likedCommentIds: [
+          ...current.likedCommentIds.filter((key) => !commentMap.has(key)),
+          ...likeStates.filter((s) => s.isLiked).map((s) => String(s.commentId)),
+        ] }));
+        people.push(...rawItems.map((comment) => creatorView(comment.userId, comment.userName, comment.userAvatar)));
+        const liked = await getLikeStatus(id);
+        const followed = await getFollowStatus(post.authorId);
+        let postIsSaved = false;
+        try {
+          const saveStatus = await getSaveStatus(id);
+          postIsSaved = !!saveStatus.isSaved;
+        } catch {
+          postIsSaved = false;
+        }
+        setData((current) => ({
+          ...current,
+          likedIds: liked.isLiked ? [...new Set([...current.likedIds, String(id)])] : current.likedIds.filter((key) => key !== String(id)),
+          followingIds: followed.isFollowing ? [...new Set([...current.followingIds, String(post.authorId)])] : current.followingIds.filter((key) => key !== String(post.authorId)),
+          savedIds: postIsSaved ? [...new Set([...current.savedIds, String(id)])] : current.savedIds.filter((key) => key !== String(id))
+        }));
+      }
+      merge([mapped], people);
+    } catch (failure) { setActionError(errorMessage(failure)); }
+  }, [session, merge]);
+  const value = {
+    ...data, status, error, busy, isLive: true,
+    actionError,
+    clearActionError: () => setActionError(""),
+    creators: [
+      ...data.creators,
+      {
+        id: String(session?.id || session?.userId || "current-user"),
+        name: session?.name || "",
+        avatar: normalizeImageUrl(session?.avatar),
+        handle: session?.username ? `@${session.username}` : "",
+      },
+    ],
+    loadPost,
+    hasMore: data.posts.length < total,
+    loadMore: () => perform(async () => { const next = await getPosts(page + 1); merge(next.items.map(postView), next.items.map((post) => creatorView(post.authorId, post.authorName))); setPage(page + 1); setTotal(next.totalCount); }),
+    toggleFollow: (id) => perform(async () => {
+      const selfId = String(session?.id || session?.userId || "");
+      if (String(id) === selfId || String(id) === "current-user") {
+        setActionError("Bạn không thể tự theo dõi chính mình.");
+        return;
+      }
+      const current = await getFollowStatus(id);
+      const result = await setFollow(id, !current.isFollowing);
+      setData((state) => ({ ...state, followingIds: result.isFollowing ? [...new Set([...state.followingIds, String(id)])] : state.followingIds.filter((key) => key !== String(id)) }));
+    }),
+    toggleLike: (id) => perform(async () => { const current = await getLikeStatus(id); const result = await setLike(id, !current.isLiked); setData((state) => ({ ...state, likedIds: result.isLiked ? [...new Set([...state.likedIds, String(id)])] : state.likedIds.filter((key) => key !== String(id)), posts: state.posts.map((post) => post.id === String(id) ? { ...post, likeCount: result.totalLikes } : post) })); }),
+    addPost: (input) => perform(async () => { const post = await publishPost(input); merge([postView(post)], [creatorView(post.authorId, post.authorName)]); return String(post.postId); }, true),
+    addComment: (id, text) => perform(async () => { await postComment(id, text); await loadPost(id); return true; }),
+    deleteComment: (postId, id) => perform(async () => { await removeComment(postId, id); await loadPost(postId); }),
+    addReply: (postId, commentId, text) => perform(async () => { await postComment(postId, text, Number(commentId)); await loadPost(postId); return true; }),
+    toggleCommentLike: (commentId) => perform(async () => {
+      const containsComment = (comments) => comments.some((c) => c.id === String(commentId) || containsComment(c.replies || []));
+      const post = data.posts.find((p) => containsComment(p.comments || []));
+      if (!post) throw new Error("Không tìm thấy bình luận.");
+      const state = await getCommentLikeStatus(post.id, commentId);
+      await setCommentLike(post.id, commentId, !state.isLiked);
+      await loadPost(post.id);
+    }),
+    toggleSave: (id) => perform(async () => {
+      if (!session) {
+        setActionError("Vui lòng đăng nhập để lưu bài viết.");
+        return;
+      }
+      const isCurrentlySaved = data.savedIds.includes(String(id));
+      const result = await setSave(id, !isCurrentlySaved);
+      setData((state) => ({
+        ...state,
+        savedIds: result.isSaved
+          ? [...new Set([...state.savedIds, String(id)])]
+          : state.savedIds.filter((key) => key !== String(id))
+      }));
+    }),
+    saveDraft: (draft) => { setData((current) => ({ ...current, draft })); },
+    clearDraft: () => setData((current) => ({ ...current, draft: null })),
+  };
+  return (
+    <CommunityContext.Provider value={value}>
+      {busy && <p role="status" className="px-5 py-2 text-xs text-muted">Đang cập nhật máy chủ…</p>}
+      {actionError && location.pathname.startsWith("/community") && (
+        <div className="mx-auto my-2 flex max-w-7xl items-center justify-between rounded-md bg-danger-soft px-4 py-2 text-xs text-danger">
+          <span>{actionError}</span>
+          <button type="button" onClick={() => setActionError("")} className="font-bold">✕</button>
+        </div>
+      )}
+      {children}
+    </CommunityContext.Provider>
+  );
+}
+
+function MockCommunityProvider({ children }) {
   const { session } = useAuth();
   const [community, setCommunity] = useState({
     posts: [],

@@ -5,6 +5,8 @@ import { useAiQuota } from "../../contexts/AiQuotaContext";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
+import { confirmVipDemoPayment } from "../../services/vipService";
+import { errorMessage } from "../../services/apiErrors";
 
 const PACKAGES = {
   starter: { id: "starter", name: "Khởi đầu", credits: 10, price: 29000 },
@@ -16,16 +18,19 @@ const money = (value) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 export default function VipCheckoutPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { quota, addQuota } = useAiQuota();
-  const selectedPackage = PACKAGES[location.state?.packageId] || PACKAGES.inspiration;
+  const { quota, refreshQuota } = useAiQuota();
+  const selectedPackage = location.state?.package || PACKAGES[location.state?.packageId] || PACKAGES.inspiration;
   const [method, setMethod] = useState("qr");
   const [paid, setPaid] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
 
-  function confirmDemoPayment() {
+  async function confirmDemoPayment() {
     if (paid) return;
-    addQuota(selectedPackage.credits);
-    setPaid(true);
+    try {
+      await confirmVipDemoPayment({ packageId: selectedPackage.code || selectedPackage.id, paymentMethod: method });
+      await refreshQuota(); setPaid(true); setPaymentError("");
+    } catch (error) { setPaymentError(errorMessage(error)); }
   }
 
   async function copyReference() {
@@ -42,6 +47,7 @@ export default function VipCheckoutPage() {
       <div className="mb-5"><p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-primary">Nâng cấp VIP / Thanh toán</p><h1 className="font-serif text-2xl font-bold text-ink sm:text-3xl">Hoàn tất gói {selectedPackage.name}</h1><p className="mt-2 text-xs text-muted">{selectedPackage.credits} lượt AI · {money(selectedPackage.price)} · Mở rộng phong cách, không giới hạn cảm hứng.</p></div>
 
       {paid && <div role="status" className="mb-4 flex items-center gap-2 rounded-lg border border-success/30 bg-success-soft p-4 text-xs text-success"><CheckCircle2 size={16} aria-hidden="true" />Thanh toán demo thành công. {selectedPackage.credits} lượt AI đã được cộng vào số dư.</div>}
+      {paymentError && <div role="alert" className="mb-4 rounded-lg bg-danger/10 p-4 text-xs text-danger">{paymentError}</div>}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.92fr)]">
         <Card>

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "final_unit_tests_passed": 12,
+  "unit_test_command": "python -X utf8 -B -m unittest discover -s tests -p test_rgb_bodym_pipeline.py -v",
+  "real_local_cases": 4,
+  "accepted_RGB_cases": 0,
+  "rejected_RGB_ratios_all_null": true,
+  "preprocessing_saved_tensor_matches_training_function_exactly": true,
+  "original_RGB_copy_checksum_matches": true,
+  "protected_files_checked": 122,
+  "changed": [],
+  "local_HTML_and_markdown_links_checked": true,
+  "HTML_QA": "static local links plus visual inspection of segmentation and contact sheet; no browser interaction test",
+  "testA_testB_used": false,
+  "training_performed": false
+}
