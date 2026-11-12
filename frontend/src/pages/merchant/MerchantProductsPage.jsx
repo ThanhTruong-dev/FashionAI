@@ -1,6 +1,6 @@
 import formatPrice from "../../utils/formatPrice";
 import MerchantFooter from "../../components/merchant/MerchantFooter";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Search, Trash2 } from "lucide-react";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
@@ -9,7 +9,7 @@ import Input from "../../components/common/Input";
 import Select from "../../components/common/Select";
 import MerchantProductEditor from "../../components/merchant/MerchantProductEditor";
 import { errorMessage } from "../../services/apiErrors";
-import { createMerchantProduct, deleteMerchantProduct, getMerchantProducts, updateMerchantProduct } from "../../services/merchantProductsService";
+import { listProducts, listCategories, saveProduct as persistProduct, deleteProduct as removeProduct } from "../../services/products";
 
 const PAGE_SIZE = 5;
 const safeHostname = (url) => {
@@ -28,9 +28,9 @@ const statusOptions = [
 
 export default function MerchantProductsPage() {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [styleFilter, setStyleFilter] = useState("");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -39,29 +39,34 @@ export default function MerchantProductsPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
-  const loadProducts = async () => {
+  const loadProducts = useCallback(async () => {
     setLoading(true); setLoadError("");
     try {
-      const data = await getMerchantProducts({ page, pageSize: PAGE_SIZE, search, status: statusFilter, style: styleFilter });
+      const [items, categoryItems] = await Promise.all([listProducts(), listCategories()]);
+      setCategories(categoryItems);
+      const query = search.trim().toLocaleLowerCase("vi-VN");
+      const filtered = items.filter(item => (!query || `${item.name} ${item.sku}`.toLocaleLowerCase("vi-VN").includes(query)) && (!statusFilter || item.status === statusFilter));
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      const currentPage = Math.min(page, totalPages);
+      if (currentPage !== page) setPage(currentPage);
+      const data = { items: filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), totalCount: filtered.length, totalPages };
       setProducts(data.items || []);
       setPageInfo({ totalCount: data.totalCount || 0, totalPages: Math.max(1, data.totalPages || 1) });
       setSelectedId((current) => current ?? data.items?.[0]?.id ?? null);
     } catch (error) { setProducts([]); setLoadError(errorMessage(error)); }
     finally { setLoading(false); }
-  };
+  }, [page, search, statusFilter]);
 
-  useEffect(() => { const timer = window.setTimeout(loadProducts, 200); return () => window.clearTimeout(timer); }, [page, search, statusFilter, styleFilter]);
+  useEffect(() => { const timer = window.setTimeout(loadProducts, 200); return () => window.clearTimeout(timer); }, [loadProducts]);
 
-  const styles = useMemo(() => [...new Set(products.map((product) => product.style).filter(Boolean))], [products]);
   const pageCount = pageInfo.totalPages;
   const visibleProducts = products;
   const selectedProduct = products.find((product) => product.id === selectedId) || products[0] || null;
 
   const saveProduct = async (product) => {
     const isNew = isAdding;
-    const payload = { name: product.name, sku: product.sku, price: product.price, category: product.category, style: product.style, marketplace: product.marketplace, storeUrl: product.storeUrl, description: product.description, imageUrl: product.imageUrl, status: product.status };
     try {
-      const saved = isNew ? await createMerchantProduct(payload) : await updateMerchantProduct(product.id, payload);
+      const saved = await persistProduct(product);
       setSelectedId(saved.id); setIsAdding(false); setPage(1);
       await loadProducts();
       setNotice({ type: "success", text: isNew ? "Đã thêm sản phẩm vào danh mục." : "Đã lưu thay đổi sản phẩm." });
@@ -85,7 +90,7 @@ export default function MerchantProductsPage() {
   const deleteProduct = async (product) => {
     if (!window.confirm(`Bạn có chắc muốn xóa sản phẩm “${product.name}” không?`)) return;
     try {
-      await deleteMerchantProduct(product.id);
+      await removeProduct(product.id);
       if (selectedId === product.id) { setSelectedId(null); setIsAdding(false); }
       await loadProducts();
       setNotice({ type: "success", text: `Đã xóa hoặc ngừng bán sản phẩm “${product.name}”.` });
@@ -116,19 +121,18 @@ export default function MerchantProductsPage() {
           <h2 className="text-sm font-semibold">Danh sách sản phẩm</h2>
           <span className="text-[10px] text-muted">{pageInfo.totalCount} sản phẩm</span>
         </div>
-        <div className="mb-3 grid gap-3 sm:grid-cols-3">
+        <div className="mb-3 grid gap-3 sm:grid-cols-2">
           <div className="relative sm:col-span-1">
             <Search size={14} className="pointer-events-none absolute top-[34px] left-3 text-muted" aria-hidden="true" />
             <Input label="Tìm kiếm" value={search} onChange={(event) => changeFilter(setSearch, event.target.value)} placeholder="Tên sản phẩm hoặc SKU" className="[&_label]:mb-1.5 [&_label]:text-[10px] [&_input]:py-2 [&_input]:pl-8 [&_input]:text-xs" />
           </div>
           <Select label="Trạng thái" value={statusFilter} onChange={(event) => changeFilter(setStatusFilter, event.target.value)} options={statusOptions} className="[&_label]:mb-1.5 [&_label]:text-[10px] [&_select]:py-2 [&_select]:text-xs" />
-          <Select label="Phong cách" value={styleFilter} onChange={(event) => changeFilter(setStyleFilter, event.target.value)} options={[{ value: "", label: "Tất cả phong cách" }, ...styles.map((style) => ({ value: style, label: style }))]} className="[&_label]:mb-1.5 [&_label]:text-[10px] [&_select]:py-2 [&_select]:text-xs" />
         </div>
 
         <div className="overflow-x-auto rounded-md border border-line">
           <table className="w-full min-w-[790px] border-collapse text-left text-[10px]">
             <thead className="bg-table text-table-muted">
-              <tr>{["Ảnh", "Tên sản phẩm", "Giá", "Phong cách", "URL cửa hàng", "Trạng thái", "Thao tác"].map((label) => <th key={label} scope="col" className="px-3 py-2.5 font-semibold">{label}</th>)}</tr>
+              <tr>{["Ảnh", "Tên sản phẩm", "Giá", "URL cửa hàng", "Trạng thái", "Thao tác"].map((label) => <th key={label} scope="col" className="px-3 py-2.5 font-semibold">{label}</th>)}</tr>
             </thead>
             <tbody>
               {!loading && visibleProducts.map((product) => (
@@ -136,14 +140,13 @@ export default function MerchantProductsPage() {
                   <td className="px-3 py-2"><img src={product.imageUrl} alt="" className="size-9 rounded border border-line object-cover" /></td>
                   <th scope="row" className="max-w-[190px] px-3 py-2 font-medium text-ink"><span className="block truncate">{product.name}</span><span className="mt-0.5 block text-[9px] font-normal text-muted">SKU: {product.sku}</span></th>
                   <td className="whitespace-nowrap px-3 py-2">{formatPrice(product.price)}</td>
-                  <td className="whitespace-nowrap px-3 py-2">{product.style}</td>
                   <td className="max-w-[170px] px-3 py-2"><a href={product.storeUrl} target="_blank" rel="noreferrer" className="block truncate text-primary hover:underline" title={product.storeUrl}>{product.marketplace} · {safeHostname(product.storeUrl)}</a></td>
                   <td className="px-3 py-2"><Badge variant={product.status === "Đang bán" ? "success" : "neutral"} className="whitespace-nowrap text-[9px]">{product.status}</Badge></td>
                   <td className="px-3 py-2"><div className="flex items-center gap-3"><button type="button" onClick={() => { setSelectedId(product.id); setIsAdding(false); setNotice(null); }} className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Sửa</button><button type="button" onClick={() => deleteProduct(product)} className="inline-flex items-center gap-1 font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-danger" aria-label={`Xóa ${product.name}`}><Trash2 size={12} aria-hidden="true" />Xóa</button></div></td>
                 </tr>
               ))}
-              {loading && <tr><td colSpan="7" className="px-4 py-10 text-center text-xs text-muted">Đang tải sản phẩm…</td></tr>}
-              {!loading && !visibleProducts.length && <tr><td colSpan="7" className="px-4 py-10 text-center text-xs text-muted">Không tìm thấy sản phẩm phù hợp.</td></tr>}
+              {loading && <tr><td colSpan="6" className="px-4 py-10 text-center text-xs text-muted">Đang tải sản phẩm…</td></tr>}
+              {!loading && !visibleProducts.length && <tr><td colSpan="6" className="px-4 py-10 text-center text-xs text-muted">Không tìm thấy sản phẩm phù hợp.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -159,9 +162,9 @@ export default function MerchantProductsPage() {
       </Card>
 
       {isAdding ? (
-        <MerchantProductEditor key="new-product" isAdding products={products} onSave={saveProduct} onCancel={cancelEdit} />
+        <MerchantProductEditor key="new-product" isAdding products={products} categories={categories} onSave={saveProduct} onCancel={cancelEdit} />
       ) : selectedProduct ? (
-        <MerchantProductEditor key={selectedProduct.id} product={selectedProduct} isAdding={false} products={products} onSave={saveProduct} onCancel={cancelEdit} onDelete={deleteProduct} />
+        <MerchantProductEditor key={selectedProduct.id} product={selectedProduct} isAdding={false} products={products} categories={categories} onSave={saveProduct} onCancel={cancelEdit} onDelete={deleteProduct} />
       ) : (
         <Card className="text-center text-xs text-muted">Danh mục chưa có sản phẩm. Chọn “Thêm sản phẩm” để bắt đầu.</Card>
       )}

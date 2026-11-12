@@ -34,6 +34,18 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
             return new LoginResult(401, null, "Email hoặc mật khẩu không chính xác.");
         }
 
+        return await IssueSessionAsync(user, sessionContext, cancellationToken, request.RememberMe);
+    }
+
+    public async Task<LoginResult> CreateSessionAsync(Guid userId, LoginSessionContext sessionContext, CancellationToken cancellationToken)
+    {
+        var user = await authRepository.FindByPublicIdAsync(userId, cancellationToken);
+        return user is null ? new LoginResult(404, null, "Không tìm thấy tài khoản.")
+            : await IssueSessionAsync(user, sessionContext, cancellationToken);
+    }
+
+    private async Task<LoginResult> IssueSessionAsync(AuthUser user, LoginSessionContext sessionContext, CancellationToken cancellationToken, bool rememberMe = false)
+    {
         if (!string.Equals(user.Status, "active", StringComparison.OrdinalIgnoreCase))
         {
             return new LoginResult(403, null, "Tài khoản hiện không được phép đăng nhập.");
@@ -49,7 +61,7 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
         var audience = configuration["Auth:Audience"] ?? "FashionAI.Client";
         var now = DateTime.UtcNow;
         var sessionId = Guid.NewGuid();
-        var sessionLifetime = request.RememberMe ? TimeSpan.FromDays(30) : TimeSpan.FromDays(1);
+        var sessionLifetime = rememberMe ? TimeSpan.FromDays(30) : TimeSpan.FromDays(1);
         await accountRepository.CreateSessionAsync(new UserSession
         {
             SessionId = sessionId,
@@ -105,7 +117,7 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
         var roleCode = request.Role.Trim().ToLowerInvariant() switch
         {
             "customer" or "creator" => "Shopper",
-            "merchant" => "Merchant",
+            "merchant" => "Shopper",
             _ => null
         };
 

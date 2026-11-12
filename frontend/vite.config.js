@@ -8,6 +8,7 @@ export default defineConfig({
   server: {
     host: true, // Cho phép kết nối từ bên ngoài container Docker
     port: 3000,
+    strictPort: true,
     watch: {
       usePolling: true, // Giúp Docker nhận diện thay đổi file khi code
     },

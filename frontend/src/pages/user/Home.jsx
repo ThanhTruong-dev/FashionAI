@@ -1,90 +1,9 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import FeaturedOutfitCard from '../../components/home/FeaturedOutfitCard';
-import { getRecommendationProducts } from '../../services/catalogService';
-import { isRealApi } from '../../config/features';
-import { RefreshCw, AlertCircle, Database } from 'lucide-react';
-
-const featuredOutfits = [
-  {
-    "id": "1",
-    "image": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=60",
-    "alt": "Outfit Minimalist",
-    "tag": "#Minimalist",
-    "title": "Minimalist Công Sở Tối Giản",
-    "description": "Phù hợp: 1m60 - 50kg • Đi làm • Phong cách Hàn Quốc",
-    "price": 1097000
-  },
-  {
-    "id": "2",
-    "image": "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&auto=format&fit=crop&q=60",
-    "alt": "Outfit Smart Casual",
-    "tag": "#SmartCasual",
-    "title": "Soft Tailoring Năng Động",
-    "description": "Phù hợp: 1m65 - 55kg • Đi chơi, Sự kiện",
-    "price": 1250000
-  },
-  {
-    "id": "3",
-    "image": "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&auto=format&fit=crop&q=60",
-    "alt": "Outfit Streetwear",
-    "tag": "#Streetwear",
-    "title": "Casual Friday Cá Tính",
-    "description": "Phù hợp: 1m70 - 62kg • Dạo phố cuối tuần",
-    "price": 897000
-  }
-];
+import { useCommunity } from '../../contexts/CommunityContext';
 
 export default function Home() {
-  const [items, setItems] = useState(() => isRealApi("CATALOG_API") ? [] : featuredOutfits);
-  const [sourceFilter, setSourceFilter] = useState("all");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [isReal, setIsReal] = useState(false);
-
-  const realCatalogActive = isRealApi("CATALOG_API");
-
-  async function loadProducts(source = "all") {
-    if (!realCatalogActive) {
-      setItems(featuredOutfits);
-      setIsReal(false);
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    try {
-      const data = await getRecommendationProducts({
-        page: 1,
-        pageSize: 6,
-        source: source,
-      });
-
-      const prods = (data.products || []).map((p) => ({
-        id: String(p.product_id || p.id),
-        image: p.image_url || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=60",
-        alt: p.name,
-        tag: `#${p.source === "sql_server" ? "FashionAI" : (p.marketplace || "Sàn TMĐT")}`,
-        title: p.name,
-        description: `${p.category || "Sản phẩm"} • ${p.attributes?.product_type_name || p.garment_type || "Trang phục"} • ${p.attributes?.colour_group_name || p.color || ""}`.trim(),
-        price: Number(p.price) || 0,
-        shopUrl: p.product_url,
-      }));
-
-      setItems(prods);
-      setIsReal(true);
-    } catch (err) {
-      // KHÔNG TỰ ĐỘNG FALLBACK VỀ MOCK KHI BẬT REAL API
-      setError(err.response?.data?.detail || err.message || "Không thể tải sản phẩm gợi ý từ máy chủ.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadProducts(sourceFilter);
-  }, [realCatalogActive, sourceFilter]);
-
+  const { posts, creators, status, error } = useCommunity();
+  const featuredPosts = [...posts].sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0) || new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-gray-800">
       {/* Hero Section */}
@@ -112,90 +31,18 @@ export default function Home() {
 
       {/* Gợi ý Sản phẩm / Outfit */}
       <section className="max-w-7xl mx-auto px-4 py-16">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <h2 className="text-2xl font-bold text-gray-900">
-                {isReal ? "Sản Phẩm & Outfit Gợi Ý Nổi Bật" : "Outfit Nổi Bật Hôm Nay"}
-              </h2>
-              {isReal ? (
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                  <Database size={11} /> Live SQL Server
-                </span>
-              ) : (
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                  Dữ liệu mẫu (Mock)
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-gray-500">
-              {isReal ? "Đồng bộ từ kho sản phẩm nội bộ và sàn thương mại điện tử Shopee / Lazada." : "Gợi ý mẫu minh họa phong cách."}
-            </p>
-          </div>
-
-          {realCatalogActive && (
-            <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1 text-xs">
-                {[
-                  { id: "all", label: "Tất cả" },
-                  { id: "sql_server", label: "Kho FashionAI" },
-                  { id: "external", label: "Shopee / Lazada" },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSourceFilter(tab.id)}
-                    className={`rounded-md px-3 py-1 font-medium transition ${
-                      sourceFilter === tab.id
-                        ? "bg-pink-600 text-white"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => loadProducts(sourceFilter)}
-                disabled={loading}
-                className="p-1.5 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 text-gray-600 transition"
-                title="Tải lại sản phẩm"
-              >
-                <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-              </button>
-            </div>
-          )}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div><h2 className="text-2xl font-bold text-gray-900">Cảm hứng phối đồ từ cộng đồng</h2><p className="mt-2 text-sm text-gray-500">Khám phá những outfit được chia sẻ và yêu thích trong cộng đồng.</p></div>
+          <Link to="/community" className="text-sm font-semibold text-primary hover:underline">Xem cộng đồng →</Link>
         </div>
-
-        {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <AlertCircle size={16} />
-              <span>{error}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => loadProducts(sourceFilter)}
-              className="underline font-semibold"
-            >
-              Thử lại
-            </button>
-          </div>
-        )}
-
-        {loading ? (
-          <div className="py-20 text-center text-xs text-gray-400">
-            Đang tải dữ liệu sản phẩm từ SQL Server...
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {items.map((outfit) => (
-              <FeaturedOutfitCard key={outfit.id} outfit={outfit} />
-            ))}
-          </div>
-        )}
+        {status === 'loading' ? <p role="status" className="py-12 text-center text-gray-500">Đang tải cảm hứng phối đồ…</p>
+          : status === 'error' ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">{error}<Link to="/community" className="ml-3 underline">Mở cộng đồng</Link></div>
+          : featuredPosts.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featuredPosts.map(post => (
+            <Link key={post.id} to={`/community/${post.id}`} className="overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:shadow-md">
+              <img src={post.image} alt={post.title || 'Outfit từ cộng đồng'} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              <div className="space-y-2 p-5"><h3 className="font-semibold">{post.title || 'Cảm hứng phối đồ'}</h3><p className="text-sm text-gray-500">{creators.find(person => person.id === post.authorId)?.name || 'Thành viên cộng đồng'}</p><p className="text-xs text-gray-500">{post.likeCount || 0} lượt thích · {post.commentCount || 0} bình luận</p></div>
+            </Link>
+          ))}</div> : <div className="rounded-xl border border-gray-200 bg-white p-8 text-center"><h3 className="font-semibold">Chưa có outfit được chia sẻ</h3><p className="mt-2 text-sm text-gray-500">Hãy chia sẻ outfit đầu tiên hoặc tạo gợi ý riêng bằng AI Stylist.</p><div className="mt-5 flex flex-wrap justify-center gap-4"><Link to="/community/create" className="rounded-lg bg-primary px-4 py-2 text-white">Chia sẻ outfit</Link><Link to="/ai-stylist" className="rounded-lg border border-gray-200 px-4 py-2 text-primary">Tạo gợi ý AI</Link></div></div>}
       </section>
     </div>
   );

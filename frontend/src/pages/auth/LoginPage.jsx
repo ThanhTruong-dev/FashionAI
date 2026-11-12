@@ -6,6 +6,7 @@ import { useAuth } from "../../hooks/useAuth";
 import Input from "../../components/common/Input";
 import AuthIntro from "../../components/auth/AuthIntro";
 import PasswordField from "../../components/common/PasswordField";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 /* ─── helpers ─── */
 function validateEmail(v) {
@@ -15,7 +16,7 @@ function validateEmail(v) {
 function getRoleHome(role) {
   const normalizedRole = String(role || "").trim().toLowerCase();
   if (normalizedRole === "admin") return "/admin";
-  if (normalizedRole === "merchant") return "/merchant/analytics";
+  if (normalizedRole === "merchant") return "/";
   return "/";
 }
 
@@ -54,7 +55,7 @@ function Label({ htmlFor, children }) {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, loading, error: authError, setError } = useAuth();
+  const { login, loginWithGoogle, loading, error: authError, setError } = useAuth();
   const emailId = useId();
   const passwordId = useId();
 
@@ -129,6 +130,13 @@ export default function LoginPage() {
           </p>
 
           {/* ── Form ── */}
+          <div className="mb-5 space-y-2">
+            <GoogleSignInButton disabled={loading || success} onCredential={async credential => {
+              const result = await loginWithGoogle(credential);
+              if (result.ok) navigate("/", { replace: true });
+            }} />
+            <p className="text-xs text-muted">Chưa có tài khoản? <Link to="/register" className="text-primary underline">Đăng ký nhanh bằng Google</Link></p>
+          </div>
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             {/* Global auth error */}
             {authError && !success && (

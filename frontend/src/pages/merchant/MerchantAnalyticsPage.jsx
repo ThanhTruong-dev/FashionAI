@@ -8,6 +8,8 @@ import EstimatedSalesCard from "../../components/merchant/analytics/EstimatedSal
 import ProductPerformanceTable from "../../components/merchant/analytics/ProductPerformanceTable";
 import { errorMessage } from "../../services/apiErrors";
 import { exportMerchantMarketingReport, getMerchantMarketingAnalytics } from "../../services/merchantAnalyticsService";
+import { listProducts } from "../../services/products";
+import { Link } from "react-router-dom";
 
 const tabs = [
   { id: "overview", label: "Tổng quan" },
@@ -15,16 +17,41 @@ const tabs = [
   { id: "campaigns", label: "Theo chiến dịch" },
 ];
 
-const periods = { october: { from: "2026-10-01", to: "2026-10-10" }, september: { from: "2026-09-01", to: "2026-10-01" } };
+function reportingPeriods() {
+  const now = new Date();
+  const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - 30);
+  const previous = new Date(start);
+  previous.setUTCDate(previous.getUTCDate() - 30);
+  const day = date => date.toISOString().slice(0, 10);
+  return {
+    recent: { from: day(start), to: day(end), label: "30 ngày gần đây" },
+    previous: { from: day(previous), to: day(start), label: "30 ngày trước đó" },
+  };
+}
 
 export default function MerchantAnalyticsPage() {
   const [activeTab, setActiveTab] = useState("overview");
-  const [dateRange, setDateRange] = useState("october");
+  const [periods] = useState(reportingPeriods);
+  const [dateRange, setDateRange] = useState("recent");
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [catalogError, setCatalogError] = useState("");
   const [downloadMessage, setDownloadMessage] = useState("");
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const period = periods[dateRange];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listProducts(controller.signal).then(items => {
+      if (!controller.signal.aborted) setCatalogProducts(items);
+    }).catch(error => {
+      if (!controller.signal.aborted) setCatalogError(errorMessage(error));
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -90,12 +117,20 @@ export default function MerchantAnalyticsPage() {
         <div role="tablist" aria-label="Phạm vi báo cáo" className="flex min-w-0 gap-5 overflow-x-auto border-b border-divider">
           {tabs.map((tab, index) => <button key={tab.id} id={`analytics-tab-${tab.id}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={`analytics-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onKeyDown={(event) => handleTabKeyDown(event, index)} onClick={() => { setActiveTab(tab.id); setDownloadMessage(""); }} className={`shrink-0 border-b-2 px-0.5 pb-2 text-[10px] transition focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${activeTab === tab.id ? "border-primary font-semibold text-primary" : "border-transparent text-muted hover:text-ink"}`}>{tab.label}</button>)}
         </div>
-        <label className="flex shrink-0 items-center gap-2 text-[9px] font-medium text-muted"><span className="sr-only">Khoảng ngày báo cáo</span><select value={dateRange} onChange={(event) => setDateRange(event.target.value)} className="rounded-md border border-line bg-white px-2.5 py-2 text-[10px] text-ink outline-none hover:border-context focus-visible:ring-2 focus-visible:ring-primary-soft"><option value="october">01/10 – 09/10/2026</option><option value="september">01/09 – 30/09/2026</option></select></label>
+        <label className="flex shrink-0 items-center gap-2 text-[9px] font-medium text-muted"><span className="sr-only">Khoảng ngày báo cáo</span><select value={dateRange} onChange={(event) => setDateRange(event.target.value)} className="rounded-md border border-line bg-white px-2.5 py-2 text-[10px] text-ink outline-none hover:border-context focus-visible:ring-2 focus-visible:ring-primary-soft">{Object.entries(periods).map(([id, range]) => <option key={id} value={id}>{range.label}</option>)}</select></label>
       </div>
 
       {loading && <p role="status" className="mt-3 text-[10px] text-muted">Đang tải dữ liệu phân tích…</p>}
       {loadError && <p role="alert" className="mt-3 rounded-md bg-danger/10 px-3 py-2 text-[10px] text-danger">{loadError}</p>}
+      {catalogError && <p role="alert" className="mt-3 rounded-md bg-danger/10 px-3 py-2 text-[10px] text-danger">Không tải được danh mục Studio: {catalogError}</p>}
       {downloadMessage && <p role="status" className="sr-only">{downloadMessage}</p>}
+
+      {(activeTab === "overview" || activeTab === "products") && <section className="mt-5 rounded-lg border border-line bg-white p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Sản phẩm trong Studio ({catalogProducts.length})</h2><Link to="/merchant/products" className="text-xs text-primary hover:underline">Quản lý sản phẩm</Link></div>
+        <p className="mb-3 text-xs text-muted">Danh mục hiện tại từ Studio. Các sản phẩm này chưa liên kết với dữ liệu đo lường chiến dịch bên dưới và chưa được tính vào báo cáo CSV.</p>
+        <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b border-line"><th className="p-2">Sản phẩm</th><th className="p-2">SKU</th><th className="p-2">Trạng thái</th><th className="p-2">Nền tảng</th></tr></thead><tbody>{catalogProducts.map(product => <tr key={product.id} className="border-b border-line"><td className="p-2">{product.name}</td><td className="p-2">{product.sku}</td><td className="p-2">{product.status}</td><td className="p-2">{product.marketplace}</td></tr>)}{!catalogProducts.length && !catalogError && <tr><td colSpan={4} className="p-4 text-center text-muted">Chưa có sản phẩm trong Studio.</td></tr>}</tbody></table></div>
+      </section>}
+      {!loading && !loadError && !(analytics?.campaigns?.totalCount || 0) && <p className="mt-4 text-xs text-muted">Chưa có chiến dịch của tài khoản này để thống kê. <Link to="/merchant/campaigns" className="text-primary underline">Tạo chiến dịch tài trợ</Link></p>}
 
       <div className="mt-4 grid grid-cols-4 gap-3 merchant-analytics-metrics max-[900px]:grid-cols-2 max-[480px]:grid-cols-1">
         {metrics.map((metric) => <AnalyticsMetricCard key={metric.label} {...metric} />)}
