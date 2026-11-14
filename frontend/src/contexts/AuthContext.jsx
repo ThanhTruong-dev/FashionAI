@@ -1,10 +1,5 @@
 import { isRealApi } from "../config/features";
-<<<<<<< Updated upstream
-import { loginAccount, registerAccount } from "../services/authService";
-import { signInGoogle } from "../services/onboardingService";
-=======
 import { loginAccount, loginWithFacebook as loginWithFacebookAccount, loginWithGoogle as loginWithGoogleAccount, registerAccount } from "../services/authService";
->>>>>>> Stashed changes
 import { readSession, writeSession, clearSession, patchSession } from "../services/sessionStore";
 import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
 import { errorMessage, fieldErrors } from "../services/apiErrors";
@@ -27,22 +22,6 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => isRealApi("AUTH_API") ? readSession() : getDemoSession());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  const acceptLogin = useCallback((data, remember = false) => {
-    const next = { id: data.userId, accountId: data.accountId, name: data.fullName, email: data.email,
-      avatar: data.avatarUrl, role: data.role.toLowerCase(), accessToken: data.accessToken,
-      expiresAt: Date.now() + data.expiresIn * 1000 };
-    writeSession(next, remember);
-    setSession(next);
-    return next;
-  }, []);
-
-  const loginWithGoogle = useCallback(async (credential, acceptTerms = false) => {
-    setLoading(true); setError(null);
-    try { return { ok: true, user: acceptLogin(await signInGoogle(credential, acceptTerms)) }; }
-    catch (failure) { const message = errorMessage(failure); setError(message); return { ok: false, error: message }; }
-    finally { setLoading(false); }
-  }, [acceptLogin]);
 
   const login = useCallback(async ({ email, password, remember }) => {
     setLoading(true);
@@ -195,13 +174,8 @@ export function AuthProvider({ children }) {
   }, [session?.accessToken]);
   const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
   const value = useMemo(
-<<<<<<< Updated upstream
-    () => ({ session, loading, error, login, loginWithGoogle, acceptLogin, register, updateProfile, acceptAccount, logout, setError }),
-    [session, loading, error, login, loginWithGoogle, acceptLogin, register, updateProfile, acceptAccount, logout],
-=======
     () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout, setError }),
     [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout],
->>>>>>> Stashed changes
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

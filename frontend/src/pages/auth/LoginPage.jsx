@@ -6,7 +6,6 @@ import { useAuth } from "../../hooks/useAuth";
 import Input from "../../components/common/Input";
 import AuthIntro from "../../components/auth/AuthIntro";
 import PasswordField from "../../components/common/PasswordField";
-import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 const DEFAULT_FACEBOOK_APP_ID = "1828651654999475";
 const FACEBOOK_LOGIN_STATE_KEY = "fashionai_facebook_login_state";
@@ -62,11 +61,7 @@ function Label({ htmlFor, children }) {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-<<<<<<< Updated upstream
-  const { login, loginWithGoogle, loading, error: authError, setError } = useAuth();
-=======
   const { login, loginWithGoogle, loginWithFacebook, loading, error: authError, setError } = useAuth();
->>>>>>> Stashed changes
   const emailId = useId();
   const passwordId = useId();
   const googleButtonRef = useRef(null);
@@ -335,13 +330,6 @@ export default function LoginPage() {
           </p>
 
           {/* ── Form ── */}
-          <div className="mb-5 space-y-2">
-            <GoogleSignInButton disabled={loading || success} onCredential={async credential => {
-              const result = await loginWithGoogle(credential);
-              if (result.ok) navigate("/", { replace: true });
-            }} />
-            <p className="text-xs text-muted">Chưa có tài khoản? <Link to="/register" className="text-primary underline">Đăng ký nhanh bằng Google</Link></p>
-          </div>
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             {/* Global auth error */}
             {authError && !success && (
