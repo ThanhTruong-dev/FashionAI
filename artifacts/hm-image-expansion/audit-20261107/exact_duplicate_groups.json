@@ -1,0 +1,1102 @@
+[
+  {
+    "pixel_sha256": "65d34bfcd57392f04de65866d1402294565919543c76f475122b3c2d3683447a",
+    "article_ids": [
+      "0534373001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0534373001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0534373001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0534373001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "119396eac4976ada0fd267cd11e547226de67d1cbfe527505f2c0500d0231cca",
+    "article_ids": [
+      "0545106002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0545106002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0545106002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0545106002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "e673e4bb3b0548ed29bebd3c865e437ab6a2574e1a0bc866fc4e88c265d0c3e3",
+    "article_ids": [
+      "0559008003"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0559008003.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0559008003.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0559008003.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "6ebbb71347afd4be821ab01b21348609f413352cf892364799eabf60cc89fff5",
+    "article_ids": [
+      "0559669001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0559669001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0559669001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0559669001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "1c5d0d7c50edf87a8d36fbc129ffe1bf102ec12f06b9652b1d1a10c2df5517a4",
+    "article_ids": [
+      "0573259002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0573259002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0573259002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0573259002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "a6135dc34f2d3b578dbdceb3e95bf9a0a06991e1cde2cb176a28a7a61c517a6e",
+    "article_ids": [
+      "0575236001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0575236001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0575236001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0575236001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "3dce0ee22e1732c31d313e40e25c380d01aed6e216b3b0f9e6f85a7f9ad06fd7",
+    "article_ids": [
+      "0586892003"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0586892003.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0586892003.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0586892003.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "f1e9d7c9435705cafbc7653f3229ef92e6763a209b9ed1a08f9b8596e773ded8",
+    "article_ids": [
+      "0612109002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0612109002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0612109002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0612109002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "e65a0e43b0af97940697cc01da6af38e7eb783dc6856345247869d47615bdff2",
+    "article_ids": [
+      "0613535001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0613535001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0613535001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0613535001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "aa765547b040e87b5b68ff1602db5edbdf91fe0db3799524f3bdd4cf1954b8ea",
+    "article_ids": [
+      "0620255001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0620255001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0620255001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0620255001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "d1b2d8b8515ca804adce1d0f1e43f745a94b8a5ccdcae37552bd2a5a737748e0",
+    "article_ids": [
+      "0628779001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0628779001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0628779001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0628779001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "7639eed4d35170c28f4d5dffe36b7ab76b7cf351d11603fddf805ad858f9d4c6",
+    "article_ids": [
+      "0632936002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0632936002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0632936002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0632936002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "b0577e2d05ef88bc68103b59dcf4ac280b280a5bb0e32105c488f88d4c543bc4",
+    "article_ids": [
+      "0633541001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0633541001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0633541001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0633541001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "452a9e4c71edc35cd8827d017bfcbec67b5bf4f19ba00e75dd5c22dd37ce4d94",
+    "article_ids": [
+      "0638000002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0638000002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0638000002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0638000002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "11e585ca042376d68bdcc30535c362def20988f43016d9b94bae7e49f61426c1",
+    "article_ids": [
+      "0639331003"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0639331003.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0639331003.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0639331003.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "f3c6ab38749f72b1810c026e304383606e3e50ee06772d2821003a7a96a1cf0e",
+    "article_ids": [
+      "0647503002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0647503002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0647503002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0647503002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "903a470b1b2b03e5ba939ca65cd677954be67831b24631074df4874aedaee30d",
+    "article_ids": [
+      "0651382001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0651382001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0651382001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0651382001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "d5824c98a79063a8a7b89e526ce2d86d2df7b3e69c6abf5032ffa953393c7ad1",
+    "article_ids": [
+      "0653128001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0653128001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0653128001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0653128001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "59bf37631fdb99cb1e7e8ab3fd88fafd74b86573de265433d95605636fdc795d",
+    "article_ids": [
+      "0659293001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0659293001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0659293001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0659293001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "6157b5f86893556f7248910aa885b51d585558db8187f7aaa5cb6eedd12a8433",
+    "article_ids": [
+      "0671488001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0671488001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0671488001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0671488001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "1c2d4c985fe14c959ff2b685830310f1549a2c8437204292c59ab84fada75197",
+    "article_ids": [
+      "0685158001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0685158001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0685158001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0685158001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "49dc1554f0c69c0d2ce33e084560db6044833a2dfa3b53f196c6428c9b098ba2",
+    "article_ids": [
+      "0685378002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0685378002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0685378002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0685378002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "ec27e80725dc3accb7f4ed970eef6e7177120e5e4d3de4786a96ea8ca1389b0e",
+    "article_ids": [
+      "0685707001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0685707001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0685707001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0685707001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "82f2e560d14b8a018ccb57d8646b8ac1a6ad6d759f423963abb33eaa32e0a3b9",
+    "article_ids": [
+      "0703389001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0703389001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0703389001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0703389001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "8d3f96d0a661a5eeb79e5ee0c84b7554ea9fd0315c8ec203ea13fa0686c9b2cc",
+    "article_ids": [
+      "0704690001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0704690001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0704690001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0704690001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "b9691a960bc4c3782faa975d2458655f813c15f5098cdd1c9b9649f95e648184",
+    "article_ids": [
+      "0710917001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0710917001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0710917001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0710917001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "8646a648b1e9d76f9b95dd33c1f393673436a69fe785586f92161272f2b96798",
+    "article_ids": [
+      "0711399004"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0711399004.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0711399004.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0711399004.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "16467d3808d4d8ef86a8b9ee38e8cdac3029265ae71e1e4b977e56f1cefefb16",
+    "article_ids": [
+      "0712231001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0712231001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0712231001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0712231001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "84f0a607b33c4a748979b82e98f3d8f590541b8c89f0c7c05dfcf5fbb3722cb0",
+    "article_ids": [
+      "0714417001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0714417001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0714417001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0714417001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "e217925e78d090652ad820ea2a183a11519fb818ad2e91160b9b541ef5220bb5",
+    "article_ids": [
+      "0724302001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0724302001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0724302001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0724302001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "84811c31bed278dcac1522eb007d7a4dd72173db454fe5341221dac691159710",
+    "article_ids": [
+      "0730566001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0730566001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0730566001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0730566001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "586f18184eb9131b84f28261cdcb69254c9985f97bf442d074846baacfd45a4d",
+    "article_ids": [
+      "0734663002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0734663002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0734663002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0734663002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "896398cc801ee22fa93e8cdf99b9bb8af1f730d63da988226b104685e4dffa38",
+    "article_ids": [
+      "0739300001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0739300001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0739300001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0739300001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "a403c162d5438c6d6aaa833c88663744a7287ec827a64d1af88105bef604129e",
+    "article_ids": [
+      "0747373001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0747373001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0747373001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0747373001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "a51ffbe01be9042999154f81b5e69dc80978cb4d6cdc786e900d35a5208ae2e4",
+    "article_ids": [
+      "0751870005"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0751870005.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0751870005.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0751870005.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "ca3d737badfea356ddcb0e02fc82e0029af607d0f2321572100f79fb2fbf45bb",
+    "article_ids": [
+      "0752516002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0752516002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0752516002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0752516002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "13a5ee431ac236a586043950b9793ef3319835a22bf6779feec91021fb26602b",
+    "article_ids": [
+      "0765123001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0765123001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0765123001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0765123001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "0d5fd06249e494b740021014cee18d5f99744168e0f3153db70d756a2978309d",
+    "article_ids": [
+      "0765864001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0765864001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0765864001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0765864001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "2c391bf22f1554d451c9297561c3a8fa24efcb56bda46bf2c6e5cde5cf19b4d6",
+    "article_ids": [
+      "0767782001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0767782001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0767782001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0767782001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "c43458034549cd150141397f066ee9a63301d8baf8507353baa988e8fc7795d2",
+    "article_ids": [
+      "0769755002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0769755002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0769755002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0769755002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "502e95f492eb163e6ceac298eb454ead8987b340bc2e6cc7120e99fe68a96961",
+    "article_ids": [
+      "0770241001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0770241001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0770241001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0770241001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "8afd42b59c78c31c3113ca772dbecac57aaff073c603759e192fcc57b49f2aa7",
+    "article_ids": [
+      "0775629001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0775629001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0775629001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0775629001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "ca60d66ae28360ea918c5eafe2936c12ca0079c90be7e7bdc99617bb31bcb63b",
+    "article_ids": [
+      "0776715001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0776715001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0776715001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0776715001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "5f2ac023c1c47d797617a8646fe8a127de10fc263d8336d58df9bc97bb55a000",
+    "article_ids": [
+      "0785465001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0785465001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0785465001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0785465001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "346a2a1d1433225eef9796a7c53fdd0a6c821e583f232eb8b43093f2e877ddbc",
+    "article_ids": [
+      "0789362001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0789362001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0789362001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0789362001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "bf5c53738d44d2023c84c72a63d292ddff110e7b94f7b54f53f2202eaea5db85",
+    "article_ids": [
+      "0798969001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0798969001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0798969001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0798969001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "b8acb9a769f620d9e863f502d7c7b8257f10183550a45a59378b1deb93b3c395",
+    "article_ids": [
+      "0802991001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0802991001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0802991001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0802991001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "a513f661343cce7c0a6c84c144547e8aa00582d59a122223916761bc1f1dc5e4",
+    "article_ids": [
+      "0805389001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0805389001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0805389001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0805389001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "e0fedf662fd7c84e25c8430a9fbffb711424f63ccde5b5a2076bc782beb98751",
+    "article_ids": [
+      "0807738001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0807738001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0807738001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0807738001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "daa4a7783da9c10ad04d3cf603ba585bdad4a9ccc64b05cf6fe4a749eef833c7",
+    "article_ids": [
+      "0807739001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0807739001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0807739001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0807739001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "20f0a689d38b3066a3df048a5d3911d3dfc19c1bae6ec2b162c70d0fa1a4ad28",
+    "article_ids": [
+      "0809677001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0809677001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0809677001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0809677001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "28e646c6ae9d962ddeae26010da8a9a7b8c85fdb80e971b79e3be9f20563e3f3",
+    "article_ids": [
+      "0815883001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0815883001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0815883001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0815883001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "02f24d5d4e8f60ee52d126d3dcd2e0ceda4f7a1371c745f42e69807edfc3cd44",
+    "article_ids": [
+      "0817253001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0817253001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0817253001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0817253001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "8d0c928e0a3fdfcde9b718cd2fad7289a32afe0d7ff9a61c4ea3df2a96447f66",
+    "article_ids": [
+      "0817374003"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0817374003.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0817374003.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0817374003.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "8b37e353701b97ef5fed4adfce9f507c8095843ba570d696504509f3140050ba",
+    "article_ids": [
+      "0817557001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0817557001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0817557001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0817557001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "f0bc43716523f8394d595003e6ed468eb1b666390fa67387ea49138ebbd9a0d8",
+    "article_ids": [
+      "0823420001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0823420001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0823420001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0823420001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "c4774ab2cb87ddb9b6c812659bd7656171817c1542e2fe5c77de6633355adffb",
+    "article_ids": [
+      "0823939001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0823939001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0823939001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0823939001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "cc32d46f630a720c4501ed4ac51be340c45c974673dd1c154f7cfa017167220b",
+    "article_ids": [
+      "0824039001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0824039001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0824039001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0824039001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "6e5f22e134de3345ad89e0ebf8b2e438aebebdcf398d36c389fc533a213e056a",
+    "article_ids": [
+      "0824087002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0824087002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0824087002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0824087002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "330ba002a5b0c0f19f266c50f0a108d497574d4cb65e4897436fc0f7807faf1f",
+    "article_ids": [
+      "0832075002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0832075002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0832075002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0832075002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "7dc9e670a6d510437f321e7498ef36f597712a4b60db6291fd8f3ce8ac38dec4",
+    "article_ids": [
+      "0834269001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0834269001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0834269001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0834269001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "cd236d35095ed9bc11c9cbef96a174d53cbeee4038a648d3e1f72ffe4e454271",
+    "article_ids": [
+      "0834367001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0834367001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0834367001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0834367001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "9bb62a561c397082f6f1ff085bd9d8ab4d5659db5227711fe8ec24b8e4c700a6",
+    "article_ids": [
+      "0834369001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0834369001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0834369001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0834369001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "3cf93e1e16133c1c6233c6e61c7502fbab646efeedb94095fb3b5332586d5013",
+    "article_ids": [
+      "0839494001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0839494001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0839494001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0839494001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "60b1492a94418beb990a84b2dd07012273250e7ebb9b297bc48feb392d32ee22",
+    "article_ids": [
+      "0839711002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0839711002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0839711002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0839711002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "0b79a9276115f62d466632a546c460844147829cd307e748581b0d508f4de63c",
+    "article_ids": [
+      "0844093001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0844093001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0844093001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0844093001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "b86fa0c14a46fb60a6476990db8e5042b98e36231203af9ddaa60c40708f8ae8",
+    "article_ids": [
+      "0844118001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0844118001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0844118001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0844118001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "86e154c8320e882dcc40dfba01074fc72aeb66579beda35e23eaa1e4e1bdb469",
+    "article_ids": [
+      "0845541001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0845541001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0845541001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0845541001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "3dea2a76baacaa38c64ea2d52ae5e5067f8b3f6b7db0b60092428ab1f3561ced",
+    "article_ids": [
+      "0849312001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0849312001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0849312001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0849312001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "a494e0ee0fbdeae734fd364ca6492f16e878b4ca24a2217fbc191aac0facd9c4",
+    "article_ids": [
+      "0849549003"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0849549003.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0849549003.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0849549003.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "d0f2d26202a1e11b14e05c178a5e809c34393bb844074bff38f0f33a5fffe283",
+    "article_ids": [
+      "0851365001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0851365001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0851365001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0851365001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "bcfa30a36055c0351f76730ffde92f2e2c55461dd40b4c3cc08fafbe856b8789",
+    "article_ids": [
+      "0852498001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0852498001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0852498001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0852498001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "ea066679ac6208b4571239e6f768ca6fce97e328d5d1958cc76ec67039dce961",
+    "article_ids": [
+      "0853327001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0853327001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0853327001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0853327001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "c4ed217fb201b6708a165269956215901e4a89c57ebd2a8319105dff1821b0ef",
+    "article_ids": [
+      "0854004001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0854004001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0854004001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0854004001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "d98700e69bf5bb069628fdb8c88f92483d904df20f011d23604b706a99af8c54",
+    "article_ids": [
+      "0858381001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0858381001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0858381001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0858381001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "ba0894610deb2dd4b7badddfc13e9bfd2ee75916c20cdf9ddfd9d121272e9545",
+    "article_ids": [
+      "0858764001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0858764001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0858764001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0858764001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "126ad3d15dbdcea29549869326c7294f00065bbec4d553c911370546996c4ea2",
+    "article_ids": [
+      "0860886001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0860886001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0860886001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0860886001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "c5eb8e6c7e522c9ff9ade5bc5eb71bd5f93a2f1a50935e5813ce291bf3c0ff96",
+    "article_ids": [
+      "0861514001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0861514001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0861514001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0861514001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "86412f3ba9269300e5d691fa46291f0beb9776f8a429b899f0a18e265d313875",
+    "article_ids": [
+      "0865166001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0865166001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0865166001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0865166001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "5836a96059be79139af868e17e584fe4d37fd0ce8c3071032e9eba21c14984ce",
+    "article_ids": [
+      "0865888001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0865888001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0865888001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0865888001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "3b2789e60d75a3650195cbe6ee28694d063811fdf6b7204098bcc11b93d9afd6",
+    "article_ids": [
+      "0867942001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0867942001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0867942001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0867942001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "59588e6efe63ae6389e854c14ab4e4866ffcc35119839220e01cf228a9ef60e5",
+    "article_ids": [
+      "0872619001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0872619001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0872619001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0872619001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "1ee7ef61729a49bce694f8939c36d930d38283cec22d9e5d102593c3783a1ec0",
+    "article_ids": [
+      "0875025001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0875025001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0875025001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0875025001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "cde74100e09160c4b66f1dc2c48c799043736298ca04329f8ab1826ba003cfaf",
+    "article_ids": [
+      "0876345001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0876345001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0876345001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0876345001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "43f9789c6f83890425c448c6c965dc93842959f64a6b2e44c875292f9b07634d",
+    "article_ids": [
+      "0877037001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0877037001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0877037001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0877037001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "08a1aca20f5415e26ce7a806ffd51b5fcee23451871f54900c5f97ec089a18a8",
+    "article_ids": [
+      "0878013001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0878013001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0878013001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0878013001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "04d71d93b2ff10c1923c0ad6da618d92c2867ef551d61125e00862ebefeb4004",
+    "article_ids": [
+      "0878755001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0878755001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0878755001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0878755001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "20ef8019ec222b6c60810de60efe90ce5af214d90f50e7c2daacda82f1e849cc",
+    "article_ids": [
+      "0880886001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0880886001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0880886001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0880886001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "77fe42dc7019123d84b6c201f046fd2399920a7f4164faadf56a73e7cc51fe06",
+    "article_ids": [
+      "0882888002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0882888002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0882888002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0882888002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "18279e5e2685beed66f186c6fd177bff251fa6ae7d0d8a60ba60936626f0d175",
+    "article_ids": [
+      "0885617001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0885617001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0885617001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0885617001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "2d33f519c565f663da40e6e01a085956dcd9792545a6a14b34a15a1d757c9d68",
+    "article_ids": [
+      "0888700002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0888700002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0888700002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0888700002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "4da227cdf56781b3ce82547f61e3bd1dd892342922131cd14d481bf50f3542ee",
+    "article_ids": [
+      "0889348001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0889348001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0889348001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0889348001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "2cfebc260ecd6c60c83bc411658c92354f92df0e1475a81039d804d63670c793",
+    "article_ids": [
+      "0895810001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0895810001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0895810001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0895810001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "1fc4ebe3a1c2dc9d5816d164787d40f58b3332a7af50216baece95bc8351f9a2",
+    "article_ids": [
+      "0904374001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0904374001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0904374001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0904374001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "1fa483e863b2f3ba7a2e0ea5894a1316ad367325cf0aa7b1ed9a1408dd8e3032",
+    "article_ids": [
+      "0905894003"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0905894003.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0905894003.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0905894003.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "122faa8878b14ff11e666ab6e71192383491d5950d5ebc97e1ae1ae6da097e7b",
+    "article_ids": [
+      "0915459002"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0915459002.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0915459002.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0915459002.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "28193a5b139099fb524fe8704f1f5409903471d18e30e2ffc38faa258b30b63f",
+    "article_ids": [
+      "0923128001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0923128001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0923128001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0923128001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "f1b6c6a7a354abae96332661a32281f51d21d794d7962557889c7764240b3ceb",
+    "article_ids": [
+      "0926387001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0926387001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0926387001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0926387001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "d79b127871ded6fad95d060645ca0a5cfd1e04bd0ade95f33c464fef499f93fb",
+    "article_ids": [
+      "0934727001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0934727001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0934727001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0934727001.jpg"
+    ]
+  },
+  {
+    "pixel_sha256": "41d9d267f1ad586bda6be18d0bf7100ba1587ddbad97d7b190779a659d630f4f",
+    "article_ids": [
+      "0935357001"
+    ],
+    "members": [
+      "ai-service/datasets/recommendation_body_shape_v1/images/0935357001.jpg",
+      "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images/0935357001.jpg",
+      "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images/0935357001.jpg"
+    ]
+  }
+]

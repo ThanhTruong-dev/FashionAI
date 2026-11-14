@@ -7,8 +7,11 @@ import Card from "../common/Card";
 import Input from "../common/Input";
 import Select from "../common/Select";
 
-const categories = ["Áo sơ mi", "Áo thun", "Áo khoác", "Quần dài", "Đầm", "Giày dép", "Phụ kiện"];
+const categories = ["Áo sơ mi", "Áo thun", "Áo khoác", "Quần dài", "Chân váy", "Đầm", "Giày dép", "Phụ kiện"];
 const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"];
+const colors = ["Đen", "Trắng", "Be", "Trắng kem", "Xanh navy", "Xanh dương", "Đỏ", "Hồng", "Nâu", "Xám", "Xanh lá"];
+const occasions = ["Đi làm", "Dạo phố", "Dự tiệc", "Hẹn hò", "Du lịch"];
+const statuses = ["Đang bán", "Tạm ẩn"];
 const marketplaces = ["Shopee", "Lazada", "TikTok Shop", "Khác"];
 
 function toDraft(product) {
@@ -18,11 +21,14 @@ function toDraft(product) {
     price: product?.price ?? "",
     category: product?.category || "",
     style: product?.style || "",
+    color: product?.color && !product.color.startsWith("#") ? product.color : "",
+    occasion: product?.occasion || product?.occasions?.[0] || "",
+    status: product?.status || "Đang bán",
     marketplace: product?.marketplace || "Shopee",
     storeUrl: product?.storeUrl || "",
     description: product?.description || "",
     imageUrl: product?.imageUrl || "",
-    imageUsageConfirmed: Boolean(product?.imageUsageConfirmed),
+    imageUsageConfirmed: Boolean(product?.imageUsageConfirmed || product?.imageUrl),
   };
 }
 
@@ -102,8 +108,9 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
       name: draft.name.trim(),
       description: draft.description.trim(),
       storeUrl: draft.storeUrl.trim(),
-      status: product?.status || "Đang bán",
-      color: product?.color || "#e9e4de",
+      status: draft.status || product?.status || "Đang bán",
+      color: draft.color || product?.color || "",
+      occasion: draft.occasion || product?.occasion || "",
     });
   };
 
@@ -136,7 +143,18 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
               {readingImage ? "Đang đọc ảnh…" : "Chọn ảnh từ máy"}
               <input className="sr-only" type="file" accept="image/*" onChange={chooseImage} disabled={readingImage} />
             </label>
-            <p className="mt-1.5 text-[10px] leading-4 text-muted">Định dạng ảnh phổ biến · Tối đa 2 MB</p>
+            <Input
+              className="mt-2"
+              label="Hoặc nhập URL ảnh (http/https)"
+              type="url"
+              value={draft.imageUrl.startsWith("data:") ? "" : draft.imageUrl}
+              onChange={(event) => {
+                setImageError("");
+                updateField("imageUrl", event.target.value);
+              }}
+              placeholder="https://..."
+            />
+            <p className="mt-1.5 text-[10px] leading-4 text-muted">Định dạng ảnh phổ biến · Tối đa 2 MB hoặc URL ảnh trực tiếp</p>
             {(imageError || errors.imageUrl) && <p className="mt-1 text-xs text-danger" role="alert">{imageError || errors.imageUrl}</p>}
           </div>
 
@@ -146,8 +164,11 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
             <Input label="Giá bán (VND) *" type="number" min="1" step="1000" value={draft.price} onChange={(event) => updateField("price", event.target.value)} error={errors.price} placeholder="329000" />
             <Select label="Danh mục *" value={draft.category} onChange={(event) => updateField("category", event.target.value)} options={makeOptions(categories, "Chọn danh mục")} error={errors.category} />
             <Select label="Thẻ phong cách *" value={draft.style} onChange={(event) => updateField("style", event.target.value)} options={makeOptions(styles, "Chọn phong cách")} error={errors.style} />
+            <Select label="Màu sắc" value={draft.color} onChange={(event) => updateField("color", event.target.value)} options={makeOptions(colors, "Tự động theo mô tả / Chọn màu")} />
+            <Select label="Dịp sử dụng" value={draft.occasion} onChange={(event) => updateField("occasion", event.target.value)} options={makeOptions(occasions, "Tự động theo phong cách / Chọn dịp")} />
+            <Select label="Trạng thái bán *" value={draft.status} onChange={(event) => updateField("status", event.target.value)} options={statuses} />
             <Select label="Nền tảng cửa hàng *" value={draft.marketplace} onChange={(event) => updateField("marketplace", event.target.value)} options={marketplaces} error={errors.marketplace} />
-            <Input className="sm:col-span-2" label="URL sản phẩm *" type="url" value={draft.storeUrl} onChange={(event) => updateField("storeUrl", event.target.value)} error={errors.storeUrl} placeholder="https://shopee.vn/ten-san-pham" />
+            <Input label="URL sản phẩm *" type="url" value={draft.storeUrl} onChange={(event) => updateField("storeUrl", event.target.value)} error={errors.storeUrl} placeholder="https://shopee.vn/ten-san-pham" />
             <div className="sm:col-span-2">
               <label htmlFor="merchant-product-description" className="mb-2 block text-xs font-semibold text-ink">Mô tả ngắn *</label>
               <textarea id="merchant-product-description" rows={3} value={draft.description} onChange={(event) => updateField("description", event.target.value)} className={`w-full resize-y rounded-md border bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft ${errors.description ? "border-danger" : "border-line"}`} placeholder="Mô tả ngắn về chất liệu, kiểu dáng và điểm nổi bật…" aria-invalid={Boolean(errors.description)} />

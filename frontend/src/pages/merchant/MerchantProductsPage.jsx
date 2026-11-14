@@ -59,7 +59,22 @@ export default function MerchantProductsPage() {
 
   const saveProduct = async (product) => {
     const isNew = isAdding;
-    const payload = { name: product.name, sku: product.sku, price: product.price, category: product.category, style: product.style, marketplace: product.marketplace, storeUrl: product.storeUrl, description: product.description, imageUrl: product.imageUrl, status: product.status };
+    const payload = {
+      name: product.name,
+      sku: product.sku,
+      price: product.price,
+      category: product.category,
+      garmentType: product.garmentType || product.category,
+      style: product.style,
+      color: product.color || "",
+      pattern: product.pattern || "",
+      occasion: product.occasion || "",
+      marketplace: product.marketplace,
+      storeUrl: product.storeUrl,
+      description: product.description,
+      imageUrl: product.imageUrl,
+      status: product.status,
+    };
     try {
       const saved = isNew ? await createMerchantProduct(payload) : await updateMerchantProduct(product.id, payload);
       setSelectedId(saved.id); setIsAdding(false); setPage(1);

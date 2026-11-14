@@ -248,6 +248,7 @@ app.UseCors("Frontend");
 var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
 Directory.CreateDirectory(Path.Combine(uploadsPath, "posts"));
 Directory.CreateDirectory(Path.Combine(uploadsPath, "avatars"));
+Directory.CreateDirectory(Path.Combine(uploadsPath, "products"));
 
 app.UseStaticFiles(new StaticFileOptions
 {

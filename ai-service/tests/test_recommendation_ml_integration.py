@@ -337,6 +337,105 @@ class TestRecommendationMLIntegration(unittest.TestCase):
         self.assertFalse(data["score_is_probability"])
         self.assertEqual(len(data["items"]), 3)
 
+    def test_hm_image_endpoint_and_adult_only_csv_fallback(self):
+        """Verifies real H&M image serving, 404 for missing images, and adult-only CSV fallback with real image_url."""
+        audit_res = self.client.get("/v1/hm-images-audit")
+        self.assertEqual(audit_res.status_code, 200)
+        audit = audit_res.json()
+        self.assertEqual(audit["total_csv_products"], 105100)
+        self.assertEqual(audit["local_images_available"], 100)
+        self.assertEqual(audit["missing_local_images"], 105000)
+        self.assertGreater(audit["baby_children_excluded"], 30000)
+
+        # Missing H&M article image must return 404, never fake data
+        missing_res = self.client.get("/v1/hm-images/0108775015.jpg")
+        self.assertEqual(missing_res.status_code, 404)
+
+        # Empty SQL products -> falls back to CSV adult candidates with real images
+        res = self.client.post("/v1/recommendations?engine=ml", json={
+            "products": [],
+            "body_shape": "pear",
+            "catalog_status": {"sql_server": "ok", "external": "ok"}
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["requested_count"], 3)
+        self.assertEqual(data["returned_count"], 3)
+        from app.services.catalog_hybrid import get_catalog
+        catalog = get_catalog()
+        for item in data["items"]:
+            self.assertIsNotNone(item["image_url"])
+            self.assertIn("/v1/hm-images/", item["image_url"])
+            row = catalog.rows[catalog.lookup[item["product_id"]]]
+            self.assertNotEqual(row.get("index_group_name"), "Baby/Children")
+            # Fetch the served image from TestClient to verify HTTP 200 and JPEG bytes
+            rel_path = "/v1/hm-images/" + item["image_url"].split("/v1/hm-images/")[1]
+            img_res = self.client.get(rel_path)
+            self.assertEqual(img_res.status_code, 200)
+            self.assertEqual(img_res.headers["content-type"], "image/jpeg")
+            self.assertGreater(len(img_res.content), 1000)
+
+    def test_baby_children_excluded_and_low_confidence_attenuated(self):
+        """Verifies Baby/Children items are excluded and low body-shape confidence attenuates shape weight."""
+        baby_product = {
+            "product_id": "BABY_01",
+            "source": "sql_server",
+            "marketplace": None,
+            "name": "Đầm công chúa cho bé gái sơ sinh Baby/Children",
+            "category": "Baby/Children",
+            "attributes": {
+                "product_type_name": "Dress",
+                "colour_group_name": "Hồng",
+                "graphical_appearance_name": "Trơn",
+                "detail_desc": "Váy xòe chữ A cho trẻ em sơ sinh",
+                "styles": ["Dễ thương"],
+                "occasions": ["Dạo phố"]
+            },
+            "price": 150000,
+            "currency": "VND",
+            "image_url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f",
+            "product_url": "https://fashionai.local/baby01",
+            "availability": "available"
+        }
+        from app.api.routes.body_shape import get_analyze_recommend_service
+        mock_svc = MagicMock()
+        mock_svc.analyze.return_value = {
+            "predicted_shape": "pear",
+            "confidence": 0.42,
+            "reliability_level": "low",
+            "prediction_kind": "reference_prediction",
+            "shape_verified": False,
+            "confidence_is_accuracy": False,
+            "image_processing": {"status": "processed_reference", "rgb_invoked": True, "reasons": []},
+            "warnings": ["Dự đoán tham khảo độ tin cậy thấp."],
+            "warning_codes": ["low_confidence"],
+            "unknown_reasons": [],
+        }
+        app.dependency_overrides[get_analyze_recommend_service] = lambda: mock_svc
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (32, 64), "white").save(buf, format="JPEG")
+        res = self.client.post(
+            "/v1/analyze-and-recommend?engine=ml",
+            files={"image": ("test.jpg", buf.getvalue(), "image/jpeg")},
+            data={
+                "products": json.dumps([baby_product] + self.products),
+                "preferences": json.dumps({"styles": ["Công sở"]}),
+                "filters": "{}",
+                "catalog_status": json.dumps({"sql_server": "ok", "external": "ok"}),
+            },
+        )
+        self.assertEqual(res.status_code, 200, res.text)
+        data = res.json()
+        self.assertEqual(data["requested_count"], 3)
+        self.assertEqual(data["returned_count"], 3)
+        self.assertIn("baby_children_products_excluded", data["warnings"])
+        self.assertIn("low_body_shape_confidence_attenuated_weighting", data["warnings"])
+        returned_ids = [it["product_id"] for it in data["items"]]
+        self.assertNotIn("BABY_01", returned_ids)
+        for it in data["items"]:
+            self.assertLess(it["score_breakdown"]["shape_weight_factor"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

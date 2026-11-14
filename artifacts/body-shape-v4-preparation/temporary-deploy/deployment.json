@@ -1,0 +1,30 @@
+{
+  "url": "https://swap-nvidia-muscle-cliff.trycloudflare.com",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "bytes": 548,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/api/v1/health",
+      "status": 200,
+      "bytes": 7,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/ai/health",
+      "status": 200,
+      "bytes": 15,
+      "content_type": "application/json"
+    },
+    {
+      "path": "/assets/index-D_wqdHuq.js",
+      "status": 200,
+      "bytes": 558033
+    }
+  ],
+  "deployment_type": "temporary_tunnel_to_existing_local_services",
+  "requires_local_machine_online": true
+}

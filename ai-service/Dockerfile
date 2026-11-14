@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Runtime only: existing AI 3.4 inference code/assets and the already-trained
 # AI 3.5 Random Forest artifacts. No training data or training command is copied.
 COPY app ./app
+COPY test_fashionnet.py ./test_fashionnet.py
 COPY experiments ./experiments
 COPY training/body_shape_baseline ./training/body_shape_baseline
 COPY training/bodym_ratio_baseline_v1 ./training/bodym_ratio_baseline_v1

@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY FashionAI.Core/FashionAI.Core.csproj FashionAI.Core/
+COPY FashionAI.Infrastructure/FashionAI.Infrastructure.csproj FashionAI.Infrastructure/
+COPY FashionAI.DatabaseTools/FashionAI.DatabaseTools.csproj FashionAI.DatabaseTools/
+RUN dotnet restore FashionAI.DatabaseTools/FashionAI.DatabaseTools.csproj
+COPY FashionAI.Core/ FashionAI.Core/
+COPY FashionAI.Infrastructure/ FashionAI.Infrastructure/
+COPY FashionAI.DatabaseTools/ FashionAI.DatabaseTools/
+RUN dotnet publish FashionAI.DatabaseTools/FashionAI.DatabaseTools.csproj -c Release -o /publish --no-restore
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /publish .
+ENTRYPOINT ["dotnet", "FashionAI.DatabaseTools.dll", "bootstrap-new"]

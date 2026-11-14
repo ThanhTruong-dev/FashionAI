@@ -1,0 +1,50 @@
+{
+  "audited_at_utc": "2026-11-07T15:20:48.399889+00:00",
+  "catalog_products": 105100,
+  "unique_article_ids": 105100,
+  "leading_zero_ids_preserved": true,
+  "repository_files_considered_for_discovery": 51156,
+  "discovered_image_directories": [
+    "ai-service/datasets/recommendation_body_shape_v1/images",
+    "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images",
+    "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images"
+  ],
+  "image_file_copies": 300,
+  "unique_image_article_ids_nonbackup": 100,
+  "unique_image_article_ids_including_backup": 100,
+  "missing_catalog_images": 105000,
+  "scope_coverage": {
+    "adult_garment_metadata_scope": {
+      "total": 50382,
+      "with_image": 100,
+      "missing_image": 50282
+    },
+    "other_non_garment_or_unknown": {
+      "total": 20139,
+      "with_image": 0,
+      "missing_image": 20139
+    },
+    "baby_children": {
+      "total": 34579,
+      "with_image": 0,
+      "missing_image": 34579
+    }
+  },
+  "directory_counts": {
+    "ai-service/datasets/recommendation_body_shape_v1/images": 100,
+    "ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images": 100,
+    "ai-service/uploads/local-merge-backup-20261105/files/ai-service/datasets/recommendation_body_shape_v1/images": 100
+  },
+  "invalid_filename_or_unknown_id": [],
+  "decode_errors": [],
+  "exact_duplicate_groups": 100,
+  "cross_article_exact_duplicate_groups": 0,
+  "same_article_different_pixel_contents": [],
+  "near_duplicate_candidates": 1,
+  "source_images_downloaded": 0,
+  "images_imported": 0,
+  "semantic_product_identity_independently_reverified": false,
+  "upstream_kaggle_hashes_available": false,
+  "rights_reverified": false,
+  "training_performed": false
+}

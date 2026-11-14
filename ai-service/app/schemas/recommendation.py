@@ -18,6 +18,8 @@ class Attributes(Contract):
     product_type_name: Text | None = None
     colour_group_name: Text | None = None
     graphical_appearance_name: Text | None = None
+    # H&M audience metadata; SQL/Merchant products may legitimately omit it.
+    index_group_name: Text | None = None
     detail_desc: Annotated[str, Field(max_length=4000)] = ''
     styles: Values = Field(default_factory=list)
     occasions: Values = Field(default_factory=list)

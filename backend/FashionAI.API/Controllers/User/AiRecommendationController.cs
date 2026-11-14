@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Text.Json;
 using FashionAI.API.Authorization;
 using FashionAI.Core.Common;
@@ -26,7 +27,7 @@ public sealed class AiRecommendationController(
     {
         if (AuthenticatedUserResolver.TryGetUserId(User, out var userId))
         {
-            if (!await vipService.HasAvailableQuotaAsync(userId, cancellationToken))
+            if (!await CheckQuotaSafeAsync(userId, query.Source, cancellationToken))
             {
                 return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
                     "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
@@ -64,8 +65,11 @@ public sealed class AiRecommendationController(
             }
 
             if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
-                response = await feedbackRanking.ApplyAsync(rankingUserId, response, cancellationToken);
-            await PersistHistoryAsync(
+            {
+                response = await ApplyFeedbackRankingSafeAsync(rankingUserId, response, cancellationToken);
+            }
+
+            var requestId = await PersistHistoryAsync(
                 imagePath: null,
                 preferences: query.Preferences,
                 filters: query.Filters,
@@ -73,9 +77,10 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
 
-            if (AuthenticatedUserResolver.TryGetUserId(User, out var deductUserId))
+            if (AuthenticatedUserResolver.TryGetUserId(User, out var deductUserId) &&
+                IsSuccessfulRecommendation(response))
             {
-                await vipService.DeductAiQuotaAsync(deductUserId, null, cancellationToken);
+                await DeductQuotaSafeAsync(deductUserId, requestId, cancellationToken);
             }
 
             return Ok(ApiResponse<object?>.Ok(response));
@@ -84,9 +89,9 @@ public sealed class AiRecommendationController(
         {
             return AiFailure(exception);
         }
-        catch (Exception exception) when (exception is SqlException or TimeoutException)
+        catch (Exception exception) when (exception is SqlException or TimeoutException or DbException)
         {
-            logger.LogError(exception, "Database catalog read failure during recommendation.");
+            logger.LogError(exception, "Database catalog read failure during recommendation: {Message}", exception.Message);
             return CatalogUnavailable();
         }
     }
@@ -118,7 +123,7 @@ public sealed class AiRecommendationController(
 
         if (AuthenticatedUserResolver.TryGetUserId(User, out var userId))
         {
-            if (!await vipService.HasAvailableQuotaAsync(userId, cancellationToken))
+            if (!await CheckQuotaSafeAsync(userId, form.Source, cancellationToken))
             {
                 return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
                     "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
@@ -151,8 +156,11 @@ public sealed class AiRecommendationController(
                 cancellationToken: cancellationToken);
 
             if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
-                response = await feedbackRanking.ApplyAsync(rankingUserId, response, cancellationToken);
-            await PersistAnalysisHistoryAsync(
+            {
+                response = await ApplyFeedbackRankingSafeAsync(rankingUserId, response, cancellationToken);
+            }
+
+            var requestId = await PersistAnalysisHistoryAsync(
                 imageBytes,
                 form.Image,
                 parsedPreferencesResult.Value,
@@ -160,9 +168,10 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
 
-            if (AuthenticatedUserResolver.TryGetUserId(User, out var deductUserId))
+            if (AuthenticatedUserResolver.TryGetUserId(User, out var deductUserId) &&
+                IsSuccessfulRecommendation(response))
             {
-                await vipService.DeductAiQuotaAsync(deductUserId, null, cancellationToken);
+                await DeductQuotaSafeAsync(deductUserId, requestId, cancellationToken);
             }
 
             return Ok(ApiResponse<object?>.Ok(response));
@@ -171,14 +180,61 @@ public sealed class AiRecommendationController(
         {
             return AiFailure(exception);
         }
-        catch (Exception exception) when (exception is SqlException or TimeoutException)
+        catch (Exception exception) when (exception is SqlException or TimeoutException or DbException)
         {
-            logger.LogError(exception, "Database catalog read failure during image recommendation.");
+            logger.LogError(exception, "Database catalog read failure during image recommendation: {Message}", exception.Message);
             return CatalogUnavailable();
         }
     }
 
-    private async Task PersistAnalysisHistoryAsync(
+    private static bool IsSuccessfulRecommendation(AiRecommendationResponse response) =>
+        string.Equals(response.Status, "ok", StringComparison.OrdinalIgnoreCase) &&
+        response.Items is { Count: > 0 };
+
+    private async Task<bool> CheckQuotaSafeAsync(int userId, string? source, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await vipService.HasAvailableQuotaAsync(userId, cancellationToken);
+        }
+        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException)
+        {
+            if (string.Equals(source?.Trim(), "sql_server", StringComparison.OrdinalIgnoreCase))
+            {
+                throw;
+            }
+            logger.LogError(ex, "SQL Server unavailable during quota check for user {UserId}: {Message}. Allowing H&M fallback.", userId, ex.Message);
+            return true;
+        }
+    }
+
+    private async Task<AiRecommendationResponse> ApplyFeedbackRankingSafeAsync(
+        int userId, AiRecommendationResponse response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await feedbackRanking.ApplyAsync(userId, response, cancellationToken);
+        }
+        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException)
+        {
+            logger.LogWarning(ex, "Skipping feedback ranking due to SQL Server error for user {UserId}: {Message}", userId, ex.Message);
+            return response;
+        }
+    }
+
+    private async Task DeductQuotaSafeAsync(int userId, int? requestId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await vipService.DeductAiQuotaAsync(userId, requestId, cancellationToken);
+        }
+        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException)
+        {
+            logger.LogError(ex, "Failed to deduct AI quota for user {UserId} due to SQL Server error: {Message}", userId, ex.Message);
+        }
+    }
+
+    private async Task<int?> PersistAnalysisHistoryAsync(
         byte[]? imageBytes,
         IFormFile? image,
         UserPreferences? preferences,
@@ -187,7 +243,7 @@ public sealed class AiRecommendationController(
         CancellationToken cancellationToken)
     {
         var userId = AuthenticatedUserResolver.GetUserId(HttpContext);
-        if (!userId.HasValue) return;
+        if (!userId.HasValue) return null;
 
         try
         {
@@ -212,14 +268,16 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
             Response.Headers["X-Analysis-Request-Id"] = requestId.ToString();
+            return requestId;
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Failed to persist analysis history for user {UserId}", userId.Value);
+            return null;
         }
     }
 
-    private async Task PersistHistoryAsync(
+    private async Task<int?> PersistHistoryAsync(
         string? imagePath,
         UserPreferences? preferences,
         ProductFilters? filters,
@@ -228,7 +286,7 @@ public sealed class AiRecommendationController(
         CancellationToken cancellationToken)
     {
         var userId = AuthenticatedUserResolver.GetUserId(HttpContext);
-        if (!userId.HasValue) return;
+        if (!userId.HasValue) return null;
 
         try
         {
@@ -241,10 +299,12 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
             Response.Headers["X-Analysis-Request-Id"] = requestId.ToString();
+            return requestId;
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Failed to persist recommendation history for user {UserId}", userId.Value);
+            return null;
         }
     }
 

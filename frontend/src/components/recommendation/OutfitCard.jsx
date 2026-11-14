@@ -14,14 +14,15 @@ export default function OutfitCard({ outfit, budgetMax }) {
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
-  const [imageUnavailable, setImageUnavailable] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState(null);
 
   const total = (outfit.items || []).reduce((sum, item) => sum + (Number(item.price) || 0), 0);
   const overBudget = outfit.alternative?.newTotal && budgetMax
     ? Math.max(0, outfit.alternative.newTotal - budgetMax)
     : 0;
 
-  const image = outfit.image;
+  const image = outfit.image || outfit.image_url || outfit.items?.[0]?.imageUrl || outfit.items?.[0]?.image_url || null;
+  const imageUnavailable = Boolean(image && failedImageSrc === image);
 
   // Xử lý Lưu Outfit vào SQL Server qua Backend API
   async function handleToggleSave() {
@@ -91,7 +92,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
       {image && !imageUnavailable ? (
         <img
           src={image}
-          onError={() => setImageUnavailable(true)}
+          onError={() => setFailedImageSrc(image)}
           alt={outfit.title}
           className="aspect-3/4 w-full rounded-md bg-primary-soft object-cover"
           loading="lazy"

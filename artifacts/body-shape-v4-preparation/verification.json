@@ -1,0 +1,25 @@
+{
+  "syntax_passed_files": [
+    "assemble_reviews.py",
+    "audit_data.py",
+    "common.py",
+    "evaluate.py",
+    "metrics.py",
+    "model_data.py",
+    "package_kaggle.py",
+    "prepare_review_pack.py",
+    "prepare_splits.py",
+    "summarize_evidence.py",
+    "test_preparation.py",
+    "train_kaggle.py"
+  ],
+  "contract_tests_exit_code": 0,
+  "contract_tests_output": "test_cross_split_identity_and_subject_leakage_are_blocked (test_preparation.Contracts.test_cross_split_identity_and_subject_leakage_are_blocked) ... ok\ntest_disagreement_not_auto_resolved (test_preparation.Contracts.test_disagreement_not_auto_resolved) ... ok\ntest_letterbox_shape_without_creating_image (test_preparation.Contracts.test_letterbox_shape_without_creating_image) ... ok\ntest_metrics_fixed_five_class_macro (test_preparation.Contracts.test_metrics_fixed_five_class_macro) ... ok\ntest_rule_only_never_approved (test_preparation.Contracts.test_rule_only_never_approved) ... ok\ntest_same_reviewer_cannot_supply_both_votes (test_preparation.Contracts.test_same_reviewer_cannot_supply_both_votes) ... ok\ntest_split_namespace_excludes_official_partition (test_preparation.Contracts.test_split_namespace_excludes_official_partition) ... ok\ntest_split_stays_person_independent_preserves_official_test (test_preparation.Contracts.test_split_stays_person_independent_preserves_official_test) ... ok\ntest_subject_metric_does_not_weight_repeated_captures (test_preparation.Contracts.test_subject_metric_does_not_weight_repeated_captures) ... ok\ntest_unreviewed_record_is_blocked (test_preparation.Contracts.test_unreviewed_record_is_blocked) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.031s\n\nOK\n",
+  "blank_review_approved_images": 0,
+  "blank_review_pending_images": 18478,
+  "current_data_preflight_ready": false,
+  "preflight_violation_count_not_bad_subject_count": 21092,
+  "torch_installed": false,
+  "gpu_model_execution_tested": false,
+  "training_performed": false
+}

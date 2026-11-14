@@ -1,9 +1,11 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using FashionAI.Core.Contracts.Catalog;
 using FashionAI.Core.Common;
+using Microsoft.Data.SqlClient;
 
 namespace FashionAI.Infrastructure.Services;
 
@@ -58,8 +60,7 @@ public sealed class AiRecommendationService : IAiRecommendationService
         var normalizedMarketplace = marketplace?.Trim().ToLowerInvariant();
         var normalizedShape = NormalizeBodyShape(bodyShape);
 
-        var candidateProducts = await LoadCandidatesAsync(limit, normalizedSource, normalizedMarketplace, cancellationToken);
-        var catalogStatus = DetermineCatalogStatus(normalizedSource);
+        var (candidateProducts, catalogStatus) = await LoadCandidatesAndStatusAsync(limit, normalizedSource, normalizedMarketplace, cancellationToken);
 
         var requestPayload = new AiRecommendationRequest(
             Products: candidateProducts,
@@ -69,12 +70,19 @@ public sealed class AiRecommendationService : IAiRecommendationService
             BodyShape: normalizedShape);
 
         var jsonString = JsonSerializer.Serialize(requestPayload, JsonOptions);
-        using var requestContent = new StringContent(jsonString, Encoding.UTF8, "application/json");
+        using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "v1/recommendations")
+        {
+            Content = new StringContent(jsonString, Encoding.UTF8, "application/json")
+        };
+        if (normalizedSource == "all")
+        {
+            requestMessage.Headers.TryAddWithoutValidation("X-Include-Hm-Catalog", "true");
+        }
 
         HttpResponseMessage response;
         try
         {
-            response = await _httpClient.PostAsync("v1/recommendations", requestContent, cancellationToken);
+            response = await _httpClient.SendAsync(requestMessage, cancellationToken);
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -122,8 +130,7 @@ public sealed class AiRecommendationService : IAiRecommendationService
         var normalizedSource = source?.Trim().ToLowerInvariant() ?? "all";
         var normalizedMarketplace = marketplace?.Trim().ToLowerInvariant();
 
-        var candidateProducts = await LoadCandidatesAsync(limit, normalizedSource, normalizedMarketplace, cancellationToken);
-        var catalogStatus = DetermineCatalogStatus(normalizedSource);
+        var (candidateProducts, catalogStatus) = await LoadCandidatesAndStatusAsync(limit, normalizedSource, normalizedMarketplace, cancellationToken);
 
         var productsJson = SerializeProductsBounded(candidateProducts);
         var preferencesJson = JsonSerializer.Serialize(preferences ?? new UserPreferences(), JsonOptions);
@@ -160,10 +167,19 @@ public sealed class AiRecommendationService : IAiRecommendationService
         // 6. Catalog status JSON text
         multipart.Add(new StringContent(catalogStatusJson, Encoding.UTF8), "catalog_status");
 
+        using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "v1/analyze-and-recommend")
+        {
+            Content = multipart
+        };
+        if (normalizedSource == "all")
+        {
+            requestMessage.Headers.TryAddWithoutValidation("X-Include-Hm-Catalog", "true");
+        }
+
         HttpResponseMessage response;
         try
         {
-            response = await _httpClient.PostAsync("v1/analyze-and-recommend", multipart, cancellationToken);
+            response = await _httpClient.SendAsync(requestMessage, cancellationToken);
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -213,11 +229,29 @@ public sealed class AiRecommendationService : IAiRecommendationService
         }
     }
 
-    private async Task<IReadOnlyList<RecommendationProduct>> LoadCandidatesAsync(
+    private async Task<(IReadOnlyList<RecommendationProduct> Products, CatalogStatus Status)> LoadCandidatesAndStatusAsync(
         int limit, string source, string? marketplace, CancellationToken cancellationToken)
     {
-        var products = await _productService.GetCandidateProductsAsync(limit, source, marketplace, cancellationToken);
-        return products;
+        try
+        {
+            var products = await _productService.GetCandidateProductsAsync(limit, source, marketplace, cancellationToken);
+            return (products, DetermineCatalogStatus(source));
+        }
+        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException or InvalidOperationException)
+        {
+            if (source == "sql_server")
+            {
+                _logger.LogError(ex,
+                    "SQL Server catalog query failed when source='sql_server' was explicitly requested: {ErrorMessage}",
+                    ex.Message);
+                throw;
+            }
+
+            _logger.LogError(ex,
+                "SQL Server catalog read failed for source='{Source}' (marketplace='{Marketplace}'): {ErrorMessage}. Continuing with H&M Catalog fallback in AI Service.",
+                source, marketplace ?? "none", ex.Message);
+            return (Array.Empty<RecommendationProduct>(), new CatalogStatus("error", "ok"));
+        }
     }
 
     private static string SerializeProductsBounded(IReadOnlyList<RecommendationProduct> products)

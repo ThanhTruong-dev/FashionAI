@@ -169,13 +169,15 @@ export async function getRecommendations(input) {
   const outfits = rawItems.map((item, index) => {
     const itemPrice = Number(item.price) || 0;
     const sourceLabel = item.source === "sql_server" ? "FASHIONAI CỬA HÀNG" : (item.marketplace || item.source || "SÀN TMĐT").toUpperCase();
+    const resolvedImageUrl = item.image_url || item.imageUrl || null;
 
     return {
       id: `real-outfit-${item.product_id || index + 1}`,
       rank: item.rank || index + 1,
       title: item.name || `Outfit phong cách ${input.style || "thanh lịch"}`,
       isSponsored: false,
-      image: item.image_url || null,
+      image: resolvedImageUrl,
+      image_url: resolvedImageUrl,
       runId: runId,
       items: [
         {
@@ -187,6 +189,8 @@ export async function getRecommendations(input) {
           marketplace: item.marketplace || null,
           name: item.name,
           price: item.price == null ? null : itemPrice,
+          imageUrl: resolvedImageUrl,
+          image_url: resolvedImageUrl,
           source: sourceLabel,
           catalogSource: item.source,
           shopUrl: item.source === "csv" ? null : item.product_url || null,

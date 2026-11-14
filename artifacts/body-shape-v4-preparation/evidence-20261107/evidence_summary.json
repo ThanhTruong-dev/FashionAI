@@ -1,0 +1,57 @@
+{
+  "bodym_raw_csv_receipts": [
+    {
+      "key": "train/hwg_metadata.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "train/measurements.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "train/subject_to_photo_map.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "testA/hwg_metadata.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "testA/measurements.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "testA/subject_to_photo_map.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "testB/hwg_metadata.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "testB/measurements.csv",
+      "matches_download_receipt": true
+    },
+    {
+      "key": "testB/subject_to_photo_map.csv",
+      "matches_download_receipt": true
+    }
+  ],
+  "bodym_prepared_rows": 2505,
+  "prepared_measurement_rounding_mismatches": [],
+  "bodym_physical_png_count": 17956,
+  "unindexed_png": [],
+  "indexed_missing_png": [],
+  "height_difference_gt5cm_recomputed_count": 34,
+  "v3_groups_not_verified_subjects": 473,
+  "v3_historical_review_actions": {
+    "confirm_correct": 29,
+    "mark_uncertain": 1,
+    "correct_to": 9
+  },
+  "historical_unique_pixels": 1984,
+  "historical_near_pairs": 1450,
+  "historical_near_pairs_truncated": false,
+  "exact_cross_split_groups_within_historical_branch": {},
+  "training_performed": false
+}

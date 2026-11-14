@@ -15,14 +15,53 @@ public class RecommendationProductService(AppDbContext db) : IRecommendationProd
 
         // 1. IsAvailable is the existing stock signal; the schema has no stock quantity.
         // 2. Reject unsupported currency/status/invalid data instead of inventing data.
+        // 3. Exclude Baby/Children items so recommendations only contain adult products.
         var internalQuery = db.Products.AsNoTracking().Where(p =>
             p.Status == "active" && p.IsAvailable &&
-            p.Currency == "VND" && p.Price >= 0 && p.Name.Trim() != "");
+            p.Currency == "VND" && p.Price >= 0 && p.Name.Trim() != "" &&
+            (p.Category == null || (
+                !p.Category.Name.Contains("Baby") &&
+                !p.Category.Name.Contains("Children") &&
+                !p.Category.Name.Contains("Kids") &&
+                !p.Category.Name.Contains("Toddler") &&
+                !p.Category.Name.Contains("Infant") &&
+                !p.Category.Name.Contains("Newborn") &&
+                !p.Category.Name.Contains("Trẻ em") &&
+                !p.Category.Name.Contains("Sơ sinh") &&
+                !p.Category.Name.Contains("Bé trai") &&
+                !p.Category.Name.Contains("Bé gái") &&
+                !p.Category.Name.Contains("Cho bé")
+            )) &&
+            !p.Name.Contains("Baby/Children") &&
+            !p.Name.Contains("trẻ em") &&
+            !p.Name.Contains("sơ sinh") &&
+            !p.Name.Contains("bé trai") &&
+            !p.Name.Contains("bé gái") &&
+            !p.Name.Contains("cho bé"));
 
         var externalQuery = db.ExternalProducts.AsNoTracking().Where(p =>
             p.Status == "active" && p.IsAvailable &&
             p.Currency == "VND" && p.Price >= 0 && p.Name.Trim() != "" &&
-            (p.Source == "shopee" || p.Source == "lazada") && p.SourceProductCode.Trim() != "");
+            (p.Source == "shopee" || p.Source == "lazada") && p.SourceProductCode.Trim() != "" &&
+            (p.Category == null || (
+                !p.Category.Name.Contains("Baby") &&
+                !p.Category.Name.Contains("Children") &&
+                !p.Category.Name.Contains("Kids") &&
+                !p.Category.Name.Contains("Toddler") &&
+                !p.Category.Name.Contains("Infant") &&
+                !p.Category.Name.Contains("Newborn") &&
+                !p.Category.Name.Contains("Trẻ em") &&
+                !p.Category.Name.Contains("Sơ sinh") &&
+                !p.Category.Name.Contains("Bé trai") &&
+                !p.Category.Name.Contains("Bé gái") &&
+                !p.Category.Name.Contains("Cho bé")
+            )) &&
+            !p.Name.Contains("Baby/Children") &&
+            !p.Name.Contains("trẻ em") &&
+            !p.Name.Contains("sơ sinh") &&
+            !p.Name.Contains("bé trai") &&
+            !p.Name.Contains("bé gái") &&
+            !p.Name.Contains("cho bé"));
 
         if (!string.IsNullOrEmpty(normalizedMarketplace))
         {
@@ -116,7 +155,7 @@ public class RecommendationProductService(AppDbContext db) : IRecommendationProd
     {
         var clampedLimit = Math.Clamp(limit, 1, RecommendationCatalogLimits.MaxPageSize);
         var page = await GetPageAsync(1, clampedLimit, source, marketplace, cancellationToken);
-        return page.Products;
+        return page.Products.Where(p => !string.IsNullOrWhiteSpace(p.ImageUrl)).ToArray();
     }
 
     private static RecommendationProduct Map(CatalogRow row)
@@ -130,7 +169,7 @@ public class RecommendationProductService(AppDbContext db) : IRecommendationProd
         var name = string.IsNullOrWhiteSpace(rawName) ? "Product" : Truncate(rawName, 200);
         var category = Text(row.Category);
 
-        var garmentType = Text(row.GarmentType);
+        var garmentType = Text(row.GarmentType) ?? category;
         var color = Text(row.Color);
         var pattern = Text(row.Pattern);
         var description = Truncate(row.Description?.Trim() ?? "", 4000);
@@ -139,7 +178,7 @@ public class RecommendationProductService(AppDbContext db) : IRecommendationProd
 
         var attributes = new ProductAttributes(garmentType, color, pattern, description, styles, occasions);
 
-        var imageUrl = HttpUrl(row.ImageUrl);
+        var imageUrl = VerifiedImageUrl(row.ImageUrl);
         var productUrl = HttpUrl(row.ProductUrl);
         var merchantId = row.MerchantId.HasValue ? row.MerchantId.Value.ToString(CultureInfo.InvariantCulture) : null;
         var updatedAt = DateTime.SpecifyKind(row.UpdatedAt == default ? DateTime.UtcNow : row.UpdatedAt, DateTimeKind.Utc)
@@ -173,9 +212,43 @@ public class RecommendationProductService(AppDbContext db) : IRecommendationProd
 
     private static string? HttpUrl(string? value)
     {
-        var text = Text(value);
-        return text is not null && Uri.TryCreate(text, UriKind.Absolute, out var uri) &&
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            var publicBase = (Environment.GetEnvironmentVariable("BACKEND_PUBLIC_BASE_URL") ?? "http://localhost:5000").TrimEnd('/');
+            trimmed = $"{publicBase}{trimmed}";
+        }
+        var text = Truncate(trimmed, 2048);
+        return Uri.TryCreate(text, UriKind.Absolute, out var uri) &&
             uri.Scheme is "http" or "https" && !string.IsNullOrEmpty(uri.Host) ? text : null;
+    }
+
+    private static string? VerifiedImageUrl(string? value)
+    {
+        var text = HttpUrl(value);
+        if (text is null || !Uri.TryCreate(text, UriKind.Absolute, out var uri))
+            return null;
+
+        var host = uri.Host.ToLowerInvariant();
+        if (host is "example.com" or "example.org" or "example.net"
+                or "placeholder.com" or "via.placeholder.com" or "dummyimage.com"
+                or "placehold.co" or "fakeimg.pl" ||
+            host.EndsWith(".example.com", StringComparison.Ordinal) ||
+            host.EndsWith(".example.org", StringComparison.Ordinal) ||
+            host.EndsWith(".example.net", StringComparison.Ordinal) ||
+            host.EndsWith(".example", StringComparison.Ordinal) ||
+            host.EndsWith(".invalid", StringComparison.Ordinal) ||
+            host.EndsWith(".test", StringComparison.Ordinal) ||
+            host.EndsWith(".placeholder.com", StringComparison.Ordinal) ||
+            host.EndsWith(".dummyimage.com", StringComparison.Ordinal) ||
+            host.EndsWith(".placehold.co", StringComparison.Ordinal) ||
+            host.EndsWith(".fakeimg.pl", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return text;
     }
 
     private static IReadOnlyList<string> Values(string? json, string? additional = null)

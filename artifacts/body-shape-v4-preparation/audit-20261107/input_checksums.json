@@ -1,0 +1,14 @@
+{
+  "ai-service/datasets/body_shape_p0_v3_20261107/manifest.json": "79094751f36d56dd84792d697ed28c0b102a15862e58112bf1e57c9e1335d4a5",
+  "ai-service/datasets/bodym_full_v1/subject_manifest.jsonl": "fa993690daf8edabbcfc145acb4f6ae77eaa080de09c2669dcbbda4490ad1b0a",
+  "ai-service/datasets/bodym_full_v1/image_manifest.jsonl": "5ca6a1aa35630779db3b86681b3de50d4a4be3d1af6420c94ee890fec6438f46",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/train/measurements.csv": "1a21380ea9eb77e4d0736f32fd7b5335859e1d27746a105914677a9e366a94c3",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/train/hwg_metadata.csv": "703e98428939767aaf877f38ccfd12b9563ef7d0b0688e0590738acbf876f175",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/train/subject_to_photo_map.csv": "21e7486d3952a4e3a63048c88d9fbfa70be3ca6d277763d32b423a03c20497d8",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/testA/measurements.csv": "fdf4fe74bbf66d57bc9ad1727cebf437650ebe830569c15c911fc933752d74c5",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/testA/hwg_metadata.csv": "7a53a109354e7e6dd5d750f98c243317b6acb79afbb9725eebf3642b18165d17",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/testA/subject_to_photo_map.csv": "95c47cad359b1b5c476250f8198dc8a7433a783392760294c5616027b2eda843",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/testB/measurements.csv": "8e5c8e50680dd959c8691e829b1f4cd42fea18a8d9bd681cda41f91c7ab4816e",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/testB/hwg_metadata.csv": "737c148f202cffa81d0cbf5f8d07470f9e7673e1b588b309cb9e261aad6c7637",
+  "ai-service/datasets/body_shape_measurements/bodym_raw/testB/subject_to_photo_map.csv": "03f0eeaf626c50c7f942ac2b418d2f9e77bd5c8fb6b09eba88ae3e4ae1ea7680"
+}

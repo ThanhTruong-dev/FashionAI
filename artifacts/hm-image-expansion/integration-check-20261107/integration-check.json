@@ -1,0 +1,17 @@
+{
+  "checks_type": "static_source_inspection_no_model_or_app_execution",
+  "top3_selector_stops_at_three": true,
+  "image_fields_referenced_in_feature_transform": [],
+  "runtime_image_dirs_are_fixed": true,
+  "runtime_image_id_cache_lru": true,
+  "runtime_requires_image_to_emit_hm_candidate": true,
+  "technical_conclusion": "Images for existing catalog IDs can enrich candidate availability without fitting the metadata scorer. Current artifact staging is not a runtime-serving directory.",
+  "training_performed": false,
+  "source_sha256": {
+    "ai-service/app/services/catalog_hybrid.py": "8b5e3531bb8b03262afd2a8de1180b62465e98863c74f4a15ac8a1348a73842d",
+    "ai-service/app/services/recommendation_scorer.py": "829a7f0330428e29997917694655259e269dbc95ff1d2dd2f52847130f0090a8",
+    "ai-service/training/recommendation_scorer_v1/feature_pipeline.py": "d2e7b9beb997b63a8df775d129cefaf6ea04debb5bbaaaa5b7094b16cf5d6921",
+    "ai-service/app/services/unified_recommendation.py": "9d79bb0fe8522f0518902e511da02ff9014e5d0cd2c1261cc1b734009a755c07",
+    "ai-service/app/api/routes/recommendation.py": "0832428bc3862cf68b38597378533a43688eea4d1ee55e9bd46b13c042ea3a12"
+  }
+}

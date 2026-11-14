@@ -51,6 +51,21 @@ SHAPE_VI_MAP = {
     'unknown': 'Chưa xác định'
 }
 
+BABY_CHILDREN_KEYWORDS = (
+    'baby/children',
+    'children',
+    'baby',
+    'kids',
+    'toddler',
+    'infant',
+    'newborn',
+    'trẻ em',
+    'sơ sinh',
+    'bé trai',
+    'bé gái',
+    'cho bé',
+)
+
 
 def normalized(value):
     return unicodedata.normalize('NFKC', value or '').strip().casefold()
@@ -62,6 +77,41 @@ def words(value):
 
 def contains(description, keyword):
     return bool(words(keyword)) and f' {words(keyword)} ' in f' {words(description)} '
+
+
+def _is_adult_product(product: UnifiedProduct) -> bool:
+    """Return True only for adult products; strictly filter out Baby/Children items."""
+    attrs = product.attributes or {}
+    if normalized(attrs.get('index_group_name')) == 'baby/children':
+        return False
+    if normalized(product.category) == 'baby/children':
+        return False
+
+    if product.source == 'csv':
+        try:
+            from app.services.catalog_hybrid import get_catalog, ADULT_GARMENT_GROUPS, EXCLUDED_AUDIENCE_GROUPS
+            catalog = get_catalog()
+            idx = catalog.lookup.get(product.product_id)
+            if idx is not None:
+                row = catalog.rows[idx]
+                if row.get('index_group_name') in EXCLUDED_AUDIENCE_GROUPS:
+                    return False
+                if row.get('product_group_name') not in ADULT_GARMENT_GROUPS:
+                    return False
+        except Exception:
+            pass
+
+    text_fields = (
+        product.category or '',
+        product.name or '',
+        str(attrs.get('product_type_name') or ''),
+        str(attrs.get('detail_desc') or ''),
+    )
+    combined = ' '.join(text_fields)
+    for kw in BABY_CHILDREN_KEYWORDS:
+        if contains(combined, kw):
+            return False
+    return True
 
 
 def is_ml_recommendation_enabled(engine_override: Optional[str] = None) -> bool:
@@ -92,15 +142,173 @@ def is_ml_recommendation_enabled(engine_override: Optional[str] = None) -> bool:
     return False
 
 
-def _evaluate_preferences(attrs: Dict[str, Any], prefs: Dict[str, Any]) -> tuple[float, list[str]]:
+_SYNONYM_GROUPS: Dict[str, List[set[str]]] = {
+    'product_types': [
+        {'dress', 'váy', 'đầm', 'váy / đầm', 'đầm xòe', 'đầm suông'},
+        {'trousers', 'pants', 'quần', 'quần dài', 'quần tây', 'quần ống rộng', 'quần jeans', 'jeans'},
+        {'skirt', 'chân váy'},
+        {'blouse', 'áo kiểu', 'áo blouse'},
+        {'shirt', 'áo sơ mi', 'sơ mi'},
+        {'t-shirt', 'tee', 'áo thun', 'áo phông'},
+        {'top', 'vest top', 'áo hai dây', 'áo croptop'},
+        {'sweater', 'cardigan', 'áo len', 'áo dệt kim'},
+        {'blazer', 'jacket', 'coat', 'áo khoác', 'áo vest'},
+        {'shorts', 'quần short', 'quần đùi'},
+        {'jumpsuit', 'jumpsuit/playsuit', 'đồ bay'},
+    ],
+    'colours': [
+        {'black', 'đen'},
+        {'white', 'off white', 'trắng', 'trắng kem'},
+        {'beige', 'light beige', 'cream', 'be', 'kem', 'vàng kem', 'nâu nhạt'},
+        {'blue', 'dark blue', 'light blue', 'navy', 'xanh', 'xanh dương', 'xanh navy', 'xanh lam', 'xanh bò', 'xanh coban'},
+        {'red', 'dark red', 'burgundy', 'đỏ', 'đỏ đô', 'đỏ rượu'},
+        {'pink', 'light pink', 'hồng', 'hồng phấn', 'hồng pastel'},
+        {'green', 'dark green', 'olive', 'khaki green', 'xanh lá', 'xanh rêu', 'xanh olive'},
+        {'yellow', 'light yellow', 'vàng'},
+        {'brown', 'dark brown', 'nâu'},
+        {'grey', 'gray', 'light grey', 'dark grey', 'xám', 'ghi'},
+        {'purple', 'lilac', 'tím'},
+        {'orange', 'light orange', 'cam'},
+    ],
+    'patterns': [
+        {'solid', 'plain', 'trơn', 'màu trơn'},
+        {'stripe', 'striped', 'kẻ sọc', 'sọc'},
+        {'check', 'checked', 'plaid', 'gingham', 'kẻ caro', 'caro'},
+        {'all over pattern', 'floral', 'flower', 'hoa', 'hoa nhí', 'họa tiết'},
+        {'dot', 'polka dot', 'chấm bi'},
+        {'denim', 'bò', 'jean', 'mài nhẹ'},
+    ],
+    'styles': [
+        {'elegant', 'classic', 'sophisticated', 'thanh lịch', 'sang trọng', 'cổ điển'},
+        {'office', 'workwear', 'smart casual', 'business', 'công sở', 'lịch sự'},
+        {'feminine', 'romantic', 'sweet', 'nữ tính', 'tiểu thư', 'dịu dàng'},
+        {'casual', 'everyday', 'basic', 'minimalist', 'năng động', 'trẻ trung', 'tối giản', 'hằng ngày', 'thoải mái'},
+        {'streetwear', 'sporty', 'edgy', 'cá tính', 'đường phố', 'thể thao'},
+    ],
+    'occasions': [
+        {'work', 'office', 'business', 'đi làm', 'công sở', 'họp'},
+        {'casual', 'everyday', 'weekend', 'street', 'dạo phố', 'đi chơi', 'hằng ngày', 'cà phê'},
+        {'party', 'evening', 'formal', 'wedding', 'dự tiệc', 'tiệc', 'sự kiện'},
+        {'date', 'romantic', 'hẹn hò'},
+        {'travel', 'vacation', 'beach', 'du lịch', 'đi biển'},
+    ],
+}
+
+_FAKE_IMAGE_HOSTS = (
+    'placeholder.com',
+    'via.placeholder.com',
+    'dummyimage.com',
+    'placehold.co',
+    'fakeimg.pl',
+)
+
+_EXAMPLE_IMAGE_HOSTS = (
+    'example.com',
+    'example.org',
+    'example.net',
+)
+
+
+def _expand_synonyms(dimension: str, raw_values: List[Any]) -> set[str]:
+    base = {normalized(str(v)) for v in raw_values if v}
+    if not base:
+        return set()
+    expanded = set(base)
+    for group in _SYNONYM_GROUPS.get(dimension, ()):
+        if base & group:
+            expanded |= group
+    return expanded
+
+
+def _has_valid_image_url(product: UnifiedProduct, strict_no_example: bool = False) -> bool:
+    """Verify product has a real, non-placeholder image_url; for H&M items verify local file exists."""
+    url = str(product.image_url or '').strip()
+    if not url:
+        return False
+    from urllib.parse import urlparse
+    parsed = urlparse(url)
+    if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+        return False
+    host = parsed.hostname.lower()
+    if (
+        host.endswith('.invalid')
+        or host.endswith('.test')
+        or host in _FAKE_IMAGE_HOSTS
+        or any(host.endswith('.' + fh) for fh in _FAKE_IMAGE_HOSTS)
+    ):
+        return False
+    if strict_no_example and (
+        host in _EXAMPLE_IMAGE_HOSTS
+        or host.endswith('.example')
+        or any(host.endswith('.' + eh) for eh in _EXAMPLE_IMAGE_HOSTS)
+    ):
+        return False
+    if product.source == 'csv' or '/v1/hm-images/' in url:
+        from app.services.catalog_hybrid import resolve_hm_image_path
+        article_id = product.product_id
+        if '/v1/hm-images/' in url:
+            tail = url.split('/v1/hm-images/', 1)[1].split('?', 1)[0]
+            if tail.endswith('.jpg'):
+                article_id = tail[:-4]
+        if resolve_hm_image_path(article_id) is None:
+            return False
+    return True
+
+
+def _select_top3_deduplicated(items: List[Dict[str, Any]], strict_dedup: bool = False) -> List[Dict[str, Any]]:
+    chosen: List[Dict[str, Any]] = []
+    seen_keys: set[str] = set()
+    seen_images: set[str] = set()
+    seen_signatures: set[tuple[str, str]] = set()
+    for p in items:
+        pkey = str(p.get('product_key') or '')
+        if pkey in seen_keys:
+            continue
+        img = str(p.get('image_url') or '').strip()
+        if strict_dedup and img and img in seen_images:
+            continue
+        attrs = p.get('attributes') or {}
+        sig = (normalized(p.get('name')), normalized(attrs.get('product_type_name') or p.get('category')))
+        if strict_dedup and sig[0] and sig in seen_signatures:
+            continue
+        seen_keys.add(pkey)
+        if img:
+            seen_images.add(img)
+        if sig[0]:
+            seen_signatures.add(sig)
+        chosen.append(dict(p, rank=len(chosen) + 1))
+        if len(chosen) == 3:
+            break
+    return chosen
+
+
+def _evaluate_preferences(attrs: Dict[str, Any], prefs: Dict[str, Any], product_name: str = '') -> tuple[float, list[str]]:
     points, reasons = 0.0, []
+    try:
+        from feature_pipeline import bridge_vietnamese_to_english_desc, _keyword_phrase_candidates
+    except Exception:
+        bridge_vietnamese_to_english_desc = None
+        _keyword_phrase_candidates = None
+
     for dimension, desired in prefs.items():
+        if not desired:
+            continue
         actual = attrs.get(FIELDS.get(dimension, 'detail_desc'))
         if dimension == 'keywords':
             hit = any(contains(actual, value) for value in desired)
+            if not hit and bridge_vietnamese_to_english_desc is not None:
+                bridged_actual = bridge_vietnamese_to_english_desc(str(actual or ''), str(product_name or ''))
+                hit = any(contains(bridged_actual, value) for value in desired)
+                if not hit and _keyword_phrase_candidates is not None:
+                    hit = any(
+                        any(contains(bridged_actual, cand) for cand in _keyword_phrase_candidates(str(value)))
+                        for value in desired
+                    )
         else:
             values = actual if isinstance(actual, list) else [actual]
-            hit = bool({normalized(v) for v in desired} & {normalized(v) for v in values if v})
+            desired_set = _expand_synonyms(dimension, desired)
+            actual_set = _expand_synonyms(dimension, [v for v in values if v])
+            hit = bool(desired_set & actual_set)
         if hit:
             points += WEIGHTS[dimension]
             reasons.append('Khớp sở thích ' + dimension + '.')
@@ -119,9 +327,31 @@ def _recommend_ml(
 
     scorer = get_recommendation_scorer()
     prefs = request.preferences.model_dump()
+    max_pref_possible = sum(WEIGHTS[k] for k, v in prefs.items() if v)
     items = []
     from app.services.catalog_hybrid import embedding_scores
     similarities = embedding_scores(eligible_products, request.preferences)
+
+    min_conf_threshold = float(RULES.get('minimum_predicted_confidence_for_shape_bonus', 0.6))
+    analysis_conf = analysis.get('confidence') if analysis else None
+    reliability_level = (analysis.get('reliability_level') or 'low') if analysis else 'high'
+    is_low_confidence = (
+        shape != 'unknown'
+        and analysis is not None
+        and (
+            reliability_level == 'low'
+            or (analysis_conf is not None and float(analysis_conf) < min_conf_threshold)
+        )
+    )
+    if is_low_confidence:
+        rel_mult = float(POLICY['reliability_budget_multipliers'].get(reliability_level, 0.25))
+        conf_val = float(analysis_conf) if analysis_conf is not None else 0.35
+        shape_weight_factor = round(min(1.0, max(0.15, (rel_mult * conf_val) / max(min_conf_threshold, 0.1))), 4)
+    else:
+        shape_weight_factor = 1.0
+
+    has_csv = any(p.source == 'csv' for p in eligible_products)
+    has_non_csv = any(p.source != 'csv' for p in eligible_products)
 
     for product in eligible_products:
         attrs = product.attributes or {}
@@ -132,22 +362,46 @@ def _recommend_ml(
             "detail_desc": attrs.get("detail_desc") or product.name or "",
             "colour": attrs.get("colour_group_name") or "",
             "pattern": attrs.get("graphical_appearance_name") or "",
-            "attributes": attrs
+            "styles": attrs.get("styles") or [],
+            "occasions": attrs.get("occasions") or [],
+            "attributes": attrs,
+            "preferences": prefs,
         }
 
-        scored = scorer.score_single_product(prod_dict, shape)
-        suit_score = scored["suitability_score"]
+        scored = scorer.score_single_product(prod_dict, shape, preferences=prefs)
+        base_raw_suit_score = scored["suitability_score"]
+        raw_suit_score = base_raw_suit_score
         pred_lbl = scored["predicted_label"]
         probs = scored["probabilities"]
         active_cues = scored.get("active_silhouette_cues", [])
         is_unknown = scored.get("is_unknown_shape", False)
         is_limited = scored.get("is_metadata_limited", False)
 
-        pref_points, pref_reasons = _evaluate_preferences(attrs, prefs)
+        # Fair cross-source normalization: bridge TF-IDF English-prose density gap for non-CSV
+        # products proportionally to remaining headroom (1.0 - raw_suit_score) without any 0.92 cap.
+        if has_csv and has_non_csv and product.source != 'csv' and not is_unknown and shape != 'unknown' and pred_lbl == 2 and active_cues:
+            cue_count = min(len(active_cues), 4)
+            headroom = max(0.0, 1.0 - base_raw_suit_score)
+            cue_bridge = min(0.04 * cue_count, 0.90 * headroom)
+            raw_suit_score = round(min(1.0, base_raw_suit_score + cue_bridge), 4)
+
+        suit_score = (
+            0.5 + (raw_suit_score - 0.5) * shape_weight_factor
+            if is_low_confidence
+            else raw_suit_score
+        )
+
+        pref_points, pref_reasons = _evaluate_preferences(attrs, prefs, product_name=product.name)
 
         # Build transparent natural Vietnamese explanation
         if is_unknown or shape == 'unknown':
             head_reason = "Chưa xác định dáng người. AI 3.5 xếp hạng dựa trên thông tin sản phẩm và sở thích người dùng."
+        elif is_low_confidence:
+            conf_pct = f"{float(analysis_conf) * 100:.0f}%" if analysis_conf is not None else "thấp"
+            head_reason = (
+                f"Độ tin cậy nhận diện dáng {SHAPE_VI_MAP.get(shape, shape)} ở mức thấp ({conf_pct}) — "
+                f"AI giảm trọng số dáng người và ưu tiên phom dáng linh hoạt/sở thích (độ phù hợp điều chỉnh {suit_score * 100:.1f}%)."
+            )
         elif pred_lbl == 2:
             head_reason = f"AI 3.5 đánh giá: Tôn dáng {SHAPE_VI_MAP.get(shape, shape)} (độ phù hợp {suit_score * 100:.1f}%)."
         elif pred_lbl == 1:
@@ -169,17 +423,30 @@ def _recommend_ml(
 
         score_breakdown = {
             "ml_suitability_score": round(suit_score, 4),
+            "raw_ml_suitability_score": round(raw_suit_score, 4),
+            "base_ml_suitability_score": round(base_raw_suit_score, 4),
+            "shape_weight_factor": shape_weight_factor,
             "p_flattering": round(probs.get("p_flattering_2", 0.0), 4),
             "p_neutral": round(probs.get("p_neutral_1", 0.0), 4),
             "p_unflattering": round(probs.get("p_unflattering_0", 0.0), 4),
-            "preference_points": float(pref_points)
+            "preference_points": float(pref_points),
+            "preference_match_count": int(scored.get("preference_match_count", 0)),
+            "feature_count": int(scored.get("feature_count", 230)),
         }
 
         # Scaled score in 0-100 range for display compatibility
         scaled_score = round(suit_score * 100, 2)
-        similarity = similarities.get(product.product_id, 0.0) if product.source == 'csv' else 0.0
-        embedding_points = max(0.0, similarity) * 10
-        scaled_score = round(0.85 * scaled_score + min(pref_points, 5) + embedding_points, 4)
+        if product.source == 'csv':
+            similarity = similarities.get(product.product_id, 0.0)
+        elif similarities and max_pref_possible > 0:
+            similarity = round(min(1.0, pref_points / max_pref_possible), 4)
+        else:
+            similarity = 0.0
+        embedding_weight = 0.4 if (has_csv and has_non_csv) else 10.0
+        embedding_points = round(max(0.0, similarity) * embedding_weight, 4)
+        effective_pref = min(pref_points, 12) if (has_csv and has_non_csv) else min(pref_points, 5)
+        fallback_pref_boost = (1.0 - shape_weight_factor) * effective_pref * 2.0 if is_low_confidence else 0.0
+        scaled_score = round(0.85 * scaled_score + effective_pref + fallback_pref_boost + embedding_points, 4)
         score_breakdown['embedding_similarity'] = similarity
         score_breakdown['embedding_points'] = embedding_points
         score_breakdown['hybrid_score'] = scaled_score
@@ -198,21 +465,24 @@ def _recommend_ml(
         )
         items.append(item)
 
-    # Primary sort: ML suitability descending, tie-break: preferences points descending, product_id, product_key
+    # Prioritize products with verified image_url first, then ML hybrid score, preferences, product_id, product_key
     items.sort(key=lambda p: (
+        0 if p.get('image_url') else 1,
         -p['score'],
         -p['score_breakdown']['preference_points'],
         p['product_id'],
         p['product_key']
     ))
 
-    chosen = [dict(p, rank=i + 1) for i, p in enumerate(items[:3])]
+    chosen = _select_top3_deduplicated(items, strict_dedup=any(p.source == 'csv' for p in eligible_products))
 
     ml_warnings = list(warnings)
     ml_warnings.append('ml_model_random_forest_v1_active')
     ml_warnings.append('csv_embedding_content_similarity_active' if similarities else 'no_matching_embeddings_for_sql_products')
     if shape == 'unknown':
         ml_warnings.append('body_shape_unknown_neutral_scoring_applied')
+    elif is_low_confidence:
+        ml_warnings.append('low_body_shape_confidence_attenuated_weighting')
 
     return dict(
         api_version='1.0',
@@ -245,6 +515,9 @@ def _recommend_heuristic(
         multiplier = POLICY['reliability_budget_multipliers'].get(analysis.get('reliability_level', 'low'), 0.5) if analysis else 0.5
         conf = analysis.get('confidence') or 0.8 if analysis else 0.8
         budget = RULES['shape_budget_predicted_max'] * multiplier * conf
+        min_conf_threshold = float(RULES.get('minimum_predicted_confidence_for_shape_bonus', 0.6))
+        if analysis and (analysis.get('reliability_level') == 'low' or (analysis.get('confidence') is not None and float(analysis.get('confidence')) < min_conf_threshold)):
+            warnings.append('low_body_shape_confidence_attenuated_weighting')
 
     shape_rules = RULES['shape_rules'].get(shape, [])
     total_rule_weight = sum(r['weight'] for r in shape_rules) or 1
@@ -281,8 +554,8 @@ def _recommend_heuristic(
             score_breakdown={'preference_points': points, 'shape_points': shape_points}
         ))
 
-    items.sort(key=lambda p: (-p['score'], p['product_id'], p['product_key']))
-    chosen = [dict(p, rank=i + 1) for i, p in enumerate(items[:3])]
+    items.sort(key=lambda p: (0 if p.get('image_url') else 1, -p['score'], p['product_id'], p['product_key']))
+    chosen = _select_top3_deduplicated(items, strict_dedup=any(p.source == 'csv' for p in eligible_products))
 
     heuristic_warnings = ['heuristic_score_not_probability', 'styling_rules_not_verified', 'no_external_embeddings_used'] + warnings
 
@@ -304,16 +577,32 @@ def _recommend_heuristic(
     )
 
 
-def recommend(request: RecommendationRequest, analysis=None, engine_override: Optional[str] = None):
+def recommend(
+    request: RecommendationRequest,
+    analysis=None,
+    engine_override: Optional[str] = None,
+    include_hm_catalog: bool = False,
+):
     warnings = []
-    products = [UnifiedProduct(**p.model_dump(mode='json')) for p in request.products]
+    from app.services.catalog_hybrid import csv_candidates, resolve_hm_image_url
+
+    products = []
+    for p in request.products:
+        p_dict = p.model_dump(mode='json')
+        if p_dict.get('source') == 'csv' and not p_dict.get('image_url'):
+            p_dict['image_url'] = resolve_hm_image_url(p_dict.get('product_id', ''))
+        products.append(UnifiedProduct(**p_dict))
+
     merged = merge_products(products)
     if len(merged) != len(products):
         warnings.append('duplicate_product_keys_first_wins')
-    if not merged and request.catalog_status.sql_server == 'ok' and not request.filters.sources:
-        from app.services.catalog_hybrid import csv_candidates
+    if not merged and request.catalog_status.sql_server in ('ok', 'error') and not request.filters.sources:
         merged, _ = csv_candidates(request.preferences)
-        warnings.extend(['csv_reference_catalog_no_stock_or_purchase_links', 'csv_prices_unknown_budget_not_verified'])
+        warnings.extend([
+            'csv_reference_catalog_no_stock_or_purchase_links',
+            'csv_prices_unknown_budget_not_verified',
+            'hm_catalog_partial_local_images_100_of_105100',
+        ])
 
     failed = {k for k, v in request.catalog_status.model_dump().items() if v == 'error'}
     warnings.extend(f'{source}_catalog_error' for source in sorted(failed))
@@ -326,10 +615,21 @@ def recommend(request: RecommendationRequest, analysis=None, engine_override: Op
     origin = (analysis.get('body_shape_source', 'predicted') if analysis else 'user_selected') if shape != 'unknown' else 'unknown'
     filters = request.filters
 
-    # Hard filtering based on catalog errors, availability, and user filters
+    # Hard filtering based on catalog errors, availability, adult-only policy, image validity, and user filters
     eligible_products = []
+    excluded_baby_children = False
+    excluded_invalid_image = False
     for product in merged:
         if product.source in failed or product.availability != 'available':
+            continue
+        if not _is_adult_product(product):
+            excluded_baby_children = True
+            continue
+        if product.image_url and not _has_valid_image_url(product, strict_no_example=include_hm_catalog):
+            excluded_invalid_image = True
+            continue
+        if include_hm_catalog and not _has_valid_image_url(product, strict_no_example=True):
+            excluded_invalid_image = True
             continue
         if product.namespaced_id in filters.exclude_product_keys:
             continue
@@ -342,6 +642,39 @@ def recommend(request: RecommendationRequest, analysis=None, engine_override: Op
         if product.source != 'csv' and filters.max_price is not None and (product.price is None or product.price > filters.max_price):
             continue
         eligible_products.append(product)
+
+    if excluded_baby_children:
+        warnings.append('baby_children_products_excluded')
+    if excluded_invalid_image:
+        warnings.append('invalid_or_missing_image_products_excluded')
+
+    # Merge imaged adult H&M CSV reference candidates when hybrid catalog is requested
+    # OR when multi-source catalog lacks at least 3 eligible products with valid image_url.
+    imaged_eligible = [p for p in eligible_products if _has_valid_image_url(p, strict_no_example=include_hm_catalog)]
+    if (
+        (include_hm_catalog or len(imaged_eligible) < 3)
+        and request.catalog_status.sql_server in ('ok', 'error')
+        and (include_hm_catalog or request.catalog_status.external == 'ok')
+        and not filters.sources
+        and not filters.categories
+    ):
+        csv_list, _ = csv_candidates(request.preferences)
+        existing_keys = {p.namespaced_id for p in eligible_products}
+        for cp in csv_list:
+            if (
+                cp.namespaced_id not in existing_keys
+                and cp.namespaced_id not in filters.exclude_product_keys
+                and _has_valid_image_url(cp, strict_no_example=True)
+            ):
+                eligible_products.append(cp)
+                existing_keys.add(cp.namespaced_id)
+        for w in (
+            'csv_reference_catalog_no_stock_or_purchase_links',
+            'csv_prices_unknown_budget_not_verified',
+            'hm_catalog_partial_local_images_100_of_105100',
+        ):
+            if w not in warnings:
+                warnings.append(w)
 
     use_ml = is_ml_recommendation_enabled(engine_override)
 

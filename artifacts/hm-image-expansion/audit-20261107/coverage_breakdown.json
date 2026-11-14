@@ -1,0 +1,722 @@
+{
+  "index_group_name": {
+    "Baby/Children": {
+      "products": 34579,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Divided": {
+      "products": 15084,
+      "with_image": 7,
+      "adult_garments": 12984
+    },
+    "Ladieswear": {
+      "products": 39552,
+      "with_image": 93,
+      "adult_garments": 25402
+    },
+    "Menswear": {
+      "products": 12504,
+      "with_image": 0,
+      "adult_garments": 9314
+    },
+    "Sport": {
+      "products": 3381,
+      "with_image": 0,
+      "adult_garments": 2682
+    }
+  },
+  "product_group_name": {
+    "Accessories": {
+      "products": 11005,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Bags": {
+      "products": 25,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Cosmetic": {
+      "products": 48,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Fun": {
+      "products": 2,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Furniture": {
+      "products": 13,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Garment Full body": {
+      "products": 13276,
+      "with_image": 25,
+      "adult_garments": 8455
+    },
+    "Garment Lower body": {
+      "products": 19770,
+      "with_image": 30,
+      "adult_garments": 12413
+    },
+    "Garment Upper body": {
+      "products": 42680,
+      "with_image": 45,
+      "adult_garments": 29514
+    },
+    "Garment and Shoe care": {
+      "products": 9,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Interior textile": {
+      "products": 3,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Items": {
+      "products": 17,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Nightwear": {
+      "products": 1898,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Shoes": {
+      "products": 5156,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Socks & Tights": {
+      "products": 2431,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Stationery": {
+      "products": 5,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Swimwear": {
+      "products": 3125,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Underwear": {
+      "products": 5462,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Underwear/nightwear": {
+      "products": 54,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Unknown": {
+      "products": 121,
+      "with_image": 0,
+      "adult_garments": 0
+    }
+  },
+  "product_type_name": {
+    "Bag": {
+      "products": 1273,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Ballerinas": {
+      "products": 346,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Belt": {
+      "products": 449,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Bikini top": {
+      "products": 850,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Blazer": {
+      "products": 1108,
+      "with_image": 0,
+      "adult_garments": 1013
+    },
+    "Blouse": {
+      "products": 3975,
+      "with_image": 23,
+      "adult_garments": 3533
+    },
+    "Bodysuit": {
+      "products": 911,
+      "with_image": 0,
+      "adult_garments": 248
+    },
+    "Boots": {
+      "products": 1028,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Bra": {
+      "products": 2210,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Cap/peaked": {
+      "products": 572,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Cardigan": {
+      "products": 1546,
+      "with_image": 0,
+      "adult_garments": 900
+    },
+    "Coat": {
+      "products": 460,
+      "with_image": 3,
+      "adult_garments": 441
+    },
+    "Dress": {
+      "products": 10348,
+      "with_image": 25,
+      "adult_garments": 7846
+    },
+    "Dungarees": {
+      "products": 309,
+      "with_image": 0,
+      "adult_garments": 130
+    },
+    "Earring": {
+      "products": 1154,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Garment Set": {
+      "products": 1319,
+      "with_image": 0,
+      "adult_garments": 46
+    },
+    "Gloves": {
+      "products": 366,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Hair clip": {
+      "products": 242,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Hair string": {
+      "products": 235,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Hair/alice band": {
+      "products": 836,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Hat/beanie": {
+      "products": 1343,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Hat/brim": {
+      "products": 390,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Heeled sandals": {
+      "products": 200,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Hoodie": {
+      "products": 2356,
+      "with_image": 0,
+      "adult_garments": 1344
+    },
+    "Jacket": {
+      "products": 3940,
+      "with_image": 12,
+      "adult_garments": 2426
+    },
+    "Jumpsuit/Playsuit": {
+      "products": 1147,
+      "with_image": 0,
+      "adult_garments": 429
+    },
+    "Leggings/Tights": {
+      "products": 1875,
+      "with_image": 0,
+      "adult_garments": 824
+    },
+    "Necklace": {
+      "products": 563,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Other": {
+      "products": 3210,
+      "with_image": 0,
+      "adult_garments": 128
+    },
+    "Other accessories": {
+      "products": 1017,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Other shoe": {
+      "products": 383,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Polo shirt": {
+      "products": 448,
+      "with_image": 0,
+      "adult_garments": 335
+    },
+    "Pyjama bottom": {
+      "products": 220,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Pyjama jumpsuit/playsuit": {
+      "products": 387,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Pyjama set": {
+      "products": 1120,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Ring": {
+      "products": 236,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Sandals": {
+      "products": 733,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Scarf": {
+      "products": 1013,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Shirt": {
+      "products": 3403,
+      "with_image": 3,
+      "adult_garments": 2579
+    },
+    "Shorts": {
+      "products": 3926,
+      "with_image": 1,
+      "adult_garments": 2278
+    },
+    "Skirt": {
+      "products": 2689,
+      "with_image": 2,
+      "adult_garments": 2288
+    },
+    "Slippers": {
+      "products": 244,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Sneakers": {
+      "products": 1573,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Socks": {
+      "products": 1880,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Sunglasses": {
+      "products": 575,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Sweater": {
+      "products": 9295,
+      "with_image": 0,
+      "adult_garments": 6435
+    },
+    "Swimsuit": {
+      "products": 662,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Swimwear bottom": {
+      "products": 1305,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "T-shirt": {
+      "products": 7880,
+      "with_image": 0,
+      "adult_garments": 4485
+    },
+    "Top": {
+      "products": 4152,
+      "with_image": 4,
+      "adult_garments": 3334
+    },
+    "Trousers": {
+      "products": 11150,
+      "with_image": 27,
+      "adult_garments": 6985
+    },
+    "Underwear Tights": {
+      "products": 544,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Underwear bottom": {
+      "products": 2725,
+      "with_image": 0,
+      "adult_garments": 0
+    },
+    "Vest top": {
+      "products": 2979,
+      "with_image": 0,
+      "adult_garments": 2355
+    }
+  },
+  "colour_group_name": {
+    "Beige": {
+      "products": 2708,
+      "with_image": 9,
+      "adult_garments": 1676
+    },
+    "Black": {
+      "products": 22565,
+      "with_image": 29,
+      "adult_garments": 13377
+    },
+    "Blue": {
+      "products": 3304,
+      "with_image": 0,
+      "adult_garments": 1730
+    },
+    "Dark Beige": {
+      "products": 1079,
+      "with_image": 3,
+      "adult_garments": 673
+    },
+    "Dark Blue": {
+      "products": 12129,
+      "with_image": 10,
+      "adult_garments": 4861
+    },
+    "Dark Green": {
+      "products": 2099,
+      "with_image": 1,
+      "adult_garments": 1233
+    },
+    "Dark Grey": {
+      "products": 2727,
+      "with_image": 0,
+      "adult_garments": 1449
+    },
+    "Dark Orange": {
+      "products": 883,
+      "with_image": 0,
+      "adult_garments": 460
+    },
+    "Dark Pink": {
+      "products": 815,
+      "with_image": 2,
+      "adult_garments": 443
+    },
+    "Dark Purple": {
+      "products": 314,
+      "with_image": 0,
+      "adult_garments": 197
+    },
+    "Dark Red": {
+      "products": 2335,
+      "with_image": 2,
+      "adult_garments": 1204
+    },
+    "Dark Turquoise": {
+      "products": 471,
+      "with_image": 0,
+      "adult_garments": 272
+    },
+    "Dark Yellow": {
+      "products": 574,
+      "with_image": 0,
+      "adult_garments": 238
+    },
+    "Gold": {
+      "products": 1359,
+      "with_image": 0,
+      "adult_garments": 12
+    },
+    "Green": {
+      "products": 811,
+      "with_image": 0,
+      "adult_garments": 388
+    },
+    "Greenish Khaki": {
+      "products": 2761,
+      "with_image": 0,
+      "adult_garments": 1655
+    },
+    "Grey": {
+      "products": 4476,
+      "with_image": 0,
+      "adult_garments": 1694
+    },
+    "Greyish Beige": {
+      "products": 226,
+      "with_image": 0,
+      "adult_garments": 151
+    },
+    "Light Beige": {
+      "products": 3341,
+      "with_image": 13,
+      "adult_garments": 1924
+    },
+    "Light Blue": {
+      "products": 3004,
+      "with_image": 5,
+      "adult_garments": 1519
+    },
+    "Light Green": {
+      "products": 679,
+      "with_image": 1,
+      "adult_garments": 288
+    },
+    "Light Grey": {
+      "products": 2097,
+      "with_image": 1,
+      "adult_garments": 817
+    },
+    "Light Orange": {
+      "products": 1508,
+      "with_image": 0,
+      "adult_garments": 596
+    },
+    "Light Pink": {
+      "products": 5776,
+      "with_image": 0,
+      "adult_garments": 1450
+    },
+    "Light Purple": {
+      "products": 548,
+      "with_image": 0,
+      "adult_garments": 245
+    },
+    "Light Red": {
+      "products": 282,
+      "with_image": 0,
+      "adult_garments": 116
+    },
+    "Light Turquoise": {
+      "products": 1024,
+      "with_image": 1,
+      "adult_garments": 274
+    },
+    "Light Yellow": {
+      "products": 982,
+      "with_image": 2,
+      "adult_garments": 390
+    },
+    "Off White": {
+      "products": 2722,
+      "with_image": 7,
+      "adult_garments": 1576
+    },
+    "Orange": {
+      "products": 771,
+      "with_image": 0,
+      "adult_garments": 363
+    },
+    "Other": {
+      "products": 936,
+      "with_image": 1,
+      "adult_garments": 367
+    },
+    "Other Pink": {
+      "products": 741,
+      "with_image": 1,
+      "adult_garments": 128
+    },
+    "Other Yellow": {
+      "products": 225,
+      "with_image": 0,
+      "adult_garments": 76
+    },
+    "Pink": {
+      "products": 2055,
+      "with_image": 0,
+      "adult_garments": 868
+    },
+    "Red": {
+      "products": 3045,
+      "with_image": 2,
+      "adult_garments": 1363
+    },
+    "Silver": {
+      "products": 696,
+      "with_image": 0,
+      "adult_garments": 54
+    },
+    "Turquoise": {
+      "products": 433,
+      "with_image": 0,
+      "adult_garments": 182
+    },
+    "White": {
+      "products": 9501,
+      "with_image": 10,
+      "adult_garments": 4734
+    },
+    "Yellow": {
+      "products": 1639,
+      "with_image": 0,
+      "adult_garments": 752
+    },
+    "Yellowish Brown": {
+      "products": 1459,
+      "with_image": 0,
+      "adult_garments": 587
+    }
+  },
+  "graphical_appearance_name": {
+    "All over pattern": {
+      "products": 17128,
+      "with_image": 25,
+      "adult_garments": 6834
+    },
+    "Application/3D": {
+      "products": 1337,
+      "with_image": 0,
+      "adult_garments": 280
+    },
+    "Chambray": {
+      "products": 318,
+      "with_image": 0,
+      "adult_garments": 79
+    },
+    "Check": {
+      "products": 2176,
+      "with_image": 0,
+      "adult_garments": 1481
+    },
+    "Colour blocking": {
+      "products": 1820,
+      "with_image": 0,
+      "adult_garments": 682
+    },
+    "Contrast": {
+      "products": 376,
+      "with_image": 0,
+      "adult_garments": 126
+    },
+    "Denim": {
+      "products": 4835,
+      "with_image": 3,
+      "adult_garments": 3060
+    },
+    "Dot": {
+      "products": 680,
+      "with_image": 1,
+      "adult_garments": 310
+    },
+    "Embroidery": {
+      "products": 1163,
+      "with_image": 0,
+      "adult_garments": 842
+    },
+    "Front print": {
+      "products": 3210,
+      "with_image": 0,
+      "adult_garments": 854
+    },
+    "Glittering/Metallic": {
+      "products": 954,
+      "with_image": 0,
+      "adult_garments": 330
+    },
+    "Jacquard": {
+      "products": 826,
+      "with_image": 2,
+      "adult_garments": 520
+    },
+    "Lace": {
+      "products": 1511,
+      "with_image": 2,
+      "adult_garments": 614
+    },
+    "Melange": {
+      "products": 5918,
+      "with_image": 2,
+      "adult_garments": 3900
+    },
+    "Metallic": {
+      "products": 337,
+      "with_image": 0,
+      "adult_garments": 66
+    },
+    "Mixed solid/pattern": {
+      "products": 1127,
+      "with_image": 0,
+      "adult_garments": 81
+    },
+    "Other": {
+      "products": 460,
+      "with_image": 0,
+      "adult_garments": 243
+    },
+    "Other pattern": {
+      "products": 510,
+      "with_image": 0,
+      "adult_garments": 53
+    },
+    "Other structure": {
+      "products": 1501,
+      "with_image": 3,
+      "adult_garments": 620
+    },
+    "Placement print": {
+      "products": 3094,
+      "with_image": 1,
+      "adult_garments": 1346
+    },
+    "Sequin": {
+      "products": 806,
+      "with_image": 1,
+      "adult_garments": 165
+    },
+    "Solid": {
+      "products": 49450,
+      "with_image": 56,
+      "adult_garments": 25105
+    },
+    "Stripe": {
+      "products": 4980,
+      "with_image": 4,
+      "adult_garments": 2452
+    },
+    "Treatment": {
+      "products": 583,
+      "with_image": 0,
+      "adult_garments": 339
+    }
+  }
+}
