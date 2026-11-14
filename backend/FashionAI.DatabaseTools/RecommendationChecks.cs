@@ -17,10 +17,11 @@ internal static class RecommendationChecks
             {
                 await db.Database.ExecuteSqlRawAsync("SET XACT_ABORT OFF;");
                 var suffix = Guid.NewGuid().ToString("N");
-                var user = new User { Email = $"schema-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
-                var otherUser = new User { Email = $"other-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
+                var user = new User { Username = $"schema-{suffix[..24]}", Email = $"schema-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
+                var otherUser = new User { Username = $"other-{suffix[..24]}", Email = $"other-{suffix}@example.invalid", PasswordHash = "test-only-not-a-password" };
                 var role = new Role { Code = suffix, Name = "Schema verification" };
                 var style = new Style { Name = suffix };
+                var occasion = new Occasion { DisplayName = $"Schema verification {suffix[..8]}", Code = $"verify-{suffix[..8]}", DisplayOrder = int.MaxValue, IsActive = false };
                 var profile = new FashionProfile { User = user, BodyShape = "rectangle", BudgetMin = 0, BudgetMax = 1000000 };
                 var merchant = new Merchant { OwnerUser = user, ShopName = "Schema verification" };
                 var category = new ProductCategory { Name = suffix };
@@ -29,6 +30,7 @@ internal static class RecommendationChecks
                 var request = new AiAnalysisRequest { User = user, ImagePath = "/test/never-persisted.png" };
                 var run = new AiRecommendationRun { Request = request, ModelVersion = "schema-test" };
                 var otherRun = new AiRecommendationRun { Request = request, ModelVersion = "schema-test" };
+                var bothTargetsRun = new AiRecommendationRun { Request = request, ModelVersion = "schema-test" };
                 var internalItem = new AiRecommendationItem { Run = run, Product = product, Rank = 1, Score = 0.9m };
                 var externalItem = new AiRecommendationItem { Run = run, ExternalProduct = external, ExternalProductCode = suffix, Rank = 2, Score = 0.8m };
                 var post = new Post { User = user, Caption = "Schema verification" };
@@ -50,8 +52,18 @@ internal static class RecommendationChecks
                     Caption = "Schema verification"
                 };
                 var impression = new CampaignImpression { Campaign = campaign, Product = product, User = user };
+                var session = new UserSession
+                {
+                    User = user,
+                    DeviceName = "Schema verification",
+                    Browser = "Test",
+                    OperatingSystem = "Test",
+                    Location = "Local",
+                    IpAddress = "127.0.0.1",
+                    ExpiresAt = DateTime.UtcNow.AddMinutes(10)
+                };
 
-                db.AddRange(user, otherUser, role, style, profile, merchant, category, product, external, request, run, otherRun,
+                db.AddRange(user, otherUser, role, style, occasion, profile, merchant, category, product, external, request, run, otherRun, bothTargetsRun,
                     internalItem, externalItem, post, comment, hashtag, report, plan, subscription, campaign, impression,
                     new UserRole { User = user, Role = role },
                     new UserProfile { User = user, DisplayName = "Schema verification" },
@@ -70,7 +82,15 @@ internal static class RecommendationChecks
                     new CampaignClick { Campaign = campaign, Product = product, User = user, Impression = impression },
                     new AiCreditTransaction { User = user, Subscription = subscription, Request = request, CreditChange = -1, Reason = "Schema verification" },
                     new SavedOutfit { User = user, Run = run, ItemsSnapshotJson = "[]" },
-                    new AdminModerationAction { AdminUser = user, Report = report, Post = post, TargetUser = otherUser, Merchant = merchant, Action = "review", Reason = "Schema verification" });
+                    new AdminModerationAction { AdminUser = user, Report = report, Post = post, TargetUser = otherUser, Merchant = merchant, Action = "review", Reason = "Schema verification" },
+                    session);
+                await db.SaveChangesAsync();
+
+                db.AddRange(new DataExportRequest { UserId = user.Id }, new AccountDeletionRequest { UserId = user.Id });
+                await db.SaveChangesAsync();
+
+                var invalidRatingItem = new AiRecommendationItem { Run = otherRun, Product = product, Rank = 1, Score = 0.7m };
+                db.AiRecommendationItems.Add(invalidRatingItem);
                 await db.SaveChangesAsync();
 
                 db.PostProductTags.Add(new PostProductTag { PostId = post.Id, PostImageId = postImage.Id, ProductId = product.Id, PositionX = 0.5m, PositionY = 0.5m });
@@ -128,7 +148,7 @@ internal static class RecommendationChecks
                     throw new InvalidOperationException($"Expected SQL {error}: {label}");
                 }
                 await Reject($"INSERT dbo.ai_recommendation_items (run_id,rank,score) VALUES ({run.Id},3,0.5)", 547, "item without product target");
-                await Reject($"INSERT dbo.ai_recommendation_items (run_id,product_id,external_product_id,rank,score) VALUES ({otherRun.Id},{product.Id},{external.Id},3,0.5)", 547, "item with both product targets");
+                await Reject($"INSERT dbo.ai_recommendation_items (run_id,product_id,external_product_id,rank,score) VALUES ({bothTargetsRun.Id},{product.Id},{external.Id},3,0.5)", 547, "item with both product targets");
                 await Reject($"INSERT dbo.ai_recommendation_items (run_id,product_id,rank,score) VALUES ({run.Id},-1,3,0.5)", 547, "orphan product FK");
                 await Reject($"INSERT dbo.ai_recommendation_items (run_id,external_product_id,rank,score) VALUES ({otherRun.Id},{external.Id},0,0.5)", 547, "nonpositive rank");
                 await Reject($"UPDATE dbo.ai_recommendation_items SET rank=1 WHERE id={externalItem.Id}", 2601, "duplicate rank in run");
@@ -137,7 +157,7 @@ internal static class RecommendationChecks
                 await Reject($"UPDATE dbo.external_products SET source_product_code = NULL WHERE id={external.Id}", 515, "external product without source identity");
                 await Reject($"UPDATE dbo.products SET style_tags_json=N'invalid-json' WHERE id={product.Id}", 547, "invalid product JSON");
                 await Reject($"INSERT dbo.ai_feedback (user_id,run_id,item_id,rating) VALUES ({user.Id},{otherRun.Id},{internalItem.Id},5)", 547, "feedback item from another run");
-                await Reject($"INSERT dbo.ai_feedback (user_id,run_id,item_id,rating) VALUES ({user.Id},{run.Id},{internalItem.Id},6)", 547, "rating outside 1..5");
+                await Reject($"INSERT dbo.ai_feedback (user_id,run_id,item_id,rating) VALUES ({user.Id},{otherRun.Id},{invalidRatingItem.Id},6)", 547, "rating outside 1..5");
                 await Reject($"INSERT dbo.ai_recommendation_events (run_id,item_id,event_type,metadata_json) VALUES ({otherRun.Id},{internalItem.Id},N'click',N'{{}}')", 547, "event item from another run");
                 await Reject($"INSERT dbo.ai_recommendation_events (run_id,event_type,metadata_json) VALUES ({run.Id},N'unknown',N'{{}}')", 547, "unsupported event type");
                 await Reject($"INSERT dbo.ai_recommendation_events (run_id,event_type,metadata_json) VALUES ({run.Id},N'click',N'{{}}')", 547, "click without item");

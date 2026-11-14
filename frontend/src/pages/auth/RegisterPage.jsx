@@ -20,7 +20,7 @@ export default function RegisterPage() {
   const passwordId = useId();
   const confirmId = useId();
   const termsId = useId();
-  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", role: "user", styles: [], terms: false });
+  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", styles: [], terms: false });
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
@@ -120,7 +120,10 @@ export default function RegisterPage() {
               <PasswordField id={confirmId} label="Xác nhận mật khẩu" name="confirmPassword" value={form.confirmPassword} onChange={change} placeholder="Nhập lại mật khẩu" error={errors.confirmPassword} disabled={loading || success} autoComplete="new-password" />
             </div>
 
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
             <fieldset>
               <legend className="mb-2 text-xs font-semibold text-ink">Phong cách bạn yêu thích <span className="font-normal text-muted">(tối đa 3 · đã chọn {form.styles.length}/3)</span></legend>
               <div className="flex flex-wrap gap-2">

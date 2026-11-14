@@ -66,7 +66,7 @@ builder.Services.AddScoped<IAdminFinancialAnalyticsService, AdminFinancialAnalyt
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
 {
-    throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+    //throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 }
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
@@ -92,13 +92,21 @@ builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService
     // when the API itself is deliberately run outside Docker.
     var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
     client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(60);
+    client.Timeout = TimeSpan.FromSeconds(60);//
 });
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+<<<<<<< Updated upstream
 builder.Services.AddSingleton<IGoogleIdentityVerifier, GoogleIdentityVerifier>();
 builder.Services.AddScoped<IIdentityOnboardingService, IdentityOnboardingService>();
 builder.Services.AddScoped<IMerchantSupportService, MerchantSupportService>();
+=======
+builder.Services.AddHttpClient<IFacebookIdentityVerifier, FacebookIdentityVerifier>(client =>
+{
+    client.BaseAddress = new Uri("https://graph.facebook.com/v27.0/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+>>>>>>> Stashed changes
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
 builder.Services.AddScoped<IFashionProfileRepository, FashionProfileRepository>();
 builder.Services.AddScoped<IMasterDataRepository, MasterDataRepository>();
@@ -129,6 +137,26 @@ builder.Services.AddRateLimiter(options =>
             {
                 PermitLimit = 5,
                 Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("google-login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("facebook-login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(5),
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
@@ -271,6 +299,8 @@ builder.Services.AddCors(options =>
         .WithOrigins(
             builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000",
             "http://127.0.0.1:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
             "http://localhost:5173",
             "http://127.0.0.1:5173",
             // Dedicated local Vite test server used with the rehearsal database.
