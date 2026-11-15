@@ -1,6 +1,6 @@
-import { Bell } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import MerchantSupportBell from "../common/MerchantSupportBell";
 
 export default function MerchantHeader() {
   const { session, logout } = useAuth();
@@ -16,7 +16,8 @@ export default function MerchantHeader() {
       <Link to="/" className="font-serif text-[18px] font-bold text-ink">FashionAI <span className="text-primary">✦</span></Link>
       <span className="ml-5 rounded bg-primary-soft px-2.5 py-1 text-[9px] font-bold tracking-wide text-primary max-[500px]:ml-2 max-[420px]:hidden">STUDIO NHÀ BÁN HÀNG</span>
       <div className="ml-auto flex items-center gap-3 text-xs">
-        <button className="rounded p-2 text-muted hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-primary" aria-label="Thông báo"><Bell size={17} /></button>
+        <Link to="/profile" className="text-primary hover:underline">Trang cá nhân</Link>
+        <MerchantSupportBell />
         <span className="grid size-8 place-items-center rounded-full bg-[#e7ded5] font-semibold text-[#675345]">
           {session?.name ? session.name.charAt(0).toUpperCase() : "M"}
         </span>

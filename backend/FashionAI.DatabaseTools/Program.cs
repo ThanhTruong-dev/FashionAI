@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 var command = args.FirstOrDefault() ?? "inspect";
-if (!new[] { "inspect", "migrate", "verify", "model", "test-crud" }.Contains(command))
+if (!new[] { "inspect", "migrate", "verify", "model", "test-crud", "create-demo-admin" }.Contains(command))
     throw new ArgumentException("Usage: dotnet run --project FashionAI.DatabaseTools -- [inspect|migrate|verify|model|test-crud]");
 
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
@@ -38,6 +38,11 @@ if (command == "model") return;
 
 // The server edition and target identity are checked even for inspect/verify.
 await DevelopmentDatabase.VerifyServerAsync(connectionString!);
+if (command == "create-demo-admin")
+{
+    await DevelopmentAccounts.CreateDemoAdminAsync(db);
+    return;
+}
 if (command == "test-crud")
 {
     await IntegrationTestsRunner.RunAllTestsAsync(db);

@@ -1,4 +1,4 @@
-namespace FashionAI.Core.Entities;
+﻿namespace FashionAI.Core.Entities;
 
 public class Product
 {

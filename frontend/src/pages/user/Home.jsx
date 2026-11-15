@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { useCommunity } from "../../contexts/CommunityContext";
 import { getRecommendationProducts } from "../../services/catalogService";
 import { isRealApi } from "../../config/features";
 import { guestOccasions, guestOutfits, guestStyles, howItWorks } from "../../mocks/guestLanding";
@@ -74,7 +75,7 @@ function GuestLoginModal({ onClose, location }) {
   );
 }
 
-function OutfitCard({ outfit, isSaved, onSave, onProduct }) {
+function OutfitCard({ outfit, isSaved, onSave, onProduct, onOpen }) {
   return (
     <article className="group mb-5 break-inside-avoid overflow-hidden rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(46,25,31,0.035)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgba(46,25,31,0.10)]">
       <div className="relative aspect-[4/5] overflow-hidden bg-neutral-soft">
@@ -106,7 +107,11 @@ function OutfitCard({ outfit, isSaved, onSave, onProduct }) {
           <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink">{outfit.author || "FashionAI Studio"}</span>
           <span className="text-[10px] text-muted">#{outfit.style?.replaceAll(" ", "") || "Style"}</span>
         </div>
-        <h3 className="line-clamp-2 font-serif text-lg leading-snug text-ink">{outfit.title}</h3>
+        <h3 className="line-clamp-2 font-serif text-lg leading-snug text-ink">
+          {outfit.communityPost ? (
+            <button className="text-left transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary" onClick={() => onOpen(outfit)} type="button">{outfit.title}</button>
+          ) : outfit.title}
+        </h3>
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-divider pt-3">
           <span className="inline-flex items-center gap-1.5 text-xs text-muted"><Heart size={13} /> {Number(outfit.likes || 0).toLocaleString("vi-VN")}</span>
           <button className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-semibold text-primary transition hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary" onClick={() => onProduct(outfit)} type="button">
@@ -120,6 +125,15 @@ function OutfitCard({ outfit, isSaved, onSave, onProduct }) {
 
 export default function Home() {
   const { session } = useAuth();
+  const {
+    posts: communityPosts,
+    creators,
+    status: communityStatus,
+    error: communityError,
+    isLive: communityIsLive = false,
+    savedIds: communitySavedIds = [],
+    toggleSave: toggleCommunitySave,
+  } = useCommunity();
   const location = useLocation();
   const navigate = useNavigate();
   const realCatalogActive = isRealApi("CATALOG_API");
@@ -132,6 +146,30 @@ export default function Home() {
   const [modalOpen, setModalOpen] = useState(false);
   const [savedIds, setSavedIds] = useState(() => new Set());
 
+  const communityOutfits = useMemo(() => communityPosts
+    .map((post) => {
+      const product = post.products?.[0];
+      const productUrl = product?.shopUrl || "";
+      const isMarketplace = /shopee|lazada/i.test(`${productUrl} ${product?.shopName || ""}`);
+      const creator = creators.find((person) => String(person.id) === String(post.authorId));
+      return {
+        id: String(post.id),
+        communityPost: true,
+        image: post.image,
+        title: post.title || post.caption || "Cảm hứng phối đồ từ cộng đồng",
+        author: creator?.name || "Thành viên cộng đồng",
+        style: post.styles?.[0] || post.hashtags?.[0] || "FashionAI",
+        occasion: post.occasion || "Phối đồ hằng ngày",
+        likes: post.likeCount || 0,
+        sponsored: Boolean(post.isSponsored || post.type === "sponsored"),
+        source: isMarketplace ? "marketplace" : "fashionai",
+        product: product?.name || "",
+        productUrl,
+      };
+    })
+    .filter((post) => post.image)
+    .sort((a, b) => Number(b.likes) - Number(a.likes)), [communityPosts, creators]);
+
   const quizItems = useMemo(() => {
     const matching = guestOutfits.filter((outfit) => outfit.style === style && outfit.occasion === occasion);
     const byStyle = guestOutfits.filter((outfit) => outfit.style === style && !matching.includes(outfit));
@@ -139,12 +177,21 @@ export default function Home() {
     return [...matching, ...byStyle, ...byOccasion, ...guestOutfits.filter((outfit) => !matching.includes(outfit) && !byStyle.includes(outfit) && !byOccasion.includes(outfit))].slice(0, 3);
   }, [occasion, style]);
 
-  const items = useMemo(
-    () => realCatalogActive
-      ? apiItems
-      : guestOutfits.filter((outfit) => sourceFilter === "all" || outfit.source === sourceFilter),
-    [apiItems, realCatalogActive, sourceFilter],
-  );
+  const items = useMemo(() => {
+    let sourceItems;
+    if (communityIsLive) {
+      // A live community feed is authoritative; do not mix demo content into API results.
+      sourceItems = communityOutfits;
+    } else if (realCatalogActive) {
+      sourceItems = apiItems;
+    } else {
+      // Keep the eight-card guest preview while also surfacing locally shared community posts.
+      sourceItems = [...communityOutfits, ...guestOutfits]
+        .filter((outfit, index, all) => all.findIndex((candidate) => candidate.id === outfit.id) === index)
+        .slice(0, 8);
+    }
+    return sourceItems.filter((outfit) => sourceFilter === "all" || outfit.source === sourceFilter);
+  }, [apiItems, communityIsLive, communityOutfits, realCatalogActive, sourceFilter]);
 
   const loadProducts = useCallback(async (filter = sourceFilter) => {
     if (!realCatalogActive) return;
@@ -166,6 +213,7 @@ export default function Home() {
           likes: product.like_count || 0,
           sponsored: Boolean(product.is_sponsored),
           source: productSource,
+          communityPost: false,
           product: product.name,
           productUrl: product.product_url,
         };
@@ -191,6 +239,10 @@ export default function Home() {
 
   const handleSave = (outfit) => {
     if (requireGuestLogin()) return;
+    if (outfit.communityPost) {
+      toggleCommunitySave(outfit.id);
+      return;
+    }
     setSavedIds((current) => {
       const next = new Set(current);
       if (next.has(outfit.id)) next.delete(outfit.id);
@@ -204,6 +256,17 @@ export default function Home() {
     if (outfit.productUrl) window.open(outfit.productUrl, "_blank", "noopener,noreferrer");
     else navigate(`/community/${outfit.id}`);
   };
+
+  const handleOpenPost = (outfit) => {
+    if (requireGuestLogin()) return;
+    navigate(`/community/${outfit.id}`);
+  };
+
+  const feedError = communityIsLive ? communityError : error;
+  const feedLoading = loading || (communityIsLive && communityStatus === "loading");
+  const isCommunitySaved = (outfit) => outfit.communityPost
+    ? communitySavedIds.includes(String(outfit.id))
+    : savedIds.has(outfit.id);
 
   return (
     <div className="overflow-hidden bg-white text-ink">
@@ -318,10 +381,10 @@ export default function Home() {
               {sourceTabs.map((tab) => <button aria-pressed={sourceFilter === tab.id} className={`rounded-md px-3 py-2 text-[10px] font-medium transition sm:text-xs ${sourceFilter === tab.id ? "bg-primary-soft text-primary" : "text-muted hover:text-ink"}`} key={tab.id} onClick={() => setSourceFilter(tab.id)} type="button">{tab.label}</button>)}
             </div>
           </div>
-          {error && <div className="mt-5 flex items-center justify-between rounded-lg border border-danger/20 bg-white px-4 py-3 text-xs text-danger" role="alert"><span>{error}</span><button className="font-semibold underline" onClick={() => loadProducts(sourceFilter)} type="button">Thử lại</button></div>}
-          {loading ? <div className="py-20 text-center text-sm text-muted">Đang tải outfit nổi bật…</div> : items.length === 0 ? <div className="mt-8 rounded-xl border border-dashed border-line bg-white p-12 text-center text-sm text-muted">Chưa có outfit cho bộ lọc này. Hãy thử một nguồn khác.</div> : (
+          {feedError && <div className="mt-5 flex items-center justify-between rounded-lg border border-danger/20 bg-white px-4 py-3 text-xs text-danger" role="alert"><span>{feedError}</span>{!communityIsLive && <button className="font-semibold underline" onClick={() => loadProducts(sourceFilter)} type="button">Thử lại</button>}</div>}
+          {feedLoading ? <div aria-live="polite" className="py-20 text-center text-sm text-muted">Đang tải outfit nổi bật…</div> : items.length === 0 ? <div className="mt-8 rounded-xl border border-dashed border-line bg-white p-12 text-center text-sm text-muted">Chưa có outfit cho bộ lọc này. Hãy thử một nguồn khác.</div> : (
             <div className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-4">
-              {items.map((outfit) => <OutfitCard key={outfit.id} isSaved={savedIds.has(outfit.id)} onProduct={handleProduct} onSave={handleSave} outfit={outfit} />)}
+              {items.map((outfit) => <OutfitCard key={outfit.id} isSaved={isCommunitySaved(outfit)} onOpen={handleOpenPost} onProduct={handleProduct} onSave={handleSave} outfit={outfit} />)}
             </div>
           )}
           <div className="mt-5 text-center"><Link className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-5 py-3 text-xs font-semibold text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary" to="/community">Xem bảng tin cộng đồng <ArrowRight size={14} /></Link></div>

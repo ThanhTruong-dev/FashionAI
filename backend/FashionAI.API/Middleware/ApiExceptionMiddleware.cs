@@ -10,6 +10,13 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
         {
             await next(context);
         }
+        catch (FashionAI.Core.Catalog.CatalogException exception) when (!context.Response.HasStarted)
+        {
+            context.Response.Clear();
+            context.Response.StatusCode = exception.StatusCode;
+            await context.Response.WriteAsJsonAsync(new FashionAI.Core.Catalog.ApiResponse<object>(
+                false, exception.Message, null, [exception.Message]));
+        }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
             // Client closed connection or cancelled request

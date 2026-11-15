@@ -251,10 +251,10 @@ export default function CommunityPage() {
             </div>
           ) : (
             <StatusMessage
-              title="Chưa tìm thấy bài viết phù hợp"
+              title={!posts.length ? "Cộng đồng chưa có bài đăng" : "Chưa tìm thấy bài viết phù hợp"}
               icon={<Search size={20} />}
             >
-              {activeTab === "following" && !followingIds.length
+              {!posts.length ? "Hãy chọn Tạo bài đăng để chia sẻ outfit đầu tiên với cộng đồng." : activeTab === "following" && !followingIds.length
                 ? "Theo dõi một vài nhà sáng tạo để xem bài đăng của họ tại đây."
                 : "Thử từ khóa khác hoặc bỏ bộ lọc phong cách đang chọn."}
             </StatusMessage>

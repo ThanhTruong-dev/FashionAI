@@ -1,0 +1,221 @@
+export const communityStyles = [
+	"Minimalist",
+	"Smart casual",
+	"Streetwear",
+	"Vintage",
+	"Classic",
+	"Feminine"
+];
+export const communityTabs = [
+	{
+		id: "for-you",
+		label: "Dành cho bạn"
+	},
+	{
+		id: "following",
+		label: "Đang theo dõi"
+	},
+	{
+		id: "trending",
+		label: "Thịnh hành"
+	},
+	{
+		id: "latest",
+		label: "Mới nhất"
+	}
+];
+export const communityTopics = [
+	{
+		tag: "PhoiDoDiLam",
+		posts: 128
+	},
+	{
+		tag: "MotChiecBlazer",
+		posts: 96
+	},
+	{
+		tag: "ThuDong2026",
+		posts: 84
+	}
+];
+export const communityCreators = [
+	{
+		id: "creator-linh",
+		name: "Linh Nguyễn",
+		handle: "@linh.wardrobe",
+		avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&crop=faces",
+		bio: "Phối đồ tối giản, mặc đẹp mỗi ngày."
+	},
+	{
+		id: "creator-minh",
+		name: "Minh Châu",
+		handle: "@minhchau.style",
+		avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=120&h=120&fit=crop&crop=faces",
+		bio: "Một chút vintage cho ngày thường."
+	},
+	{
+		id: "creator-khanh",
+		name: "Khánh Trần",
+		handle: "@khanh.onstreet",
+		avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&crop=faces",
+		bio: "Streetwear và những chuyến đi."
+	},
+	{
+		id: "current-user",
+		name: "Minh Anh",
+		handle: "@minhanh",
+		avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=120&h=120&fit=crop&crop=faces",
+		bio: "Yêu những món đồ có thể mặc nhiều lần."
+	}
+];
+export const sponsoredProduct = {
+	id: "sponsored-trench",
+	name: "Trench coat dáng dài",
+	brand: "Lụa Studio",
+	price: 89e4,
+	image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=720&auto=format&fit=crop&q=80",
+	shopUrl: "https://shopee.vn/search?keyword=trench%20coat"
+};
+export const mockCommunityPosts = [
+	{
+		id: "post-linh-neutral",
+		authorId: "creator-linh",
+		createdAt: "2026-10-27T09:30:00+07:00",
+		type: "featured",
+		title: "Một bảng màu trung tính cho ngày bận rộn",
+		caption: "Sơ mi trắng, quần suông và chiếc túi da đã đủ cho một ngày dài. Mình thích cách những món đồ cơ bản luôn khiến buổi sáng chọn đồ nhẹ nhàng hơn.",
+		image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1200&auto=format&fit=crop&q=85",
+		styles: ["Minimalist", "Classic"],
+		hashtags: [
+			"Minimalist",
+			"PhoiDoDiLam",
+			"NeutralLook"
+		],
+		likeCount: 248,
+		commentCount: 6,
+		products: [{
+			id: "product-linen-shirt",
+			name: "Sơ mi linen cổ điển",
+			price: 459e3,
+			image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=260&auto=format&fit=crop&q=80",
+			shopUrl: "https://shopee.vn/search?keyword=so%20mi%20linen",
+			shopName: "Lụa Studio"
+		}, {
+			id: "product-straight-pants",
+			name: "Quần suông cạp cao",
+			price: 52e4,
+			image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=260&auto=format&fit=crop&q=80",
+			shopUrl: "https://shopee.vn/search?keyword=quan%20suong%20cap%20cao",
+			shopName: "Mộc Closet"
+		}],
+		comments: [
+			{
+				id: "comment-linh-1",
+				authorId: "creator-minh",
+				text: "Bảng màu này mặc đi làm ngày nào cũng hợp!",
+				createdAt: "2026-10-27T10:00:00+07:00"
+			},
+			{
+				id: "comment-linh-2",
+				authorId: "creator-khanh",
+				text: "Mình thích nhất cách phối túi cùng tông.",
+				createdAt: "2026-10-27T10:15:00+07:00"
+			},
+			{
+				id: "comment-linh-3",
+				authorId: "current-user",
+				text: "Outfit tối giản mà vẫn có điểm nhấn rất tinh tế.",
+				createdAt: "2026-10-27T10:35:00+07:00"
+			},
+			{
+				id: "comment-linh-4",
+				authorId: "creator-minh",
+				text: "Bạn chọn size quần như thế nào vậy?",
+				createdAt: "2026-10-27T10:50:00+07:00"
+			},
+			{
+				id: "comment-linh-5",
+				authorId: "creator-khanh",
+				text: "Sơ mi trắng đúng là món đồ không thể thiếu.",
+				createdAt: "2026-10-27T11:10:00+07:00"
+			},
+			{
+				id: "comment-linh-6",
+				authorId: "current-user",
+				text: "Màu sắc nhẹ nhàng rất hợp mùa này.",
+				createdAt: "2026-10-27T11:25:00+07:00"
+			}
+		]
+	},
+	{
+		id: "post-minh-vintage",
+		authorId: "creator-minh",
+		createdAt: "2026-10-26T16:20:00+07:00",
+		type: "horizontal",
+		title: "Săn nắng chiều cùng một chút vintage",
+		caption: "Áo cardigan len mỏng và chân váy midi là công thức mình luôn quay lại mỗi độ thu. Thêm một đôi Mary Jane là vừa vặn.",
+		image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1100&auto=format&fit=crop&q=85",
+		styles: ["Vintage", "Feminine"],
+		hashtags: [
+			"Vintage",
+			"ThuDong2026",
+			"MidiSkirt"
+		],
+		likeCount: 186,
+		commentCount: 1,
+		products: [{
+			id: "product-knit",
+			name: "Cardigan len mỏng",
+			price: 62e4,
+			image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=260&auto=format&fit=crop&q=80",
+			shopUrl: "https://shopee.vn/search?keyword=cardigan%20len",
+			shopName: "Ngày Thơ"
+		}],
+		comments: [{
+			id: "comment-minh-1",
+			authorId: "creator-linh",
+			text: "Màu cardigan xinh quá Châu ơi.",
+			createdAt: "2026-10-26T17:10:00+07:00"
+		}]
+	},
+	{
+		id: "post-khanh-street",
+		authorId: "creator-khanh",
+		createdAt: "2026-10-25T13:05:00+07:00",
+		type: "featured",
+		title: "Streetwear cuối tuần, thoải mái mà vẫn có điểm nhấn",
+		caption: "Layer áo thun với sơ mi khoác ngoài và jeans dáng rộng. Mình chọn sneaker trắng để tổng thể trông gọn hơn.",
+		image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1200&auto=format&fit=crop&q=85",
+		styles: ["Streetwear", "Smart casual"],
+		hashtags: [
+			"Streetwear",
+			"WeekendFit",
+			"MotChiecBlazer"
+		],
+		likeCount: 312,
+		commentCount: 1,
+		products: [{
+			id: "product-denim",
+			name: "Jeans ống rộng denim",
+			price: 75e4,
+			image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=260&auto=format&fit=crop&q=80",
+			shopUrl: "https://shopee.vn/search?keyword=jeans%20ong%20rong",
+			shopName: "Basic Lab"
+		}, {
+			id: "product-sneaker",
+			name: "Sneaker trắng tối giản",
+			price: 99e4,
+			image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=260&auto=format&fit=crop&q=80",
+			shopUrl: "https://shopee.vn/search?keyword=sneaker%20trang",
+			shopName: "Step Up"
+		}],
+		comments: [{
+			id: "comment-khanh-1",
+			authorId: "creator-minh",
+			text: "Outfit này đi cafe cuối tuần là chuẩn!",
+			createdAt: "2026-10-25T14:00:00+07:00"
+		}]
+	}
+];
+
+//# sourceMappingURL=data:application/json;base64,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VztFQUNYLGNBQWM7RUFDZCxVQUFVLENBQ1I7R0FDRSxJQUFJO0dBQ0osTUFBTTtHQUNOLE9BQU87R0FDUCxPQUNFO0dBQ0YsU0FBUztHQUNULFVBQVU7RUFDWixHQUNBO0dBQ0UsSUFBSTtHQUNKLE1BQU07R0FDTixPQUFPO0dBQ1AsT0FDRTtHQUNGLFNBQVM7R0FDVCxVQUFVO0VBQ1osQ0FDRjtFQUNBLFVBQVUsQ0FDUjtHQUNFLElBQUk7R0FDSixVQUFVO0dBQ1YsTUFBTTtHQUNOLFdBQVc7RUFDYixDQUNGO0NBQ0Y7QUFDRiIsIm5hbWVzIjpbXSwic291cmNlcyI6WyJjb21tdW5pdHlEYXRhLmpzIl0sInZlcnNpb24iOjMsInNvdXJjZXNDb250ZW50IjpbImV4cG9ydCBjb25zdCBjb21tdW5pdHlTdHlsZXMgPSBbXHJcbiAgXCJNaW5pbWFsaXN0XCIsXHJcbiAgXCJTbWFydCBjYXN1YWxcIixcclxuICBcIlN0cmVldHdlYXJcIixcclxuICBcIlZpbnRhZ2VcIixcclxuICBcIkNsYXNzaWNcIixcclxuICBcIkZlbWluaW5lXCIsXHJcbl07XHJcblxyXG5leHBvcnQgY29uc3QgY29tbXVuaXR5VGFicyA9IFtcclxuICB7IGlkOiBcImZvci15b3VcIiwgbGFiZWw6IFwiRMOgbmggY2hvIGLhuqFuXCIgfSxcclxuICB7IGlkOiBcImZvbGxvd2luZ1wiLCBsYWJlbDogXCLEkGFuZyB0aGVvIGTDtWlcIiB9LFxyXG4gIHsgaWQ6IFwidHJlbmRpbmdcIiwgbGFiZWw6IFwiVGjhu4tuaCBow6BuaFwiIH0sXHJcbiAgeyBpZDogXCJsYXRlc3RcIiwgbGFiZWw6IFwiTeG7m2kgbmjhuqV0XCIgfSxcclxuXTtcclxuXHJcbmV4cG9ydCBjb25zdCBjb21tdW5pdHlUb3BpY3MgPSBbXHJcbiAgeyB0YWc6IFwiUGhvaURvRGlMYW1cIiwgcG9zdHM6IDEyOCB9LFxyXG4gIHsgdGFnOiBcIk1vdENoaWVjQmxhemVyXCIsIHBvc3RzOiA5NiB9LFxyXG4gIHsgdGFnOiBcIlRodURvbmcyMDI2XCIsIHBvc3RzOiA4NCB9LFxyXG5dO1xyXG5cclxuZXhwb3J0IGNvbnN0IGNvbW11bml0eUNyZWF0b3JzID0gW1xyXG4gIHtcclxuICAgIGlkOiBcImNyZWF0b3ItbGluaFwiLFxyXG4gICAgbmFtZTogXCJMaW5oIE5ndXnhu4VuXCIsXHJcbiAgICBoYW5kbGU6IFwiQGxpbmgud2FyZHJvYmVcIixcclxuICAgIGF2YXRhcjpcclxuICAgICAgXCJodHRwczovL2ltYWdlcy51bnNwbGFzaC5jb20vcGhvdG8tMTUzNDUyODc0MTc3NS01Mzk5NGE2OWRhZWI/dz0xMjAmaD0xMjAmZml0PWNyb3AmY3JvcD1mYWNlc1wiLFxyXG4gICAgYmlvOiBcIlBo4buRaSDEkeG7kyB04buRaSBnaeG6o24sIG3hurdjIMSR4bq5cCBt4buXaSBuZ8OgeS5cIixcclxuICB9LFxyXG4gIHtcclxuICAgIGlkOiBcImNyZWF0b3ItbWluaFwiLFxyXG4gICAgbmFtZTogXCJNaW5oIENow6J1XCIsXHJcbiAgICBoYW5kbGU6IFwiQG1pbmhjaGF1LnN0eWxlXCIsXHJcbiAgICBhdmF0YXI6XHJcbiAgICAgIFwiaHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE1MjQ1MDQzODg5NDAtYjFjMTcyMjY1M2UxP3c9MTIwJmg9MTIwJmZpdD1jcm9wJmNyb3A9ZmFjZXNcIixcclxuICAgIGJpbzogXCJN4buZdCBjaMO6dCB2aW50YWdlIGNobyBuZ8OgeSB0aMaw4budbmcuXCIsXHJcbiAgfSxcclxuICB7XHJcbiAgICBpZDogXCJjcmVhdG9yLWtoYW5oXCIsXHJcbiAgICBuYW1lOiBcIktow6FuaCBUcuG6p25cIixcclxuICAgIGhhbmRsZTogXCJAa2hhbmgub25zdHJlZXRcIixcclxuICAgIGF2YXRhcjpcclxuICAgICAgXCJodHRwczovL2ltYWdlcy51bnNwbGFzaC5jb20vcGhvdG8tMTUwMDY0ODc2Nzc5MS0wMGRjYzk5NGE0M2U/dz0xMjAmaD0xMjAmZml0PWNyb3AmY3JvcD1mYWNlc1wiLFxyXG4gICAgYmlvOiBcIlN0cmVldHdlYXIgdsOgIG5o4buvbmcgY2h1eeG6v24gxJFpLlwiLFxyXG4gIH0sXHJcbiAge1xyXG4gICAgaWQ6IFwiY3VycmVudC11c2VyXCIsXHJcbiAgICBuYW1lOiBcIk1pbmggQW5oXCIsXHJcbiAgICBoYW5kbGU6IFwiQG1pbmhhbmhcIixcclxuICAgIGF2YXRhcjpcclxuICAgICAgXCJodHRwczovL2ltYWdlcy51bnNwbGFzaC5jb20vcGhvdG8tMTU0NDAwNTMxMy05NGRkZjAyODZkZjI/dz0xMjAmaD0xMjAmZml0PWNyb3AmY3JvcD1mYWNlc1wiLFxyXG4gICAgYmlvOiBcIlnDqnUgbmjhu69uZyBtw7NuIMSR4buTIGPDsyB0aOG7gyBt4bq3YyBuaGnhu4F1IGzhuqduLlwiLFxyXG4gIH0sXHJcbl07XHJcblxyXG5leHBvcnQgY29uc3Qgc3BvbnNvcmVkUHJvZHVjdCA9IHtcclxuICBpZDogXCJzcG9uc29yZWQtdHJlbmNoXCIsXHJcbiAgbmFtZTogXCJUcmVuY2ggY29hdCBkw6FuZyBkw6BpXCIsXHJcbiAgYnJhbmQ6IFwiTOG7pWEgU3R1ZGlvXCIsXHJcbiAgcHJpY2U6IDg5MDAwMCxcclxuICBpbWFnZTpcclxuICAgIFwiaHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE1Mzk1MzMwMTg0NDctNjNmY2NlMjY3OGUzP3c9NzIwJmF1dG89Zm9ybWF0JmZpdD1jcm9wJnE9ODBcIixcclxuICBzaG9wVXJsOiBcImh0dHBzOi8vc2hvcGVlLnZuL3NlYXJjaD9rZXl3b3JkPXRyZW5jaCUyMGNvYXRcIixcclxufTtcclxuXHJcbmV4cG9ydCBjb25zdCBtb2NrQ29tbXVuaXR5UG9zdHMgPSBbXHJcbiAge1xyXG4gICAgaWQ6IFwicG9zdC1saW5oLW5ldXRyYWxcIixcclxuICAgIGF1dGhvcklkOiBcImNyZWF0b3ItbGluaFwiLFxyXG4gICAgY3JlYXRlZEF0OiBcIjIwMjYtMTAtMjdUMDk6MzA6MDArMDc6MDBcIixcclxuICAgIHR5cGU6IFwiZmVhdHVyZWRcIixcclxuICAgIHRpdGxlOiBcIk3hu5l0IGLhuqNuZyBtw6B1IHRydW5nIHTDrW5oIGNobyBuZ8OgeSBi4bqtbiBy4buZblwiLFxyXG4gICAgY2FwdGlvbjpcclxuICAgICAgXCJTxqEgbWkgdHLhuq9uZywgcXXhuqduIHN1w7RuZyB2w6AgY2hp4bq/YyB0w7ppIGRhIMSRw6MgxJHhu6cgY2hvIG3hu5l0IG5nw6B5IGTDoGkuIE3DrG5oIHRow61jaCBjw6FjaCBuaOG7r25nIG3Ds24gxJHhu5MgY8ahIGLhuqNuIGx1w7RuIGtoaeG6v24gYnXhu5VpIHPDoW5nIGNo4buNbiDEkeG7kyBuaOG6uSBuaMOgbmcgaMahbi5cIixcclxuICAgIGltYWdlOlxyXG4gICAgICBcImh0dHBzOi8vaW1hZ2VzLnVuc3BsYXNoLmNvbS9waG90by0xNTM5MTA5MTM2ODgxLTNiZTA2MTZhY2Y0Yj93PTEyMDAmYXV0bz1mb3JtYXQmZml0PWNyb3AmcT04NVwiLFxyXG4gICAgc3R5bGVzOiBbXCJNaW5pbWFsaXN0XCIsIFwiQ2xhc3NpY1wiXSxcclxuICAgIGhhc2h0YWdzOiBbXCJNaW5pbWFsaXN0XCIsIFwiUGhvaURvRGlMYW1cIiwgXCJOZXV0cmFsTG9va1wiXSxcclxuICAgIGxpa2VDb3VudDogMjQ4LFxyXG4gICAgY29tbWVudENvdW50OiA2LFxyXG4gICAgcHJvZHVjdHM6IFtcclxuICAgICAge1xyXG4gICAgICAgIGlkOiBcInByb2R1Y3QtbGluZW4tc2hpcnRcIixcclxuICAgICAgICBuYW1lOiBcIlPGoSBtaSBsaW5lbiBj4buVIMSRaeG7g25cIixcclxuICAgICAgICBwcmljZTogNDU5MDAwLFxyXG4gICAgICAgIGltYWdlOlxyXG4gICAgICAgICAgXCJodHRwczovL2ltYWdlcy51bnNwbGFzaC5jb20vcGhvdG8tMTU5ODAzMzEyOTE4My1jNGY1MGM3MzZmMTA/dz0yNjAmYXV0bz1mb3JtYXQmZml0PWNyb3AmcT04MFwiLFxyXG4gICAgICAgIHNob3BVcmw6IFwiaHR0cHM6Ly9zaG9wZWUudm4vc2VhcmNoP2tleXdvcmQ9c28lMjBtaSUyMGxpbmVuXCIsXHJcbiAgICAgICAgc2hvcE5hbWU6IFwiTOG7pWEgU3R1ZGlvXCIsXHJcbiAgICAgIH0sXHJcbiAgICAgIHtcclxuICAgICAgICBpZDogXCJwcm9kdWN0LXN0cmFpZ2h0LXBhbnRzXCIsXHJcbiAgICAgICAgbmFtZTogXCJRdeG6p24gc3XDtG5nIGPhuqFwIGNhb1wiLFxyXG4gICAgICAgIHByaWNlOiA1MjAwMDAsXHJcbiAgICAgICAgaW1hZ2U6XHJcbiAgICAgICAgICBcImh0dHBzOi8vaW1hZ2VzLnVuc3BsYXNoLmNvbS9waG90by0xNDM0Mzg5Njc3NjY5LWUwOGI0Y2FjMzEwNT93PTI2MCZhdXRvPWZvcm1hdCZmaXQ9Y3JvcCZxPTgwXCIsXHJcbiAgICAgICAgc2hvcFVybDogXCJodHRwczovL3Nob3BlZS52bi9zZWFyY2g/a2V5d29yZD1xdWFuJTIwc3VvbmclMjBjYXAlMjBjYW9cIixcclxuICAgICAgICBzaG9wTmFtZTogXCJN4buZYyBDbG9zZXRcIixcclxuICAgICAgfSxcclxuICAgIF0sXHJcbiAgICBjb21tZW50czogW1xyXG4gICAgICB7XHJcbiAgICAgICAgaWQ6IFwiY29tbWVudC1saW5oLTFcIixcclxuICAgICAgICBhdXRob3JJZDogXCJjcmVhdG9yLW1pbmhcIixcclxuICAgICAgICB0ZXh0OiBcIkLhuqNuZyBtw6B1IG7DoHkgbeG6t2MgxJFpIGzDoG0gbmfDoHkgbsOgbyBjxaluZyBo4bujcCFcIixcclxuICAgICAgICBjcmVhdGVkQXQ6IFwiMjAyNi0xMC0yN1QxMDowMDowMCswNzowMFwiLFxyXG4gICAgICB9LFxyXG4gICAgICB7XHJcbiAgICAgICAgaWQ6IFwiY29tbWVudC1saW5oLTJcIixcclxuICAgICAgICBhdXRob3JJZDogXCJjcmVhdG9yLWtoYW5oXCIsXHJcbiAgICAgICAgdGV4dDogXCJNw6xuaCB0aMOtY2ggbmjhuqV0IGPDoWNoIHBo4buRaSB0w7ppIGPDuW5nIHTDtG5nLlwiLFxyXG4gICAgICAgIGNyZWF0ZWRBdDogXCIyMDI2LTEwLTI3VDEwOjE1OjAwKzA3OjAwXCIsXHJcbiAgICAgIH0sXHJcbiAgICAgIHtcclxuICAgICAgICBpZDogXCJjb21tZW50LWxpbmgtM1wiLFxyXG4gICAgICAgIGF1dGhvcklkOiBcImN1cnJlbnQtdXNlclwiLFxyXG4gICAgICAgIHRleHQ6IFwiT3V0Zml0IHThu5FpIGdp4bqjbiBtw6AgduG6q24gY8OzIMSRaeG7g20gbmjhuqVuIHLhuqV0IHRpbmggdOG6vy5cIixcclxuICAgICAgICBjcmVhdGVkQXQ6IFwiMjAyNi0xMC0yN1QxMDozNTowMCswNzowMFwiLFxyXG4gICAgICB9LFxyXG4gICAgICB7XHJcbiAgICAgICAgaWQ6IFwiY29tbWVudC1saW5oLTRcIixcclxuICAgICAgICBhdXRob3JJZDogXCJjcmVhdG9yLW1pbmhcIixcclxuICAgICAgICB0ZXh0OiBcIkLhuqFuIGNo4buNbiBzaXplIHF14bqnbiBuaMawIHRo4bq/IG7DoG8gduG6rXk/XCIsXHJcbiAgICAgICAgY3JlYXRlZEF0OiBcIjIwMjYtMTAtMjdUMTA6NTA6MDArMDc6MDBcIixcclxuICAgICAgfSxcclxuICAgICAge1xyXG4gICAgICAgIGlkOiBcImNvbW1lbnQtbGluaC01XCIsXHJcbiAgICAgICAgYXV0aG9ySWQ6IFwiY3JlYXRvci1raGFuaFwiLFxyXG4gICAgICAgIHRleHQ6IFwiU8ahIG1pIHRy4bqvbmcgxJHDum5nIGzDoCBtw7NuIMSR4buTIGtow7RuZyB0aOG7gyB0aGnhur91LlwiLFxyXG4gICAgICAgIGNyZWF0ZWRBdDogXCIyMDI2LTEwLTI3VDExOjEwOjAwKzA3OjAwXCIsXHJcbiAgICAgIH0sXHJcbiAgICAgIHtcclxuICAgICAgICBpZDogXCJjb21tZW50LWxpbmgtNlwiLFxyXG4gICAgICAgIGF1dGhvcklkOiBcImN1cnJlbnQtdXNlclwiLFxyXG4gICAgICAgIHRleHQ6IFwiTcOgdSBz4bqvYyBuaOG6uSBuaMOgbmcgcuG6pXQgaOG7o3AgbcO5YSBuw6B5LlwiLFxyXG4gICAgICAgIGNyZWF0ZWRBdDogXCIyMDI2LTEwLTI3VDExOjI1OjAwKzA3OjAwXCIsXHJcbiAgICAgIH0sXHJcbiAgICBdLFxyXG4gIH0sXHJcbiAge1xyXG4gICAgaWQ6IFwicG9zdC1taW5oLXZpbnRhZ2VcIixcclxuICAgIGF1dGhvcklkOiBcImNyZWF0b3ItbWluaFwiLFxyXG4gICAgY3JlYXRlZEF0OiBcIjIwMjYtMTAtMjZUMTY6MjA6MDArMDc6MDBcIixcclxuICAgIHR5cGU6IFwiaG9yaXpvbnRhbFwiLFxyXG4gICAgdGl0bGU6IFwiU8SDbiBu4bqvbmcgY2hp4buBdSBjw7luZyBt4buZdCBjaMO6dCB2aW50YWdlXCIsXHJcbiAgICBjYXB0aW9uOlxyXG4gICAgICBcIsOBbyBjYXJkaWdhbiBsZW4gbeG7j25nIHbDoCBjaMOibiB2w6F5IG1pZGkgbMOgIGPDtG5nIHRo4bupYyBtw6xuaCBsdcO0biBxdWF5IGzhuqFpIG3hu5dpIMSR4buZIHRodS4gVGjDqm0gbeG7mXQgxJHDtGkgTWFyeSBKYW5lIGzDoCB24burYSB24bq3bi5cIixcclxuICAgIGltYWdlOlxyXG4gICAgICBcImh0dHBzOi8vaW1hZ2VzLnVuc3BsYXNoLmNvbS9waG90by0xNDgzOTg1OTg4MzU1LTc2MzcyOGUxOTM1Yj93PTExMDAmYXV0bz1mb3JtYXQmZml0PWNyb3AmcT04NVwiLFxyXG4gICAgc3R5bGVzOiBbXCJWaW50YWdlXCIsIFwiRmVtaW5pbmVcIl0sXHJcbiAgICBoYXNodGFnczogW1wiVmludGFnZVwiLCBcIlRodURvbmcyMDI2XCIsIFwiTWlkaVNraXJ0XCJdLFxyXG4gICAgbGlrZUNvdW50OiAxODYsXHJcbiAgICBjb21tZW50Q291bnQ6IDEsXHJcbiAgICBwcm9kdWN0czogW1xyXG4gICAgICB7XHJcbiAgICAgICAgaWQ6IFwicHJvZHVjdC1rbml0XCIsXHJcbiAgICAgICAgbmFtZTogXCJDYXJkaWdhbiBsZW4gbeG7j25nXCIsXHJcbiAgICAgICAgcHJpY2U6IDYyMDAwMCxcclxuICAgICAgICBpbWFnZTpcclxuICAgICAgICAgIFwiaHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE0MzQzODk2Nzc2NjktZTA4YjRjYWMzMTA1P3c9MjYwJmF1dG89Zm9ybWF0JmZpdD1jcm9wJnE9ODBcIixcclxuICAgICAgICBzaG9wVXJsOiBcImh0dHBzOi8vc2hvcGVlLnZuL3NlYXJjaD9rZXl3b3JkPWNhcmRpZ2FuJTIwbGVuXCIsXHJcbiAgICAgICAgc2hvcE5hbWU6IFwiTmfDoHkgVGjGoVwiLFxyXG4gICAgICB9LFxyXG4gICAgXSxcclxuICAgIGNvbW1lbnRzOiBbXHJcbiAgICAgIHtcclxuICAgICAgICBpZDogXCJjb21tZW50LW1pbmgtMVwiLFxyXG4gICAgICAgIGF1dGhvcklkOiBcImNyZWF0b3ItbGluaFwiLFxyXG4gICAgICAgIHRleHQ6IFwiTcOgdSBjYXJkaWdhbiB4aW5oIHF1w6EgQ2jDonUgxqFpLlwiLFxyXG4gICAgICAgIGNyZWF0ZWRBdDogXCIyMDI2LTEwLTI2VDE3OjEwOjAwKzA3OjAwXCIsXHJcbiAgICAgIH0sXHJcbiAgICBdLFxyXG4gIH0sXHJcbiAge1xyXG4gICAgaWQ6IFwicG9zdC1raGFuaC1zdHJlZXRcIixcclxuICAgIGF1dGhvcklkOiBcImNyZWF0b3Ita2hhbmhcIixcclxuICAgIGNyZWF0ZWRBdDogXCIyMDI2LTEwLTI1VDEzOjA1OjAwKzA3OjAwXCIsXHJcbiAgICB0eXBlOiBcImZlYXR1cmVkXCIsXHJcbiAgICB0aXRsZTogXCJTdHJlZXR3ZWFyIGN14buRaSB0deG6p24sIHRob+G6o2kgbcOhaSBtw6AgduG6q24gY8OzIMSRaeG7g20gbmjhuqVuXCIsXHJcbiAgICBjYXB0aW9uOlxyXG4gICAgICBcIkxheWVyIMOhbyB0aHVuIHbhu5tpIHPGoSBtaSBraG/DoWMgbmdvw6BpIHbDoCBqZWFucyBkw6FuZyBy4buZbmcuIE3DrG5oIGNo4buNbiBzbmVha2VyIHRy4bqvbmcgxJHhu4MgdOG7lW5nIHRo4buDIHRyw7RuZyBn4buNbiBoxqFuLlwiLFxyXG4gICAgaW1hZ2U6XHJcbiAgICAgIFwiaHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE1MjkxMzk1NzQ0NjYtYTMwMzAyN2MxZDhiP3c9MTIwMCZhdXRvPWZvcm1hdCZmaXQ9Y3JvcCZxPTg1XCIsXHJcbiAgICBzdHlsZXM6IFtcIlN0cmVldHdlYXJcIiwgXCJTbWFydCBjYXN1YWxcIl0sXHJcbiAgICBoYXNodGFnczogW1wiU3RyZWV0d2VhclwiLCBcIldlZWtlbmRGaXRcIiwgXCJNb3RDaGllY0JsYXplclwiXSxcclxuICAgIGxpa2VDb3VudDogMzEyLFxyXG4gICAgY29tbWVudENvdW50OiAxLFxyXG4gICAgcHJvZHVjdHM6IFtcclxuICAgICAge1xyXG4gICAgICAgIGlkOiBcInByb2R1Y3QtZGVuaW1cIixcclxuICAgICAgICBuYW1lOiBcIkplYW5zIOG7kW5nIHLhu5luZyBkZW5pbVwiLFxyXG4gICAgICAgIHByaWNlOiA3NTAwMDAsXHJcbiAgICAgICAgaW1hZ2U6XHJcbiAgICAgICAgICBcImh0dHBzOi8vaW1hZ2VzLnVuc3BsYXNoLmNvbS9waG90by0xNTQyMjcyNjA0LTc4N2MzODM1NTM1ZD93PTI2MCZhdXRvPWZvcm1hdCZmaXQ9Y3JvcCZxPTgwXCIsXHJcbiAgICAgICAgc2hvcFVybDogXCJodHRwczovL3Nob3BlZS52bi9zZWFyY2g/a2V5d29yZD1qZWFucyUyMG9uZyUyMHJvbmdcIixcclxuICAgICAgICBzaG9wTmFtZTogXCJCYXNpYyBMYWJcIixcclxuICAgICAgfSxcclxuICAgICAge1xyXG4gICAgICAgIGlkOiBcInByb2R1Y3Qtc25lYWtlclwiLFxyXG4gICAgICAgIG5hbWU6IFwiU25lYWtlciB0cuG6r25nIHThu5FpIGdp4bqjblwiLFxyXG4gICAgICAgIHByaWNlOiA5OTAwMDAsXHJcbiAgICAgICAgaW1hZ2U6XHJcbiAgICAgICAgICBcImh0dHBzOi8vaW1hZ2VzLnVuc3BsYXNoLmNvbS9waG90by0xNTQyMjkxMDI2LTdlZWMyNjRjMjdmZj93PTI2MCZhdXRvPWZvcm1hdCZmaXQ9Y3JvcCZxPTgwXCIsXHJcbiAgICAgICAgc2hvcFVybDogXCJodHRwczovL3Nob3BlZS52bi9zZWFyY2g/a2V5d29yZD1zbmVha2VyJTIwdHJhbmdcIixcclxuICAgICAgICBzaG9wTmFtZTogXCJTdGVwIFVwXCIsXHJcbiAgICAgIH0sXHJcbiAgICBdLFxyXG4gICAgY29tbWVudHM6IFtcclxuICAgICAge1xyXG4gICAgICAgIGlkOiBcImNvbW1lbnQta2hhbmgtMVwiLFxyXG4gICAgICAgIGF1dGhvcklkOiBcImNyZWF0b3ItbWluaFwiLFxyXG4gICAgICAgIHRleHQ6IFwiT3V0Zml0IG7DoHkgxJFpIGNhZmUgY3Xhu5FpIHR14bqnbiBsw6AgY2h14bqpbiFcIixcclxuICAgICAgICBjcmVhdGVkQXQ6IFwiMjAyNi0xMC0yNVQxNDowMDowMCswNzowMFwiLFxyXG4gICAgICB9LFxyXG4gICAgXSxcclxuICB9LFxyXG5dO1xyXG4iXX0=
