@@ -37,7 +37,6 @@ public interface ICatalogExperienceService
 {
     Task<IReadOnlyList<CatalogProductResponse>> DiscoverAsync(string? query, string? tag, CancellationToken ct);
     Task<SuggestionsResponse> SuggestAsync(string? query, string? color, int? productId, CancellationToken ct);
-    Task<CatalogProductResponse> UpdateStockAsync(int id, StockUpdateRequest request, CancellationToken ct);
     Task<StoreSettingsResponse> SettingsAsync(CancellationToken ct);
     Task<StoreSettingsResponse> SaveSettingsAsync(StoreSettingsRequest request, CancellationToken ct);
     Task<IReadOnlyList<LookResponse>> LooksAsync(CancellationToken ct);

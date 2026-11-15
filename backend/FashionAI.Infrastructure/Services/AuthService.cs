@@ -54,7 +54,7 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
             return new LoginResult(403, null, "Tài khoản hiện không được phép đăng nhập.");
         }
 
-        return await IssueLoginAsync(user, request.RememberMe, sessionContext, cancellationToken);
+        return await IssueLoginAsync(user, rememberMe, sessionContext, cancellationToken);
     }
 
     public async Task<LoginResult> LoginWithGoogleAsync(GoogleLoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken)

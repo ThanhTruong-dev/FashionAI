@@ -18,7 +18,7 @@ public class CatalogLookPin
     public decimal X { get; set; }
     public decimal Y { get; set; }
     public CatalogLook Look { get; set; } = null!;
-    public CatalogProduct Product { get; set; } = null!;
+    public Product Product { get; set; } = null!;
 }
 public class CatalogStoreSettings
 {

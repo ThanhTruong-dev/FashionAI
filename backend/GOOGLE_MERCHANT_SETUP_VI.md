@@ -51,7 +51,7 @@ Docker Compose dùng biến `GOOGLE_CLIENT_ID` cho cả backend và build fronte
 
 Migration `20261112124030_AddMerchantOnboardingAndSupport` bổ sung **ExternalLogins**, **MerchantAgreements**, **MerchantSupportTickets**, **MerchantSupportMessages**, **MerchantSupportReads** và tạo vai trò Admin nếu chưa có. Migration đã được áp dụng vào database local `fashionai_db` khi triển khai chức năng phản hồi. Các bảng và dữ liệu hiện có được giữ nguyên.
 
-Khi kéo code về máy khác, áp dụng migration có sẵn vào database local `fashionai_db`. Không chạy trên database catalog `EcommerceSellerStudio`.
+Khi kéo code về máy khác, áp dụng migration có sẵn vào database local `fashionai_db`.
 
 Các lệnh dành cho người phụ trách, chạy từ thư mục gốc dự án, sau khi cấu hình connection string local và `DOTNET_ENVIRONMENT=Development`:
 

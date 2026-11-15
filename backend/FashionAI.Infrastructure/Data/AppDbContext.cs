@@ -54,6 +54,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AdminModerationAction> AdminModerationActions => Set<AdminModerationAction>();
     public DbSet<ExternalProduct> ExternalProducts => Set<ExternalProduct>();
     public DbSet<AiRecommendationEvent> AiRecommendationEvents => Set<AiRecommendationEvent>();
+    public DbSet<CatalogLook> CatalogLooks => Set<CatalogLook>();
+    public DbSet<CatalogLookPin> CatalogLookPins => Set<CatalogLookPin>();
+    public DbSet<CatalogStoreSettings> CatalogStoreSettings => Set<CatalogStoreSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
