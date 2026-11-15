@@ -31,9 +31,9 @@ public sealed class PostsController(IPostService postService, IEngagementService
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetPage([FromQuery, Range(1, 1_000_000)] int page = 1, [FromQuery, Range(1, 50)] int pageSize = 20, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetPage([FromQuery, Range(1, 1_000_000)] int page = 1, [FromQuery, Range(1, 50)] int pageSize = 20, [FromQuery, Range(1, int.MaxValue)] int? authorId = null, CancellationToken cancellationToken = default)
     {
-        var result = await postService.GetPageAsync(page, pageSize, cancellationToken);
+        var result = await postService.GetPageAsync(page, pageSize, authorId, cancellationToken);
         return Ok(ApiResponse<PagedPostsResponse>.Ok(result, "Posts retrieved."));
     }
 

@@ -62,11 +62,7 @@ function Label({ htmlFor, children }) {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-<<<<<<< Updated upstream
-  const { login, loginWithGoogle, loading, error: authError, setError } = useAuth();
-=======
   const { login, loginWithGoogle, loginWithFacebook, loading, error: authError, setError } = useAuth();
->>>>>>> Stashed changes
   const emailId = useId();
   const passwordId = useId();
   const googleButtonRef = useRef(null);

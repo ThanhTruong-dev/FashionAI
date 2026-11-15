@@ -60,21 +60,32 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
   const isLiked = likedIds.includes(post.id);
   const isSaved = savedIds.includes(post.id);
   const isSelf = creator.id === "current-user" || String(creator.id) === String(session?.id || session?.userId);
+  const creatorProfileUrl = isSelf ? "/profile" : `/profile/${encodeURIComponent(creator.id)}`;
 
   return (
     <Card className="overflow-hidden p-0">
       <div className="flex items-center gap-3 px-5 pt-5">
-        <img
-          src={creator.avatar || emptyImage}
-          alt=""
-          className="size-10 rounded-full object-cover"
-          loading="lazy"
-          onError={(e) => { e.currentTarget.src = emptyImage; }}
-        />
+        <Link
+          to={creatorProfileUrl}
+          className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4"
+          aria-label={`Xem trang cá nhân của ${creator.name}`}
+          title={`Xem trang cá nhân của ${creator.name}`}
+        >
+          <img
+            src={creator.avatar || emptyImage}
+            alt={creator.name}
+            className="size-10 rounded-full object-cover transition hover:opacity-80"
+            loading="lazy"
+            onError={(e) => { e.currentTarget.src = emptyImage; }}
+          />
+        </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">
+          <Link
+            to={creatorProfileUrl}
+            className="block w-fit max-w-full truncate rounded-sm text-sm font-semibold text-ink hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          >
             {creator.name}
-          </p>
+          </Link>
           <p className="text-xs text-muted">
             {creator.handle} ·{" "}
             {new Intl.DateTimeFormat("vi-VN", {
@@ -98,13 +109,13 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
 
       <Link
         to={`/community/${post.id}`}
-        className={`group mt-4 block overflow-hidden bg-neutral-soft ${compact ? "aspect-[16/8]" : "aspect-[4/3] sm:aspect-[16/10]"}`}
+        className="mt-4 block bg-neutral-soft"
         aria-label={`Mở bài viết: ${post.title}`}
       >
         <img
           src={post.image || emptyImage}
           alt={post.title}
-          className="size-full object-cover transition duration-300 group-hover:scale-[1.02]"
+          className={`block h-auto w-full object-contain ${compact ? "max-h-[70vh]" : "max-h-[85vh]"}`}
           loading="lazy"
           onError={(e) => { e.currentTarget.src = emptyImage; }}
         />

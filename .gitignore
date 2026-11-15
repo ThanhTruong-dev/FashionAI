@@ -57,6 +57,15 @@ ai-service/uploads/*
 ai-service/models/*
 !ai-service/models/README.md
 !ai-service/models/.gitkeep
+!ai-service/models/recommendation_scorer_v1/
+!ai-service/models/body_shape_baseline/
+!ai-service/models/bodym_ratio_baseline/
+ai-service/models/recommendation_scorer_v1/*
+!ai-service/models/recommendation_scorer_v1/.gitkeep
+ai-service/models/body_shape_baseline/*
+!ai-service/models/body_shape_baseline/.gitkeep
+ai-service/models/bodym_ratio_baseline/*
+!ai-service/models/bodym_ratio_baseline/.gitkeep
 ai-service/training/*/assets/*.pth
 ai-service/training/*/assets/*.pt
 

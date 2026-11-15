@@ -82,10 +82,7 @@ services:
         # whereas backend-to-AI traffic above stays on the Docker network.
         VITE_API_BASE_URL: http://localhost:5000/api/v1
         VITE_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
-<<<<<<< Updated upstream
-=======
         VITE_FACEBOOK_APP_ID: "${FACEBOOK_APP_ID:-}"
->>>>>>> Stashed changes
         VITE_USE_REAL_API: "true"
         VITE_FLAG_RECOMMENDATION_API: "true"
     container_name: fashionai_frontend

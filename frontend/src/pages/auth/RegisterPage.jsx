@@ -1,6 +1,6 @@
 import { isRealApi } from "../../config/features";
 import { useState, useId } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import AuthIntro from "../../components/auth/AuthIntro";
@@ -13,6 +13,7 @@ const STYLE_OPTIONS = ["Minimalist", "Casual", "Thanh lịch", "Nữ tính", "St
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { register, loginWithGoogle, loading, error: authError, setError } = useAuth();
   const displayNameId = useId();
   const usernameId = useId();
@@ -20,7 +21,7 @@ export default function RegisterPage() {
   const passwordId = useId();
   const confirmId = useId();
   const termsId = useId();
-  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", styles: [], terms: false });
+  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", role: searchParams.get("role") === "merchant" ? "merchant" : "customer", styles: [], terms: false });
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
@@ -71,7 +72,7 @@ export default function RegisterPage() {
       password: form.password,
       confirmPassword: form.confirmPassword,
       terms: form.terms,
-      role: "user",
+      role: form.role,
       styleProfile: form.styles.join(", "),
     });
     if (!result.ok) {

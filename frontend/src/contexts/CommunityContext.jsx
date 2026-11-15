@@ -161,6 +161,15 @@ function LiveCommunityProvider({ children }) {
       merge([mapped], people);
     } catch (failure) { setActionError(errorMessage(failure)); }
   }, [session, merge]);
+  const refreshFollowStatus = useCallback(async (id) => {
+    const result = await getFollowStatus(id);
+    setData((current) => ({
+      ...current,
+      followingIds: result.isFollowing
+        ? [...new Set([...current.followingIds, String(id)])]
+        : current.followingIds.filter((key) => key !== String(id)),
+    }));
+  }, []);
   const value = {
     ...data, status, error, busy, isLive: true,
     actionError,
@@ -175,6 +184,7 @@ function LiveCommunityProvider({ children }) {
       },
     ],
     loadPost,
+    refreshFollowStatus,
     hasMore: data.posts.length < total,
     loadMore: () => perform(async () => { const next = await getPosts(page + 1); merge(next.items.map(postView), next.items.map((post) => creatorView(post.authorId, post.authorName))); setPage(page + 1); setTotal(next.totalCount); }),
     toggleFollow: (id) => perform(async () => {
@@ -186,6 +196,7 @@ function LiveCommunityProvider({ children }) {
       const current = await getFollowStatus(id);
       const result = await setFollow(id, !current.isFollowing);
       setData((state) => ({ ...state, followingIds: result.isFollowing ? [...new Set([...state.followingIds, String(id)])] : state.followingIds.filter((key) => key !== String(id)) }));
+      return result;
     }),
     toggleLike: (id) => perform(async () => { const current = await getLikeStatus(id); const result = await setLike(id, !current.isLiked); setData((state) => ({ ...state, likedIds: result.isLiked ? [...new Set([...state.likedIds, String(id)])] : state.likedIds.filter((key) => key !== String(id)), posts: state.posts.map((post) => post.id === String(id) ? { ...post, likeCount: result.totalLikes } : post) })); }),
     addPost: (input) => perform(async () => { const post = await publishPost(input); merge([postView(post)], [creatorView(post.authorId, post.authorName)]); return String(post.postId); }, true),

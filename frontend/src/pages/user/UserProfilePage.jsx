@@ -28,7 +28,7 @@ import {
 import { errorMessage } from "../../services/apiErrors";
 import ProfileDialog from "../../components/profile/ProfileDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   Camera,
@@ -157,10 +157,24 @@ function getFashionProfile(session) {
 export default function UserProfilePage() {
   const { session, updateProfile, acceptAccount, logout } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const fileRef = useRef(null);
+  const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [draft, setDraft] = useState(() => (session ? getProfile(session) : null));
   const [fashionDraft, setFashionDraft] = useState(() => (session ? getFashionProfile(session) : null));
-  const [activeTab, setActiveTab] = useState("posts");
+  const requestedTab = profileTabs.some((tab) => tab.id === searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : null;
+  const [localActiveTab, setLocalActiveTab] = useState(requestedTab || "posts");
+  const activeTab = requestedTab || localActiveTab;
+  const setActiveTab = (tab) => {
+    setLocalActiveTab(tab);
+    if (searchParams.has("tab")) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("tab");
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
   const [modal, setModal] = useState("");
   const [modalValues, setModalValues] = useState({ email: "", currentPassword: "", newPassword: "", confirmPassword: "" });
   const [modalError, setModalError] = useState("");
@@ -198,6 +212,17 @@ export default function UserProfilePage() {
   const [security, setSecurity] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [accountLoading, setAccountLoading] = useState(isRealApi("ACCOUNT_API"));
+
+  useEffect(() => {
+    if (!avatarPreviewOpen) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") setAvatarPreviewOpen(false);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [avatarPreviewOpen]);
 
   useEffect(() => {
     if (!session?.id) return;
@@ -679,12 +704,19 @@ export default function UserProfilePage() {
           <div className="relative shrink-0">
             <div className="size-24 sm:size-28 overflow-hidden rounded-full border-4 border-primary/10 bg-neutral-soft shadow-inner">
               {draft.avatar ? (
-                <img
-                  src={draft.avatar}
-                  alt={`Ảnh đại diện ${draft.name}`}
-                  className="size-full object-cover"
-                  onError={(e) => { e.currentTarget.src = emptyImage; }}
-                />
+                <button
+                  type="button"
+                  onClick={() => setAvatarPreviewOpen(true)}
+                  aria-label="Xem ảnh đại diện kích thước lớn"
+                  className="block size-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <img
+                    src={draft.avatar}
+                    alt={`Ảnh đại diện ${draft.name}`}
+                    className="size-full object-cover"
+                    onError={(e) => { e.currentTarget.src = emptyImage; }}
+                  />
+                </button>
               ) : (
                 <div className="grid size-full place-items-center bg-primary-soft font-serif text-3xl font-bold text-primary">
                   {draft.name.charAt(0).toLocaleUpperCase("vi") || <UserRound size={32} />}
@@ -1691,6 +1723,37 @@ export default function UserProfilePage() {
           setModalField={setModalField}
           onClose={() => setModal("")}
         />
+      )}
+
+      {avatarPreviewOpen && draft.avatar && (
+        <div
+          className="fixed inset-0 z-[60] grid place-items-center bg-black/80 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setAvatarPreviewOpen(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Ảnh đại diện ${draft.name}`}
+            className="relative"
+          >
+            <button
+              type="button"
+              onClick={() => setAvatarPreviewOpen(false)}
+              aria-label="Đóng ảnh đại diện"
+              className="absolute -top-3 -right-3 grid size-9 place-items-center rounded-full bg-white text-ink shadow-lg hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+            <img
+              src={draft.avatar}
+              alt={`Ảnh đại diện ${draft.name}`}
+              className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain shadow-2xl"
+              onError={(event) => { event.currentTarget.src = emptyImage; }}
+            />
+          </section>
+        </div>
       )}
 
       {/* Footer link & Logout */}
