@@ -64,19 +64,9 @@ builder.Services.AddScoped<IAdminAccountManagementService, AdminAccountManagemen
 builder.Services.AddScoped<IAdminFinancialAnalyticsRepository, AdminFinancialAnalyticsRepository>();
 builder.Services.AddScoped<IAdminFinancialAnalyticsService, AdminFinancialAnalyticsService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    //throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
-}
-
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
-var catalogConnectionString = builder.Configuration.GetConnectionString("CatalogConnection") ?? connectionString;
-builder.Services.AddDbContext<CatalogDbContext>(options => options.UseSqlServer(catalogConnectionString,
-    sql => sql.MigrationsHistoryTable("__CatalogMigrationsHistory")));
 builder.Services.AddScoped<ICatalogProductService, CatalogProductService>();
 builder.Services.AddScoped<ICatalogExperienceService, CatalogExperienceService>();
-var catalogLogin = new CatalogLogin(builder.Configuration, builder.Environment);
-builder.Services.AddSingleton(catalogLogin);
 builder.Services.AddScoped<RecommendationProductService>();
 builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredService<RecommendationProductService>());
 builder.Services.AddScoped<IAiHistoryService, AiHistoryService>();
@@ -96,17 +86,14 @@ builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService
 });
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
-<<<<<<< Updated upstream
 builder.Services.AddSingleton<IGoogleIdentityVerifier, GoogleIdentityVerifier>();
 builder.Services.AddScoped<IIdentityOnboardingService, IdentityOnboardingService>();
 builder.Services.AddScoped<IMerchantSupportService, MerchantSupportService>();
-=======
 builder.Services.AddHttpClient<IFacebookIdentityVerifier, FacebookIdentityVerifier>(client =>
 {
     client.BaseAddress = new Uri("https://graph.facebook.com/v27.0/");
     client.Timeout = TimeSpan.FromSeconds(10);
 });
->>>>>>> Stashed changes
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
 builder.Services.AddScoped<IFashionProfileRepository, FashionProfileRepository>();
 builder.Services.AddScoped<IMasterDataRepository, MasterDataRepository>();
@@ -180,41 +167,7 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret
 
 var jwtIssuer = builder.Configuration["Auth:Issuer"] ?? "FashionAI";
 var jwtAudience = builder.Configuration["Auth:Audience"] ?? "FashionAI.Client";
-builder.Services.AddAuthentication("ApplicationBearer")
-    .AddPolicyScheme("ApplicationBearer", "Application bearer token", options =>
-    {
-        options.ForwardDefaultSelector = context =>
-        {
-            if (builder.Environment.IsDevelopment() &&
-                (context.Request.Path.StartsWithSegments("/api/v1/products") ||
-                 context.Request.Path.StartsWithSegments("/api/v1/categories") ||
-                 context.Request.Path.StartsWithSegments("/api/v1/catalog")))
-            {
-                var authorization = context.Request.Headers.Authorization.ToString();
-                if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-                {
-                    var token = authorization[7..].Trim();
-                    var handler = new JwtSecurityTokenHandler();
-                    if (handler.CanReadToken(token) && handler.ReadJwtToken(token).Audiences.Contains("FashionAI.Catalog"))
-                        return "CatalogBearer";
-                }
-            }
-            return JwtBearerDefaults.AuthenticationScheme;
-        };
-    })
-    .AddJwtBearer("CatalogBearer", options =>
-    {
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(catalogLogin.SigningKey)),
-            ValidateIssuer = true, ValidIssuer = "FashionAI",
-            ValidateAudience = true, ValidAudience = "FashionAI.Catalog",
-            ValidateLifetime = true, RoleClaimType = "Role", NameClaimType = "Email",
-            ClockSkew = TimeSpan.FromSeconds(30), ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
-        };
-    })
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
@@ -350,16 +303,6 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
-if (app.Environment.IsDevelopment())
-{
-    app.MapPost("/api/v1/auth/catalog-login", (CatalogCredentials credentials, CatalogLogin login) =>
-    {
-        var token = login.Login(credentials.Email, credentials.Password);
-        return token is null
-            ? Results.Json(new FashionAI.Core.Catalog.ApiResponse<object>(false, "Email hoặc mật khẩu không đúng.", null, ["Invalid credentials"]), statusCode: 401)
-            : Results.Ok(new FashionAI.Core.Catalog.ApiResponse<CatalogSession>(true, "Đăng nhập thành công.", new CatalogSession(token, credentials.Email, "merchant")));
-    }).RequireRateLimiting("login");
-}
 app.MapHealthChecks("/api/v1/health");
 app.MapControllers();
 app.MapFallback(async context =>
@@ -373,6 +316,3 @@ app.MapFallback(async context =>
 app.Run();
 
 public partial class Program { }
-
-record CatalogCredentials(string Email, string Password);
-record CatalogSession(string AccessToken, string Email, string Role);

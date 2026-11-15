@@ -40,8 +40,9 @@ dotnet tool restore
 dotnet tool run dotnet-ef database update --project FashionAI.Infrastructure --startup-project FashionAI.API
 ```
 
-Migration `AddProductCategories` tạo bảng, index và khóa ngoại. Sản phẩm đã có được gán vào danh mục “Chưa phân loại”.
-Migration chưa tự chạy khi khởi động API. `AppDbContextFactory` hiện sử dụng connection string development có sẵn của dự án.
+Danh mục sản phẩm nằm trong bảng chuẩn `product_categories` của `AppDbContext`; migration
+`AddProductCategories` đã tạo bảng, index và khóa ngoại. Schema Catalog hiện dùng chung bảng này
+và database `fashionai_db`.
 
 ## Phạm vi
 
