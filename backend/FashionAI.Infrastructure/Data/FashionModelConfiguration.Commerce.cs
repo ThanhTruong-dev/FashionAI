@@ -68,7 +68,7 @@ internal static partial class FashionModelConfiguration
                 table.HasCheckConstraint("CK_product_categories_not_self", "[parent_id] IS NULL OR [parent_id] <> [id]");
             });
             entity.Property(x => x.Name).HasMaxLength(150);
-            entity.Property(x => x.Code).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Code).HasMaxLength(150).IsRequired();
             entity.Property(x => x.Description).HasMaxLength(2000);
             entity.Property(x => x.DisplayOrder).HasDefaultValue(0);
             entity.Property(x => x.IsActive).HasDefaultValue(true);
@@ -98,6 +98,11 @@ internal static partial class FashionModelConfiguration
             entity.HasOne(x => x.Merchant).WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Name).HasMaxLength(200);
+            entity.Property(x => x.Slug).HasMaxLength(200);
+            entity.Property(x => x.Sku).HasMaxLength(100);
+            entity.Property(x => x.Marketplace).HasMaxLength(50);
+            entity.Property(x => x.Stock).HasDefaultValue(0);
+            entity.Property(x => x.ImageUsageConfirmed).HasDefaultValue(false);
             entity.Property(x => x.Price).HasPrecision(18, 2);
             entity.Property(x => x.ExternalUrl).HasMaxLength(2048);
             entity.Property(x => x.Status).HasMaxLength(32);
@@ -128,6 +133,8 @@ internal static partial class FashionModelConfiguration
             entity.HasIndex(x => new { x.Status, x.IsAvailable, x.CategoryId, x.Price });
             entity.HasIndex(x => new { x.Gender, x.GarmentType });
             entity.HasIndex(x => x.Brand);
+            entity.HasIndex(x => x.Slug).IsUnique().HasFilter("[slug] IS NOT NULL");
+            entity.HasIndex(x => x.Sku).IsUnique().HasFilter("[sku] IS NOT NULL");
         });
 
         modelBuilder.Entity<ProductImage>(entity =>
@@ -137,7 +144,7 @@ internal static partial class FashionModelConfiguration
                 table.HasCheckConstraint("CK_product_images_sort_order", "[sort_order] >= 0");
             });
             entity.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.NoAction);
-            entity.Property(x => x.ImageUrl).HasMaxLength(2048);
+            entity.Property(x => x.ImageUrl).HasColumnType("nvarchar(max)");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.ProductId, x.SortOrder }).IsUnique();
         });
@@ -205,6 +212,39 @@ internal static partial class FashionModelConfiguration
             entity.Property(x => x.OccurredAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.CampaignId, x.OccurredAt });
+        });
+
+        modelBuilder.Entity<CatalogLook>(entity =>
+        {
+            entity.ToTable("catalog_looks");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Title).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Caption).HasMaxLength(2000).IsRequired();
+            entity.Property(x => x.ImageUrl).HasColumnType("nvarchar(max)").IsRequired();
+            entity.Property(x => x.AuthorId).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.HasIndex(x => x.CreatedAt);
+        });
+
+        modelBuilder.Entity<CatalogLookPin>(entity =>
+        {
+            entity.ToTable("catalog_look_pins", table =>
+                table.HasCheckConstraint("CK_catalog_look_pins_position", "[x] >= 0 AND [x] <= 1 AND [y] >= 0 AND [y] <= 1"));
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.X).HasPrecision(9, 6);
+            entity.Property(x => x.Y).HasPrecision(9, 6);
+            entity.HasIndex(x => new { x.LookId, x.ProductId }).IsUnique();
+            entity.HasOne(x => x.Look).WithMany(x => x.Pins).HasForeignKey(x => x.LookId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CatalogStoreSettings>(entity =>
+        {
+            entity.ToTable("catalog_store_settings");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.StoreName).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Revision).IsConcurrencyToken();
+            entity.HasData(new CatalogStoreSettings());
         });
 
         modelBuilder.Entity<ExternalProduct>(entity =>

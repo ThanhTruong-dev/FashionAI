@@ -1,0 +1,444 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/pages/user/VipPlansPage.jsx");const useState = __vite__cjsImport0_react["useState"];const _jsxDEV = __vite__cjsImport6_react_jsxDevRuntime["jsxDEV"];import __vite__cjsImport0_react from "/node_modules/.vite/deps/react.js?v=c91dc1c6";
+import { Check, Sparkles } from "/node_modules/.vite/deps/lucide-react.js?v=29813ac7";
+import { useAiQuota } from "/src/contexts/AiQuotaContext.jsx";
+import Badge from "/src/components/common/Badge.jsx";
+import Button from "/src/components/common/Button.jsx";
+import Card from "/src/components/common/Card.jsx";
+var _jsxFileName = "C:/Users/Admin/FashionAI/frontend/src/pages/user/VipPlansPage.jsx";
+import __vite__cjsImport6_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c91dc1c6";
+var _s = $RefreshSig$();
+const PACKAGES = [
+	{
+		id: "starter",
+		name: "Khởi đầu",
+		credits: 10,
+		price: 29e3,
+		perCredit: "2.900 ₫ / lượt",
+		detail: "Dành cho trải nghiệm AI đầu tiên"
+	},
+	{
+		id: "inspiration",
+		name: "Cảm hứng",
+		credits: 30,
+		price: 59e3,
+		perCredit: "Tiết kiệm 33% / lượt",
+		detail: "Gói được yêu thích nhất",
+		popular: true
+	},
+	{
+		id: "creator",
+		name: "Tủ đồ sáng tạo",
+		credits: 80,
+		price: 129e3,
+		perCredit: "Chỉ 1.612 ₫ / lượt",
+		detail: "Cho những ngày luôn muốn làm mới"
+	}
+];
+const formatMoney = (amount) => `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
+export default function VipPlansPage() {
+	_s();
+	const { quota } = useAiQuota();
+	const [selected, setSelected] = useState("inspiration");
+	const chosen = PACKAGES.find((item) => item.id === selected);
+	return /* @__PURE__ */ _jsxDEV("div", {
+		className: "mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 lg:py-10",
+		children: [
+			/* @__PURE__ */ _jsxDEV("div", {
+				className: "mb-6",
+				children: [
+					/* @__PURE__ */ _jsxDEV("p", {
+						className: "mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-primary",
+						children: "Thêm cảm hứng, theo cách của bạn"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 24,
+						columnNumber: 9
+					}, this),
+					/* @__PURE__ */ _jsxDEV("h1", {
+						className: "font-serif text-2xl font-bold text-ink sm:text-3xl",
+						children: "Nâng cấp VIP · Thêm lượt AI"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 25,
+						columnNumber: 9
+					}, this),
+					/* @__PURE__ */ _jsxDEV("p", {
+						className: "mt-2 text-xs text-muted",
+						children: "Mua một lần, chủ động sử dụng. Dùng gói và quyền lợi để làm mới tủ đồ của bạn."
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 26,
+						columnNumber: 9
+					}, this)
+				]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 23,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ _jsxDEV(Card, {
+				className: "mb-4 flex flex-wrap items-center justify-between gap-3 py-4",
+				children: [/* @__PURE__ */ _jsxDEV("div", { children: [/* @__PURE__ */ _jsxDEV("h2", {
+					className: "text-xs font-bold text-ink",
+					children: "Số dư của bạn"
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 30,
+					columnNumber: 14
+				}, this), /* @__PURE__ */ _jsxDEV("p", {
+					className: "mt-1 text-[10px] text-muted",
+					children: "1 lần tạo outfit tiêu tốn 1 lượt AI · Không phụ thuộc số outfit Top-N (1–5)."
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 30,
+					columnNumber: 75
+				}, this)] }, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 30,
+					columnNumber: 9
+				}, this), /* @__PURE__ */ _jsxDEV("p", {
+					className: "text-xl font-bold text-primary",
+					children: [quota, " lượt AI"]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 31,
+					columnNumber: 9
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 29,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ _jsxDEV("div", {
+				className: "grid items-stretch gap-4 md:grid-cols-3",
+				children: PACKAGES.map((item) => {
+					const active = selected === item.id;
+					return /* @__PURE__ */ _jsxDEV(Card, {
+						className: `relative flex flex-col p-4 transition ${active ? "border-primary ring-1 ring-primary/20" : "hover:border-primary/40"}`,
+						children: [
+							item.popular && /* @__PURE__ */ _jsxDEV(Badge, {
+								variant: "primary",
+								className: "absolute top-4 right-4",
+								children: "Đề xuất"
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 38,
+								columnNumber: 30
+							}, this),
+							/* @__PURE__ */ _jsxDEV("h2", {
+								className: "text-xs font-bold text-ink",
+								children: item.name
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 39,
+								columnNumber: 13
+							}, this),
+							/* @__PURE__ */ _jsxDEV("p", {
+								className: "mt-3 text-2xl font-bold text-ink",
+								children: [item.credits, " lượt AI"]
+							}, void 0, true, {
+								fileName: _jsxFileName,
+								lineNumber: 40,
+								columnNumber: 13
+							}, this),
+							/* @__PURE__ */ _jsxDEV("p", {
+								className: "mt-3 text-base font-semibold text-ink",
+								children: formatMoney(item.price)
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 41,
+								columnNumber: 13
+							}, this),
+							/* @__PURE__ */ _jsxDEV("p", {
+								className: "mt-2 text-[10px] text-muted",
+								children: item.perCredit
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 42,
+								columnNumber: 13
+							}, this),
+							/* @__PURE__ */ _jsxDEV("ul", {
+								className: "my-4 space-y-2 border-t border-line pt-3 text-[10px] text-muted",
+								children: [
+									item.detail,
+									"Gợi ý Top-1 đến Top-5 mỗi lần tạo",
+									"Giải thích và lựa chọn thay thế",
+									"Không tự động gia hạn"
+								].map((text) => /* @__PURE__ */ _jsxDEV("li", {
+									className: "flex gap-1.5",
+									children: [/* @__PURE__ */ _jsxDEV(Check, {
+										size: 12,
+										className: "shrink-0 text-success",
+										"aria-hidden": "true"
+									}, void 0, false, {
+										fileName: _jsxFileName,
+										lineNumber: 44,
+										columnNumber: 181
+									}, this), text]
+								}, text, true, {
+									fileName: _jsxFileName,
+									lineNumber: 44,
+									columnNumber: 141
+								}, this))
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 43,
+								columnNumber: 13
+							}, this),
+							/* @__PURE__ */ _jsxDEV(Button, {
+								type: "button",
+								variant: active ? "primary" : "outline",
+								size: "sm",
+								className: "mt-auto self-start",
+								onClick: () => setSelected(item.id),
+								"aria-pressed": active,
+								children: active ? "Đang chọn gói" : "Chọn gói"
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 46,
+								columnNumber: 13
+							}, this)
+						]
+					}, item.id, true, {
+						fileName: _jsxFileName,
+						lineNumber: 37,
+						columnNumber: 18
+					}, this);
+				})
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 34,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ _jsxDEV("div", {
+				className: "mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(250px,0.92fr)]",
+				children: [/* @__PURE__ */ _jsxDEV(Card, { children: [
+					/* @__PURE__ */ _jsxDEV("h2", {
+						className: "text-xs font-bold text-ink",
+						children: "Chọn phương thức thanh toán"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 55,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV("div", {
+						className: "mt-3 flex flex-wrap gap-2 text-[10px]",
+						children: [/* @__PURE__ */ _jsxDEV(Badge, {
+							variant: "primary",
+							children: "▣ Mã QR"
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 56,
+							columnNumber: 66
+						}, this), /* @__PURE__ */ _jsxDEV(Badge, { children: "◉ Ví điện tử" }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 56,
+							columnNumber: 106
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 56,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV("p", {
+						className: "mt-3 text-[10px] leading-relaxed text-muted",
+						children: "Ví hỗ trợ trong giao diện mẫu: MoMo, ZaloPay. Tại bước tiếp theo, bạn có thể chọn phương thức thanh toán."
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 57,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV("label", {
+						className: "mt-4 flex items-start gap-2 border-t border-line pt-3 text-[10px] leading-relaxed text-ink",
+						children: [/* @__PURE__ */ _jsxDEV("input", {
+							type: "checkbox",
+							defaultChecked: true,
+							className: "mt-0.5 accent-primary"
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 58,
+							columnNumber: 121
+						}, this), /* @__PURE__ */ _jsxDEV("span", { children: "Tôi đã đọc điều kiện mua lượt và chính sách hoàn tiền." }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 58,
+							columnNumber: 195
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 58,
+						columnNumber: 11
+					}, this)
+				] }, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 54,
+					columnNumber: 9
+				}, this), /* @__PURE__ */ _jsxDEV(Card, { children: [
+					/* @__PURE__ */ _jsxDEV("h2", {
+						className: "text-xs font-bold text-ink",
+						children: "Tóm tắt mua hàng"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 61,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV("div", {
+						className: "mt-3 flex justify-between text-[10px] text-muted",
+						children: [/* @__PURE__ */ _jsxDEV("span", { children: ["Gói ", chosen.name] }, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 62,
+							columnNumber: 77
+						}, this), /* @__PURE__ */ _jsxDEV("span", { children: [chosen.credits, " lượt"] }, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 62,
+							columnNumber: 107
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 62,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV("div", {
+						className: "mt-2 flex justify-between text-[10px] text-muted",
+						children: [/* @__PURE__ */ _jsxDEV("span", { children: "Hiện có / Sau khi xác nhận" }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 63,
+							columnNumber: 77
+						}, this), /* @__PURE__ */ _jsxDEV("span", { children: [
+							quota,
+							" / ",
+							quota + chosen.credits,
+							" lượt"
+						] }, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 63,
+							columnNumber: 116
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 63,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV("div", {
+						className: "my-3 flex justify-between border-t border-line pt-3 text-xs font-bold text-ink",
+						children: [/* @__PURE__ */ _jsxDEV("span", { children: "Tổng thanh toán" }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 64,
+							columnNumber: 107
+						}, this), /* @__PURE__ */ _jsxDEV("span", { children: formatMoney(chosen.price) }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 64,
+							columnNumber: 135
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 64,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV(Button, {
+						to: "/vip/checkout",
+						state: { packageId: chosen.id },
+						fullWidth: true,
+						size: "sm",
+						icon: /* @__PURE__ */ _jsxDEV(Sparkles, {
+							size: 14,
+							"aria-hidden": "true"
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 65,
+							columnNumber: 97
+						}, this),
+						children: "Tiếp tục thanh toán"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 65,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ _jsxDEV("p", {
+						className: "mt-2 text-[9px] leading-relaxed text-muted",
+						children: "Không phát sinh phí ẩn. Lượt AI sẽ được cộng sau khi xác nhận thanh toán."
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 66,
+						columnNumber: 11
+					}, this)
+				] }, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 60,
+					columnNumber: 9
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 53,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ _jsxDEV(Card, {
+				className: "mt-4 flex items-start gap-2 py-3",
+				children: [/* @__PURE__ */ _jsxDEV(Sparkles, {
+					size: 14,
+					className: "mt-0.5 shrink-0 text-primary",
+					"aria-hidden": "true"
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 70,
+					columnNumber: 58
+				}, this), /* @__PURE__ */ _jsxDEV("div", { children: [/* @__PURE__ */ _jsxDEV("h2", {
+					className: "text-[10px] font-bold text-ink",
+					children: "Lượt AI hoạt động như thế nào?"
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 70,
+					columnNumber: 145
+				}, this), /* @__PURE__ */ _jsxDEV("p", {
+					className: "mt-1 text-[9px] leading-relaxed text-muted",
+					children: "Mỗi lần tạo thành công tiêu tốn một lượt. Lượt được giữ lại khi bạn thay đổi tiêu chí hoặc làm mới trang kết quả; số dư đồng bộ trong phiên sử dụng."
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 70,
+					columnNumber: 227
+				}, this)] }, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 70,
+					columnNumber: 140
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 70,
+				columnNumber: 7
+			}, this)
+		]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 22,
+		columnNumber: 5
+	}, this);
+}
+_s(VipPlansPage, "ZLa+n1ajL4LL/LNdSkQ03ohNq1A=", false, function() {
+	return [useAiQuota];
+});
+_c = VipPlansPage;
+var _c;
+$RefreshReg$(_c, "VipPlansPage");
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
+import * as __vite_react_currentExports from "/src/pages/user/VipPlansPage.jsx";
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+
+  const currentExports = __vite_react_currentExports;
+  queueMicrotask(() => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Admin/FashionAI/frontend/src/pages/user/VipPlansPage.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Admin/FashionAI/frontend/src/pages/user/VipPlansPage.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+function $RefreshReg$(type, id) { return RefreshRuntime.register(type, "C:/Users/Admin/FashionAI/frontend/src/pages/user/VipPlansPage.jsx" + ' ' + id); }
+function $RefreshSig$() { return RefreshRuntime.createSignatureFunctionForTransform(); }
+
+//# sourceMappingURL=data:application/json;base64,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SSxlQUFZO01BQVE7Ozs7O2dCQUFHO0tBQTJCOzs7OztLQUM1Six3QkFBQyxLQUFEO01BQUcsV0FBVTtnQkFBNkM7S0FBNEU7Ozs7O0lBQ2xJOzs7O1lBQ0g7Ozs7OztHQUVMLHdCQUFDLE1BQUQ7SUFBTSxXQUFVO2NBQWhCLENBQW1ELHdCQUFDLFVBQUQ7S0FBVSxNQUFNO0tBQUksV0FBVTtLQUErQixlQUFZO0lBQVE7Ozs7Y0FBQyx3QkFBQyxPQUFELGFBQUssd0JBQUMsTUFBRDtLQUFJLFdBQVU7ZUFBaUM7SUFBa0M7Ozs7Y0FBQyx3QkFBQyxLQUFEO0tBQUcsV0FBVTtlQUE2QztJQUF1Sjs7OztZQUFNOzs7O1lBQU87Ozs7OztFQUN2Yjs7Ozs7O0FBRVQiLCJuYW1lcyI6W10sInNvdXJjZXMiOlsiVmlwUGxhbnNQYWdlLmpzeCJdLCJ2ZXJzaW9uIjozLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VTdGF0ZSB9IGZyb20gXCJyZWFjdFwiO1xyXG5pbXBvcnQgeyBDaGVjaywgU3BhcmtsZXMgfSBmcm9tIFwibHVjaWRlLXJlYWN0XCI7XHJcbmltcG9ydCB7IHVzZUFpUXVvdGEgfSBmcm9tIFwiLi4vLi4vY29udGV4dHMvQWlRdW90YUNvbnRleHRcIjtcclxuaW1wb3J0IEJhZGdlIGZyb20gXCIuLi8uLi9jb21wb25lbnRzL2NvbW1vbi9CYWRnZVwiO1xyXG5pbXBvcnQgQnV0dG9uIGZyb20gXCIuLi8uLi9jb21wb25lbnRzL2NvbW1vbi9CdXR0b25cIjtcclxuaW1wb3J0IENhcmQgZnJvbSBcIi4uLy4uL2NvbXBvbmVudHMvY29tbW9uL0NhcmRcIjtcclxuXHJcbmNvbnN0IFBBQ0tBR0VTID0gW1xyXG4gIHsgaWQ6IFwic3RhcnRlclwiLCBuYW1lOiBcIkto4bufaSDEkeG6p3VcIiwgY3JlZGl0czogMTAsIHByaWNlOiAyOTAwMCwgcGVyQ3JlZGl0OiBcIjIuOTAwIOKCqyAvIGzGsOG7o3RcIiwgZGV0YWlsOiBcIkTDoG5oIGNobyB0cuG6o2kgbmdoaeG7h20gQUkgxJHhuqd1IHRpw6puXCIgfSxcclxuICB7IGlkOiBcImluc3BpcmF0aW9uXCIsIG5hbWU6IFwiQ+G6o20gaOG7qW5nXCIsIGNyZWRpdHM6IDMwLCBwcmljZTogNTkwMDAsIHBlckNyZWRpdDogXCJUaeG6v3Qga2nhu4dtIDMzJSAvIGzGsOG7o3RcIiwgZGV0YWlsOiBcIkfDs2kgxJHGsOG7o2MgecOqdSB0aMOtY2ggbmjhuqV0XCIsIHBvcHVsYXI6IHRydWUgfSxcclxuICB7IGlkOiBcImNyZWF0b3JcIiwgbmFtZTogXCJU4bunIMSR4buTIHPDoW5nIHThuqFvXCIsIGNyZWRpdHM6IDgwLCBwcmljZTogMTI5MDAwLCBwZXJDcmVkaXQ6IFwiQ2jhu4kgMS42MTIg4oKrIC8gbMaw4bujdFwiLCBkZXRhaWw6IFwiQ2hvIG5o4buvbmcgbmfDoHkgbHXDtG4gbXXhu5FuIGzDoG0gbeG7m2lcIiB9LFxyXG5dO1xyXG5cclxuY29uc3QgZm9ybWF0TW9uZXkgPSAoYW1vdW50KSA9PiBgJHtuZXcgSW50bC5OdW1iZXJGb3JtYXQoXCJ2aS1WTlwiKS5mb3JtYXQoYW1vdW50KX0g4oKrYDtcclxuXHJcbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFZpcFBsYW5zUGFnZSgpIHtcclxuICBjb25zdCB7IHF1b3RhIH0gPSB1c2VBaVF1b3RhKCk7XHJcbiAgY29uc3QgW3NlbGVjdGVkLCBzZXRTZWxlY3RlZF0gPSB1c2VTdGF0ZShcImluc3BpcmF0aW9uXCIpO1xyXG4gIGNvbnN0IGNob3NlbiA9IFBBQ0tBR0VTLmZpbmQoKGl0ZW0pID0+IGl0ZW0uaWQgPT09IHNlbGVjdGVkKTtcclxuXHJcbiAgcmV0dXJuIChcclxuICAgIDxkaXYgY2xhc3NOYW1lPVwibXgtYXV0byB3LWZ1bGwgbWF4LXctNnhsIHB4LTUgcHktOCBzbTpweC04IGxnOnB5LTEwXCI+XHJcbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWItNlwiPlxyXG4gICAgICAgIDxwIGNsYXNzTmFtZT1cIm1iLTEuNSB0ZXh0LVsxMHB4XSBmb250LXNlbWlib2xkIHVwcGVyY2FzZSB0cmFja2luZy13aWRlc3QgdGV4dC1wcmltYXJ5XCI+VGjDqm0gY+G6o20gaOG7qW5nLCB0aGVvIGPDoWNoIGPhu6dhIGLhuqFuPC9wPlxyXG4gICAgICAgIDxoMSBjbGFzc05hbWU9XCJmb250LXNlcmlmIHRleHQtMnhsIGZvbnQtYm9sZCB0ZXh0LWluayBzbTp0ZXh0LTN4bFwiPk7Dom5nIGPhuqVwIFZJUCDCtyBUaMOqbSBsxrDhu6N0IEFJPC9oMT5cclxuICAgICAgICA8cCBjbGFzc05hbWU9XCJtdC0yIHRleHQteHMgdGV4dC1tdXRlZFwiPk11YSBt4buZdCBs4bqnbiwgY2jhu6cgxJHhu5luZyBz4butIGThu6VuZy4gRMO5bmcgZ8OzaSB2w6AgcXV54buBbiBs4bujaSDEkeG7gyBsw6BtIG3hu5tpIHThu6cgxJHhu5MgY+G7p2EgYuG6oW4uPC9wPlxyXG4gICAgICA8L2Rpdj5cclxuXHJcbiAgICAgIDxDYXJkIGNsYXNzTmFtZT1cIm1iLTQgZmxleCBmbGV4LXdyYXAgaXRlbXMtY2VudGVyIGp1c3RpZnktYmV0d2VlbiBnYXAtMyBweS00XCI+XHJcbiAgICAgICAgPGRpdj48aDIgY2xhc3NOYW1lPVwidGV4dC14cyBmb250LWJvbGQgdGV4dC1pbmtcIj5T4buRIGTGsCBj4bunYSBi4bqhbjwvaDI+PHAgY2xhc3NOYW1lPVwibXQtMSB0ZXh0LVsxMHB4XSB0ZXh0LW11dGVkXCI+MSBs4bqnbiB04bqhbyBvdXRmaXQgdGnDqnUgdOG7kW4gMSBsxrDhu6N0IEFJIMK3IEtow7RuZyBwaOG7pSB0aHXhu5ljIHPhu5Egb3V0Zml0IFRvcC1OICgx4oCTNSkuPC9wPjwvZGl2PlxyXG4gICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQteGwgZm9udC1ib2xkIHRleHQtcHJpbWFyeVwiPntxdW90YX0gbMaw4bujdCBBSTwvcD5cclxuICAgICAgPC9DYXJkPlxyXG5cclxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGl0ZW1zLXN0cmV0Y2ggZ2FwLTQgbWQ6Z3JpZC1jb2xzLTNcIj5cclxuICAgICAgICB7UEFDS0FHRVMubWFwKChpdGVtKSA9PiB7XHJcbiAgICAgICAgICBjb25zdCBhY3RpdmUgPSBzZWxlY3RlZCA9PT0gaXRlbS5pZDtcclxuICAgICAgICAgIHJldHVybiA8Q2FyZCBrZXk9e2l0ZW0uaWR9IGNsYXNzTmFtZT17YHJlbGF0aXZlIGZsZXggZmxleC1jb2wgcC00IHRyYW5zaXRpb24gJHthY3RpdmUgPyBcImJvcmRlci1wcmltYXJ5IHJpbmctMSByaW5nLXByaW1hcnkvMjBcIiA6IFwiaG92ZXI6Ym9yZGVyLXByaW1hcnkvNDBcIn1gfT5cclxuICAgICAgICAgICAge2l0ZW0ucG9wdWxhciAmJiA8QmFkZ2UgdmFyaWFudD1cInByaW1hcnlcIiBjbGFzc05hbWU9XCJhYnNvbHV0ZSB0b3AtNCByaWdodC00XCI+xJDhu4EgeHXhuqV0PC9CYWRnZT59XHJcbiAgICAgICAgICAgIDxoMiBjbGFzc05hbWU9XCJ0ZXh0LXhzIGZvbnQtYm9sZCB0ZXh0LWlua1wiPntpdGVtLm5hbWV9PC9oMj5cclxuICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwibXQtMyB0ZXh0LTJ4bCBmb250LWJvbGQgdGV4dC1pbmtcIj57aXRlbS5jcmVkaXRzfSBsxrDhu6N0IEFJPC9wPlxyXG4gICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJtdC0zIHRleHQtYmFzZSBmb250LXNlbWlib2xkIHRleHQtaW5rXCI+e2Zvcm1hdE1vbmV5KGl0ZW0ucHJpY2UpfTwvcD5cclxuICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwibXQtMiB0ZXh0LVsxMHB4XSB0ZXh0LW11dGVkXCI+e2l0ZW0ucGVyQ3JlZGl0fTwvcD5cclxuICAgICAgICAgICAgPHVsIGNsYXNzTmFtZT1cIm15LTQgc3BhY2UteS0yIGJvcmRlci10IGJvcmRlci1saW5lIHB0LTMgdGV4dC1bMTBweF0gdGV4dC1tdXRlZFwiPlxyXG4gICAgICAgICAgICAgIHtbaXRlbS5kZXRhaWwsIFwiR+G7o2kgw70gVG9wLTEgxJHhur9uIFRvcC01IG3hu5dpIGzhuqduIHThuqFvXCIsIFwiR2nhuqNpIHRow61jaCB2w6AgbOG7sWEgY2jhu41uIHRoYXkgdGjhur9cIiwgXCJLaMO0bmcgdOG7sSDEkeG7mW5nIGdpYSBo4bqhblwiXS5tYXAoKHRleHQpID0+IDxsaSBrZXk9e3RleHR9IGNsYXNzTmFtZT1cImZsZXggZ2FwLTEuNVwiPjxDaGVjayBzaXplPXsxMn0gY2xhc3NOYW1lPVwic2hyaW5rLTAgdGV4dC1zdWNjZXNzXCIgYXJpYS1oaWRkZW49XCJ0cnVlXCIgLz57dGV4dH08L2xpPil9XHJcbiAgICAgICAgICAgIDwvdWw+XHJcbiAgICAgICAgICAgIDxCdXR0b24gdHlwZT1cImJ1dHRvblwiIHZhcmlhbnQ9e2FjdGl2ZSA/IFwicHJpbWFyeVwiIDogXCJvdXRsaW5lXCJ9IHNpemU9XCJzbVwiIGNsYXNzTmFtZT1cIm10LWF1dG8gc2VsZi1zdGFydFwiIG9uQ2xpY2s9eygpID0+IHNldFNlbGVjdGVkKGl0ZW0uaWQpfSBhcmlhLXByZXNzZWQ9e2FjdGl2ZX0+XHJcbiAgICAgICAgICAgICAge2FjdGl2ZSA/IFwixJBhbmcgY2jhu41uIGfDs2lcIiA6IFwiQ2jhu41uIGfDs2lcIn1cclxuICAgICAgICAgICAgPC9CdXR0b24+XHJcbiAgICAgICAgICA8L0NhcmQ+O1xyXG4gICAgICAgIH0pfVxyXG4gICAgICA8L2Rpdj5cclxuXHJcbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwibXQtNCBncmlkIGl0ZW1zLXN0YXJ0IGdhcC00IGxnOmdyaWQtY29scy1bbWlubWF4KDAsMS43ZnIpX21pbm1heCgyNTBweCwwLjkyZnIpXVwiPlxyXG4gICAgICAgIDxDYXJkPlxyXG4gICAgICAgICAgPGgyIGNsYXNzTmFtZT1cInRleHQteHMgZm9udC1ib2xkIHRleHQtaW5rXCI+Q2jhu41uIHBoxrDGoW5nIHRo4bupYyB0aGFuaCB0b8OhbjwvaDI+XHJcbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm10LTMgZmxleCBmbGV4LXdyYXAgZ2FwLTIgdGV4dC1bMTBweF1cIj48QmFkZ2UgdmFyaWFudD1cInByaW1hcnlcIj7ilqMgTcOjIFFSPC9CYWRnZT48QmFkZ2U+4peJIFbDrSDEkWnhu4duIHThu608L0JhZGdlPjwvZGl2PlxyXG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwibXQtMyB0ZXh0LVsxMHB4XSBsZWFkaW5nLXJlbGF4ZWQgdGV4dC1tdXRlZFwiPlbDrSBo4buXIHRy4bujIHRyb25nIGdpYW8gZGnhu4duIG3huqt1OiBNb01vLCBaYWxvUGF5LiBU4bqhaSBixrDhu5tjIHRp4bq/cCB0aGVvLCBi4bqhbiBjw7MgdGjhu4MgY2jhu41uIHBoxrDGoW5nIHRo4bupYyB0aGFuaCB0b8Ohbi48L3A+XHJcbiAgICAgICAgICA8bGFiZWwgY2xhc3NOYW1lPVwibXQtNCBmbGV4IGl0ZW1zLXN0YXJ0IGdhcC0yIGJvcmRlci10IGJvcmRlci1saW5lIHB0LTMgdGV4dC1bMTBweF0gbGVhZGluZy1yZWxheGVkIHRleHQtaW5rXCI+PGlucHV0IHR5cGU9XCJjaGVja2JveFwiIGRlZmF1bHRDaGVja2VkIGNsYXNzTmFtZT1cIm10LTAuNSBhY2NlbnQtcHJpbWFyeVwiIC8+PHNwYW4+VMO0aSDEkcOjIMSR4buNYyDEkWnhu4F1IGtp4buHbiBtdWEgbMaw4bujdCB2w6AgY2jDrW5oIHPDoWNoIGhvw6BuIHRp4buBbi48L3NwYW4+PC9sYWJlbD5cclxuICAgICAgICA8L0NhcmQ+XHJcbiAgICAgICAgPENhcmQ+XHJcbiAgICAgICAgICA8aDIgY2xhc3NOYW1lPVwidGV4dC14cyBmb250LWJvbGQgdGV4dC1pbmtcIj5Uw7NtIHThuq90IG11YSBow6BuZzwvaDI+XHJcbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm10LTMgZmxleCBqdXN0aWZ5LWJldHdlZW4gdGV4dC1bMTBweF0gdGV4dC1tdXRlZFwiPjxzcGFuPkfDs2kge2Nob3Nlbi5uYW1lfTwvc3Bhbj48c3Bhbj57Y2hvc2VuLmNyZWRpdHN9IGzGsOG7o3Q8L3NwYW4+PC9kaXY+XHJcbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm10LTIgZmxleCBqdXN0aWZ5LWJldHdlZW4gdGV4dC1bMTBweF0gdGV4dC1tdXRlZFwiPjxzcGFuPkhp4buHbiBjw7MgLyBTYXUga2hpIHjDoWMgbmjhuq1uPC9zcGFuPjxzcGFuPntxdW90YX0gLyB7cXVvdGEgKyBjaG9zZW4uY3JlZGl0c30gbMaw4bujdDwvc3Bhbj48L2Rpdj5cclxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibXktMyBmbGV4IGp1c3RpZnktYmV0d2VlbiBib3JkZXItdCBib3JkZXItbGluZSBwdC0zIHRleHQteHMgZm9udC1ib2xkIHRleHQtaW5rXCI+PHNwYW4+VOG7lW5nIHRoYW5oIHRvw6FuPC9zcGFuPjxzcGFuPntmb3JtYXRNb25leShjaG9zZW4ucHJpY2UpfTwvc3Bhbj48L2Rpdj5cclxuICAgICAgICAgIDxCdXR0b24gdG89XCIvdmlwL2NoZWNrb3V0XCIgc3RhdGU9e3sgcGFja2FnZUlkOiBjaG9zZW4uaWQgfX0gZnVsbFdpZHRoIHNpemU9XCJzbVwiIGljb249ezxTcGFya2xlcyBzaXplPXsxNH0gYXJpYS1oaWRkZW49XCJ0cnVlXCIgLz59PlRp4bq/cCB04bulYyB0aGFuaCB0b8OhbjwvQnV0dG9uPlxyXG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwibXQtMiB0ZXh0LVs5cHhdIGxlYWRpbmctcmVsYXhlZCB0ZXh0LW11dGVkXCI+S2jDtG5nIHBow6F0IHNpbmggcGjDrSDhuqluLiBMxrDhu6N0IEFJIHPhur0gxJHGsOG7o2MgY+G7mW5nIHNhdSBraGkgeMOhYyBuaOG6rW4gdGhhbmggdG/DoW4uPC9wPlxyXG4gICAgICAgIDwvQ2FyZD5cclxuICAgICAgPC9kaXY+XHJcblxyXG4gICAgICA8Q2FyZCBjbGFzc05hbWU9XCJtdC00IGZsZXggaXRlbXMtc3RhcnQgZ2FwLTIgcHktM1wiPjxTcGFya2xlcyBzaXplPXsxNH0gY2xhc3NOYW1lPVwibXQtMC41IHNocmluay0wIHRleHQtcHJpbWFyeVwiIGFyaWEtaGlkZGVuPVwidHJ1ZVwiIC8+PGRpdj48aDIgY2xhc3NOYW1lPVwidGV4dC1bMTBweF0gZm9udC1ib2xkIHRleHQtaW5rXCI+TMaw4bujdCBBSSBob+G6oXQgxJHhu5luZyBuaMawIHRo4bq/IG7DoG8/PC9oMj48cCBjbGFzc05hbWU9XCJtdC0xIHRleHQtWzlweF0gbGVhZGluZy1yZWxheGVkIHRleHQtbXV0ZWRcIj5N4buXaSBs4bqnbiB04bqhbyB0aMOgbmggY8O0bmcgdGnDqnUgdOG7kW4gbeG7mXQgbMaw4bujdC4gTMaw4bujdCDEkcaw4bujYyBnaeG7ryBs4bqhaSBraGkgYuG6oW4gdGhheSDEkeG7lWkgdGnDqnUgY2jDrSBob+G6t2MgbMOgbSBt4bubaSB0cmFuZyBr4bq/dCBxdeG6ozsgc+G7kSBkxrAgxJHhu5NuZyBi4buZIHRyb25nIHBoacOqbiBz4butIGThu6VuZy48L3A+PC9kaXY+PC9DYXJkPlxyXG4gICAgPC9kaXY+XHJcbiAgKTtcclxufVxyXG4iXX0=

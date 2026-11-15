@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAiQuota } from "../contexts/AiQuotaContext";
 import Badge from "./common/Badge";
 import { useAuth } from "../hooks/useAuth";
+import MerchantSupportBell from "./common/MerchantSupportBell";
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4";
@@ -96,7 +97,7 @@ export default function Header() {
               ✦ {quota} lượt AI
             </Badge>
           </Link>
-          <details className="relative">
+          {role === "merchant" || role === "admin" ? <MerchantSupportBell /> : <details className="relative">
             <summary
               className={`cursor-pointer list-none p-1.5 ${focus}`}
               aria-label="Thông báo"

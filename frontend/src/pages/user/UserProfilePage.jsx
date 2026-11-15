@@ -1,4 +1,5 @@
 import { isRealApi } from "../../config/features";
+import GoogleLinkCard from "../../components/profile/GoogleLinkCard";
 import RecommendationFeedback from "../../components/recommendation/RecommendationFeedback";
 import {
   getAccount,
@@ -833,6 +834,7 @@ export default function UserProfilePage() {
                 Cài đặt & Bảo mật
               </Button>
 
+              {!isMerchant && <Button type="button" size="sm" variant="outline" icon={<Store size={13} />} onClick={() => navigate("/profile/merchant-registration")}>Đăng ký nhà bán hàng</Button>}
               {isMerchant && (
                 <Button
                   type="button"
@@ -850,6 +852,7 @@ export default function UserProfilePage() {
         </div>
       </section>
 
+      <GoogleLinkCard />
       {/* Status Messages */}
       {message && (
         <div role="status" className="mt-4 flex items-start gap-2 rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-xs text-success">

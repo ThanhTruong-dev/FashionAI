@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../backend/FashionAI.Core/FashionAI.Core.csproj" />
+    <Compile Include="../../backend/FashionAI.Infrastructure/Catalog/CatalogImage.cs" Link="CatalogImage.cs" />
+    <Compile Include="../../backend/FashionAI.Infrastructure/Catalog/CatalogSamples.cs" Link="CatalogSamples.cs" />
+  </ItemGroup>
+</Project>

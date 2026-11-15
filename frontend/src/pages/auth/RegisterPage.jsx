@@ -7,20 +7,21 @@ import AuthIntro from "../../components/auth/AuthIntro";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
 import PasswordField from "../../components/common/PasswordField";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 const STYLE_OPTIONS = ["Minimalist", "Casual", "Thanh lịch", "Nữ tính", "Streetwear", "Vintage"];
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { register, loading, error: authError, setError } = useAuth();
+  const { register, loginWithGoogle, loading, error: authError, setError } = useAuth();
   const displayNameId = useId();
   const usernameId = useId();
   const emailId = useId();
   const passwordId = useId();
   const confirmId = useId();
   const termsId = useId();
-  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", role: searchParams.get("role") === "merchant" ? "merchant" : "user", styles: [], terms: false });
+  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", role: searchParams.get("role") === "merchant" ? "merchant" : "customer", styles: [], terms: false });
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
@@ -79,7 +80,11 @@ export default function RegisterPage() {
       return;
     }
     setSuccess(true);
-    window.setTimeout(() => navigate(result.requiresLogin ? "/login?registered=1" : "/profile", { replace: true }), 500);
+    const destination = "/";
+    window.setTimeout(() => navigate(result.requiresLogin ? "/login?registered=1" : destination, {
+      replace: true,
+      state: result.requiresLogin ? { from: destination } : null,
+    }), 500);
   }
 
   return (
@@ -94,6 +99,17 @@ export default function RegisterPage() {
           {authError && !success && <div role="alert" className="mb-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2.5 text-xs text-danger">{authError}</div>}
           {success && <div role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-xs text-success">{isRealApi("AUTH_API") ? "Tạo tài khoản thành công. Vui lòng đăng nhập." : "Tạo tài khoản demo thành công. Đang mở hồ sơ của bạn…"}</div>}
 
+          <div className="mb-6 space-y-3 rounded-lg border border-line bg-white p-4">
+            <h2 className="text-sm font-semibold">Đăng ký nhanh bằng Google</h2>
+            <p className="text-xs leading-5 text-muted">Bắt đầu với tài khoản người dùng. Bạn có thể đăng ký Studio nhà bán hàng tại trang cá nhân sau.</p>
+            <label className="flex items-start gap-2 text-xs leading-5"><input type="checkbox" name="terms" checked={form.terms} onChange={change} disabled={loading} className="mt-1 accent-primary" /><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>
+            <GoogleSignInButton disabled={loading || !form.terms} onCredential={async credential => {
+              const result = await loginWithGoogle(credential, form.terms);
+              if (result.ok) navigate("/", { replace: true });
+            }} />
+          </div>
+          <p className="mb-4 text-xs text-muted">Hoặc đăng ký bằng email</p>
+
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <Input id={displayNameId} label="Tên hiển thị" name="name" placeholder="Minh Anh" value={form.name} onChange={change} error={errors.name} disabled={loading || success} autoComplete="name" />
@@ -104,19 +120,6 @@ export default function RegisterPage() {
               <PasswordField hint="Tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và số." id={passwordId} label="Mật khẩu" name="password" value={form.password} onChange={change} placeholder="Tạo mật khẩu" error={errors.password} disabled={loading || success} autoComplete="new-password" />
               <PasswordField id={confirmId} label="Xác nhận mật khẩu" name="confirmPassword" value={form.confirmPassword} onChange={change} placeholder="Nhập lại mật khẩu" error={errors.confirmPassword} disabled={loading || success} autoComplete="new-password" />
             </div>
-
-            <fieldset>
-              <legend className="mb-2 text-xs font-semibold text-ink">Bạn tham gia với vai trò nào?</legend>
-              <div className="flex flex-wrap gap-2">
-                {[["user", "Người mua sắm / Nhà sáng tạo"], ["merchant", "Nhà bán hàng"]].map(([value, label]) => (
-                  <label key={value} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] ${form.role === value ? "border-primary/20 bg-primary-soft text-primary" : "border-line bg-white text-ink"}`}>
-                    <input type="radio" name="role" value={value} checked={form.role === value} onChange={change} disabled={loading || success} className="accent-primary" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-              {form.role === "merchant" && <p className="mt-2 text-[11px] leading-relaxed text-muted">Nhà bán hàng cần bổ sung thông tin thương hiệu để xác minh. Tài khoản quản trị không đăng ký công khai.</p>}
-            </fieldset>
 
             <fieldset>
               <legend className="mb-2 text-xs font-semibold text-ink">Phong cách bạn yêu thích <span className="font-normal text-muted">(tối đa 3 · đã chọn {form.styles.length}/3)</span></legend>

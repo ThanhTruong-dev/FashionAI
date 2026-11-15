@@ -44,6 +44,70 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
         return StatusCode(result.StatusCode, response);
     }
 
+    [HttpPost("google")]
+    [AllowAnonymous]
+    [EnableRateLimiting("google-login")]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> LoginWithGoogle([FromBody] GoogleLoginRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Dữ liệu đăng nhập Google không hợp lệ.",
+                new Dictionary<string, string[]> { ["request"] = ["Vui lòng gửi ID token từ Google."] }));
+        }
+
+        var validationResults = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
+        {
+            var errors = validationResults
+                .SelectMany(result => (result.MemberNames.DefaultIfEmpty("request")).Select(member => (member, result.ErrorMessage ?? "Giá trị không hợp lệ.")))
+                .GroupBy(error => error.member)
+                .ToDictionary(group => group.Key, group => group.Select(error => error.Item2).ToArray());
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Vui lòng kiểm tra lại dữ liệu đăng nhập Google.", errors));
+        }
+
+        var result = await authService.LoginWithGoogleAsync(request, BuildSessionContext(), cancellationToken);
+        var response = result.Data is null
+            ? ApiResponse<LoginResponse>.Fail(result.Message)
+            : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
+        return StatusCode(result.StatusCode, response);
+    }
+
+    [HttpPost("facebook")]
+    [AllowAnonymous]
+    [EnableRateLimiting("facebook-login")]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> LoginWithFacebook([FromBody] FacebookLoginRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Dữ liệu đăng nhập Facebook không hợp lệ.",
+                new Dictionary<string, string[]> { ["request"] = ["Vui lòng gửi access token Facebook."] }));
+        }
+
+        var validationResults = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
+        {
+            var errors = validationResults
+                .SelectMany(result => (result.MemberNames.DefaultIfEmpty("request")).Select(member => (member, result.ErrorMessage ?? "Giá trị không hợp lệ.")))
+                .GroupBy(error => error.member)
+                .ToDictionary(group => group.Key, group => group.Select(error => error.Item2).ToArray());
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Vui lòng kiểm tra lại dữ liệu đăng nhập Facebook.", errors));
+        }
+
+        var result = await authService.LoginWithFacebookAsync(request, BuildSessionContext(), cancellationToken);
+        var response = result.Data is null
+            ? ApiResponse<LoginResponse>.Fail(result.Message)
+            : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
+        return StatusCode(result.StatusCode, response);
+    }
+
     private LoginSessionContext BuildSessionContext()
     {
         var userAgent = Request.Headers["User-Agent"].ToString();

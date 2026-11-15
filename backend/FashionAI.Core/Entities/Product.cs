@@ -1,4 +1,4 @@
-namespace FashionAI.Core.Entities;
+﻿namespace FashionAI.Core.Entities;
 
 public class Product
 {
@@ -6,8 +6,12 @@ public class Product
     public int MerchantId { get; set; }
     public int CategoryId { get; set; }
     public string Name { get; set; } = "";
+    public string? Slug { get; set; }
+    public string? Sku { get; set; }
     public decimal Price { get; set; }
+    public int Stock { get; set; }
     public string ExternalUrl { get; set; } = "";
+    public string? Marketplace { get; set; }
     public string Status { get; set; } = "active";
     public string Currency { get; set; } = "VND";
     public string? Description { get; set; }
@@ -28,6 +32,7 @@ public class Product
     public string? EmbeddingJson { get; set; }
     public string? EmbeddingModel { get; set; }
     public bool IsAvailable { get; set; } = true;
+    public bool ImageUsageConfirmed { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

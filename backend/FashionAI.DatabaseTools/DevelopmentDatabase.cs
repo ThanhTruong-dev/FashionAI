@@ -67,9 +67,17 @@ internal static class DevelopmentDatabase
         var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
         if (actual.SequenceEqual(expected))
         {
-            if (!applied.SequenceEqual(db.Database.GetMigrations()))
-                throw new InvalidOperationException("The 42-table database has unexpected migration history; no changes made.");
-            Console.WriteLine("Current schema already exists; no reset performed.");
+            var knownMigrations = db.Database.GetMigrations().ToArray();
+            if (applied.Length > knownMigrations.Length ||
+                !knownMigrations.Take(applied.Length).SequenceEqual(applied, StringComparer.Ordinal))
+                throw new InvalidOperationException($"The {expected.Length}-table database has unexpected migration history; no changes made.");
+            if (applied.Length == knownMigrations.Length)
+            {
+                Console.WriteLine("Current schema and migration history already match; no reset performed.");
+                return;
+            }
+
+            Console.WriteLine($"Current schema exists with {knownMigrations.Length - applied.Length} pending migration(s); applying them in order without resetting tables.");
             return;
         }
         if (business.Length == 0)

@@ -1,8 +1,10 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import AdminIcon from '../components/admin/AdminIcon';
 import { useAuth } from '../hooks/useAuth';
+import MerchantSupportBell from '../components/common/MerchantSupportBell';
 
 const navigation = [
+  ['/admin/merchant-feedback', 'users', 'Phản hồi nhà bán hàng'],
   ['/admin', 'grid', 'Tổng quan'],
   ['/admin/accounts', 'users', 'Người dùng & nhà bán hàng'],
   ['/admin/moderation', 'shield', 'Kiểm duyệt nội dung'],
@@ -26,10 +28,7 @@ export default function AdminLayout() {
         <Link className="whitespace-nowrap font-[Georgia,serif] text-[22px] font-bold [&_span]:text-[#68182c]" to="/">FashionAI <span>✦</span></Link>
         <span className="rounded-[5px] bg-[#f5ebed] px-[9px] py-[5px] text-[10px] font-bold text-[#68182c] max-[700px]:text-[8px]">QUẢN TRỊ HỆ THỐNG</span>
         <div className="ml-auto flex items-center gap-4 text-xs max-[700px]:gap-2 max-[700px]:[&>span:last-child]:hidden">
-          <details className="relative [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:p-[5px] [&>div]:absolute [&>div]:top-[35px] [&>div]:right-0 [&>div]:z-5 [&>div]:w-60 [&>div]:rounded-lg [&>div]:border [&>div]:border-[#e8e2df] [&>div]:bg-white [&>div]:p-4 [&>div]:shadow-[0_8px_24px_#25121b10]">
-            <summary aria-label="Thông báo"><AdminIcon name="bell" /></summary>
-            <div>Không có thông báo mới trong bản minh họa.</div>
-          </details>
+          <MerchantSupportBell />
           <span className="grid size-[29px] place-items-center rounded-full bg-[#e4e1da] font-[Georgia,serif] text-[#685e50]" aria-hidden="true">
             {session?.name ? session.name.charAt(0).toUpperCase() : 'A'}
           </span>
