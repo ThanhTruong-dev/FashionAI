@@ -69,6 +69,10 @@ FashionAI_Archive/
 !.env.example
 artifacts/local-test/
 artifacts/catalog-build/
+artifacts/catalog-cors-build/
+artifacts/catalog-direct-build/
+artifacts/community-store-browser/
+node_modules/
 
 # Local acceptance-test helpers (not part of the release)
 scripts/test-fe-be-live.py
