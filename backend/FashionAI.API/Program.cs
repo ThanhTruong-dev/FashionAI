@@ -2,6 +2,7 @@ using FashionAI.API;
 using FashionAI.Core.Catalog;
 using FashionAI.Infrastructure.Catalog;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 using System.IdentityModel.Tokens.Jwt;
 using AccountResponse = FashionAI.Core.DTOs.ApiResponse<object>;
 using FashionAI.API.Authorization;
@@ -25,6 +26,16 @@ using System.Threading.RateLimiting;
 using FashionAI.Core.Abstractions;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The local development process may not have permission to write to the
+// Windows Event Log. Keep API errors as HTTP responses instead of allowing
+// the EventLog provider to throw while logging an underlying database error.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddConsole();
+    builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+}
 
 builder.Services.AddOpenApi();
 builder.Services.AddRateLimiter(options =>
@@ -91,7 +102,7 @@ builder.Services.AddScoped<IIdentityOnboardingService, IdentityOnboardingService
 builder.Services.AddScoped<IMerchantSupportService, MerchantSupportService>();
 builder.Services.AddHttpClient<IFacebookIdentityVerifier, FacebookIdentityVerifier>(client =>
 {
-    client.BaseAddress = new Uri("https://graph.facebook.com/v27.0/");
+    client.BaseAddress = new Uri("https://graph.facebook.com/v23.0/");
     client.Timeout = TimeSpan.FromSeconds(10);
 });
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
@@ -254,6 +265,8 @@ builder.Services.AddCors(options =>
             "http://127.0.0.1:3000",
             "http://localhost:3001",
             "http://127.0.0.1:3001",
+            "http://localhost:3002",
+            "http://127.0.0.1:3002",
             "http://localhost:5173",
             "http://127.0.0.1:5173",
             // Dedicated local Vite test server used with the rehearsal database.

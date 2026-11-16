@@ -9,9 +9,8 @@ import PasswordField from "../../components/common/PasswordField";
 
 const DEFAULT_FACEBOOK_APP_ID = "1828651654999475";
 const FACEBOOK_LOGIN_STATE_KEY = "fashionai_facebook_login_state";
-// `email` is rejected by Meta for apps that have not been granted that
-// permission. Keep the login flow usable with the always-available profile
-// permission; the API handles accounts where Meta does not return an email.
+// This app currently has only the default Facebook profile permission.
+// The backend supports accounts where Meta does not return an email.
 const FACEBOOK_LOGIN_SCOPE = "public_profile";
 
 /* ─── helpers ─── */
@@ -65,7 +64,7 @@ export default function LoginPage() {
   const emailId = useId();
   const passwordId = useId();
   const googleButtonRef = useRef(null);
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "190727400309-l6v6off2aoeudrtueeodj62e7c1lrsbd.apps.googleusercontent.com";
   const facebookAppId = import.meta.env.VITE_FACEBOOK_APP_ID || DEFAULT_FACEBOOK_APP_ID;
 
   const [form, setForm] = useState(() => {
@@ -236,7 +235,7 @@ export default function LoginPage() {
       if (!window.FB) return;
       try {
         if (window[initializedAppIdKey] !== facebookAppId) {
-          window.FB.init({ appId: facebookAppId, cookie: true, xfbml: false, version: "v27.0" });
+          window.FB.init({ appId: facebookAppId, cookie: true, xfbml: false, version: "v23.0" });
           window[initializedAppIdKey] = facebookAppId;
         }
         if (active) setFacebookReady(true);

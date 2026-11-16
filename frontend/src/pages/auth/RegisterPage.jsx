@@ -7,7 +7,6 @@ import AuthIntro from "../../components/auth/AuthIntro";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
 import PasswordField from "../../components/common/PasswordField";
-import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 const STYLE_OPTIONS = ["Minimalist", "Casual", "Thanh lịch", "Nữ tính", "Streetwear", "Vintage"];
 
@@ -47,7 +46,7 @@ export default function RegisterPage() {
     const next = {};
     if (!form.name.trim()) next.name = "Vui lòng nhập tên hiển thị.";
     if (!form.username.trim()) next.username = "Vui lòng nhập tên người dùng.";
-    else if (!/^[a-zA-Z0-9_.]{3,20}$/.test(form.username.trim())) next.username = "Dùng 3–20 ký tự chữ, số, dấu chấm hoặc gạch dưới.";
+    else if (!/^[a-zA-Z0-9_.]{3,20}$/.test(form.username.trim())) next.username = "Tên người dùng không hợp lệ.";
     if (!form.email.trim()) next.email = "Vui lòng nhập email.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = "Email không đúng định dạng.";
     if (!form.password) next.password = "Vui lòng nhập mật khẩu.";
@@ -99,15 +98,6 @@ export default function RegisterPage() {
           {authError && !success && <div role="alert" className="mb-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2.5 text-xs text-danger">{authError}</div>}
           {success && <div role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-xs text-success">{isRealApi("AUTH_API") ? "Tạo tài khoản thành công. Vui lòng đăng nhập." : "Tạo tài khoản demo thành công. Đang mở hồ sơ của bạn…"}</div>}
 
-          <div className="mb-6 space-y-3 rounded-lg border border-line bg-white p-4">
-            <h2 className="text-sm font-semibold">Đăng ký nhanh bằng Google</h2>
-            <p className="text-xs leading-5 text-muted">Bắt đầu với tài khoản người dùng. Bạn có thể đăng ký Studio nhà bán hàng tại trang cá nhân sau.</p>
-            <label className="flex items-start gap-2 text-xs leading-5"><input type="checkbox" name="terms" checked={form.terms} onChange={change} disabled={loading} className="mt-1 accent-primary" /><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>
-            <GoogleSignInButton disabled={loading || !form.terms} onCredential={async credential => {
-              const result = await loginWithGoogle(credential, form.terms);
-              if (result.ok) navigate("/", { replace: true });
-            }} />
-          </div>
           <p className="mb-4 text-xs text-muted">Hoặc đăng ký bằng email</p>
 
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">

@@ -178,6 +178,10 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
         {
             return new LoginResult(503, null, "Xác minh Facebook đã quá thời gian chờ. Vui lòng thử lại.");
         }
+        catch (InvalidOperationException)
+        {
+            return new LoginResult(503, null, "Facebook Login chưa được cấu hình ở máy chủ. Hãy cấu hình Facebook App ID và App Secret rồi thử lại.");
+        }
 
         if (identity is null || string.IsNullOrWhiteSpace(identity.Subject))
             return new LoginResult(401, null, "Không thể xác minh tài khoản Facebook. Vui lòng thử lại.");
@@ -185,13 +189,11 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
         var user = await authRepository.FindByFacebookSubjectAsync(identity.Subject, cancellationToken);
         if (user is null)
         {
-            // Meta may omit email when the app has not been granted the email
-            // permission. The Facebook subject is still verified and stable,
-            // so use a private placeholder until the user adds an email in
-            // their account settings.
-            var email = identity.Email?.Trim().ToLowerInvariant();
-            if (string.IsNullOrWhiteSpace(email))
-                email = $"facebook_{identity.Subject}@accounts.fashionai.local";
+            // This Meta app does not have the email permission. The verified
+            // Facebook subject is the stable identity, so never block login
+            // when Meta omits an email. Keep a private internal address for
+            // the required database field.
+            var email = $"facebook_{identity.Subject}@accounts.fashionai.local";
 
             if (await authRepository.EmailExistsAsync(email, cancellationToken))
                 return new LoginResult(409, null, "Email này đã có tài khoản FashionAI. Hãy đăng nhập bằng phương thức hiện tại của tài khoản.");

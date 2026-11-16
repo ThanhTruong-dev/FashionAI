@@ -11,3 +11,9 @@ public sealed class ResetPasswordResponse
     public string Message { get; init; } = string.Empty;
     public DateTime ResetAt { get; init; }
 }
+
+public sealed class VerifyResetOtpResponse
+{
+    public string Token { get; init; } = string.Empty;
+    public DateTime ExpiresAt { get; init; }
+}

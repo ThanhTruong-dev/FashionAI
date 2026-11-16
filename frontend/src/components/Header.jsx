@@ -107,7 +107,7 @@ export default function Header() {
             <div className="absolute top-full right-0 z-20 mt-3 w-56 rounded-lg border border-line bg-white p-5 text-xs text-muted shadow-lg">
               Chưa có thông báo mới.
             </div>
-          </details>
+          </details>}
           {session ? (
             <div ref={accountMenuRef} className="relative">
               <button

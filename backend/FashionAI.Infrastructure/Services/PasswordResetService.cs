@@ -9,9 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FashionAI.Infrastructure.Services;
 
-public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetEmailQueue emailQueue) : IPasswordResetService
+public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetEmailSender emailSender) : IPasswordResetService
 {
-    private static readonly TimeSpan TokenLifetime = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan TokenLifetime = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan MinimumForgotPasswordDuration = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan AccountRequestWindow = TimeSpan.FromHours(1);
     private const int MaximumAccountRequestsPerWindow = 5;
@@ -22,7 +22,7 @@ public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetE
         var startedAt = Stopwatch.GetTimestamp();
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var now = DateTime.UtcNow;
-        var token = CreateToken();
+        var token = CreateOtp();
         var tokenHash = HashToken(token);
         var expiresAt = now.Add(TokenLifetime);
         PasswordResetEmailJob? emailJob = null;
@@ -32,6 +32,9 @@ public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetE
             var user = await dbContext.Users.FirstOrDefaultAsync(
                 account => account.Email == normalizedEmail && account.Status == "active",
                 cancellationToken);
+
+            if (user is null)
+                throw new PasswordResetValidationException("Email này chưa có tài khoản FashionAI. Hãy đăng ký tài khoản trước khi lấy lại mật khẩu.");
 
             if (user is not null)
             {
@@ -62,15 +65,19 @@ public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetE
             await transaction.CommitAsync(cancellationToken);
         }
 
-        if (!emailQueue.TryEnqueue(emailJob ?? new PasswordResetEmailJob(null, null, null, expiresAt)))
+        if (emailJob is not null)
         {
-            if (emailJob?.ResetTokenId is int resetTokenId)
+            try
+            {
+                await emailSender.SendAsync(emailJob.Email!, emailJob.Token!, emailJob.ExpiresAt, cancellationToken);
+            }
+            catch
             {
                 await dbContext.PasswordResetTokens
-                    .Where(reset => reset.Id == resetTokenId && reset.UsedAt == null)
+                    .Where(reset => reset.Id == emailJob.ResetTokenId && reset.UsedAt == null)
                     .ExecuteUpdateAsync(update => update.SetProperty(reset => reset.UsedAt, DateTime.UtcNow), cancellationToken);
+                throw;
             }
-            throw new PasswordResetEmailQueueUnavailableException();
         }
 
         var elapsed = Stopwatch.GetElapsedTime(startedAt);
@@ -78,6 +85,37 @@ public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetE
             await Task.Delay(MinimumForgotPasswordDuration - elapsed, cancellationToken);
 
         return new ForgotPasswordResponse { Message = GenericForgotPasswordMessage };
+    }
+
+    public async Task<VerifyResetOtpResponse?> VerifyOtpAsync(string email, string otp, CancellationToken cancellationToken)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var tokenHash = HashToken(otp.Trim());
+        var now = DateTime.UtcNow;
+
+        var token = await dbContext.PasswordResetTokens
+            .AsNoTracking()
+            .Where(reset => reset.TokenHash == tokenHash && reset.UsedAt == null && reset.ExpiresAt > now &&
+                reset.User.Email == normalizedEmail && reset.User.Status == "active")
+            .Select(reset => new { reset.ExpiresAt })
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return token is null ? null : new VerifyResetOtpResponse
+        {
+            Token = otp.Trim(),
+            ExpiresAt = token.ExpiresAt
+        };
+    }
+
+    public async Task<ResetPasswordResponse?> ResetPasswordByOtpAsync(string email, string otp, string newPassword, CancellationToken cancellationToken)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var tokenHash = HashToken(otp.Trim());
+        var belongsToEmail = await dbContext.PasswordResetTokens
+            .AsNoTracking()
+            .AnyAsync(reset => reset.TokenHash == tokenHash && reset.UsedAt == null && reset.ExpiresAt > DateTime.UtcNow &&
+                reset.User.Email == normalizedEmail && reset.User.Status == "active", cancellationToken);
+        return belongsToEmail ? await ResetPasswordAsync(otp, newPassword, cancellationToken) : null;
     }
 
     public async Task<ResetPasswordResponse?> ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken)
@@ -122,11 +160,7 @@ public sealed class PasswordResetService(AppDbContext dbContext, IPasswordResetE
         };
     }
 
-    private static string CreateToken()
-    {
-        var randomBytes = RandomNumberGenerator.GetBytes(32);
-        return Convert.ToBase64String(randomBytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-    }
+    private static string CreateOtp() => RandomNumberGenerator.GetInt32(100000, 1000000).ToString("D6");
 
     private static string HashToken(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
