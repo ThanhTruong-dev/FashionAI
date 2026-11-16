@@ -15,6 +15,9 @@ public sealed class FacebookIdentityVerifier(HttpClient httpClient, IConfigurati
 
     public async Task<FacebookIdentity?> VerifyAccessTokenAsync(string accessToken, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(accessToken))
+            return null;
+
         if (string.IsNullOrWhiteSpace(_appId) || string.IsNullOrWhiteSpace(_appSecret))
             throw new InvalidOperationException("Facebook login is not configured.");
 
@@ -23,19 +26,24 @@ public sealed class FacebookIdentityVerifier(HttpClient httpClient, IConfigurati
         using var debugResponse = await httpClient.GetAsync(debugPath, cancellationToken);
         if (debugResponse.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             return null;
-        debugResponse.EnsureSuccessStatusCode();
+        if (!debugResponse.IsSuccessStatusCode)
+            return null;
 
         var debugResult = await debugResponse.Content.ReadFromJsonAsync<FacebookDebugResponse>(JsonOptions, cancellationToken);
         var token = debugResult?.Data;
-        if (token is null || !token.IsValid || token.AppId != _appId || string.IsNullOrWhiteSpace(token.UserId) ||
+        if (token is null || !token.IsValid || !string.Equals(token.AppId, _appId, StringComparison.Ordinal) || string.IsNullOrWhiteSpace(token.UserId) ||
             (token.ExpiresAt > 0 && DateTimeOffset.FromUnixTimeSeconds(token.ExpiresAt) <= DateTimeOffset.UtcNow))
             return null;
 
-        var profilePath = $"me?fields=id,name,email,picture.type(large)&access_token={Uri.EscapeDataString(accessToken)}";
+        // The current Meta app is not granted the `email` permission. Requesting
+        // it here makes Graph API reject the whole profile request, so use the
+        // verified Facebook subject and optional public profile fields only.
+        var profilePath = $"me?fields=id,name,picture.type(large)&access_token={Uri.EscapeDataString(accessToken)}";
         using var profileResponse = await httpClient.GetAsync(profilePath, cancellationToken);
         if (profileResponse.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             return null;
-        profileResponse.EnsureSuccessStatusCode();
+        if (!profileResponse.IsSuccessStatusCode)
+            return null;
 
         var profile = await profileResponse.Content.ReadFromJsonAsync<FacebookProfileResponse>(JsonOptions, cancellationToken);
         if (profile is null || profile.Id != token.UserId)

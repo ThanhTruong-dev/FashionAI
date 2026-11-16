@@ -12,7 +12,9 @@ namespace FashionAI.API.Controllers.Shared;
 [Route("api/v1")]
 public sealed class OnboardingController(IIdentityOnboardingService service, ILogger<OnboardingController> logger) : ControllerBase
 {
-    [HttpPost("auth/google"), AllowAnonymous, EnableRateLimiting("login")]
+    // Keep onboarding's Google flow separate from the normal login endpoint
+    // owned by AuthController at POST /api/v1/auth/google.
+    [HttpPost("onboarding/google"), AllowAnonymous, EnableRateLimiting("login")]
     public Task<IActionResult> Google(GoogleSignInRequest request, CancellationToken cancellationToken) =>
         ExecuteAsync(async () => ToSession(await service.GoogleSignInAsync(request, SessionContext(), cancellationToken)));
 

@@ -15,7 +15,7 @@ public sealed class GoogleIdentityVerifier(IConfiguration configuration) : IGoog
 
     public async Task<GoogleIdentity> VerifyAsync(string credential, CancellationToken cancellationToken)
     {
-        var clientId = configuration["Google:ClientId"];
+        var clientId = configuration["Auth:GoogleClientId"] ?? configuration["Google:ClientId"];
         if (string.IsNullOrWhiteSpace(clientId))
             throw new OnboardingException(503, "Đăng nhập Google chưa được cấu hình trên máy chủ.");
         OpenIdConnectConfiguration metadata;

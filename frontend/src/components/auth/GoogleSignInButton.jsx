@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 let googleScript;
+const DEFAULT_GOOGLE_CLIENT_ID = '190727400309-l6v6off2aoeudrtueeodj62e7c1lrsbd.apps.googleusercontent.com';
 function loadGoogle() {
   if (window.google?.accounts?.id) return Promise.resolve(window.google);
   if (!googleScript) googleScript = new Promise((resolve, reject) => {
@@ -19,7 +20,7 @@ export default function GoogleSignInButton({ onCredential, disabled = false }) {
   const callback = useRef(onCredential);
   const [error, setError] = useState('');
   useEffect(() => { callback.current = onCredential; }, [onCredential]);
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
   useEffect(() => {
     if (!clientId || disabled) return;
     let active = true;

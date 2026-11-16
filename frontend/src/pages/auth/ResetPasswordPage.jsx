@@ -1,7 +1,7 @@
 import { isRealApi } from "../../config/features";
-import { forgotPassword, resetPassword } from "../../services/authService";
+import { forgotPassword, resetPassword, verifyResetOtp } from "../../services/authService";
 import { errorMessage } from "../../services/apiErrors";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Mail, ShieldCheck } from "lucide-react";
 import Input from "../../components/common/Input";
@@ -22,6 +22,23 @@ export default function ResetPasswordPage() {
   const [passwordError, setPasswordError] = useState("");
   const [confirmError, setConfirmError] = useState("");
   const [status, setStatus] = useState("idle");
+  const [otp, setOtp] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpVerified, setOtpVerified] = useState(false);
+  const otpRefs = useRef([]);
+
+  function handleOtpChange(index, value) {
+    const digit = value.replace(/\D/g, "").slice(-1);
+    const next = otp.split("");
+    next[index] = digit;
+    setOtp(next.join("").slice(0, 6));
+    setOtpError("");
+    if (digit && index < 5) otpRefs.current[index + 1]?.focus();
+  }
+
+  function handleOtpKeyDown(index, event) {
+    if (event.key === "Backspace" && !otp[index] && index > 0) otpRefs.current[index - 1]?.focus();
+  }
 
   async function requestReset(event) {
     event.preventDefault();
@@ -30,11 +47,35 @@ export default function ResetPasswordPage() {
       return;
     }
     setEmailError("");
+    setOtp("");
+    setOtpError("");
+    setOtpVerified(false);
     if (isRealApi("AUTH_API")) {
       setStatus("sending");
       try { await forgotPassword(email.trim()); setStatus("sent"); }
       catch (failure) { setEmailError(errorMessage(failure)); setStatus("idle"); }
     } else setStatus("sent");
+  }
+
+  async function verifyOtp(event) {
+    event.preventDefault();
+    if (!/^\d{6}$/.test(otp)) {
+      setOtpError("\u0056\u0075\u0069 \u006c\u00f2\u006e\u0067 \u006e\u0068\u1ead\u0070 \u0111\u00fang m\u00e3 OTP g\u1ed3m 6 ch\u1eef s\u1ed1.");
+      return;
+    }
+    setOtpError("");
+    if (!isRealApi("AUTH_API")) {
+      setOtpVerified(true);
+      return;
+    }
+    try {
+      const response = await verifyResetOtp(email.trim(), otp);
+      searchParams.set("token", response.token);
+      setSearchParams(searchParams, { replace: true });
+      setOtpVerified(true);
+    } catch (failure) {
+      setOtpError(errorMessage(failure));
+    }
   }
 
   async function updatePassword(event) {
@@ -75,12 +116,30 @@ export default function ResetPasswordPage() {
           <span className="inline-flex rounded bg-primary-soft px-2 py-1 text-[9px] font-semibold uppercase tracking-wide text-primary">{status === "sent" ? "Đã gửi liên kết" : "Đang hiện thị · Yêu cầu liên kết"}</span>
           <Mail size={17} strokeWidth={1.5} className="mt-3 text-primary" aria-hidden="true" />
           <h2 id="reset-request-title" className="mt-3 text-sm font-bold text-ink">Quên mật khẩu?</h2>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted">Nhập email đăng ký. Chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu nếu tài khoản tồn tại.</p>
-          {status === "sent" && <p role="status" className="mt-3 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-xs text-success">Nếu email này có tài khoản, liên kết đặt lại đã được gửi. Hãy kiểm tra hộp thư của bạn.</p>}
-          <form onSubmit={requestReset} noValidate className="mt-4">
-            <Input id={emailId} label="Email" name="email" type="email" autoComplete="email" placeholder="Nhập email đăng ký" value={email} onChange={(event) => { setEmail(event.target.value); setEmailError(""); }} error={emailError} />
-            <button type="submit" disabled={status === "sending" || status === "saving"} className="mt-3 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Gửi liên kết đặt lại</button>
-          </form>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted">{status === "sent" ? "Nhập mã OTP 6 số đã được gửi đến email đăng ký của bạn." : "Nhập email đăng để nhận mã OTP đặt lại mật khẩu."}</p>
+          {status === "sent" ? (
+            <form onSubmit={verifyOtp} noValidate className="mt-4">
+              <div>
+                <label className="mb-2 block text-xs font-semibold text-ink">Mã OTP 6 số</label>
+                <div className="flex gap-2">
+                  {[0, 1, 2, 3, 4, 5].map((index) => (
+                    <input key={index} ref={(element) => { otpRefs.current[index] = element; }} value={otp[index] || ""} onChange={(event) => handleOtpChange(index, event.target.value)} onKeyDown={(event) => handleOtpKeyDown(index, event)} inputMode="numeric" maxLength={1} autoComplete={index === 0 ? "one-time-code" : "off"} aria-label={`OTP digit ${index + 1}`} className={`size-11 rounded-md border bg-white text-center text-lg text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft ${otpError ? "border-danger" : "border-line"}`} />
+                  ))}
+                </div>
+                {otpError && <p className="mt-1 text-xs text-danger" role="alert">{otpError}</p>}
+              </div>
+              <div className="mt-3 flex flex-col items-start gap-2">
+                <button type="submit" className="rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90">Xác nhận</button>
+                <button type="button" onClick={requestReset} className="text-xs font-semibold text-primary hover:underline">Gửi lại mã OTP</button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={requestReset} noValidate className="mt-4">
+              <Input id={emailId} label="Email đăng ký" name="email" type="email" autoComplete="email" placeholder="Nhập email đăng ký" value={email} onChange={(event) => { setEmail(event.target.value); setEmailError(""); }} error={emailError} />
+              <button type="submit" disabled={status === "sending" || status === "saving"} className="mt-3 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90">Gửi mã OTP</button>
+            </form>
+          )}
+          {otpVerified && <p role="status" className="mt-3 text-xs text-success">Mã OTP đã được xác minh.</p>}
           <p className="mt-4 text-[10px] leading-relaxed text-muted">Kiểm tra cả thư mục Spam. Liên kết có hiệu lực trong 15 phút; không chia sẻ liên kết với người khác.</p>
           <Link to="/login" className="mt-3 inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline"><ArrowLeft size={12} aria-hidden="true" /> Quay lại đăng nhập</Link>
         </section>
@@ -94,7 +153,7 @@ export default function ResetPasswordPage() {
                 <PasswordField id={passwordId} label="Mật khẩu mới" name="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Tạo mật khẩu mới" autoComplete="new-password" error={passwordError} />
                 <PasswordField id={confirmId} label="Xác nhận mật khẩu" name="confirmPassword" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Nhập lại mật khẩu" autoComplete="new-password" error={confirmError} />
                 <p className="text-[10px] leading-relaxed text-muted">Tối thiểu 8 ký tự; chữ hoa, chữ thường và số. Không sử dụng lại mật khẩu cũ.</p>
-                <button type="submit" disabled={status === "sending" || status === "saving"} className="rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Cập nhật mật khẩu</button>
+
               </form>
             ) : <p className="mt-3 text-[11px] leading-relaxed text-muted">Mở liên kết khôi phục trong email để tạo mật khẩu mới cho tài khoản.</p>}
           </section>
