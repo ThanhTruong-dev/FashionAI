@@ -12,6 +12,8 @@ internal static class SchemaVerification
     internal static readonly string[] ExpectedTables = """
         users roles user_roles password_reset_tokens user_profiles fashion_profiles fashion_profile_styles
         user_sessions data_export_requests account_deletion_requests
+        ExternalLogins MerchantAgreements
+        MerchantSupportTickets MerchantSupportMessages MerchantSupportReads
         follows posts post_products post_saves post_likes comments CommentLikes post_images post_product_tags hashtags post_hashtags reports
         vip_plans vip_subscriptions ai_credit_transactions
         merchants product_categories products product_images campaigns campaign_products campaign_style_tags campaign_impressions campaign_clicks

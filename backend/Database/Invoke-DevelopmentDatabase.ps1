@@ -32,7 +32,11 @@ try {
         $env:ConnectionStrings__DefaultConnection = $connection.ConnectionString
     }
 
-    & dotnet run --project (Join-Path $backendRoot 'FashionAI.DatabaseTools') -- $Command
+    $databaseToolsProject = Join-Path $backendRoot 'FashionAI.DatabaseTools\FashionAI.DatabaseTools.csproj'
+    & dotnet build $databaseToolsProject --no-restore -m:1
+    if ($LASTEXITCODE -ne 0) { throw 'Could not build the latest FashionAI database tools.' }
+
+    & dotnet run --project $databaseToolsProject --no-build -- $Command
     if ($LASTEXITCODE -ne 0) { throw "Database command '$Command' failed; see the output above." }
 }
 finally {

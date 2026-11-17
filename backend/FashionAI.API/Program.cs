@@ -1,3 +1,10 @@
+using FashionAI.API;
+using FashionAI.Core.Catalog;
+using FashionAI.Infrastructure.Catalog;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
+using System.IdentityModel.Tokens.Jwt;
+using AccountResponse = FashionAI.Core.DTOs.ApiResponse<object>;
 using FashionAI.API.Authorization;
 using FashionAI.API.Filters;
 using FashionAI.Infrastructure.Data;
@@ -17,11 +24,34 @@ using System.Security.Claims;
 using System.Globalization;
 using System.Threading.RateLimiting;
 using FashionAI.Core.Abstractions;
-using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// The local development process may not have permission to write to the
+// Windows Event Log. Keep API errors as HTTP responses instead of allowing
+// the EventLog provider to throw while logging an underlying database error.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddConsole();
+    builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+}
+
 builder.Services.AddOpenApi();
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("login", limiter =>
+    {
+        limiter.PermitLimit = 10;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.StatusCode = 429;
+        await context.HttpContext.Response.WriteAsJsonAsync(new FashionAI.Core.Catalog.ApiResponse<object>(false, "Thử đăng nhập quá nhiều lần. Vui lòng chờ một phút.", null, ["Rate limited"]), ct);
+    };
+});
 builder.Services.AddHealthChecks();
 builder.Services.AddControllers(options => options.Filters.Add<ApiResponseActionFilter>());
 builder.Services.Configure<ApiBehaviorOptions>(options =>
@@ -35,7 +65,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                 entry => entry.Value!.Errors
                     .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage) ? "Giá trị không hợp lệ." : error.ErrorMessage)
                     .ToArray());
-        return new BadRequestObjectResult(ApiResponse<object>.Fail("Vui lòng kiểm tra lại dữ liệu gửi lên.", errors));
+        return new BadRequestObjectResult(AccountResponse.Fail("Vui lòng kiểm tra lại dữ liệu gửi lên.", errors));
     };
 });
 builder.Services.AddScoped<IMerchantMarketingAnalyticsRepository, MerchantMarketingAnalyticsRepository>();
@@ -45,12 +75,9 @@ builder.Services.AddScoped<IAdminAccountManagementService, AdminAccountManagemen
 builder.Services.AddScoped<IAdminFinancialAnalyticsRepository, AdminFinancialAnalyticsRepository>();
 builder.Services.AddScoped<IAdminFinancialAnalyticsService, AdminFinancialAnalyticsService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
-}
-
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddScoped<ICatalogProductService, CatalogProductService>();
+builder.Services.AddScoped<ICatalogExperienceService, CatalogExperienceService>();
 builder.Services.AddScoped<RecommendationProductService>();
 builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredService<RecommendationProductService>());
 builder.Services.AddScoped<IAiHistoryService, AiHistoryService>();
@@ -76,6 +103,14 @@ builder.Services.AddHttpClient<FashionAI.Core.Contracts.Catalog.IHmCatalogImageS
 }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddSingleton<IGoogleIdentityVerifier, GoogleIdentityVerifier>();
+builder.Services.AddScoped<IIdentityOnboardingService, IdentityOnboardingService>();
+builder.Services.AddScoped<IMerchantSupportService, MerchantSupportService>();
+builder.Services.AddHttpClient<IFacebookIdentityVerifier, FacebookIdentityVerifier>(client =>
+{
+    client.BaseAddress = new Uri("https://graph.facebook.com/v23.0/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
 builder.Services.AddScoped<IFashionProfileRepository, FashionProfileRepository>();
 builder.Services.AddScoped<IMasterDataRepository, MasterDataRepository>();
@@ -109,11 +144,31 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("google-login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("facebook-login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.OnRejected = async (context, cancellationToken) =>
     {
         context.HttpContext.Response.ContentType = "application/json";
         await context.HttpContext.Response.WriteAsJsonAsync(
-            ApiResponse<object>.Fail("Too many requests.", "Please wait before requesting another password reset."),
+            FashionAI.Core.DTOs.ApiResponse<object>.Fail("Too many requests.", "Please wait before requesting another password reset."),
             cancellationToken);
     };
 });
@@ -127,12 +182,8 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret
     throw new InvalidOperationException("Auth:JwtSecret must be configured with at least 32 bytes.");
 }
 
-var jwtIssuer = builder.Configuration["Auth:Issuer"] ?? builder.Configuration["Jwt:Issuer"] ?? "FashionAI";
-var jwtAudience = builder.Configuration["Auth:Audience"] ?? builder.Configuration["Jwt:Audience"] ?? "FashionAI.Client";
-// AuthService reads Auth:*; keep login issuance aligned with bearer validation.
-builder.Configuration["Auth:JwtSecret"] = jwtSecret;
-builder.Configuration["Auth:Issuer"] = jwtIssuer;
-builder.Configuration["Auth:Audience"] = jwtAudience;
+var jwtIssuer = builder.Configuration["Auth:Issuer"] ?? "FashionAI";
+var jwtAudience = builder.Configuration["Auth:Audience"] ?? "FashionAI.Client";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -199,22 +250,29 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             {
                 context.HandleResponse();
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail("Bạn cần đăng nhập lại để tiếp tục."));
+                await context.Response.WriteAsJsonAsync(AccountResponse.Fail("Bạn cần đăng nhập lại để tiếp tục."));
             },
             OnForbidden = async context =>
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail("Bạn không có quyền thực hiện thao tác này."));
+                await context.Response.WriteAsJsonAsync(AccountResponse.Fail("Bạn không có quyền thực hiện thao tác này."));
             }
         };
     });
 builder.Services.AddAuthorization();
 builder.Services.AddCors(options =>
 {
+    var origins = new List<string> { builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000" };
+    if (builder.Environment.IsDevelopment())
+        origins.AddRange(["http://localhost:3000", "http://localhost:3001"]);
     options.AddPolicy("Frontend", policy => policy
         .WithOrigins(
             builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000",
             "http://127.0.0.1:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
+            "http://localhost:3002",
+            "http://127.0.0.1:3002",
             "http://localhost:5173",
             "http://127.0.0.1:5173",
             // Dedicated local Vite test server used with the rehearsal database.
@@ -293,7 +351,7 @@ app.MapFallback(async context =>
 {
     context.Response.StatusCode = StatusCodes.Status404NotFound;
     await context.Response.WriteAsJsonAsync(
-        ApiResponse<object>.Fail("Resource not found.", ["No API endpoint matches this request."]),
+        FashionAI.Core.DTOs.ApiResponse<object>.Fail("Resource not found.", ["No API endpoint matches this request."]),
         JsonSerializerOptions.Web);
 });
 

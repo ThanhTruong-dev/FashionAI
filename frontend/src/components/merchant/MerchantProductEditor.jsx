@@ -7,11 +7,7 @@ import Card from "../common/Card";
 import Input from "../common/Input";
 import Select from "../common/Select";
 
-const categories = ["Áo sơ mi", "Áo thun", "Áo khoác", "Quần dài", "Chân váy", "Đầm", "Giày dép", "Phụ kiện"];
 const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"];
-const colors = ["Đen", "Trắng", "Be", "Trắng kem", "Xanh navy", "Xanh dương", "Đỏ", "Hồng", "Nâu", "Xám", "Xanh lá"];
-const occasions = ["Đi làm", "Dạo phố", "Dự tiệc", "Hẹn hò", "Du lịch"];
-const statuses = ["Đang bán", "Tạm ẩn"];
 const marketplaces = ["Shopee", "Lazada", "TikTok Shop", "Khác"];
 
 function toDraft(product) {
@@ -19,10 +15,11 @@ function toDraft(product) {
     name: product?.name || "",
     sku: product?.sku || "",
     price: product?.price ?? "",
-    category: product?.category || "",
+    categoryId: product?.categoryId || "",
+    stock: product?.stock ?? 0,
+    color: product?.color?.startsWith("#") ? product.color : "#e9e4de",
+    tags: product?.tags || [],
     style: product?.style || "",
-    color: product?.color && !product.color.startsWith("#") ? product.color : "",
-    occasion: product?.occasion || product?.occasions?.[0] || "",
     status: product?.status || "Đang bán",
     marketplace: product?.marketplace || "Shopee",
     storeUrl: product?.storeUrl || "",
@@ -33,10 +30,10 @@ function toDraft(product) {
 }
 
 function makeOptions(values, placeholder) {
-  return [{ value: "", label: placeholder }, ...values.map((value) => ({ value, label: value }))];
+  return [{ value: "", label: placeholder }, ...values.map((value) => typeof value === "object" ? value : ({ value, label: value }))];
 }
 
-export default function MerchantProductEditor({ product, isAdding, products, onSave, onCancel, onDelete }) {
+export default function MerchantProductEditor({ product, isAdding, products, categories = [], onSave, onCancel, onDelete }) {
   const [draft, setDraft] = useState(() => toDraft(product));
   const [errors, setErrors] = useState({});
   const [imageError, setImageError] = useState("");
@@ -77,7 +74,7 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
   const submit = (event) => {
     event.preventDefault();
     const nextErrors = {};
-    const required = ["name", "sku", "category", "style", "marketplace", "storeUrl", "description"];
+    const required = ["name", "sku", "categoryId", "marketplace", "storeUrl", "description"];
     required.forEach((field) => {
       if (!String(draft[field]).trim()) nextErrors[field] = "Trường này là bắt buộc.";
     });
@@ -102,15 +99,16 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
 
     onSave({
       ...draft,
-      id: product?.id || `product-${crypto.randomUUID()}`,
+      id: product?.id,
+      categoryId: Number(draft.categoryId),
       price,
       sku: draft.sku.trim(),
       name: draft.name.trim(),
       description: draft.description.trim(),
       storeUrl: draft.storeUrl.trim(),
-      status: draft.status || product?.status || "Đang bán",
-      color: draft.color || product?.color || "",
-      occasion: draft.occasion || product?.occasion || "",
+      status: draft.status || "Đang bán",
+      color: draft.color || "#e9e4de",
+      style: draft.style || "",
     });
   };
 
@@ -162,13 +160,11 @@ export default function MerchantProductEditor({ product, isAdding, products, onS
             <Input label="Tên sản phẩm *" value={draft.name} onChange={(event) => updateField("name", event.target.value)} error={errors.name} placeholder="Ví dụ: Sơ mi Cotton Essential" />
             <Input label="Mã sản phẩm (SKU) *" value={draft.sku} onChange={(event) => updateField("sku", event.target.value)} error={errors.sku} placeholder="LIN-SM-001" />
             <Input label="Giá bán (VND) *" type="number" min="1" step="1000" value={draft.price} onChange={(event) => updateField("price", event.target.value)} error={errors.price} placeholder="329000" />
-            <Select label="Danh mục *" value={draft.category} onChange={(event) => updateField("category", event.target.value)} options={makeOptions(categories, "Chọn danh mục")} error={errors.category} />
-            <Select label="Thẻ phong cách *" value={draft.style} onChange={(event) => updateField("style", event.target.value)} options={makeOptions(styles, "Chọn phong cách")} error={errors.style} />
-            <Select label="Màu sắc" value={draft.color} onChange={(event) => updateField("color", event.target.value)} options={makeOptions(colors, "Tự động theo mô tả / Chọn màu")} />
-            <Select label="Dịp sử dụng" value={draft.occasion} onChange={(event) => updateField("occasion", event.target.value)} options={makeOptions(occasions, "Tự động theo phong cách / Chọn dịp")} />
-            <Select label="Trạng thái bán *" value={draft.status} onChange={(event) => updateField("status", event.target.value)} options={statuses} />
+            <Select label="Danh mục *" value={draft.categoryId} onChange={(event) => updateField("categoryId", event.target.value)} options={makeOptions(categories.map(c => ({ value: c.id, label: c.name })), "Chọn danh mục")} error={errors.categoryId} />
+            <Select label="Thẻ phong cách" value={draft.style} onChange={(event) => updateField("style", event.target.value)} options={makeOptions(styles, "Chọn phong cách")} error={errors.style} />
             <Select label="Nền tảng cửa hàng *" value={draft.marketplace} onChange={(event) => updateField("marketplace", event.target.value)} options={marketplaces} error={errors.marketplace} />
-            <Input label="URL sản phẩm *" type="url" value={draft.storeUrl} onChange={(event) => updateField("storeUrl", event.target.value)} error={errors.storeUrl} placeholder="https://shopee.vn/ten-san-pham" />
+            <Select label="Trạng thái hiển thị *" value={draft.status} onChange={(event) => updateField("status", event.target.value)} options={["Đang bán", "Tạm ẩn"]} />
+            <Input className="sm:col-span-2" label="URL sản phẩm *" type="url" value={draft.storeUrl} onChange={(event) => updateField("storeUrl", event.target.value)} error={errors.storeUrl} placeholder="https://shopee.vn/ten-san-pham" />
             <div className="sm:col-span-2">
               <label htmlFor="merchant-product-description" className="mb-2 block text-xs font-semibold text-ink">Mô tả ngắn *</label>
               <textarea id="merchant-product-description" rows={3} value={draft.description} onChange={(event) => updateField("description", event.target.value)} className={`w-full resize-y rounded-md border bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft ${errors.description ? "border-danger" : "border-line"}`} placeholder="Mô tả ngắn về chất liệu, kiểu dáng và điểm nổi bật…" aria-invalid={Boolean(errors.description)} />

@@ -1,11 +1,17 @@
 import { isRealApi } from "../../config/features";
-import { useState, useId } from "react";
+import { useState, useId, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Input from "../../components/common/Input";
 import AuthIntro from "../../components/auth/AuthIntro";
 import PasswordField from "../../components/common/PasswordField";
+
+const DEFAULT_FACEBOOK_APP_ID = "1828651654999475";
+const FACEBOOK_LOGIN_STATE_KEY = "fashionai_facebook_login_state";
+// This app currently has only the default Facebook profile permission.
+// The backend supports accounts where Meta does not return an email.
+const FACEBOOK_LOGIN_SCOPE = "public_profile";
 
 /* ─── helpers ─── */
 function validateEmail(v) {
@@ -15,7 +21,7 @@ function validateEmail(v) {
 function getRoleHome(role) {
   const normalizedRole = String(role || "").trim().toLowerCase();
   if (normalizedRole === "admin") return "/admin";
-  if (normalizedRole === "merchant") return "/merchant/analytics";
+  if (normalizedRole === "merchant") return "/";
   return "/";
 }
 
@@ -54,9 +60,12 @@ function Label({ htmlFor, children }) {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, loading, error: authError, setError } = useAuth();
+  const { login, loginWithGoogle, loginWithFacebook, loading, error: authError, setError } = useAuth();
   const emailId = useId();
   const passwordId = useId();
+  const googleButtonRef = useRef(null);
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "190727400309-l6v6off2aoeudrtueeodj62e7c1lrsbd.apps.googleusercontent.com";
+  const facebookAppId = import.meta.env.VITE_FACEBOOK_APP_ID || DEFAULT_FACEBOOK_APP_ID;
 
   const [form, setForm] = useState(() => {
     try {
@@ -71,6 +80,57 @@ export default function LoginPage() {
   });
   const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
+  const [facebookReady, setFacebookReady] = useState(false);
+
+  const continueFacebookLogin = useCallback(async (accessToken) => {
+    const result = await loginWithFacebook(accessToken);
+      if (!result.ok) return;
+      setSuccess(true);
+      const destination = getPostLoginDestination(result.user?.role, location.state?.from);
+      window.setTimeout(() => navigate(destination, { replace: true }), 500);
+  }, [loginWithFacebook, location.state?.from, navigate]);
+
+  function redirectToFacebookLogin() {
+    try {
+      const state = window.crypto.randomUUID();
+      sessionStorage.setItem(FACEBOOK_LOGIN_STATE_KEY, state);
+      const redirectUri = `${window.location.origin}/login`;
+      const loginUrl = new URL("https://www.facebook.com/v27.0/dialog/oauth");
+      loginUrl.search = new URLSearchParams({
+        client_id: facebookAppId,
+        redirect_uri: redirectUri,
+        response_type: "token",
+        scope: FACEBOOK_LOGIN_SCOPE,
+        state,
+      }).toString();
+      window.location.assign(loginUrl.toString());
+    } catch {
+      setError("Không thể chuyển đến Facebook. Hãy kiểm tra kết nối mạng và thử lại.");
+    }
+  }
+
+  useEffect(() => {
+    if (!window.location.hash.includes("access_token=") && !window.location.hash.includes("error=")) return;
+
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const returnedState = params.get("state");
+    const expectedState = sessionStorage.getItem(FACEBOOK_LOGIN_STATE_KEY);
+    sessionStorage.removeItem(FACEBOOK_LOGIN_STATE_KEY);
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+
+    if (!expectedState || returnedState !== expectedState) {
+      setError("Phiên đăng nhập Facebook không hợp lệ. Vui lòng thử lại.");
+      return;
+    }
+
+    const accessToken = params.get("access_token");
+    if (accessToken) {
+      continueFacebookLogin(accessToken);
+      return;
+    }
+
+    if (params.has("error")) setError("Bạn đã hủy đăng nhập Facebook hoặc chưa cấp quyền cần thiết.");
+  }, [continueFacebookLogin, setError]);
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
@@ -107,8 +167,148 @@ export default function LoginPage() {
     }
   }
 
+  useEffect(() => {
+    const container = googleButtonRef.current;
+    if (!googleClientId || !container) return undefined;
+
+    let active = true;
+    const renderGoogleButton = () => {
+      if (!active || !window.google?.accounts?.id || !googleButtonRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: async ({ credential }) => {
+          if (!active || !credential) return;
+          const result = await loginWithGoogle(credential);
+          if (result.ok) {
+            setSuccess(true);
+            const destination = getPostLoginDestination(result.user?.role, location.state?.from);
+            window.setTimeout(() => navigate(destination, { replace: true }), 500);
+          }
+        },
+      });
+      const width = Math.max(180, Math.min(Math.floor(googleButtonRef.current.clientWidth), 400));
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        type: "standard",
+        theme: "outline",
+        size: "large",
+        shape: "pill",
+        text: "signin_with",
+        locale: "vi",
+        width,
+      });
+    };
+    const scriptUrl = "https://accounts.google.com/gsi/client";
+    let script = document.querySelector(`script[src="${scriptUrl}"]`);
+    const handleLoad = () => renderGoogleButton();
+    const handleError = () => setError("Không tải được dịch vụ đăng nhập Google. Vui lòng thử lại.");
+
+    if (window.google?.accounts?.id) {
+      renderGoogleButton();
+    } else {
+      if (!script) {
+        script = document.createElement("script");
+        script.src = scriptUrl;
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", handleLoad);
+      script.addEventListener("error", handleError);
+    }
+
+    return () => {
+      active = false;
+      script?.removeEventListener("load", handleLoad);
+      script?.removeEventListener("error", handleError);
+      if (container) container.replaceChildren();
+    };
+  }, [googleClientId, loginWithGoogle, location.state?.from, navigate, setError]);
+
+  useEffect(() => {
+    if (!facebookAppId) return undefined;
+
+    let active = true;
+    const initializedAppIdKey = "__fashionAiFacebookSdkAppId";
+    const scriptUrl = "https://connect.facebook.net/en_US/sdk.js";
+    const previousInit = window.fbAsyncInit;
+    const initialize = () => {
+      if (!window.FB) return;
+      try {
+        if (window[initializedAppIdKey] !== facebookAppId) {
+          window.FB.init({ appId: facebookAppId, cookie: true, xfbml: false, version: "v23.0" });
+          window[initializedAppIdKey] = facebookAppId;
+        }
+        if (active) setFacebookReady(true);
+      } catch {
+        if (active) setError("Không thể khởi tạo Facebook Login. Hãy kiểm tra App ID và miền localhost trong Meta Developer.");
+      }
+    };
+    const initCallback = () => {
+      previousInit?.();
+      initialize();
+    };
+    window.fbAsyncInit = initCallback;
+
+    let script = document.getElementById("facebook-jssdk");
+    const handleLoad = initialize;
+    const handleError = () => setError("Không tải được dịch vụ đăng nhập Facebook. Vui lòng thử lại.");
+    if (window.FB) {
+      initialize();
+    } else {
+      if (!script) {
+        script = document.createElement("script");
+        script.id = "facebook-jssdk";
+        script.src = scriptUrl;
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", handleLoad);
+      script.addEventListener("error", handleError);
+    }
+
+    return () => {
+      active = false;
+      script?.removeEventListener("load", handleLoad);
+      script?.removeEventListener("error", handleError);
+      if (window.fbAsyncInit === initCallback) window.fbAsyncInit = previousInit;
+    };
+  }, [facebookAppId, setError]);
+
+  async function handleFacebookLogin() {
+    if (!facebookAppId) {
+      setError("Facebook Login chưa được cấu hình.");
+      return;
+    }
+
+    setError(null);
+    if (!facebookReady || !window.FB) {
+      redirectToFacebookLogin();
+      return;
+    }
+
+    try {
+      window.FB.login(async (response) => {
+        const accessToken = response?.authResponse?.accessToken;
+        if (!accessToken) {
+          if (response?.status === "unknown") {
+            setError("Bạn đã hủy đăng nhập Facebook hoặc chưa cấp quyền cần thiết.");
+          } else {
+            setError("Facebook chưa trả về thông tin đăng nhập. Thử lại bằng chuyển hướng.");
+          }
+          return;
+        }
+
+        continueFacebookLogin(accessToken);
+      }, { scope: FACEBOOK_LOGIN_SCOPE, return_scopes: true });
+    } catch {
+      redirectToFacebookLogin();
+    }
+  }
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-10">
+      <div id="fb-root" aria-hidden="true" />
       {/* ── Two-column grid ── */}
       <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-12 xl:grid-cols-[1.05fr_1fr]">
 
@@ -220,6 +420,32 @@ export default function LoginPage() {
               )}
               {loading ? "Đang đăng nhập…" : "Đăng nhập"}
             </button>
+
+            <div className="flex items-center gap-3 py-1" aria-hidden="true">
+              <span className="h-px flex-1 bg-line" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Hoặc</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {googleClientId ? (
+                <div className="flex h-[50px] min-w-0 w-full items-center justify-center overflow-hidden" aria-label="Đăng nhập bằng Google">
+                  <div ref={googleButtonRef} className="flex h-full w-full items-center justify-center" />
+                </div>
+              ) : (
+                <p role="status" className="flex h-[58px] items-center justify-center rounded-full border border-line bg-white px-3 text-center text-xs text-muted">Google Sign-In chưa được cấu hình.</p>
+              )}
+              <button
+                type="button"
+                onClick={handleFacebookLogin}
+                disabled={loading || success}
+                aria-label="Đăng nhập bằng Facebook"
+                className="inline-flex h-[50px] min-w-0 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#dadce0] bg-white px-3 text-[14px] font-normal leading-none text-[#1f1f1f] transition hover:border-[#b8bcc1] hover:bg-[#f8f9fa] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:bg-[#f1f3f4] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-[#1877F2] text-[16px] font-bold leading-none text-white">f</span>
+                {loading ? "Đang đăng nhập…" : "Đăng nhập bằng Facebook"}
+              </button>
+            </div>
 
             {/* Register link */}
             <p className="text-center text-xs text-muted">

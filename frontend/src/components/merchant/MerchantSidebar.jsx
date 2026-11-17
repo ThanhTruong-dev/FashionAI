@@ -1,9 +1,11 @@
-import { LayoutDashboard, Megaphone, Menu, ShoppingBag, X } from "lucide-react";
+import { LayoutDashboard, Megaphone, Menu, ShoppingBag, X, Settings, MessageSquare } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const navigation = [
+  [MessageSquare, "Phản hồi & hỗ trợ", "/merchant/feedback"],
   [LayoutDashboard, "Tổng quan & CTR", "/merchant/analytics"],
   [ShoppingBag, "Danh mục sản phẩm", "/merchant/products"],
+  [Settings, 'Cấu hình dữ liệu', '/merchant/data'],
   [Megaphone, "Chiến dịch tài trợ", "/merchant/campaigns"],
 ];
 
@@ -22,8 +24,8 @@ export default function MerchantSidebar({ open, onClose, onToggle }) {
           ))}
         </nav>
         <div className="mt-auto border-t border-line py-4 text-[10px] text-muted">
-          <p className="mb-3 font-medium text-ink">Linen Studio <span className="text-success">• Đã xác minh</span></p>
-          <span className="rounded bg-neutral-soft px-2 py-1">Dữ liệu minh họa</span>
+          <p className="mb-3 font-medium text-ink">Studio nhà bán hàng</p>
+          <NavLink to="/profile/merchant-registration" onClick={onClose} className="text-primary hover:underline">Hồ sơ và hợp đồng nhà bán hàng</NavLink>
           <p className="mt-4"><a href="mailto:help@fashionai.local" className="hover:text-primary">Trung tâm trợ giúp ↗</a></p>
         </div>
       </aside>

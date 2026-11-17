@@ -10,8 +10,8 @@ if (command is "bootstrap-new" or "installation-test" or "migration-audit")
     await InstallationDatabase.RunAsync(command);
     return;
 }
-if (!new[] { "inspect", "migrate", "verify", "model", "test-crud" }.Contains(command))
-    throw new ArgumentException("Usage: dotnet run --project FashionAI.DatabaseTools -- [inspect|migrate|verify|model|test-crud]");
+if (!new[] { "inspect", "migrate", "verify", "model", "test-crud", "create-demo-admin" }.Contains(command))
+    throw new ArgumentException("Usage: dotnet run --project FashionAI.DatabaseTools -- [inspect|migrate|verify|model|test-crud|create-demo-admin]");
 
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
 if (command == "model")
@@ -43,6 +43,11 @@ if (command == "model") return;
 
 // The server edition and target identity are checked even for inspect/verify.
 await DevelopmentDatabase.VerifyServerAsync(connectionString!);
+if (command == "create-demo-admin")
+{
+    await DevelopmentAccounts.CreateDemoAdminAsync(db);
+    return;
+}
 if (command == "test-crud")
 {
     await IntegrationTestsRunner.RunAllTestsAsync(db);

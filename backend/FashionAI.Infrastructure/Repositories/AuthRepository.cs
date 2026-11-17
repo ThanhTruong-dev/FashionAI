@@ -10,21 +10,22 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
 {
     private IQueryable<AuthUser> AuthUsers(IQueryable<User> users) =>
         from user in users
-         join profile in dbContext.UserProfiles.AsNoTracking() on user.Id equals profile.UserId into profiles
-         from profile in profiles.DefaultIfEmpty()
-         join userRole in dbContext.UserRoles.AsNoTracking() on user.Id equals userRole.UserId into userRoles
-         from userRole in userRoles.DefaultIfEmpty()
-         join role in dbContext.Roles.AsNoTracking() on userRole.RoleId equals role.Id into roles
-         from role in roles.DefaultIfEmpty()
-         select new AuthUser(
-             user.Id,
-             user.PublicId,
-             user.Email,
-             user.PasswordHash,
-             user.Status,
-             profile == null || profile.DisplayName == "" ? user.Email : profile.DisplayName,
-             profile == null ? null : profile.AvatarUrl,
-             role == null || role.Code == "" ? "Shopper" : role.Code);
+        join profile in dbContext.UserProfiles.AsNoTracking() on user.Id equals profile.UserId into profiles
+        from profile in profiles.DefaultIfEmpty()
+        join userRole in dbContext.UserRoles.AsNoTracking() on user.Id equals userRole.UserId into userRoles
+        from userRole in userRoles.DefaultIfEmpty()
+        join role in dbContext.Roles.AsNoTracking() on userRole.RoleId equals role.Id into roles
+        from role in roles.DefaultIfEmpty()
+        orderby role != null && role.Code == "Admin" ? 0 : role != null && role.Code == "Merchant" ? 1 : 2
+        select new AuthUser(
+            user.Id,
+            user.PublicId,
+            user.Email,
+            user.PasswordHash,
+            user.Status,
+            profile == null || profile.DisplayName == "" ? user.Email : profile.DisplayName,
+            profile == null ? null : profile.AvatarUrl,
+            role == null || role.Code == "" ? "Shopper" : role.Code);
 
     public Task<AuthUser?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
         AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.Email.ToLower() == email.ToLower()))
@@ -33,6 +34,33 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
     public Task<AuthUser?> FindByPublicIdAsync(Guid publicId, CancellationToken cancellationToken) =>
         AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.PublicId == publicId))
             .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<AuthUser?> FindByGoogleSubjectAsync(string googleSubject, CancellationToken cancellationToken) =>
+        AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.GoogleSubject == googleSubject))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<AuthUser?> FindByFacebookSubjectAsync(string facebookSubject, CancellationToken cancellationToken) =>
+        AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.FacebookSubject == facebookSubject))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<bool> LinkGoogleSubjectAsync(string email, string googleSubject, CancellationToken cancellationToken)
+    {
+        var user = await dbContext.Users.FirstOrDefaultAsync(item => item.Email.ToLower() == email.ToLower(), cancellationToken);
+        if (user is null) return false;
+        if (!string.IsNullOrEmpty(user.GoogleSubject)) return user.GoogleSubject == googleSubject;
+        user.GoogleSubject = googleSubject;
+        user.IsEmailVerified = true;
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException sqlException && sqlException.Number is 2601 or 2627)
+        {
+            dbContext.Entry(user).State = EntityState.Detached;
+            return false;
+        }
+    }
 
     public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken) =>
         dbContext.Users.AsNoTracking().AnyAsync(user => user.Email.ToLower() == email.ToLower(), cancellationToken);

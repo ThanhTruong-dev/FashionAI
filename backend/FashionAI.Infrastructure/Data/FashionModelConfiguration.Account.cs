@@ -13,6 +13,8 @@ internal static partial class FashionModelConfiguration
             {
             });
             entity.Property(x => x.Email).HasMaxLength(254);
+            entity.Property(x => x.GoogleSubject).HasMaxLength(255);
+            entity.Property(x => x.FacebookSubject).HasMaxLength(255);
             entity.Property(x => x.PasswordHash).HasMaxLength(512);
             entity.Property(x => x.PublicId).HasDefaultValueSql("NEWID()");
             entity.Property(x => x.Username).HasMaxLength(50).IsRequired();
@@ -22,6 +24,8 @@ internal static partial class FashionModelConfiguration
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => x.Email).IsUnique();
+            entity.HasIndex(x => x.GoogleSubject).IsUnique().HasFilter("[google_subject] IS NOT NULL");
+            entity.HasIndex(x => x.FacebookSubject).IsUnique().HasFilter("[facebook_subject] IS NOT NULL");
             entity.HasIndex(x => x.PublicId).IsUnique();
             entity.HasIndex(x => x.Username).IsUnique();
         });

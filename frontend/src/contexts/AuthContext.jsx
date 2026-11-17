@@ -1,5 +1,5 @@
 import { isRealApi } from "../config/features";
-import { loginAccount, registerAccount } from "../services/authService";
+import { loginAccount, loginWithFacebook as loginWithFacebookAccount, loginWithGoogle as loginWithGoogleAccount, registerAccount } from "../services/authService";
 import { readSession, writeSession, clearSession, patchSession, sessionFromAuthResponse } from "../services/sessionStore";
 import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
 import { errorMessage, fieldErrors } from "../services/apiErrors";
@@ -53,6 +53,48 @@ export function AuthProvider({ children }) {
       return { ok: true, user: safe };
     } catch (failure) {
       const message = isRealApi("AUTH_API") ? errorMessage(failure) : SESSION_ERROR;
+      setError(message);
+      return { ok: false, error: message };
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const loginWithGoogle = useCallback(async (idToken) => {
+    setLoading(true);
+    setError(null);
+    try {
+      if (!isRealApi("AUTH_API")) {
+        throw new Error("Đăng nhập Google cần bật kết nối API thật.");
+      }
+      const data = await loginWithGoogleAccount(idToken);
+      const next = writeSession(sessionFromAuthResponse(data), false);
+      setSession(next);
+      return { ok: true, user: next };
+    } catch (failure) {
+      const message = errorMessage(failure);
+      setError(message);
+      return { ok: false, error: message };
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const loginWithFacebook = useCallback(async (accessToken) => {
+    setLoading(true);
+    setError(null);
+    try {
+      if (!isRealApi("AUTH_API")) {
+        throw new Error("Đăng nhập Facebook cần bật kết nối API thật.");
+      }
+      const data = await loginWithFacebookAccount(accessToken);
+      const next = writeSession(sessionFromAuthResponse(data), false);
+      setSession(next);
+      return { ok: true, user: next };
+    } catch (failure) {
+      const message = failure.response?.status === 404
+        ? "Backend chưa nạp API đăng nhập Facebook. Hãy cập nhật và khởi động lại backend sau khi áp dụng migration Facebook."
+        : errorMessage(failure);
       setError(message);
       return { ok: false, error: message };
     } finally {
@@ -139,8 +181,8 @@ export function AuthProvider({ children }) {
   }, [session?.accessToken, session?.clientSessionId]);
   const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
   const value = useMemo(
-    () => ({ session, loading, error, login, register, updateProfile, acceptAccount, logout, setError }),
-    [session, loading, error, login, register, updateProfile, acceptAccount, logout],
+    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout, setError }),
+    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
