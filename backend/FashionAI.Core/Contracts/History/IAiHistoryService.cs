@@ -30,5 +30,10 @@ public interface IAiHistoryService
         int userId,
         int requestId,
         CancellationToken cancellationToken = default);
+
+    Task<string?> GetHistoryImagePathAsync(
+        int userId,
+        int requestId,
+        CancellationToken cancellationToken = default);
 }
 

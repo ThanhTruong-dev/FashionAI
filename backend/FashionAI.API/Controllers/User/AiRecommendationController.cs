@@ -4,9 +4,12 @@ using FashionAI.API.Authorization;
 using FashionAI.Core.Common;
 using FashionAI.Core.Contracts.Recommendation;
 using FashionAI.Core.Interfaces;
+using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FashionAI.API.Controllers.User;
 
@@ -18,6 +21,7 @@ public sealed class AiRecommendationController(
     IAiHistoryService historyService,
     IVipService vipService,
     IRecommendationFeedbackRanking feedbackRanking,
+    IWebHostEnvironment env,
     ILogger<AiRecommendationController> logger) : ControllerBase
 {
     [HttpPost("/api/v1/recommendations/", Name = "GetAiRecommendations")]
@@ -25,18 +29,12 @@ public sealed class AiRecommendationController(
         [FromBody] RecommendationQuery query,
         CancellationToken cancellationToken)
     {
-        if (AuthenticatedUserResolver.TryGetUserId(User, out var userId))
-        {
-            if (!await CheckQuotaSafeAsync(userId, query.Source, cancellationToken))
-            {
-                return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
-                    "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
-                    "Hết lượt sử dụng AI. Vui lòng nạp thêm gói VIP."));
-            }
-        }
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(ApiResponse<object?>.Failure("Vui lòng đăng nhập.", "unauthorized"));
 
-        try
+        return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
+            var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, query.Filters, cancellationToken);
             AiRecommendationResponse response;
             var hasMeasurements = query.Measurements is { } measurements &&
                                   (measurements.Bust.HasValue || measurements.Waist.HasValue || measurements.Hip.HasValue);
@@ -46,7 +44,7 @@ public sealed class AiRecommendationController(
                 response = await aiService.AnalyzeAndRecommendAsync(
                     measurements: query.Measurements,
                     preferences: query.Preferences,
-                    filters: query.Filters,
+                    filters: effectiveFilters,
                     source: query.Source,
                     marketplace: query.Marketplace,
                     limit: query.Limit,
@@ -56,7 +54,7 @@ public sealed class AiRecommendationController(
             {
                 response = await aiService.GetRecommendationsAsync(
                     preferences: query.Preferences,
-                    filters: query.Filters,
+                    filters: effectiveFilters,
                     bodyShape: query.BodyShape,
                     source: query.Source,
                     marketplace: query.Marketplace,
@@ -72,28 +70,13 @@ public sealed class AiRecommendationController(
             var requestId = await PersistHistoryAsync(
                 imagePath: null,
                 preferences: query.Preferences,
-                filters: query.Filters,
+                filters: effectiveFilters,
                 bodyShape: query.BodyShape,
                 response,
                 cancellationToken);
 
-            if (AuthenticatedUserResolver.TryGetUserId(User, out var deductUserId) &&
-                IsSuccessfulRecommendation(response))
-            {
-                await DeductQuotaSafeAsync(deductUserId, requestId, cancellationToken);
-            }
-
-            return Ok(ApiResponse<object?>.Ok(response));
-        }
-        catch (AiServiceException exception)
-        {
-            return AiFailure(exception);
-        }
-        catch (Exception exception) when (exception is SqlException or TimeoutException or DbException)
-        {
-            logger.LogError(exception, "Database catalog read failure during recommendation: {Message}", exception.Message);
-            return CatalogUnavailable();
-        }
+            return (response, requestId);
+        }, cancellationToken);
     }
 
     [HttpPost("analyze", Name = "AnalyzeImageAndRecommend")]
@@ -121,18 +104,12 @@ public sealed class AiRecommendationController(
         var parsedFiltersResult = TryParse<ProductFilters>(form.Filters, "filters");
         if (!parsedFiltersResult.IsSuccess) return parsedFiltersResult.Error!;
 
-        if (AuthenticatedUserResolver.TryGetUserId(User, out var userId))
-        {
-            if (!await CheckQuotaSafeAsync(userId, form.Source, cancellationToken))
-            {
-                return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
-                    "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
-                    "Hết lượt sử dụng AI. Vui lòng nạp thêm gói VIP."));
-            }
-        }
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(ApiResponse<object?>.Failure("Vui lòng đăng nhập.", "unauthorized"));
 
-        try
+        return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
+            var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, parsedFiltersResult.Value, cancellationToken);
             byte[]? imageBytes = null;
             if (hasImage)
             {
@@ -149,7 +126,7 @@ public sealed class AiRecommendationController(
                 contentType: form.Image?.ContentType,
                 measurements: parsedMeasurements,
                 preferences: parsedPreferencesResult.Value,
-                filters: parsedFiltersResult.Value,
+                filters: effectiveFilters,
                 source: form.Source,
                 marketplace: form.Marketplace,
                 limit: form.Limit,
@@ -164,47 +141,409 @@ public sealed class AiRecommendationController(
                 imageBytes,
                 form.Image,
                 parsedPreferencesResult.Value,
-                parsedFiltersResult.Value,
+                effectiveFilters,
                 response,
                 cancellationToken);
 
-            if (AuthenticatedUserResolver.TryGetUserId(User, out var deductUserId) &&
-                IsSuccessfulRecommendation(response))
-            {
-                await DeductQuotaSafeAsync(deductUserId, requestId, cancellationToken);
-            }
+            return (response, requestId);
+        }, cancellationToken);
+    }
 
-            return Ok(ApiResponse<object?>.Ok(response));
+    [HttpGet("try-on-2d/status", Name = "GetTryOn2DStatus")]
+    public async Task<IActionResult> GetTryOn2DStatus(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var status = await aiService.GetTryOn2DStatusAsync(cancellationToken);
+            return Ok(ApiResponse<object?>.Ok(status));
         }
         catch (AiServiceException exception)
         {
             return AiFailure(exception);
         }
-        catch (Exception exception) when (exception is SqlException or TimeoutException or DbException)
+    }
+
+    [HttpPost("try-on-2d", Name = "GenerateTryOn2D")]
+    [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
+    public async Task<IActionResult> GenerateTryOn2D(
+        [FromForm] TryOn2DForm form,
+        CancellationToken cancellationToken = default)
+    {
+        if (form.PersonImage is not { Length: > 0 })
         {
-            logger.LogError(exception, "Database catalog read failure during image recommendation: {Message}", exception.Message);
-            return CatalogUnavailable();
+            return InvalidInput("missing_person_image", "Vui lòng tải ảnh người dùng lên để mặc thử 2D.");
         }
+
+        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
+        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
+        if (!hasGarmentFile && !hasGarmentUrl)
+        {
+            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên.");
+        }
+
+        Stream? localGarmentStream = null;
+        try
+        {
+            await using var personStream = form.PersonImage.OpenReadStream();
+
+            Stream? garmentStream = null;
+            string? garmentFileName = null;
+            string? garmentContentType = null;
+            string? remoteGarmentUrl = null;
+
+            if (hasGarmentFile)
+            {
+                garmentStream = form.GarmentImage!.OpenReadStream();
+                garmentFileName = form.GarmentImage.FileName;
+                garmentContentType = form.GarmentImage.ContentType;
+            }
+            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
+            {
+                localGarmentStream = System.IO.File.OpenRead(localPath);
+                garmentStream = localGarmentStream;
+                garmentFileName = Path.GetFileName(localPath);
+                garmentContentType = localMime;
+            }
+            else
+            {
+                remoteGarmentUrl = form.GarmentImageUrl;
+            }
+
+            try
+            {
+                var response = await aiService.GenerateTryOn2DAsync(
+                    personStream: personStream,
+                    personFileName: form.PersonImage.FileName,
+                    personContentType: form.PersonImage.ContentType,
+                    garmentStream: garmentStream,
+                    garmentFileName: garmentFileName,
+                    garmentContentType: garmentContentType,
+                    garmentImageUrl: remoteGarmentUrl,
+                    category: form.Category,
+                    garmentName: form.GarmentName,
+                    hfToken: form.HfToken,
+                    cancellationToken: cancellationToken);
+
+                return Ok(ApiResponse<object?>.Ok(response));
+            }
+            finally
+            {
+                if (hasGarmentFile && garmentStream is not null)
+                {
+                    await garmentStream.DisposeAsync();
+                }
+            }
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+        finally
+        {
+            if (localGarmentStream is not null)
+            {
+                await localGarmentStream.DisposeAsync();
+            }
+        }
+    }
+
+    [HttpGet("try-on-3d/status", Name = "GetTryOn3DStatus")]
+    public async Task<IActionResult> GetTryOn3DStatus(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var status = await aiService.GetTryOn3DStatusAsync(cancellationToken);
+            return Ok(ApiResponse<object?>.Ok(status));
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+    }
+
+    [HttpPost("try-on-3d", Name = "GenerateTryOn3D")]
+    [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
+    public async Task<IActionResult> GenerateTryOn3D(
+        [FromForm] TryOn3DForm form,
+        CancellationToken cancellationToken = default)
+    {
+        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
+        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
+        if (!hasGarmentFile && !hasGarmentUrl)
+        {
+            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 3D.");
+        }
+
+        Stream? localGarmentStream = null;
+        try
+        {
+            Stream? garmentStream = null;
+            string? garmentFileName = null;
+            string? garmentContentType = null;
+            string? remoteGarmentUrl = null;
+
+            if (hasGarmentFile)
+            {
+                garmentStream = form.GarmentImage!.OpenReadStream();
+                garmentFileName = form.GarmentImage.FileName;
+                garmentContentType = form.GarmentImage.ContentType;
+            }
+            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
+            {
+                localGarmentStream = System.IO.File.OpenRead(localPath);
+                garmentStream = localGarmentStream;
+                garmentFileName = Path.GetFileName(localPath);
+                garmentContentType = localMime;
+            }
+            else
+            {
+                remoteGarmentUrl = form.GarmentImageUrl;
+            }
+
+            try
+            {
+                var response = await aiService.GenerateTryOn3DAsync(
+                    garmentStream: garmentStream,
+                    garmentFileName: garmentFileName,
+                    garmentContentType: garmentContentType,
+                    garmentImageUrl: remoteGarmentUrl,
+                    category: form.Category,
+                    garmentName: form.GarmentName,
+                    bodyShape: form.BodyShape,
+                    cancellationToken: cancellationToken);
+
+                return Ok(ApiResponse<object?>.Ok(response));
+            }
+            finally
+            {
+                if (hasGarmentFile && garmentStream is not null)
+                {
+                    await garmentStream.DisposeAsync();
+                }
+            }
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+        finally
+        {
+            if (localGarmentStream is not null)
+            {
+                await localGarmentStream.DisposeAsync();
+            }
+        }
+    }
+
+    private bool TryResolveLocalUploadsFile(string rawUrl, out string fullPath, out string contentType)
+    {
+        fullPath = string.Empty;
+        contentType = "image/jpeg";
+
+        var pathPart = rawUrl.Trim();
+        if (Uri.TryCreate(pathPart, UriKind.Absolute, out var uri))
+        {
+            var reqHost = Request.Host.Host;
+            if (!string.Equals(uri.Host, reqHost, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uri.Host, "127.0.0.1", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            pathPart = uri.AbsolutePath;
+        }
+
+        if (!pathPart.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var pathSegments = pathPart["/uploads/".Length..].Split('/');
+        if (pathSegments.Length < 2 ||
+            !new[] { "posts", "avatars", "products", "campaigns" }.Contains(pathSegments[0], StringComparer.OrdinalIgnoreCase) ||
+            pathSegments.Any(segment => string.IsNullOrWhiteSpace(segment) || segment is "." or ".." ||
+                segment.IndexOfAny(['\\', ':', '%', '?', '#']) >= 0) ||
+            Path.GetExtension(pathSegments[^1]).ToLowerInvariant() is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+        {
+            return false;
+        }
+
+        // Only public upload directories can be used as catalog garment sources.
+        var uploadsRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "uploads"));
+        var relativeSubPath = pathPart["/uploads/".Length..].Replace('/', Path.DirectorySeparatorChar);
+        var candidate = Path.GetFullPath(Path.Combine(uploadsRoot, relativeSubPath));
+
+        if (!candidate.StartsWith(uploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+            !System.IO.File.Exists(candidate))
+        {
+            return false;
+        }
+
+        contentType = Path.GetExtension(candidate).ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => "image/jpeg"
+        };
+        fullPath = candidate;
+        return true;
     }
 
     private static bool IsSuccessfulRecommendation(AiRecommendationResponse response) =>
         string.Equals(response.Status, "ok", StringComparison.OrdinalIgnoreCase) &&
         response.Items is { Count: > 0 };
 
-    private async Task<bool> CheckQuotaSafeAsync(int userId, string? source, CancellationToken cancellationToken)
+    private async Task<IActionResult> ExecuteWithReservedQuotaAsync(
+        int userId,
+        Func<Task<(AiRecommendationResponse Response, int? RequestId)>> recommend,
+        CancellationToken cancellationToken)
     {
+        int? reservationId = null;
+        var finalized = false;
+        IActionResult result;
         try
         {
-            return await vipService.HasAvailableQuotaAsync(userId, cancellationToken);
-        }
-        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException)
-        {
-            if (string.Equals(source?.Trim(), "sql_server", StringComparison.OrdinalIgnoreCase))
+            try
             {
-                throw;
+                reservationId = await vipService.TryReserveAiQuotaAsync(userId, cancellationToken);
             }
-            logger.LogError(ex, "SQL Server unavailable during quota check for user {UserId}: {Message}. Allowing H&M fallback.", userId, ex.Message);
-            return true;
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                throw new QuotaUnavailableException(exception);
+            }
+
+            if (!reservationId.HasValue)
+                return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
+                    "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
+                    "Hết lượt sử dụng AI. Vui lòng nạp thêm gói VIP."));
+
+            var (response, requestId) = await recommend();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsSuccessfulRecommendation(response))
+            {
+                try
+                {
+                    await vipService.FinalizeAiQuotaAsync(userId, reservationId.Value, requestId, cancellationToken);
+                    finalized = true;
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    throw new QuotaUnavailableException(exception);
+                }
+            }
+            result = Ok(ApiResponse<object?>.Ok(response));
+        }
+        catch (QuotaUnavailableException exception)
+        {
+            logger.LogError(exception.InnerException, "AI quota persistence failed for user {UserId}", userId);
+            result = QuotaUnavailable();
+        }
+        catch (AiServiceException exception)
+        {
+            result = AiFailure(exception);
+        }
+        catch (Exception exception) when (exception is DbException or TimeoutException or DbUpdateException)
+        {
+            logger.LogError(exception, "Database failure during recommendation for user {UserId}", userId);
+            result = CatalogUnavailable();
+        }
+        finally
+        {
+            if (reservationId.HasValue && !finalized)
+            {
+                // Request cancellation must not cancel the credit refund.
+                using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                try
+                {
+                    await vipService.RefundAiQuotaAsync(userId, reservationId.Value, cleanup.Token);
+                }
+                catch (Exception exception)
+                {
+                    logger.LogError(exception, "Failed to refund AI reservation {ReservationId} for user {UserId}",
+                        reservationId.Value, userId);
+                    result = QuotaUnavailable();
+                }
+            }
+        }
+        return result;
+    }
+
+    private static IActionResult QuotaUnavailable() =>
+        new ObjectResult(ApiResponse<object?>.Failure(
+            "Không thể cập nhật lượt AI. Vui lòng thử lại sau.", "quota_unavailable"))
+        { StatusCode = StatusCodes.Status503ServiceUnavailable };
+
+    private sealed class QuotaUnavailableException(Exception innerException)
+        : Exception("AI quota persistence failed.", innerException);
+
+    private async Task<ProductFilters?> MergeDislikedExclusionsSafeAsync(
+        int userId, ProductFilters? filters, CancellationToken cancellationToken)
+    {
+        var db = HttpContext?.RequestServices?.GetService<AppDbContext>();
+        if (db is null)
+        {
+            return filters;
+        }
+
+        try
+        {
+            var ratings = await db.AiFeedback
+                .AsNoTracking()
+                .Where(f => f.UserId == userId && f.ItemId != null)
+                .OrderByDescending(f => f.UpdatedAt)
+                .ThenByDescending(f => f.Id)
+                .Select(f => new
+                {
+                    f.Rating,
+                    f.Item!.ProductId,
+                    f.Item.ExternalProductCode,
+                    f.Item.ProductSnapshotJson,
+                    Marketplace = f.Item.ExternalProduct == null ? null : f.Item.ExternalProduct.Source
+                })
+                .ToListAsync(cancellationToken);
+
+            var dislikedKeys = ratings
+                .GroupBy(f => f.ProductId.HasValue
+                    ? $"sql_server:{f.ProductId}"
+                    : f.ProductSnapshotJson != null
+                        ? $"csv:{f.ExternalProductCode}"
+                        : $"external:{f.Marketplace}:{f.ExternalProductCode}")
+                .Where(g => !string.IsNullOrWhiteSpace(g.Key) && g.First().Rating <= 2)
+                .Select(g => g.Key)
+                .ToList();
+
+            if (dislikedKeys.Count == 0)
+            {
+                return filters;
+            }
+
+            var merged = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            if (filters?.ExcludeProductKeys is { Count: > 0 })
+            {
+                foreach (var existing in filters.ExcludeProductKeys)
+                {
+                    if (!string.IsNullOrWhiteSpace(existing) && seen.Add(existing))
+                    {
+                        merged.Add(existing);
+                    }
+                }
+            }
+
+            foreach (var key in dislikedKeys)
+            {
+                if (seen.Add(key))
+                {
+                    merged.Add(key);
+                }
+            }
+
+            return (filters ?? new ProductFilters()) with { ExcludeProductKeys = merged };
+        }
+        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException or InvalidOperationException)
+        {
+            logger.LogWarning(ex, "Skipping disliked-product pre-filtering due to SQL Server error for user {UserId}: {Message}", userId, ex.Message);
+            return filters;
         }
     }
 
@@ -219,18 +558,6 @@ public sealed class AiRecommendationController(
         {
             logger.LogWarning(ex, "Skipping feedback ranking due to SQL Server error for user {UserId}: {Message}", userId, ex.Message);
             return response;
-        }
-    }
-
-    private async Task DeductQuotaSafeAsync(int userId, int? requestId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await vipService.DeductAiQuotaAsync(userId, requestId, cancellationToken);
-        }
-        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException)
-        {
-            logger.LogError(ex, "Failed to deduct AI quota for user {UserId} due to SQL Server error: {Message}", userId, ex.Message);
         }
     }
 
@@ -327,7 +654,7 @@ public sealed class AiRecommendationController(
     private IActionResult AiFailure(AiServiceException exception)
     {
         logger.LogWarning(exception, "AI service error {StatusCode} [{ErrorCode}]: {Message}", (int)exception.StatusCode, exception.ErrorCode, exception.Message);
-        return new ObjectResult(ProblemDetailsFor(exception.ErrorCode, exception.Message)) { StatusCode = (int)exception.StatusCode };
+        return new ObjectResult(ApiResponse<object?>.Failure(exception.Message, exception.ErrorCode)) { StatusCode = (int)exception.StatusCode };
     }
 
     private static IActionResult InvalidInput(string title, string detail) =>
@@ -378,4 +705,43 @@ public sealed class AnalyzeRecommendationForm
 
     [FromForm(Name = "limit")]
     public int Limit { get; init; } = 1000;
+}
+
+public sealed class TryOn2DForm
+{
+    [FromForm(Name = "personImage")]
+    public IFormFile? PersonImage { get; init; }
+
+    [FromForm(Name = "garmentImage")]
+    public IFormFile? GarmentImage { get; init; }
+
+    [FromForm(Name = "garmentImageUrl")]
+    public string? GarmentImageUrl { get; init; }
+
+    [FromForm(Name = "category")]
+    public string Category { get; init; } = "auto";
+
+    [FromForm(Name = "garmentName")]
+    public string? GarmentName { get; init; }
+
+    [FromForm(Name = "hfToken")]
+    public string? HfToken { get; init; }
+}
+
+public sealed class TryOn3DForm
+{
+    [FromForm(Name = "garmentImage")]
+    public IFormFile? GarmentImage { get; init; }
+
+    [FromForm(Name = "garmentImageUrl")]
+    public string? GarmentImageUrl { get; init; }
+
+    [FromForm(Name = "category")]
+    public string Category { get; init; } = "auto";
+
+    [FromForm(Name = "garmentName")]
+    public string? GarmentName { get; init; }
+
+    [FromForm(Name = "bodyShape")]
+    public string BodyShape { get; init; } = "hourglass";
 }

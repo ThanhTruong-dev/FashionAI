@@ -123,9 +123,11 @@ export async function getRecommendations(input) {
       });
     } else {
       // 2.3 Không có ảnh và không có số đo -> Gọi POST /recommendations (JSON)
+      const resolvedBodyShape = input.bodyShape || input.body_shape || profile.bodyShape || profile.body_shape;
       const body = {
         preferences,
         filters,
+        ...(resolvedBodyShape ? { body_shape: resolvedBodyShape } : {}),
         source: "all",
         limit,
       };
@@ -170,11 +172,13 @@ export async function getRecommendations(input) {
     const itemPrice = Number(item.price) || 0;
     const sourceLabel = item.source === "sql_server" ? "FASHIONAI CỬA HÀNG" : (item.marketplace || item.source || "SÀN TMĐT").toUpperCase();
     const resolvedImageUrl = item.image_url || item.imageUrl || null;
+    const resolvedCategory = item.category || item.attributes?.garment_type || item.attributes?.product_type_name || null;
 
     return {
       id: `real-outfit-${item.product_id || index + 1}`,
       rank: item.rank || index + 1,
       title: item.name || `Outfit phong cách ${input.style || "thanh lịch"}`,
+      category: resolvedCategory,
       isSponsored: false,
       image: resolvedImageUrl,
       image_url: resolvedImageUrl,
@@ -195,7 +199,7 @@ export async function getRecommendations(input) {
           catalogSource: item.source,
           shopUrl: item.source === "csv" ? null : item.product_url || null,
           isPurchasable: item.source !== "csv" && Boolean(item.product_url),
-          category: item.category,
+          category: resolvedCategory,
         },
       ],
       reasons: [

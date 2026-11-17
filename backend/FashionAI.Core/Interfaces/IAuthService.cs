@@ -5,6 +5,7 @@ namespace FashionAI.Core.Interfaces;
 public interface IAuthService
 {
     Task<LoginResult> LoginAsync(LoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken);
+    Task<LoginResult> RefreshAsync(RefreshRequest request, CancellationToken cancellationToken);
     Task<RegisterResult> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
 }
 

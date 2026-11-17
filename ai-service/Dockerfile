@@ -3,6 +3,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir "onnxruntime>=1.19,<2.0"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
@@ -17,8 +18,11 @@ COPY experiments ./experiments
 COPY training/body_shape_baseline ./training/body_shape_baseline
 COPY training/bodym_ratio_baseline_v1 ./training/bodym_ratio_baseline_v1
 COPY training/recommendation_scorer_v1/feature_pipeline.py ./training/recommendation_scorer_v1/feature_pipeline.py
+COPY models/fashionnet.pt ./models/fashionnet.pt
 COPY models/recommendation_scorer_v1 ./models/recommendation_scorer_v1
+COPY models/recommendation_scorer_v3 ./models/recommendation_scorer_v3
 COPY models/body_shape_baseline ./models/body_shape_baseline
+COPY models/body_shape_ensemble_v3 ./models/body_shape_ensemble_v3
 COPY models/bodym_ratio_baseline ./models/bodym_ratio_baseline
 COPY weights ./weights
 RUN mkdir -p uploads

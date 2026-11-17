@@ -66,8 +66,14 @@ builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService
     // when the API itself is deliberately run outside Docker.
     var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
     client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(60);
+    client.Timeout = TimeSpan.FromSeconds(150);
 });
+builder.Services.AddHttpClient<FashionAI.Core.Contracts.Catalog.IHmCatalogImageService, HmCatalogImageService>(client =>
+{
+    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
+    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
@@ -250,10 +256,32 @@ Directory.CreateDirectory(Path.Combine(uploadsPath, "posts"));
 Directory.CreateDirectory(Path.Combine(uploadsPath, "avatars"));
 Directory.CreateDirectory(Path.Combine(uploadsPath, "products"));
 
-app.UseStaticFiles(new StaticFileOptions
+// Expose only public upload directories. Private analysis photos are served by
+// the authenticated history endpoint after checking their owner.
+foreach (var publicDirectory in new[] { "posts", "avatars", "products", "campaigns" })
 {
-    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsPath),
-    RequestPath = "/uploads"
+    var publicPath = Path.Combine(uploadsPath, publicDirectory);
+    Directory.CreateDirectory(publicPath);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(publicPath),
+        RequestPath = $"/uploads/{publicDirectory}"
+    });
+}
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/v1/recommendations/try-on-2d", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsJsonAsync(
+            ApiResponse<object>.Fail("Tính năng mặc thử 2D đã được tắt."),
+            JsonSerializerOptions.Web,
+            context.RequestAborted);
+        return;
+    }
+
+    await next();
 });
 
 app.UseAuthentication();

@@ -10,12 +10,15 @@ Lỗi contract Recommendation đã được sửa; xem [báo cáo kiểm thử m
 - Git, Windows PowerShell 5.1 trở lên, Docker Desktop chạy Linux containers với Docker Compose V2.
 - Docker cần tải được image .NET 10, Python 3.12, Node 24, SQL Server 2022, Redis và Nginx.
 - Dành dung lượng cho các image/PyTorch; thời gian build đầu phụ thuộc mạng và máy.
-- Lấy **hai gói đã giải nén** từ người phụ trách nhóm:
-  1. `FashionAI_AI_Models_For_Drive`: 13 file, giữ nguyên cây thư mục `ai-service/`.
-  2. `FashionAI_Runtime_Supplement`: 10 JSON runtime và 100 ảnh H&M, giữ nguyên cây thư mục.
-- Gói thứ hai đã được chuẩn bị local nhưng **chưa tải lên Drive**. Người phụ trách
-  cần chia sẻ gói này trước. Không lấy dataset V2/V3 hoặc nhãn đang duyệt thay cho gói ảnh.
-- Clone phải chứa các thay đổi cài đặt trong báo cáo này; phiên làm việc này không commit/push.
+- Lấy **hai gói onboarding V3 đã giải nén** từ người phụ trách nhóm:
+  1. `FashionAI_AI_Models_For_Drive_V3`: 18 file model/weight, giữ nguyên cây thư mục.
+  2. `FashionAI_Runtime_Supplement_V3`: 113 file runtime, gồm 12 metadata, 100 ảnh H&M và avatar 3D.
+- Các gói cũ 13/110 file không có model V3 và hai model ONNX cần cho ảnh 3D.
+  Không lấy dataset V2/V3 hoặc nhãn đang duyệt thay cho gói ảnh.
+- Hai gói cập nhật hiện có trong workspace tại
+  `artifacts/local-test/audit-fixes-20261117/onboarding-assets/` (ZIP và thư mục
+  đã giải nén). Đây là file local, chưa tải lên Drive hoặc dịch vụ bên ngoài.
+- Clone cần chứa script cài đặt đã cập nhật; phiên làm việc này không commit/push.
 
 Không cần cài Node/.NET/Python trên host khi dùng Docker. Không chạy script restore
 cũ trong gói Drive: bản PowerShell không kiểm hash; cả hai bản cũ có thể ghi đè file.
@@ -27,8 +30,8 @@ Ví dụ đặt hai thư mục gói đã giải nén cạnh thư mục repositor
 ```text
 thu-muc-lam-viec/
   FashionAI/
-  FashionAI_AI_Models_For_Drive/
-  FashionAI_Runtime_Supplement/
+  FashionAI_AI_Models_For_Drive_V3/
+  FashionAI_Runtime_Supplement_V3/
 ```
 
 ```powershell
@@ -36,8 +39,8 @@ git clone https://github.com/ThanhTruong-dev/FashionAI.git
 Set-Location FashionAI
 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Restore-FashionAIAssets.ps1 `
-  -ModelsPath ..\FashionAI_AI_Models_For_Drive `
-  -RuntimePath ..\FashionAI_Runtime_Supplement
+  -ModelsPath ..\FashionAI_AI_Models_For_Drive_V3 `
+  -RuntimePath ..\FashionAI_Runtime_Supplement_V3
 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-FashionAI.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-FashionAI.ps1
@@ -58,13 +61,14 @@ Không sao chép file này vào báo cáo/chat/Git. `.env` hiện có không b�
 |---|---|
 | React | http://localhost:13000 |
 | Backend | http://localhost:15000/api/v1/health |
-| FastAPI liveness | http://localhost:18000/health |
-| H&M coverage | http://localhost:18000/v1/hm-images-audit |
+| FastAPI | Chỉ trong mạng Docker, không publish cổng inference |
+| Ảnh catalog H&M | http://localhost:15000/v1/hm-images/{article_id}.jpg |
 | SQL Server mới | `127.0.0.1,11433`, database `fashionai_db` |
 | Redis | Chỉ trong network Docker, `redis:6379` |
 
 Frontend gọi Backend trên cổng 15000; Backend gọi `http://ai-service:8000` và
-`onboarding-sql,1433` trong Docker. URL ảnh H&M dùng cổng public 18000 theo cơ chế hiện có.
+`onboarding-sql,1433` trong Docker. Backend phục vụ ảnh catalog H&M qua proxy chỉ đọc;
+API phân tích và dựng trang phục yêu cầu đăng nhập. Cổng AI không mở trực tiếp trên host.
 Mở frontend bằng `localhost:13000` để khớp CORS, không đổi sang IP tùy ý.
 
 ## Migration được thực hiện thế nào?
@@ -85,7 +89,7 @@ Không dùng tên project này cho hệ thống thật. Hệ thống thật khô
 
 ## Checklist xác nhận
 
-- [ ] Restore báo đủ **13 model + 10 metadata + 100 ảnh**, hash đúng.
+- [ ] Restore báo đủ **18 model/weight + 12 metadata + 100 ảnh H&M + avatar 3D**, hash đúng.
 - [ ] `database-init` exit 0, báo 6 migration, 44 bảng và schema khớp.
 - [ ] SQL, Redis, AI healthy; Backend/Frontend running.
 - [ ] Script Test báo frontend HTML, backend Healthy, AI ok, 105.100 dòng CSV và 100 ID có ảnh.
@@ -106,7 +110,7 @@ Lệnh này đọc master data và gọi Recommendation, có thể ghi lịch s�
 hiện có. Không coi health 200 là chứng cứ mọi model hoặc nghiệp vụ hoạt động.
 DB mới chưa có sản phẩm merchant, admin,
 giao dịch hoặc nội dung cộng đồng của máy cũ. Bộ H&M chỉ có ảnh cho 100/105.100 sản phẩm.
-CLIP còn endpoint 501; virtual try-on cần bộ triển khai riêng, không nằm trong 13 file.
+CLIP còn endpoint 501. Try-on 2D đã bị gỡ khỏi luồng sản phẩm; try-on 3D cần đủ model/weight và avatar trong hai gói V3.
 
 ## Chẩn đoán và dừng an toàn
 
@@ -127,7 +131,7 @@ cấu hình bằng `Start-FashionAI.ps1 -ValidateOnly` hoặc `docker @dc config
 | Triệu chứng | Kiểm tra / xử lý |
 |---|---|
 | Không kết nối Docker pipe/daemon | Mở Docker Desktop, chọn Linux containers; chạy lại Start. |
-| Cổng 13000/15000/18000/11433 bận | Dừng đúng ứng dụng test chiếm cổng; không dừng/xóa stack đang dùng để thử. |
+| Cổng 13000/15000/11433 bận | Dừng đúng ứng dụng test chiếm cổng; không dừng/xóa stack đang dùng để thử. |
 | Thiếu model/hash sai | Kiểm tra giải nén đúng cây thư mục và đúng phiên bản gói. Không tự train/download để bù. |
 | Docker báo bind mount là directory | `products.csv`/`product_emb.npy` phải là file. Restore trước; onboarding dùng `create_host_path: false`. |
 | Thiếu bảng / Invalid object name | Xem database-init và connection string target (không in secret). Backend không nên lên khi init thất bại. Không tạo bảng bằng tay. |

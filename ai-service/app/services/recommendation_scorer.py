@@ -20,7 +20,24 @@ for _p in (str(AI_SERVICE_ROOT), str(TRAINING_DIR)):
         sys.path.insert(0, _p)
 
 DEFAULT_MODEL_DIR = AI_SERVICE_ROOT / "models" / "recommendation_scorer_v1"
+V2_MODEL_DIR = AI_SERVICE_ROOT / "models" / "recommendation_scorer_runs" / "run_v2_clean_20261110"
+V3_MODEL_DIR = AI_SERVICE_ROOT / "models" / "recommendation_scorer_v3"
 SHAPES = ["apple", "pear", "hourglass", "rectangle", "inverted_triangle"]
+
+
+def resolve_default_model_dir() -> Path:
+    """Resolve active default scorer directory via RECOMMENDATION_SCORER_VERSION env var (defaults to V3 if available)."""
+    ver = os.getenv("RECOMMENDATION_SCORER_VERSION", "").strip().lower()
+    if ver in ("v1", "1", "1.0", "1.0.0"):
+        return DEFAULT_MODEL_DIR
+    if ver in ("v2", "2", "2.0", "2.0.0"):
+        if (V2_MODEL_DIR / "model.joblib").is_file():
+            return V2_MODEL_DIR
+        return DEFAULT_MODEL_DIR
+    if (V3_MODEL_DIR / "model.joblib").is_file():
+        return V3_MODEL_DIR
+    return DEFAULT_MODEL_DIR
+
 
 LABEL_NAMES = {
     0: "Ít phù hợp (Unflattering)",
@@ -31,7 +48,8 @@ LABEL_NAMES = {
 
 class RecommendationScorer:
     def __init__(self, model_dir: Optional[Path] = None):
-        self.model_dir = Path(model_dir) if model_dir else DEFAULT_MODEL_DIR
+        self._explicit_model_dir = model_dir is not None
+        self.model_dir = Path(model_dir) if model_dir else resolve_default_model_dir()
         self.model = None
         self.pipeline = None
         self.metadata = {}
@@ -135,9 +153,11 @@ class RecommendationScorer:
 
         return {
             "product_id": pid,
+            "article_id": pid,
             "product_name": name,
             "product_type": norm_ptype or ptype,
             "detail_desc": bridged_desc if desc else "",
+            "raw_detail_desc": desc,
             "colour": norm_colour or colour,
             "pattern": norm_pattern or pattern,
             "styles": styles,
@@ -223,10 +243,22 @@ class RecommendationScorer:
         # Continuous suitability score from 0.0 to 1.0
         continuous_score = float(0.0 * p0 + 0.5 * p1 + 1.0 * p2)
 
-        # Detect active silhouette cues
+        # Detect active silhouette cues & apply V3 domain anti-clash guardrails
         comb_text = f"{std_record['product_name']} {std_record['product_type']} {std_record['detail_desc']}"
-        sil_vec = self.pipeline.extract_silhouette_vector(comb_text)
-        active_features = [k for idx, k in enumerate(SILHOUETTE_KEYWORDS.keys()) if sil_vec[idx] > 0]
+        if getattr(self.pipeline, "_is_v3", False) and hasattr(self.pipeline, "extract_active_cues"):
+            active_features = self.pipeline.extract_active_cues(std_record)
+            try:
+                from feature_pipeline import compute_domain_styling_priors, normalize_unified_product_record
+                priors = compute_domain_styling_priors(normalize_unified_product_record(std_record))
+                if priors.get("severe_clash_flag", 0.0) > 0.5:
+                    continuous_score = float(np.clip(continuous_score * 0.82, 0.0, 0.38))
+                    if pred_label == 2:
+                        pred_label = 0 if p0 >= p1 else 1
+            except Exception:
+                pass
+        else:
+            sil_vec = self.pipeline.extract_silhouette_vector(comb_text)
+            active_features = [k for idx, k in enumerate(SILHOUETTE_KEYWORDS.keys()) if sil_vec[idx] > 0]
 
         # Check provenance before the Vietnamese/English description bridge. A
         # title used as fallback remains sparse metadata even if translation adds
@@ -320,8 +352,14 @@ _GLOBAL_SCORER: Optional[RecommendationScorer] = None
 
 def get_recommendation_scorer() -> RecommendationScorer:
     global _GLOBAL_SCORER
-    if _GLOBAL_SCORER is None:
-        _GLOBAL_SCORER = RecommendationScorer()
+    desired_dir = resolve_default_model_dir()
+    if _GLOBAL_SCORER is None or (
+        getattr(_GLOBAL_SCORER, "_is_default_instance", False)
+        and _GLOBAL_SCORER.model_dir != desired_dir
+    ):
+        scorer = RecommendationScorer()
+        scorer._is_default_instance = True
+        _GLOBAL_SCORER = scorer
     return _GLOBAL_SCORER
 
 def reset_recommendation_scorer():

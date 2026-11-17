@@ -39,8 +39,9 @@ services:
     environment:
       FEATURE_RECOMMENDATION_ML: "true"
       RECOMMENDATION_ENGINE: ml
-      AI_PUBLIC_BASE_URL: http://localhost:18000
-    ports: ["127.0.0.1:18000:8000"]
+      BODY_SHAPE_ENGINE: ensemble_v3
+      RECOMMENDATION_SCORER_VERSION: v3
+      AI_PUBLIC_BASE_URL: http://localhost:15000
     volumes:
       - type: bind
         source: ./ai-service/models/products.csv
@@ -55,6 +56,11 @@ services:
       - type: bind
         source: ./ai-service/datasets/recommendation_body_shape_v1/images
         target: /app/datasets/recommendation_body_shape_v1/images
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./frontend/public/models
+        target: /frontend/public/models
         read_only: true
         bind: { create_host_path: false }
     healthcheck:

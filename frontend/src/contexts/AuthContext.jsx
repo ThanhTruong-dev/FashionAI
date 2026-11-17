@@ -1,6 +1,6 @@
 import { isRealApi } from "../config/features";
 import { loginAccount, registerAccount } from "../services/authService";
-import { readSession, writeSession, clearSession, patchSession } from "../services/sessionStore";
+import { readSession, writeSession, clearSession, patchSession, sessionFromAuthResponse } from "../services/sessionStore";
 import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
 import { errorMessage, fieldErrors } from "../services/apiErrors";
 import { createContext, useCallback, useMemo, useState, useEffect } from "react";
@@ -29,10 +29,11 @@ export function AuthProvider({ children }) {
     try {
       if (isRealApi("AUTH_API")) {
         const data = await loginAccount({ email, password, remember });
-        const next = { id: data.userId, accountId: data.accountId, name: data.fullName, email: data.email, avatar: data.avatarUrl, role: data.role.toLowerCase(), accessToken: data.accessToken, expiresAt: Date.now() + data.expiresIn * 1000 };
-        writeSession(next, remember);
+        const next = writeSession(sessionFromAuthResponse(data), remember);
         setSession(next);
-        if (remember) localStorage.setItem("fashionai_remember_email", email.trim());
+        if (remember) {
+          try { localStorage.setItem("fashionai_remember_email", email.trim()); } catch { /* Email hint is optional. */ }
+        }
         return { ok: true, user: next };
       }
       await new Promise((resolve) => setTimeout(resolve, 650));
@@ -101,6 +102,7 @@ export function AuthProvider({ children }) {
     if (!session) return;
     if (isRealApi("ACCOUNT_API")) {
       const changes = updates.fashionProfile ? { fashionProfile: await saveFashion(updates.fashionProfile) } : await saveAccount({ ...session, ...updates });
+      if (readSession()?.clientSessionId !== session.clientSessionId) return;
       const next = patchSession(changes);
       setSession(next);
       return next;
@@ -119,15 +121,22 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const expire = () => { setSession(null); setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."); };
+    const sync = () => { if (isRealApi("AUTH_API")) setSession(readSession()); };
     window.addEventListener("fashionai-session-expired", expire);
-    return () => window.removeEventListener("fashionai-session-expired", expire);
+    window.addEventListener("fashionai-session-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("fashionai-session-expired", expire);
+      window.removeEventListener("fashionai-session-changed", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
   useEffect(() => {
     if (!isRealApi("ACCOUNT_API") || !session?.accessToken) return;
     let active = true;
-    getAccount().then((data) => { if (active) setSession(patchSession(accountView(data))); }).catch((failure) => { if (active) setError(errorMessage(failure)); });
+    getAccount().then((data) => { if (active && readSession()?.clientSessionId === session.clientSessionId) setSession(patchSession(accountView(data))); }).catch((failure) => { if (active && readSession()?.clientSessionId === session.clientSessionId) setError(errorMessage(failure)); });
     return () => { active = false; };
-  }, [session?.accessToken]);
+  }, [session?.accessToken, session?.clientSessionId]);
   const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
   const value = useMemo(
     () => ({ session, loading, error, login, register, updateProfile, acceptAccount, logout, setError }),

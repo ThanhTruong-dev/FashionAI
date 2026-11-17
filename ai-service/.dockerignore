@@ -6,3 +6,6 @@ __pycache__
 datasets
 uploads
 tests
+
+runtime
+models/fashn_vton_1_5

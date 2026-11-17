@@ -1,13 +1,13 @@
 import { useState } from "react";
 import RecommendationFeedback from "./RecommendationFeedback";
-import { Bookmark, BookmarkCheck, ExternalLink } from "lucide-react";
+import { Bookmark, BookmarkCheck, Box, ExternalLink } from "lucide-react";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
 import formatPrice from "../../utils/formatPrice";
 import { saveOutfit, deleteSavedOutfit } from "../../services/savedOutfitService";
 import { recordRecommendationEvent } from "../../services/feedbackService";
 
-export default function OutfitCard({ outfit, budgetMax }) {
+export default function OutfitCard({ outfit, budgetMax, onTryOn3D }) {
   const [savedId, setSavedId] = useState(null);
   const [saved, setSaved] = useState(false);
   const [savingOutfit, setSavingOutfit] = useState(false);
@@ -180,6 +180,17 @@ export default function OutfitCard({ outfit, budgetMax }) {
       )}
 
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        {onTryOn3D && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-primary/40 text-primary hover:bg-primary/5"
+            icon={<Box size={15} aria-hidden="true" />}
+            onClick={() => onTryOn3D({ ...outfit, image: imageUnavailable ? null : image })}
+          >
+            Xem 3D 360°
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"

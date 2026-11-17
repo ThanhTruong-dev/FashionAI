@@ -3,12 +3,11 @@ param([int]$WaitSeconds = 120, [PSCredential]$Credential)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 & (Join-Path $PSScriptRoot 'Restore-FashionAIAssets.ps1') -VerifyOnly
+$composeArgs = @('compose', '--env-file', (Join-Path $root '.env.onboarding'), '-p', 'fashionai-onboarding', '-f', (Join-Path $root 'docker-compose.onboarding.yml'))
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
 $checks = @(
     @{ Name = 'Frontend'; Url = 'http://localhost:13000'; Kind = 'html' },
-    @{ Name = 'Backend liveness'; Url = 'http://localhost:15000/api/v1/health'; Kind = 'backend' },
-    @{ Name = 'AI liveness'; Url = 'http://localhost:18000/health'; Kind = 'ai' },
-    @{ Name = 'H&M catalog/images'; Url = 'http://localhost:18000/v1/hm-images-audit'; Kind = 'catalog' }
+    @{ Name = 'Backend liveness'; Url = 'http://localhost:15000/api/v1/health'; Kind = 'backend' }
 )
 foreach ($check in $checks) {
     do {
@@ -18,11 +17,6 @@ foreach ($check in $checks) {
             switch ($check.Kind) {
                 'html' { if ($response.Content -notmatch '<html') { throw 'Frontend did not return HTML.' } }
                 'backend' { if ($response.Content.Trim() -ne 'Healthy') { throw 'Backend is unhealthy.' } }
-                'ai' { if (($response.Content | ConvertFrom-Json).status -ne 'ok') { throw 'AI is unhealthy.' } }
-                'catalog' {
-                    $audit = $response.Content | ConvertFrom-Json
-                    if ($audit.total_csv_products -ne 105100 -or $audit.local_images_available -ne 100) { throw 'Catalog/image count mismatch.' }
-                }
             }
             Write-Host "PASS: $($check.Name)"
             break
@@ -35,13 +29,15 @@ foreach ($check in $checks) {
 $manifest = Get-Content (Join-Path $PSScriptRoot 'runtime-assets.manifest.json') -Raw | ConvertFrom-Json
 $sample = $manifest.files | Where-Object { $_.relative_path -like '*/images/*.jpg' } | Select-Object -First 1
 $filename = Split-Path -Leaf $sample.relative_path
-$image = Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:18000/v1/hm-images/$filename" -TimeoutSec 10
+$image = Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:15000/v1/hm-images/$filename" -TimeoutSec 10
 $hash = [Security.Cryptography.SHA256]::Create()
 try { $actual = [BitConverter]::ToString($hash.ComputeHash($image.RawContentStream.ToArray())).Replace('-', '') }
 finally { $hash.Dispose() }
 if ($actual -ne $sample.sha256) { throw 'Served H&M image SHA-256 mismatch.' }
 Write-Host 'PASS: HTTP image SHA-256 matches the packaged file.'
-$composeArgs = @('compose', '--env-file', (Join-Path $root '.env.onboarding'), '-p', 'fashionai-onboarding', '-f', (Join-Path $root 'docker-compose.onboarding.yml'))
+$aiSmoke = "import json, urllib.request; health=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=10)); assert health['status']=='ok'; audit=json.load(urllib.request.urlopen('http://127.0.0.1:8000/v1/hm-images-audit', timeout=10)); assert audit['total_csv_products']==105100 and audit['local_images_available']==100; print('PASS: internal AI liveness and packaged H&M coverage.')"
+& docker @composeArgs exec -T ai-service python -c $aiSmoke
+if ($LASTEXITCODE -ne 0) { throw 'Internal AI health/catalog check failed.' }
 & docker @composeArgs exec -T redis redis-cli ping
 if ($LASTEXITCODE -ne 0) { throw 'Redis check failed.' }
 & docker @composeArgs run --rm --no-deps database-init

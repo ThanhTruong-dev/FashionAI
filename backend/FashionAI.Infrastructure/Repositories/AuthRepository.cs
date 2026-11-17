@@ -8,9 +8,8 @@ namespace FashionAI.Infrastructure.Repositories;
 
 public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
 {
-    public Task<AuthUser?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
-        (from user in dbContext.Users.AsNoTracking()
-         where user.Email.ToLower() == email.ToLower()
+    private IQueryable<AuthUser> AuthUsers(IQueryable<User> users) =>
+        from user in users
          join profile in dbContext.UserProfiles.AsNoTracking() on user.Id equals profile.UserId into profiles
          from profile in profiles.DefaultIfEmpty()
          join userRole in dbContext.UserRoles.AsNoTracking() on user.Id equals userRole.UserId into userRoles
@@ -25,8 +24,15 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
              user.Status,
              profile == null || profile.DisplayName == "" ? user.Email : profile.DisplayName,
              profile == null ? null : profile.AvatarUrl,
-             role == null || role.Code == "" ? "Shopper" : role.Code))
-        .FirstOrDefaultAsync(cancellationToken);
+             role == null || role.Code == "" ? "Shopper" : role.Code);
+
+    public Task<AuthUser?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
+        AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.Email.ToLower() == email.ToLower()))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<AuthUser?> FindByPublicIdAsync(Guid publicId, CancellationToken cancellationToken) =>
+        AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.PublicId == publicId))
+            .FirstOrDefaultAsync(cancellationToken);
 
     public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken) =>
         dbContext.Users.AsNoTracking().AnyAsync(user => user.Email.ToLower() == email.ToLower(), cancellationToken);

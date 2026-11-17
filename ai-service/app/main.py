@@ -5,8 +5,9 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse
-from app.api.routes import health, body_shape, clip, recommendation, virtual_tryon, vision
+from app.api.routes import health, body_shape, clip, recommendation, tryon_3d, virtual_tryon, vision
 from app.services.analyze_recommend_service import AnalyzeRecommendService
+from app.services.tryon_3d_service import TryOn3DService
 from app.services.virtual_tryon import VirtualTryOnService
 from app.services.vision_models import FashionNetService, VisionModelsService
 
@@ -18,6 +19,7 @@ async def lifespan(app):
     service = AnalyzeRecommendService()
     app.state.analyze_recommend_service = service
     app.state.virtual_tryon_service = VirtualTryOnService()
+    app.state.tryon_3d_service = TryOn3DService()
     app.state.fashionnet_service = FashionNetService()
     app.state.vision_models_service = VisionModelsService()
 
@@ -55,5 +57,6 @@ app.include_router(health.router)
 app.include_router(body_shape.router)
 app.include_router(clip.router)
 app.include_router(recommendation.router)
+app.include_router(tryon_3d.router)
 app.include_router(virtual_tryon.router)
 app.include_router(vision.router)

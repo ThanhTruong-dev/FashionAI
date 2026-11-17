@@ -5,6 +5,7 @@ namespace FashionAI.Core.Interfaces;
 public interface IAuthRepository
 {
     Task<AuthUser?> FindByEmailAsync(string email, CancellationToken cancellationToken);
+    Task<AuthUser?> FindByPublicIdAsync(Guid publicId, CancellationToken cancellationToken);
     Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken);
     Task<bool> UsernameExistsAsync(string username, CancellationToken cancellationToken);
     Task<Role?> FindRoleByCodeAsync(string roleCode, CancellationToken cancellationToken);

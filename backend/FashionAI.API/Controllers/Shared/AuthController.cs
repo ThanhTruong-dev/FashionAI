@@ -44,6 +44,25 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
         return StatusCode(result.StatusCode, response);
     }
 
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh([FromBody] RefreshRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.RefreshToken) || request.RefreshToken.Length > 8192)
+        {
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Refresh token không hợp lệ."));
+        }
+
+        var result = await authService.RefreshAsync(request, cancellationToken);
+        var response = result.Data is null
+            ? ApiResponse<LoginResponse>.Fail(result.Message)
+            : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
+        return StatusCode(result.StatusCode, response);
+    }
+
     private LoginSessionContext BuildSessionContext()
     {
         var userAgent = Request.Headers["User-Agent"].ToString();

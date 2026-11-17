@@ -167,12 +167,14 @@ public class AiHistoryService : IAiHistoryService
                         .ToHashSetAsync(cancellationToken)
                     : [];
 
-                var externalLookup = externalCodes.Count > 0
+                var externalProducts = externalCodes.Count > 0
                     ? await _db.ExternalProducts.AsNoTracking()
                         .Where(p => externalCodes.Contains(p.SourceProductCode))
-                        .Select(p => new { p.SourceProductCode, p.Id })
-                        .ToDictionaryAsync(x => x.SourceProductCode, x => x.Id, cancellationToken)
+                        .Select(p => new { p.Source, p.SourceProductCode, p.Id })
+                        .ToListAsync(cancellationToken)
                     : [];
+                var externalLookup = externalProducts.ToDictionary(
+                    p => (p.Source.Trim().ToLowerInvariant(), p.SourceProductCode.Trim()), p => p.Id);
 
                 var usedRanks = new HashSet<int>();
                 var usedInternalIds = new HashSet<int>();
@@ -207,7 +209,7 @@ public class AiHistoryService : IAiHistoryService
                         });
                     }
                     else if (item.Source == "external" &&
-                             externalLookup.TryGetValue(item.ProductId.Trim(), out var extId) &&
+                             externalLookup.TryGetValue(((item.Marketplace ?? "").Trim().ToLowerInvariant(), item.ProductId.Trim()), out var extId) &&
                              usedExternalIds.Add(extId))
                     {
                         // External: product_id NULL, external_product_id NOT NULL
@@ -324,7 +326,7 @@ public class AiHistoryService : IAiHistoryService
                 CreatedAt: req.CreatedAt,
                 Status: req.Status,
                 HasImage: hasImage,
-                ImagePath: hasImage ? req.ImagePath : null,
+                ImagePath: hasImage ? $"/api/v1/recommendations/history/{req.Id}/image" : null,
                 ModelVersion: req.Run?.ModelVersion,
                 PredictedShape: predictedShape,
                 TotalItems: req.Run?.ItemCount ?? 0));
@@ -475,7 +477,7 @@ public class AiHistoryService : IAiHistoryService
             CreatedAt: request.CreatedAt,
             Status: request.Status,
             HasImage: hasImage,
-            ImagePath: hasImage ? request.ImagePath : null,
+            ImagePath: hasImage ? $"/api/v1/recommendations/history/{request.Id}/image" : null,
             RunId: run?.Id,
             ModelVersion: run?.ModelVersion,
             Preferences: preferences,
@@ -484,5 +486,15 @@ public class AiHistoryService : IAiHistoryService
             Analysis: analysis,
             Items: itemsList);
     }
+
+    public Task<string?> GetHistoryImagePathAsync(
+        int userId,
+        int requestId,
+        CancellationToken cancellationToken = default) =>
+        _db.AiAnalysisRequests
+            .AsNoTracking()
+            .Where(request => request.Id == requestId && request.UserId == userId)
+            .Select(request => request.ImagePath)
+            .FirstOrDefaultAsync(cancellationToken);
 }
 

@@ -26,20 +26,59 @@ FIELDS = {'product_types': 'product_type_name', 'colours': 'colour_group_name',
 
 CUE_VI_MAP = {
     'v_neck': 'cổ chữ V thanh thoát',
+    'deep_v': 'cổ chữ V xẻ sâu kéo dài cổ',
+    'wrap_neck': 'vạt đắp chéo tôn dáng',
     'a_line': 'phom xòe chữ A cân bằng tỷ lệ',
+    'a_line_flared': 'phom xòe chữ A cân bằng tỷ lệ',
     'high_waist': 'cạp cao hack chân thon',
+    'low_rise': 'cạp trễ ngang hông',
     'wrapover': 'vạt chéo tôn eo',
+    'wrap_cinched': 'chiết eo ôm gọn',
     'peplum': 'chiết eo xòe hông peplum',
     'fit_flare': 'ôm ngực xòe thân dưới',
     'wide_leg': 'ống rộng suông rủ cân bằng hông',
+    'wide_palazzo_leg': 'ống rộng suông rủ cân bằng tỷ lệ',
+    'straight_tailored_leg': 'ống đứng suông thẳng thanh lịch',
+    'bootcut_flare': 'ống loe nhẹ cân đối chân',
     'flare_pants': 'ống loe nhẹ',
+    'skinny_tight_leg': 'ống ôm sát chân',
+    'pencil_slim_skirt': 'chân váy bút chì ôm gọn',
     'slit': 'chi tiết xẻ tà thanh thoát',
     'ruched': 'xếp ly che bụng',
+    'ruched_draped': 'xếp nhún rủ khéo che vòng eo',
     'cinched_waist': 'chiết eo thắt gọn',
     'belted': 'thắt lưng tạo điểm nhấn tỷ lệ',
+    'belted_tie': 'đai thắt eo tạo điểm nhấn tỷ lệ',
+    'empire_waist': 'chiết chân ngực cao thanh thoát',
+    'elastic_smocked': 'bo chun eo co giãn',
     'straight_cut': 'phom suông thẳng',
+    'boxy_shapeless': 'phom rộng suông thoải mái',
+    'cropped_midriff': 'dáng lửng croptop ngang eo',
+    'drop_waist': 'thiết kế hạ eo',
+    'bodycon_tight': 'phom ôm sát tôn đường cong',
     'pleated': 'xếp ly duyên dáng',
-    'square_neck': 'cổ vuông mở rộng vai'
+    'hip_pleats_ruffles_pockets': 'chi tiết xếp ly / bèo nhấn hông',
+    'square_neck': 'cổ vuông mở rộng vai',
+    'sweetheart': 'cổ tim tôn vòng một',
+    'boat_off_shoulder': 'cổ thuyền / trễ vai mở ngang vai',
+    'halter': 'cổ yếm thanh mảnh',
+    'high_turtleneck': 'cổ cao / cổ lọ kín đáo',
+    'collar_shirt': 'cổ sơ mi chỉn chu',
+    'round_crew': 'cổ tròn cơ bản',
+    'puff_balloon_sleeve': 'tay bồng tạo điểm nhấn vai',
+    'structured_shoulder_pad': 'cầu vai cấu trúc đứng phom',
+    'dropped_raglan': 'vai trễ mềm mại',
+    'sleeveless_strappy': 'thiết kế sát nách / hai dây gọn nhẹ',
+    'flutter_bell_sleeve': 'tay cánh tiên / tay loe mềm mại',
+    'long_fitted_sleeve': 'tay dài thanh lịch',
+    'midi_maxi_vertical': 'dáng dài midi/maxi tạo trục dọc',
+    'mini_short': 'dáng ngắn khoe đôi chân',
+    'vertical_stripe_elongating': 'kẻ sọc dọc kéo dài vóc dáng',
+    'horizontal_stripe_widening': 'kẻ sọc ngang tạo độ rộng',
+    'soft_drape_fluid': 'chất liệu mềm rủ uyển chuyển',
+    'stiff_chunky_knit': 'chất liệu dày đứng phom',
+    'dark_slimming_tone': 'tông màu trầm thon gọn',
+    'shiny_satin_fabric': 'bề mặt lụa satin bắt sáng',
 }
 
 SHAPE_VI_MAP = {
@@ -179,18 +218,21 @@ _SYNONYM_GROUPS: Dict[str, List[set[str]]] = {
         {'denim', 'bò', 'jean', 'mài nhẹ'},
     ],
     'styles': [
-        {'elegant', 'classic', 'sophisticated', 'thanh lịch', 'sang trọng', 'cổ điển'},
-        {'office', 'workwear', 'smart casual', 'business', 'công sở', 'lịch sự'},
-        {'feminine', 'romantic', 'sweet', 'nữ tính', 'tiểu thư', 'dịu dàng'},
-        {'casual', 'everyday', 'basic', 'minimalist', 'năng động', 'trẻ trung', 'tối giản', 'hằng ngày', 'thoải mái'},
-        {'streetwear', 'sporty', 'edgy', 'cá tính', 'đường phố', 'thể thao'},
+        {'classic', 'elegant', 'sophisticated', 'timeless', 'thanh lịch', 'sang trọng', 'cổ điển', 'quý phái'},
+        {'smart casual', 'office', 'workwear', 'business', 'tailored', 'công sở', 'lịch sự', 'nhã nhặn'},
+        {'minimalist', 'minimal', 'basic', 'clean', 'simple', 'tối giản', 'đơn giản', 'cơ bản'},
+        {'feminine', 'romantic', 'sweet', 'graceful', 'nữ tính', 'tiểu thư', 'dịu dàng', 'bánh bèo', 'nàng thơ'},
+        {'streetwear', 'edgy', 'urban', 'oversized', 'cá tính', 'đường phố', 'bụi bặm'},
+        {'sporty', 'athletic', 'active', 'activewear', 'thể thao', 'năng động', 'khỏe khoắn'},
+        {'vintage', 'retro', 'boho', 'nostalgic', 'hoài cổ', 'cổ điển'},
+        {'casual', 'everyday', 'youthful', 'năng động', 'trẻ trung', 'hằng ngày', 'thoải mái', 'dạo phố'},
     ],
     'occasions': [
-        {'work', 'office', 'business', 'đi làm', 'công sở', 'họp'},
-        {'casual', 'everyday', 'weekend', 'street', 'dạo phố', 'đi chơi', 'hằng ngày', 'cà phê'},
-        {'party', 'evening', 'formal', 'wedding', 'dự tiệc', 'tiệc', 'sự kiện'},
-        {'date', 'romantic', 'hẹn hò'},
-        {'travel', 'vacation', 'beach', 'du lịch', 'đi biển'},
+        {'đi làm', 'công sở', 'họp', 'văn phòng', 'work', 'office', 'business', 'workplace'},
+        {'đi chơi', 'dạo phố', 'hằng ngày', 'cuối tuần', 'cà phê', 'casual', 'everyday', 'weekend', 'street', 'daily'},
+        {'sự kiện', 'dự tiệc', 'tiệc', 'tiệc tối', 'cưới', 'party', 'event', 'evening', 'formal', 'wedding', 'cocktail'},
+        {'hẹn hò', 'lãng mạn', 'kỷ niệm', 'date', 'dating', 'romantic', 'dinner'},
+        {'du lịch', 'đi biển', 'nghỉ dưỡng', 'dã ngoại', 'travel', 'vacation', 'holiday', 'beach', 'resort'},
     ],
 }
 
@@ -255,31 +297,137 @@ def _has_valid_image_url(product: UnifiedProduct, strict_no_example: bool = Fals
     return True
 
 
+_COLOR_SUFFIX_RE = re.compile(
+    r'(?:\s*[-–/|]\s*|\s*\()(?:black|white|off[- ]?white|beige|light beige|cream|navy|dark blue|light blue|blue|red|dark red|burgundy|pink|light pink|green|dark green|olive|khaki|yellow|brown|grey|gray|purple|lilac|orange|đen|trắng|trắng kem|be|kem|xanh(?:\s+navy|\s+dương|\s+lá|\s+bò|\s+rêu)?|đỏ(?:\s+đô)?|hồng(?:\s+phấn)?|vàng|nâu|xám|ghi|tím|cam)\)?\s*$',
+    re.IGNORECASE,
+)
+
+
+def _canonical_garment_family_name(raw_name: Any) -> str:
+    s = normalized(str(raw_name or ''))
+    if not s:
+        return ''
+    s = _COLOR_SUFFIX_RE.sub('', s).strip()
+    return words(s)
+
+
+def _macro_garment_category(p: Dict[str, Any]) -> str:
+    attrs = p.get('attributes') or {}
+    ptype = normalized(str(attrs.get('product_type_name') or ''))
+    cat = normalized(str(p.get('category') or ''))
+    name = normalized(str(p.get('name') or ''))
+    probe = f'{ptype} {cat} {name}'
+    if any(k in probe for k in ('skirt', 'chân váy', 'trousers', 'pants', 'jeans', 'shorts', 'culottes', 'leggings', 'garment lower body')) or (
+        'quần' in probe and 'áo' not in ptype
+    ):
+        return 'Lower'
+    if any(k in probe for k in ('dress', 'jumpsuit', 'playsuit', 'đầm', 'váy liền', 'đồ bay', 'garment full body')) or (
+        'váy' in probe and 'chân váy' not in probe
+    ):
+        return 'Dress'
+    if any(k in probe for k in ('top', 'blouse', 'shirt', 't-shirt', 'tee', 'sweater', 'cardigan', 'blazer', 'jacket', 'coat', 'hoodie', 'vest', 'áo', 'garment upper body')):
+        return 'Upper'
+    return 'Other'
+
+
+def _parse_scorer_version_float(raw_ver: Any) -> float:
+    s = str(raw_ver or '1.0').strip().lower().lstrip('v')
+    parts = [pt for pt in re.split(r'[^0-9]+', s) if pt]
+    if not parts:
+        return 1.0
+    if len(parts) == 1:
+        return float(parts[0])
+    return float(f'{parts[0]}.{parts[1]}')
+
+
 def _select_top3_deduplicated(items: List[Dict[str, Any]], strict_dedup: bool = False) -> List[Dict[str, Any]]:
-    chosen: List[Dict[str, Any]] = []
+    is_ml_mode = any(p.get('suitability_score') is not None for p in items)
+    unique_keys = {str(p.get('product_key') or '') for p in items}
+    distinct_sigs = {
+        (_canonical_garment_family_name(p.get('name')), normalized((p.get('attributes') or {}).get('product_type_name') or p.get('category')))
+        for p in items
+        if _canonical_garment_family_name(p.get('name'))
+    }
+    enforce_sig_dedup = strict_dedup or (is_ml_mode and len(distinct_sigs) >= min(3, len(unique_keys)))
+
+    deduped_pool: List[Dict[str, Any]] = []
     seen_keys: set[str] = set()
+    seen_hm_families: set[str] = set()
     seen_images: set[str] = set()
     seen_signatures: set[tuple[str, str]] = set()
+
     for p in items:
         pkey = str(p.get('product_key') or '')
         if pkey in seen_keys:
+            continue
+        pid = str(p.get('product_id') or '').strip()
+        hm_family = pid[:7] if (p.get('source') == 'csv' or (len(pid) == 10 and pid.isdigit())) and len(pid) >= 7 else ''
+        if hm_family and hm_family in seen_hm_families:
             continue
         img = str(p.get('image_url') or '').strip()
         if strict_dedup and img and img in seen_images:
             continue
         attrs = p.get('attributes') or {}
-        sig = (normalized(p.get('name')), normalized(attrs.get('product_type_name') or p.get('category')))
-        if strict_dedup and sig[0] and sig in seen_signatures:
+        sig = (_canonical_garment_family_name(p.get('name')), normalized(attrs.get('product_type_name') or p.get('category')))
+        if enforce_sig_dedup and sig[0] and sig in seen_signatures:
             continue
         seen_keys.add(pkey)
+        if hm_family:
+            seen_hm_families.add(hm_family)
         if img:
             seen_images.add(img)
         if sig[0]:
             seen_signatures.add(sig)
-        chosen.append(dict(p, rank=len(chosen) + 1))
-        if len(chosen) == 3:
-            break
-    return chosen
+        deduped_pool.append(p)
+
+    # In ML mode, when len(candidates) > 3 and multiple items tie at the exact same rounded score,
+    # prefer distinct canonical macro garment categories (Dress / Upper / Lower) without ever
+    # violating monotonic suitability_score / hybrid score ordering.
+    if is_ml_mode and len(deduped_pool) > 3:
+        chosen: List[Dict[str, Any]] = []
+        seen_macro_cats: set[str] = set()
+        idx = 0
+        n_pool = len(deduped_pool)
+        while idx < n_pool and len(chosen) < 3:
+            head = deduped_pool[idx]
+            head_tier = (
+                0 if head.get('image_url') else 1,
+                round(float(head['score']), 4),
+                round(float(head.get('suitability_score') or 0.0), 4),
+            )
+            bucket: List[Dict[str, Any]] = []
+            while idx < n_pool:
+                cur = deduped_pool[idx]
+                cur_tier = (
+                    0 if cur.get('image_url') else 1,
+                    round(float(cur['score']), 4),
+                    round(float(cur.get('suitability_score') or 0.0), 4),
+                )
+                if cur_tier != head_tier:
+                    break
+                bucket.append(cur)
+                idx += 1
+
+            picked_in_bucket: List[int] = []
+            for b_i, cand in enumerate(bucket):
+                mcat = _macro_garment_category(cand)
+                if mcat not in seen_macro_cats:
+                    seen_macro_cats.add(mcat)
+                    picked_in_bucket.append(b_i)
+                    chosen.append(dict(cand, rank=len(chosen) + 1))
+                    if len(chosen) == 3:
+                        break
+            if len(chosen) < 3:
+                picked_set = set(picked_in_bucket)
+                for b_i, cand in enumerate(bucket):
+                    if b_i not in picked_set:
+                        seen_macro_cats.add(_macro_garment_category(cand))
+                        chosen.append(dict(cand, rank=len(chosen) + 1))
+                        if len(chosen) == 3:
+                            break
+        return chosen
+
+    return [dict(p, rank=i + 1) for i, p in enumerate(deduped_pool[:3])]
 
 
 def _evaluate_preferences(attrs: Dict[str, Any], prefs: Dict[str, Any], product_name: str = '') -> tuple[float, list[str]]:
@@ -432,6 +580,7 @@ def _recommend_ml(
             "preference_points": float(pref_points),
             "preference_match_count": int(scored.get("preference_match_count", 0)),
             "feature_count": int(scored.get("feature_count", 230)),
+            "scorer_version": _parse_scorer_version_float(scorer.metadata.get("version", "1.0.0")),
         }
 
         # Scaled score in 0-100 range for display compatibility

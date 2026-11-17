@@ -1,0 +1,11 @@
+# Extra packages only. Reuse ai-service/.venv for CPU torch, torchvision,
+# numpy, Pillow, OpenCV, onnxruntime, matplotlib, requests, psutil and common utilities.
+# Install with --target runtime/fashn_cpu/packages --no-deps.
+fashn-human-parser==0.1.1
+transformers==4.57.6
+huggingface-hub==0.36.2
+safetensors==0.8.0
+tokenizers==0.22.2
+regex==2026.11.9
+einops==0.8.2
+tqdm==4.70.1

@@ -36,9 +36,11 @@ $groups = @(
     @{ Manifest = 'runtime-assets.manifest.json'; Source = $RuntimePath }
 )
 $plan = @()
+$verifiedCounts = @()
 foreach ($group in $groups) {
     $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot $group.Manifest) -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($manifest.files.Count -ne $manifest.total_files) { throw 'Invalid manifest count.' }
+    $verifiedCounts += "$($manifest.total_files) files ($($group.Manifest))"
     if (-not $VerifyOnly -and -not $group.Source) { throw 'Specify both -ModelsPath and -RuntimePath (extracted folders).' }
     foreach ($item in $manifest.files) {
         $target = Get-SafePath $RepoRoot $item.destination_in_repo
@@ -58,4 +60,4 @@ foreach ($entry in $plan) {
     }
     Assert-Asset $entry.Target $entry.Item
 }
-Write-Host 'PASS: 13 model assets + 10 metadata files + 100 H&M images match pinned SHA-256 manifests.'
+Write-Host ('PASS: ' + ($verifiedCounts -join ' + ') + ' match pinned SHA-256 manifests.')

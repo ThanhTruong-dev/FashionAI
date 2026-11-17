@@ -1,5 +1,5 @@
 {
-  "total_files": 110,
+  "total_files": 113,
   "files": [
     {
       "relative_path": "ai-service/models/body_shape_baseline/resnet18_v1/config.json",
@@ -660,6 +660,24 @@
       "destination_in_repo": "ai-service/datasets/recommendation_body_shape_v1/images/0935357001.jpg",
       "size_bytes": 369595,
       "sha256": "604ba9039156a8eebeb040d2ded0918d45a073b5d4f2e6fb5fb23ee89040df4a"
+    },
+    {
+      "relative_path": "ai-service/models/recommendation_scorer_v3/metadata.json",
+      "destination_in_repo": "ai-service/models/recommendation_scorer_v3/metadata.json",
+      "size_bytes": 6901,
+      "sha256": "a1d3ab1a79c47b2bf032614ff0c66e1e024882f6992a7369daa8465a6a69d4fa"
+    },
+    {
+      "relative_path": "ai-service/models/body_shape_ensemble_v3/metadata.json",
+      "destination_in_repo": "ai-service/models/body_shape_ensemble_v3/metadata.json",
+      "size_bytes": 3809,
+      "sha256": "8ae345757fa82b3cb0d18b846e441a599a270d7e1400df2d01c252f17667ef3a"
+    },
+    {
+      "relative_path": "frontend/public/models/stylized_female_avatar.glb",
+      "destination_in_repo": "frontend/public/models/stylized_female_avatar.glb",
+      "size_bytes": 3006068,
+      "sha256": "c688e09b84f5745740bde00d743ff0351ccc2669cb1a7a4987568aeea3788024"
     }
   ]
 }

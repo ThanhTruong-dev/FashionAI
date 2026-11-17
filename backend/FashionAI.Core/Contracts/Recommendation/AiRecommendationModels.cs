@@ -107,3 +107,30 @@ public sealed record AiErrorDetail(
 public sealed record AiErrorResponse(
     [property: JsonPropertyName("detail")] AiErrorDetail? Detail);
 
+public sealed record AiTryOn2DStatusResponse(
+    [property: JsonPropertyName("available")] bool Available,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("model_id")] string ModelId,
+    [property: JsonPropertyName("model_version")] string ModelVersion,
+    [property: JsonPropertyName("training_mode")] string TrainingMode,
+    [property: JsonPropertyName("trained_epochs")] int? TrainedEpochs,
+    [property: JsonPropertyName("validation_metrics")] IReadOnlyDictionary<string, object?>? ValidationMetrics,
+    [property: JsonPropertyName("supported_categories")] IReadOnlyList<string> SupportedCategories,
+    [property: JsonPropertyName("device")] string Device,
+    [property: JsonPropertyName("blockers")] IReadOnlyList<string> Blockers,
+    [property: JsonPropertyName("warnings")] IReadOnlyList<string> Warnings);
+
+public sealed record AiTryOn2DResponse(
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("model_id")] string ModelId,
+    [property: JsonPropertyName("model_version")] string ModelVersion,
+    [property: JsonPropertyName("training_mode")] string TrainingMode,
+    [property: JsonPropertyName("category_used")] string CategoryUsed,
+    [property: JsonPropertyName("garment_extraction_mode")] string GarmentExtractionMode,
+    [property: JsonPropertyName("inference_ms")] int InferenceMs,
+    [property: JsonPropertyName("image_width")] int ImageWidth,
+    [property: JsonPropertyName("image_height")] int ImageHeight,
+    [property: JsonPropertyName("result_image_base64")] string ResultImageBase64,
+    [property: JsonPropertyName("warped_garment_base64")] string WarpedGarmentBase64,
+    [property: JsonPropertyName("warnings")] IReadOnlyList<string> Warnings);
+

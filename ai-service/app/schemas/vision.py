@@ -72,3 +72,32 @@ class TryOnReadiness(BaseModel):
     real_inference_verified:Literal[False]
     garment_mask_required:Literal[True]
     warnings:list[str]
+
+
+class TryOn2DStatusResponse(BaseModel):
+    available:bool
+    status:Literal['ready','blocked']
+    model_id:str
+    model_version:str
+    training_mode:str
+    trained_epochs:int|None=None
+    validation_metrics:dict[str,Any]|None=None
+    supported_categories:list[str]
+    device:str
+    blockers:list[str]
+    warnings:list[str]
+
+
+class TryOn2DResponse(BaseModel):
+    status:Literal['ok']
+    model_id:str
+    model_version:str
+    training_mode:str
+    category_used:Literal['upper','lower','dress']
+    garment_extraction_mode:str
+    inference_ms:int
+    image_width:int
+    image_height:int
+    result_image_base64:str
+    warped_garment_base64:str
+    warnings:list[str]

@@ -1,6 +1,7 @@
 """Upload adapter to ai_stylist_v2: one cached session, temporary traces only."""
 from contextlib import ExitStack, contextmanager
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Lock
@@ -84,8 +85,9 @@ def public_result(result):
 
 
 class AnalyzeRecommendService:
-    def __init__(self, session_factory=load_reference_stylist_session, temp_bases=TEMP_BASES):
+    def __init__(self, session_factory=load_reference_stylist_session, temp_bases=TEMP_BASES, *, v3_factory=None):
         self._session_factory, self._session = session_factory, None
+        self._v3_factory, self._v3_service = v3_factory, None
         self._lock = Lock()
         self.temp_bases = temp_bases
 
@@ -131,6 +133,92 @@ class AnalyzeRecommendService:
                                            legacy_folder=old_dir/'result', rgb_trace_folder=rgb_dir/'result')
                 return public_result(result)
 
+    def analyze_shape_only(self, stream, content_type):
+        """Fast V3 multi-modal body shape analysis for `/v1/analyze-and-recommend`.
+
+        Validates upload MIME/size/pixels identically to `analyze()`, runs `BodyShapeEnsembleV3`
+        by default (`BODY_SHAPE_ENGINE=ensemble_v3`, or falls back to `self.analyze` when
+        `BODY_SHAPE_ENGINE=legacy_v2`), and skips the wasted 2x 105,100-row legacy H&M catalog pass.
+        """
+        engine_mode = os.environ.get('BODY_SHAPE_ENGINE', 'ensemble_v3').strip().lower()
+        if engine_mode == 'legacy_v2':
+            legacy = self.analyze(stream, content_type, '{}')
+            return {
+                'status': legacy['status'],
+                'image_processing': legacy['image_processing'],
+                'predicted_shape': legacy['predicted_shape'],
+                'confidence': legacy['confidence'],
+                'reliability_level': legacy['reliability_level'],
+                'prediction_kind': legacy['prediction_kind'],
+                'shape_verified': legacy['shape_verified'],
+                'confidence_is_accuracy': legacy['confidence_is_accuracy'],
+                'warnings': legacy['warnings'],
+                'warning_codes': legacy['warning_codes'],
+                'unknown_reasons': legacy['unknown_reasons'],
+                'class_probabilities': None,
+                'visual_ratios': None,
+            }
+
+        if content_type not in MIME_EXTENSIONS:
+            raise UploadInputError(415, 'unsupported_image_type', 'Chỉ nhận image/jpeg, image/png hoặc image/webp.')
+
+        with ExitStack() as stack:
+            image_dir = stack.enter_context(temporary_workspace(self.temp_bases[0]))
+            source = image_dir / ('input' + MIME_EXTENSIONS[content_type])
+            total = 0
+            with source.open('xb') as out:
+                while chunk := stream.read(64 * 1024):
+                    total += len(chunk)
+                    if total > MAX_UPLOAD_BYTES:
+                        raise UploadInputError(413, 'image_too_large', 'Ảnh vượt quá giới hạn 10 MiB.')
+                    out.write(chunk)
+            if not total:
+                raise UploadInputError(422, 'empty_image', 'File ảnh rỗng.')
+            try:
+                pil_image = load_image(source)
+            except (ValueError, OSError) as exc:
+                raise UploadInputError(
+                    422,
+                    'invalid_image',
+                    'Nội dung ảnh không hợp lệ; chỉ nhận JPEG/PNG/WEBP tĩnh, tối đa 20 triệu pixel.',
+                ) from exc
+
+        try:
+            with self._lock:
+                if self._v3_service is None:
+                    try:
+                        if self._v3_factory is None:
+                            from app.services.body_shape_ensemble_v3 import load_body_shape_ensemble_v3
+                            self._v3_service = load_body_shape_ensemble_v3()
+                        else:
+                            self._v3_service = self._v3_factory()
+                    except Exception as exc:
+                        raise ModelUnavailableError('Cannot initialize BodyShapeEnsembleV3 model') from exc
+                result = self._v3_service.predict_image(pil_image)
+        finally:
+            pil_image.close()
+
+        return {
+            'status': result['status'],
+            'image_processing': {
+                'status': result['image_processing']['status'],
+                'rgb_invoked': bool(result['image_processing']['rgb_invoked']),
+                'reasons': list(result['image_processing']['reasons']),
+            },
+            'predicted_shape': result['predicted_shape'],
+            'confidence': result['confidence'],
+            'reliability_level': result['reliability_level'],
+            'prediction_kind': result['prediction_kind'],
+            'shape_verified': False,
+            'confidence_is_accuracy': False,
+            'warnings': list(result['warnings']),
+            'warning_codes': list(result['warning_codes']),
+            'unknown_reasons': list(result['unknown_reasons']),
+            'class_probabilities': dict(result['class_probabilities']) if result.get('class_probabilities') else None,
+            'visual_ratios': dict(result['visual_ratios']) if result.get('visual_ratios') else None,
+        }
+
     def close(self):
         with self._lock:
             self._session = None
+            self._v3_service = None

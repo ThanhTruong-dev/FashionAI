@@ -289,22 +289,10 @@ public sealed class MerchantProductService(AppDbContext dbContext) : IMerchantPr
 
         if (product is null) return false;
 
-        // If product is linked in campaigns or orders, soft delete by setting IsAvailable = false and Status = "deleted"
-        var hasCampaigns = await dbContext.CampaignProducts.AnyAsync(cp => cp.ProductId == productId, cancellationToken);
-        var hasPostTags = await dbContext.PostProductTags.AnyAsync(pt => pt.ProductId == productId, cancellationToken);
-
-        if (hasCampaigns || hasPostTags)
-        {
-            product.IsAvailable = false;
-            product.Status = "deleted";
-            product.UpdatedAt = DateTime.UtcNow;
-        }
-        else
-        {
-            var images = await dbContext.ProductImages.Where(img => img.ProductId == productId).ToListAsync(cancellationToken);
-            dbContext.ProductImages.RemoveRange(images);
-            dbContext.Products.Remove(product);
-        }
+        // Historical recommendations, feedback, posts and campaigns retain this product.
+        product.IsAvailable = false;
+        product.Status = "inactive";
+        product.UpdatedAt = DateTime.UtcNow;
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return true;

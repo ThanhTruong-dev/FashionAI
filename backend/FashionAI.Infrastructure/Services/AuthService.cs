@@ -39,20 +39,11 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
             return new LoginResult(403, null, "Tài khoản hiện không được phép đăng nhập.");
         }
 
-        var secret = configuration["Auth:JwtSecret"];
-        if (string.IsNullOrWhiteSpace(secret) || Encoding.UTF8.GetByteCount(secret) < 32)
-        {
-            throw new InvalidOperationException("Auth:JwtSecret must be configured with at least 32 bytes.");
-        }
-
-        var issuer = configuration["Auth:Issuer"] ?? "FashionAI";
-        var audience = configuration["Auth:Audience"] ?? "FashionAI.Client";
+        var credentials = GetSigningCredentials();
         var now = DateTime.UtcNow;
-        var sessionId = Guid.NewGuid();
-        var sessionLifetime = request.RememberMe ? TimeSpan.FromDays(30) : TimeSpan.FromDays(1);
-        await accountRepository.CreateSessionAsync(new UserSession
+        var session = new UserSession
         {
-            SessionId = sessionId,
+            SessionId = Guid.NewGuid(),
             UserId = user.Id,
             DeviceName = sessionContext.DeviceName,
             Browser = sessionContext.Browser,
@@ -61,10 +52,108 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
             IpAddress = sessionContext.IpAddress,
             CreatedAt = now,
             LastActiveAt = now,
-            ExpiresAt = now.Add(sessionLifetime)
-        }, cancellationToken);
-        var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
-        var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
+            ExpiresAt = now.Add(request.RememberMe ? TimeSpan.FromDays(30) : TimeSpan.FromDays(1))
+        };
+        await accountRepository.CreateSessionAsync(session, cancellationToken);
+        return SuccessfulLogin(user, session, now, credentials, "Đăng nhập thành công.");
+    }
+
+    public async Task<LoginResult> RefreshAsync(RefreshRequest request, CancellationToken cancellationToken)
+    {
+        var rejected = new LoginResult(401, null, "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        if (string.IsNullOrWhiteSpace(request.RefreshToken) || request.RefreshToken.Length > 8192)
+        {
+            return rejected;
+        }
+
+        var credentials = GetSigningCredentials();
+        ClaimsPrincipal principal;
+        try
+        {
+            var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+            principal = handler.ValidateToken(request.RefreshToken, new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = credentials.Key,
+                RequireSignedTokens = true,
+                ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                ValidateIssuer = true,
+                ValidIssuer = configuration["Auth:Issuer"] ?? "FashionAI",
+                ValidateAudience = true,
+                ValidAudience = configuration["Auth:Audience"] ?? "FashionAI.Client",
+                RequireExpirationTime = true,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            }, out _);
+        }
+        catch (Exception exception) when (exception is SecurityTokenException or ArgumentException)
+        {
+            return rejected;
+        }
+
+        if (principal.FindFirst("token_type")?.Value != "refresh"
+            || !Guid.TryParse(principal.FindFirst("UserId")?.Value, out var publicUserId)
+            || !Guid.TryParse(principal.FindFirst("SessionId")?.Value, out var sessionId)
+            || !int.TryParse(principal.FindFirst("user_id")?.Value, out var accountId))
+        {
+            return rejected;
+        }
+
+        // Identity and role are read again so changed account details never come from stale JWT claims.
+        var user = await authRepository.FindByPublicIdAsync(publicUserId, cancellationToken);
+        if (user is null || user.Id != accountId || !string.Equals(user.Status, "active", StringComparison.OrdinalIgnoreCase))
+        {
+            return rejected;
+        }
+
+        var previousSession = await accountRepository.GetSessionAsync(user.Id, sessionId, cancellationToken);
+        var now = DateTime.UtcNow;
+        if (previousSession is null || previousSession.RevokedAt.HasValue || previousSession.ExpiresAt <= now)
+        {
+            return rejected;
+        }
+
+        var replacement = new UserSession
+        {
+            SessionId = Guid.NewGuid(),
+            UserId = user.Id,
+            DeviceName = previousSession.DeviceName,
+            Browser = previousSession.Browser,
+            OperatingSystem = previousSession.OperatingSystem,
+            Location = previousSession.Location,
+            IpAddress = previousSession.IpAddress,
+            CreatedAt = previousSession.CreatedAt,
+            LastActiveAt = now,
+            // Refresh cannot extend the original one-day or thirty-day login deadline.
+            ExpiresAt = previousSession.ExpiresAt
+        };
+        if (!await accountRepository.RotateSessionAsync(sessionId, replacement, now, cancellationToken))
+        {
+            return rejected;
+        }
+
+        return SuccessfulLogin(user, replacement, now, credentials, "Đã gia hạn phiên đăng nhập.");
+    }
+
+    private SigningCredentials GetSigningCredentials()
+    {
+        var secret = configuration["Auth:JwtSecret"];
+        if (string.IsNullOrWhiteSpace(secret) || Encoding.UTF8.GetByteCount(secret) < 32)
+        {
+            throw new InvalidOperationException("Auth:JwtSecret must be configured with at least 32 bytes.");
+        }
+
+        return new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)), SecurityAlgorithms.HmacSha256);
+    }
+
+    private LoginResult SuccessfulLogin(AuthUser user, UserSession session, DateTime now, SigningCredentials credentials, string message)
+    {
+        var issuer = configuration["Auth:Issuer"] ?? "FashionAI";
+        var audience = configuration["Auth:Audience"] ?? "FashionAI.Client";
+        // SQL datetime2 materializes without Kind; all stored session timestamps are UTC.
+        var sessionExpiresAt = DateTime.SpecifyKind(session.ExpiresAt, DateTimeKind.Utc);
+        var accessExpiresAt = now.Add(AccessTokenLifetime);
+        if (accessExpiresAt > sessionExpiresAt) accessExpiresAt = sessionExpiresAt;
         var claims = new[]
         {
             new Claim("UserId", user.PublicId.ToString()),
@@ -75,29 +164,27 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
             new Claim(ClaimTypes.Role, user.Role),
             new Claim("role", user.Role),
             new Claim("token_type", "access"),
-            new Claim("SessionId", sessionId.ToString()),
+            new Claim("SessionId", session.SessionId.ToString()),
             new Claim(JwtRegisteredClaimNames.Sub, user.PublicId.ToString()),
             new Claim(JwtRegisteredClaimNames.Name, user.FullName)
         };
-        var accessToken = CreateToken(issuer, audience, claims, now, now.Add(AccessTokenLifetime), credentials);
-        var refreshLifetime = sessionLifetime;
+        var accessToken = CreateToken(issuer, audience, claims, now, accessExpiresAt, credentials);
         var refreshClaims = claims.Where(claim => claim.Type != "token_type").Append(new Claim("token_type", "refresh"));
-        var refreshToken = CreateToken(issuer, audience, refreshClaims, now, now.Add(refreshLifetime), credentials);
+        var refreshToken = CreateToken(issuer, audience, refreshClaims, now, sessionExpiresAt, credentials);
         var tokenHandler = new JwtSecurityTokenHandler();
-
         return new LoginResult(200, new LoginResponse
         {
             AccessToken = tokenHandler.WriteToken(accessToken),
             RefreshToken = tokenHandler.WriteToken(refreshToken),
-            ExpiresIn = (int)AccessTokenLifetime.TotalSeconds,
+            ExpiresIn = (int)(accessExpiresAt - now).TotalSeconds,
             UserId = user.PublicId,
             AccountId = user.Id,
             FullName = user.FullName,
             Email = user.Email,
             AvatarUrl = user.AvatarUrl,
             Role = user.Role,
-            Message = "Đăng nhập thành công."
-        }, "Đăng nhập thành công.");
+            Message = message
+        }, message);
     }
 
     public async Task<RegisterResult> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
