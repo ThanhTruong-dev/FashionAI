@@ -123,7 +123,7 @@ sealed class Fixture
     private static readonly string PasswordHash = BCrypt.Net.BCrypt.HashPassword(Password, workFactor: 4);
     public MemoryRepository Repository { get; } = new(PasswordHash);
     public AuthService Service { get; }
-    public Fixture() => Service = new AuthService(Repository, Repository, new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:JwtSecret"] = Key, ["Auth:Issuer"] = "test-issuer", ["Auth:Audience"] = "test-audience" }).Build());
+    public Fixture() => Service = new AuthService(Repository, Repository, new UnsupportedFacebookVerifier(), new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:JwtSecret"] = Key, ["Auth:Issuer"] = "test-issuer", ["Auth:Audience"] = "test-audience" }).Build());
     public string Token(string? type = "refresh", DateTime? expires = null, string key = Key, string issuer = "test-issuer", string audience = "test-audience", DateTime? notBefore = null, string algorithm = SecurityAlgorithms.HmacSha256, int? accountId = null, Guid? publicId = null, Guid? sessionId = null)
     {
         var claims = new List<Claim>
@@ -153,6 +153,9 @@ sealed class MemoryRepository : IAuthRepository, IAccountManagementRepository
     }
     public Task<AuthUser?> FindByEmailAsync(string email, CancellationToken cancellationToken) => Task.FromResult<AuthUser?>(User.Email == email ? User : null);
     public Task<AuthUser?> FindByPublicIdAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult<AuthUser?>(User.PublicId == id ? User : null);
+    public Task<AuthUser?> FindByGoogleSubjectAsync(string subject, CancellationToken cancellationToken) => throw new NotSupportedException("OAuth is outside the refresh fixture.");
+    public Task<bool> LinkGoogleSubjectAsync(string email, string subject, CancellationToken cancellationToken) => throw new NotSupportedException("OAuth is outside the refresh fixture.");
+    public Task<AuthUser?> FindByFacebookSubjectAsync(string subject, CancellationToken cancellationToken) => throw new NotSupportedException("OAuth is outside the refresh fixture.");
     public Task<UserSession?> GetSessionAsync(int userId, Guid id, CancellationToken cancellationToken)
     {
         lock (gate) return Task.FromResult(Sessions.TryGetValue(id, out var session) && session.UserId == userId && session.RevokedAt is null ? session : null);
@@ -181,4 +184,10 @@ sealed class MemoryRepository : IAuthRepository, IAccountManagementRepository
     public Task AddDataExportRequestAsync(DataExportRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
     public Task AddDeletionRequestAsync(AccountDeletionRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
     public Task SaveChangesAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+}
+
+sealed class UnsupportedFacebookVerifier : IFacebookIdentityVerifier
+{
+    public Task<FacebookIdentity?> VerifyAccessTokenAsync(string accessToken, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("OAuth is outside the refresh fixture.");
 }

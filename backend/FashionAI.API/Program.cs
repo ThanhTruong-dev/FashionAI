@@ -333,7 +333,7 @@ app.Use(async (context, next) =>
     {
         context.Response.StatusCode = StatusCodes.Status404NotFound;
         await context.Response.WriteAsJsonAsync(
-            ApiResponse<object>.Fail("Tính năng mặc thử 2D đã được tắt."),
+            FashionAI.Core.DTOs.ApiResponse<object>.Fail("Tính năng mặc thử 2D đã được tắt."),
             JsonSerializerOptions.Web,
             context.RequestAborted);
         return;

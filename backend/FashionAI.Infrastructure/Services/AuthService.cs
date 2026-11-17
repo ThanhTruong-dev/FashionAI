@@ -14,6 +14,11 @@ namespace FashionAI.Infrastructure.Services;
 
 public sealed class AuthService(IAuthRepository authRepository, IAccountManagementRepository accountRepository, IFacebookIdentityVerifier facebookIdentityVerifier, IConfiguration configuration) : IAuthService
 {
+    public AuthService(IAuthRepository authRepository, IAccountManagementRepository accountRepository, IConfiguration configuration)
+        : this(authRepository, accountRepository, null!, configuration)
+    {
+    }
+
     private static readonly TimeSpan AccessTokenLifetime = TimeSpan.FromMinutes(15);
 
     public async Task<LoginResult> LoginAsync(LoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken)
