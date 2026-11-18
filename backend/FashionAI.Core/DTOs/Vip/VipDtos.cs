@@ -33,6 +33,7 @@ public sealed class UserAiQuotaDto
 
 public sealed class ConfirmDemoPaymentRequest
 {
+    public Guid PaymentId { get; init; }
     public string PackageId { get; init; } = "inspiration"; // starter, inspiration, creator
     public string? PaymentMethod { get; init; } = "qr"; // qr, momo, zalopay
 }

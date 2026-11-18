@@ -1,4 +1,4 @@
-﻿using FashionAI.Core.Entities;
+using FashionAI.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FashionAI.Infrastructure.Data;
@@ -6,28 +6,21 @@ namespace FashionAI.Infrastructure.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
-    public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
-    public DbSet<MerchantAgreement> MerchantAgreements => Set<MerchantAgreement>();
-    public DbSet<MerchantSupportTicket> MerchantSupportTickets => Set<MerchantSupportTicket>();
-    public DbSet<MerchantSupportMessage> MerchantSupportMessages => Set<MerchantSupportMessage>();
-    public DbSet<MerchantSupportRead> MerchantSupportReads => Set<MerchantSupportRead>();
+    public DbSet<PaymentOrder> PaymentOrders => Set<PaymentOrder>();
+    public DbSet<SePayTransaction> SePayTransactions => Set<SePayTransaction>();
+
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
-    public DbSet<UserSession> UserSessions => Set<UserSession>();
-    public DbSet<DataExportRequest> DataExportRequests => Set<DataExportRequest>();
-    public DbSet<AccountDeletionRequest> AccountDeletionRequests => Set<AccountDeletionRequest>();
     public DbSet<FashionProfile> FashionProfiles => Set<FashionProfile>();
     public DbSet<FashionProfileStyle> FashionProfileStyles => Set<FashionProfileStyle>();
     public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostProduct> PostProducts => Set<PostProduct>();
-    public DbSet<PostProductTag> PostProductTags => Set<PostProductTag>();
     public DbSet<PostSave> PostSaves => Set<PostSave>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<Comment> Comments => Set<Comment>();
-    public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
     public DbSet<PostImage> PostImages => Set<PostImage>();
     public DbSet<Hashtag> Hashtags => Set<Hashtag>();
     public DbSet<PostHashtag> PostHashtags => Set<PostHashtag>();
@@ -41,7 +34,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<CampaignProduct> CampaignProducts => Set<CampaignProduct>();
-    public DbSet<CampaignStyleTag> CampaignStyleTags => Set<CampaignStyleTag>();
     public DbSet<CampaignImpression> CampaignImpressions => Set<CampaignImpression>();
     public DbSet<CampaignClick> CampaignClicks => Set<CampaignClick>();
     public DbSet<AiAnalysisRequest> AiAnalysisRequests => Set<AiAnalysisRequest>();
@@ -50,10 +42,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AiFeedback> AiFeedback => Set<AiFeedback>();
     public DbSet<SavedOutfit> SavedOutfits => Set<SavedOutfit>();
     public DbSet<Style> Styles => Set<Style>();
-    public DbSet<Occasion> Occasions => Set<Occasion>();
     public DbSet<AdminModerationAction> AdminModerationActions => Set<AdminModerationAction>();
     public DbSet<ExternalProduct> ExternalProducts => Set<ExternalProduct>();
     public DbSet<AiRecommendationEvent> AiRecommendationEvents => Set<AiRecommendationEvent>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<DataExportRequest> DataExportRequests => Set<DataExportRequest>();
+    public DbSet<AccountDeletionRequest> AccountDeletionRequests => Set<AccountDeletionRequest>();
+    public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
+    public DbSet<Occasion> Occasions => Set<Occasion>();
+    public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
+    public DbSet<PostProductTag> PostProductTags => Set<PostProductTag>();
+    public DbSet<CampaignStyleTag> CampaignStyleTags => Set<CampaignStyleTag>();
+    public DbSet<MerchantAgreement> MerchantAgreements => Set<MerchantAgreement>();
+    public DbSet<MerchantSupportTicket> MerchantSupportTickets => Set<MerchantSupportTicket>();
+    public DbSet<MerchantSupportMessage> MerchantSupportMessages => Set<MerchantSupportMessage>();
+    public DbSet<MerchantSupportRead> MerchantSupportReads => Set<MerchantSupportRead>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -133,4 +136,5 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         foreach (var entry in ChangeTracker.Entries<ExternalProduct>().Where(e => e.State == EntityState.Modified))
             entry.Entity.UpdatedAt = now;
     }
+
 }
