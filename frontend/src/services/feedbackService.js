@@ -28,11 +28,12 @@ export async function submitAiFeedback(payload) {
   const body = {
     run_id: Number(payload.runId),
     item_id: payload.itemId ? Number(payload.itemId) : null,
-    rating: Number(payload.rating),
+    rating: Number(payload.rating ?? (payload.isLiked ? 5 : 1)),
     comment: payload.comment || null,
+    ...(typeof payload.isLiked === "boolean" ? { isLiked: payload.isLiked } : {}),
   };
 
-  const response = await apiClient.post("/recommendations/feedback", body);
+  const response = await apiClient.post("/ai/recommendations/feedback", body);
   return { ...response.data, isMock: false };
 }
 

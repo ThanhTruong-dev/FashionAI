@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using FashionAI.Core.Contracts.Catalog;
+using FashionAI.Core.Contracts.ProductTrends;
 using FashionAI.Core.Common;
 
 namespace FashionAI.Infrastructure.Services;
@@ -34,14 +35,17 @@ public sealed class AiRecommendationService : IAiRecommendationService
     private readonly HttpClient _httpClient;
     private readonly IRecommendationProductService _productService;
     private readonly ILogger<AiRecommendationService> _logger;
+    private readonly IProductTrendService _productTrends;
 
     public AiRecommendationService(
         HttpClient httpClient,
         IRecommendationProductService productService,
+        IProductTrendService productTrends,
         ILogger<AiRecommendationService> logger)
     {
         _httpClient = httpClient;
         _productService = productService;
+        _productTrends = productTrends;
         _logger = logger;
     }
 
@@ -306,7 +310,7 @@ public sealed class AiRecommendationService : IAiRecommendationService
                 throw new AiServiceException(HttpStatusCode.BadGateway, "invalid_ai_response",
                     "AI service returned empty response payload.");
             }
-            return result;
+            return await ApplyProductTrendsAsync(result, cancellationToken);
         }
         catch (JsonException ex)
         {
@@ -314,5 +318,39 @@ public sealed class AiRecommendationService : IAiRecommendationService
             throw new AiServiceException(HttpStatusCode.BadGateway, "invalid_ai_response",
                 "Failed to deserialize response from AI Service.", ex);
         }
+    }
+
+    private async Task<AiRecommendationResponse> ApplyProductTrendsAsync(AiRecommendationResponse response, CancellationToken cancellationToken)
+    {
+        var ids = response.Items.Where(item => item.Source == "sql_server" && int.TryParse(item.ProductId, out _))
+            .Select(item => int.Parse(item.ProductId, System.Globalization.CultureInfo.InvariantCulture)).Distinct().ToArray();
+        if (ids.Length == 0) return response;
+        var trends = await _productTrends.GetRankingDataAsync(ids, cancellationToken);
+        var applied = response.Items.Select(item =>
+        {
+            if (item.Source != "sql_server" || !int.TryParse(item.ProductId, out var id) || !trends.TryGetValue(id, out var trend)) return item;
+            var breakdown = item.ScoreBreakdown.ToDictionary(pair => pair.Key, pair => pair.Value);
+            breakdown["product_sentiment_modifier"] = (double)trend.SentimentModifier;
+            breakdown["campaign_boost"] = trend.HasActiveCampaign ? 3.0 : 0.0;
+            breakdown["hotness_boost"] = trend.IsHotProduct ? 5.0 : 0.0;
+            return item with
+            {
+                Score = item.Score + (double)trend.SentimentModifier + (trend.HasActiveCampaign ? 3.0 : 0.0) + (trend.IsHotProduct ? 5.0 : 0.0),
+                ScoreBreakdown = breakdown,
+                IsHotProduct = trend.IsHotProduct,
+                SentimentStatus = trend.SentimentStatus,
+                HotnessScore = trend.HotnessScore,
+                Reason = item.Reason + (trend.IsHotProduct ? " Sản phẩm đang có xu hướng tích cực và được ưu tiên hiển thị." : "")
+            };
+        }).Where(item => item.SentimentStatus != "Negative" ||
+            !int.TryParse(item.ProductId, out var id) || !trends.TryGetValue(id, out var trend) || trend.NegativePercentage < 50m)
+          .OrderByDescending(item => item.Score).ThenBy(item => item.Rank)
+          .Select((item, index) => item with { Rank = index + 1 }).ToArray();
+        return response with
+        {
+            Items = applied,
+            ReturnedCount = applied.Length,
+            Warnings = applied.Length < response.Items.Count ? response.Warnings.Append("severely_negative_products_excluded").ToArray() : response.Warnings
+        };
     }
 }

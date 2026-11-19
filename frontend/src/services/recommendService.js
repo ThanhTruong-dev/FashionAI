@@ -192,6 +192,9 @@ export async function getRecommendations(input) {
           shopUrl: item.source === "csv" ? null : item.product_url || null,
           isPurchasable: item.source !== "csv" && Boolean(item.product_url),
           category: item.category,
+          isHotProduct: item.is_hot_product === true,
+          sentimentStatus: item.sentiment_status || null,
+          hotnessScore: item.hotness_score ?? null,
         },
       ],
       reasons: [

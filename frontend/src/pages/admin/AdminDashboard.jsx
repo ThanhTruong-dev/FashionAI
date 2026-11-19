@@ -21,7 +21,8 @@ import {
   getAdminChartSeries,
 } from "../../services/adminDashboardService";
 import { isRealApi } from "../../config/features";
-import { RefreshCw, AlertCircle, Database } from "lucide-react";
+import { RefreshCw, AlertCircle, Database, LoaderCircle, Flame, TriangleAlert } from "lucide-react";
+import { analyzeAllProductTrends, getProductTrendSummary } from "../../services/productTrendService";
 
 const buttonClass =
   "inline-flex items-center whitespace-nowrap rounded-[5px] border border-line bg-white px-2.5 py-1.5 text-[11px] font-semibold hover:border-context hover:bg-primary-soft";
@@ -67,6 +68,9 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [isReal, setIsReal] = useState(false);
+  const [trendSummary, setTrendSummary] = useState({ top_hot_products: [], negative_products: [], total_analyzed_products: 0 });
+  const [trendLoading, setTrendLoading] = useState(false);
+  const [trendMessage, setTrendMessage] = useState("");
 
   const realApiActive = isRealApi("ADMIN_DASHBOARD_API");
 
@@ -105,6 +109,21 @@ export default function AdminDashboard() {
   useEffect(() => {
     loadOverview();
   }, [realApiActive]);
+
+  useEffect(() => {
+    if (!realApiActive) return;
+    getProductTrendSummary().then(setTrendSummary).catch((failure) => setTrendMessage(failure.message || "Không tải được báo cáo xu hướng sản phẩm."));
+  }, [realApiActive]);
+
+  async function runTrendAnalysis() {
+    setTrendLoading(true); setTrendMessage("");
+    try {
+      const result = await analyzeAllProductTrends();
+      setTrendMessage(`Đã phân tích ${result.analyzed_count} sản phẩm.`);
+      setTrendSummary(await getProductTrendSummary());
+    } catch (failure) { setTrendMessage(failure.message || "Không thể chạy phân tích sản phẩm."); }
+    finally { setTrendLoading(false); }
+  }
 
   useEffect(() => {
     if (period === "week") {
@@ -294,6 +313,16 @@ export default function AdminDashboard() {
           </p>
         </AdminCard>
       </div>}
+      {realApiActive && <section className="mt-6 rounded-xl border border-line bg-white p-5 shadow-sm" aria-labelledby="product-trends-heading">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-[10px] font-bold uppercase tracking-wide text-primary">Intelligence</p><h2 id="product-trends-heading" className="mt-1 font-serif text-xl font-bold">Product Sentiment & Trend Intelligence</h2><p className="mt-1 text-xs text-muted">{trendSummary.total_analyzed_products} sản phẩm đã được phân tích</p></div>
+          <button type="button" onClick={runTrendAnalysis} disabled={trendLoading} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60">{trendLoading ? <LoaderCircle size={14} className="animate-spin" /> : <RefreshCw size={14} />} Chạy phân tích AI ngay</button>
+        </div>
+        {trendMessage && <p role="status" className="mb-3 text-xs text-muted">{trendMessage}</p>}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {[["Top Sản phẩm Xu hướng", trendSummary.top_hot_products, Flame], ["Sản phẩm bị cảnh báo tiêu cực", trendSummary.negative_products, TriangleAlert]].map(([title, rows, Icon]) => <div key={title} className="overflow-hidden rounded-lg border border-line"><h3 className="flex items-center gap-2 border-b border-line bg-cream px-3 py-2 text-sm font-semibold"><Icon size={15} className="text-primary" />{title}</h3>{rows.length ? <div className="divide-y divide-divider">{rows.map((row) => <div key={row.product_id} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-3 py-2.5 text-xs"><strong>{row.product_name}</strong><span className="font-semibold">{row.hotness_score.toFixed(1)} điểm</span><span className="text-muted">Tích cực {row.positive_percentage}% · {row.action_recommendation}</span><span className="self-start rounded bg-primary-soft px-1.5 py-0.5 text-primary">{row.negative_percentage}% tiêu cực</span></div>)}</div> : <p className="px-3 py-5 text-xs text-muted">Chưa có kết quả. Chạy phân tích AI để cập nhật.</p>}</div>)}
+        </div>
+      </section>}
     </div>
   );
 }

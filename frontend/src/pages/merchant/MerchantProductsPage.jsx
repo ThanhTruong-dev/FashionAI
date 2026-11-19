@@ -9,6 +9,7 @@ import Input from "../../components/common/Input";
 import Select from "../../components/common/Select";
 import MerchantProductEditor from "../../components/merchant/MerchantProductEditor";
 import { errorMessage } from "../../services/apiErrors";
+import { analyzeProductTrend, listMerchantProductTrends } from "../../services/productTrendService";
 import { listProducts, listCategories, saveProduct as persistProduct, deleteProduct as removeProduct } from "../../services/products";
 
 const PAGE_SIZE = 5;
@@ -38,11 +39,17 @@ export default function MerchantProductsPage() {
   const [pageInfo, setPageInfo] = useState({ totalCount: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [trendByProductId, setTrendByProductId] = useState({});
+  const [analyzingId, setAnalyzingId] = useState(null);
 
   const loadProducts = useCallback(async () => {
     setLoading(true); setLoadError("");
     try {
       const [items, categoryItems] = await Promise.all([listProducts(), listCategories()]);
+      try {
+        const trends = await listMerchantProductTrends();
+        setTrendByProductId(Object.fromEntries((trends || []).map((trend) => [trend.product_id, trend])));
+      } catch { /* Trend analysis appears after its first successful run. */ }
       setCategories(categoryItems);
       const query = search.trim().toLocaleLowerCase("vi-VN");
       const filtered = items.filter(item => (!query || `${item.name} ${item.sku}`.toLocaleLowerCase("vi-VN").includes(query)) && (!statusFilter || item.status === statusFilter));
@@ -97,6 +104,16 @@ export default function MerchantProductsPage() {
     } catch (error) { setNotice({ type: "error", text: errorMessage(error) }); }
   };
 
+  async function refreshTrend(product) {
+    setAnalyzingId(product.id); setNotice(null);
+    try {
+      const result = await analyzeProductTrend(product.id);
+      setTrendByProductId((current) => ({ ...current, [product.id]: result }));
+      setNotice({ type: "success", text: `Đã phân tích xu hướng cho “${product.name}”.` });
+    } catch (error) { setNotice({ type: "error", text: errorMessage(error) }); }
+    finally { setAnalyzingId(null); }
+  }
+
   const changeFilter = (setter, value) => {
     setter(value);
     setPage(1);
@@ -138,11 +155,11 @@ export default function MerchantProductsPage() {
               {!loading && visibleProducts.map((product) => (
                 <tr key={product.id} className={`border-t border-divider transition hover:bg-cream ${selectedId === product.id && !isAdding ? "bg-primary-soft/30" : "bg-white"}`}>
                   <td className="px-3 py-2"><img src={product.imageUrl} alt="" className="size-9 rounded border border-line object-cover" /></td>
-                  <th scope="row" className="max-w-[190px] px-3 py-2 font-medium text-ink"><span className="block truncate">{product.name}</span><span className="mt-0.5 block text-[9px] font-normal text-muted">SKU: {product.sku}</span></th>
+                  <th scope="row" className="max-w-[230px] px-3 py-2 font-medium text-ink"><span className="block truncate">{product.name}</span><span className="mt-0.5 block text-[9px] font-normal text-muted">SKU: {product.sku}</span>{trendByProductId[product.id] && <span className={`mt-1 inline-block rounded px-1.5 py-1 text-[9px] font-semibold ${trendByProductId[product.id].sentiment_status === "Negative" ? "bg-red-50 text-red-700" : trendByProductId[product.id].is_hot_product || trendByProductId[product.id].sentiment_status === "Positive" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>{trendByProductId[product.id].action_recommendation}</span>}</th>
                   <td className="whitespace-nowrap px-3 py-2">{formatPrice(product.price)}</td>
                   <td className="max-w-[170px] px-3 py-2"><a href={product.storeUrl} target="_blank" rel="noreferrer" className="block truncate text-primary hover:underline" title={product.storeUrl}>{product.marketplace} · {safeHostname(product.storeUrl)}</a></td>
                   <td className="px-3 py-2"><Badge variant={product.status === "Đang bán" ? "success" : "neutral"} className="whitespace-nowrap text-[9px]">{product.status}</Badge></td>
-                  <td className="px-3 py-2"><div className="flex items-center gap-3"><button type="button" onClick={() => { setSelectedId(product.id); setIsAdding(false); setNotice(null); }} className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Sửa</button><button type="button" onClick={() => deleteProduct(product)} className="inline-flex items-center gap-1 font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-danger" aria-label={`Xóa ${product.name}`}><Trash2 size={12} aria-hidden="true" />Xóa</button></div></td>
+                  <td className="px-3 py-2"><div className="flex flex-col items-start gap-2"><button type="button" onClick={() => refreshTrend(product)} disabled={analyzingId === product.id} className="whitespace-nowrap font-semibold text-primary hover:underline disabled:opacity-50">{analyzingId === product.id ? "Đang phân tích…" : "Phân tích AI"}</button><div className="flex items-center gap-3"><button type="button" onClick={() => { setSelectedId(product.id); setIsAdding(false); setNotice(null); }} className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Sửa</button><button type="button" onClick={() => deleteProduct(product)} className="inline-flex items-center gap-1 font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-danger" aria-label={`Xóa ${product.name}`}><Trash2 size={12} aria-hidden="true" />Xóa</button></div></div></td>
                 </tr>
               ))}
               {loading && <tr><td colSpan="6" className="px-4 py-10 text-center text-xs text-muted">Đang tải sản phẩm…</td></tr>}

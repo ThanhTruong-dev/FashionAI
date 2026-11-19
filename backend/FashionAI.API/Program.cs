@@ -11,6 +11,7 @@ using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics;
 using FashionAI.Core.DTOs;
 using FashionAI.Core.Interfaces;
+using FashionAI.Core.Contracts.ProductTrends;
 using FashionAI.Infrastructure.Repositories;
 using FashionAI.Infrastructure.Services;
 using FashionAI.API.Middleware;
@@ -83,6 +84,12 @@ builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredSe
 builder.Services.AddScoped<IAiHistoryService, AiHistoryService>();
 builder.Services.AddScoped<ISavedOutfitService, SavedOutfitService>();
 builder.Services.AddScoped<IAiFeedbackService, AiFeedbackService>();
+builder.Services.AddHttpClient<IProductTrendService, ProductTrendService>(client =>
+{
+    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
+    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 builder.Services.AddScoped<IRecommendationFeedbackRanking, RecommendationFeedbackRanking>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 

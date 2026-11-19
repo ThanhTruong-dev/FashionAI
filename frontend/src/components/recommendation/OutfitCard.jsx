@@ -107,6 +107,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
       )}
 
       <h2 className="mt-5 text-lg font-semibold text-ink">{outfit.title}</h2>
+      {outfit.items?.some((item) => item.isHotProduct) && <Badge variant="success" className="mt-2 w-fit">🔥 Xu hướng</Badge>}
 
       <ul className="mt-4 space-y-4">
         {outfit.items.map((item, idx) => (
