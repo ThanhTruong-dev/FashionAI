@@ -97,17 +97,21 @@ export default function Header() {
               ✦ {quota} lượt AI
             </Badge>
           </Link>
-          {role === "merchant" || role === "admin" ? <MerchantSupportBell /> : <details className="relative">
-            <summary
-              className={`cursor-pointer list-none p-1.5 ${focus}`}
-              aria-label="Thông báo"
-            >
-              <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
-            </summary>
-            <div className="absolute top-full right-0 z-20 mt-3 w-56 rounded-lg border border-line bg-white p-5 text-xs text-muted shadow-lg">
-              Chưa có thông báo mới.
-            </div>
-          </details>}
+          {role === "merchant" || role === "admin" ? (
+            <MerchantSupportBell />
+          ) : (
+            <details className="relative">
+              <summary
+                className={`cursor-pointer list-none p-1.5 ${focus}`}
+                aria-label="Thông báo"
+              >
+                <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
+              </summary>
+              <div className="absolute top-full right-0 z-20 mt-3 w-56 rounded-lg border border-line bg-white p-5 text-xs text-muted shadow-lg">
+                Chưa có thông báo mới.
+              </div>
+            </details>
+          )}
           {session ? (
             <div ref={accountMenuRef} className="relative">
               <button
@@ -148,24 +152,27 @@ export default function Header() {
                     <UserRound size={15} aria-hidden="true" />
                     Hồ sơ cá nhân
                   </Link>
-                  <Link
-                    to="/register?role=merchant"
-                    onClick={closeAccountMenu}
-                    role="menuitem"
-                    className={`flex items-center gap-3 px-4 py-2.5 text-xs text-ink hover:bg-neutral-soft hover:text-primary ${focus}`}
-                  >
-                    <UserRoundPlus size={15} aria-hidden="true" />
-                    Đăng ký nhà bán hàng
-                  </Link>
-                  <Link
-                    to="/merchant/analytics"
-                    onClick={closeAccountMenu}
-                    role="menuitem"
-                    className={`flex items-center gap-3 px-4 py-2.5 text-xs text-ink hover:bg-neutral-soft hover:text-primary ${focus}`}
-                  >
-                    <Store size={15} aria-hidden="true" />
-                    Kênh nhà bán hàng
-                  </Link>
+                  {role === "merchant" ? (
+                    <Link
+                      to="/merchant"
+                      onClick={closeAccountMenu}
+                      role="menuitem"
+                      className={`flex items-center gap-3 px-4 py-2.5 text-xs text-ink hover:bg-neutral-soft hover:text-primary ${focus}`}
+                    >
+                      <Store size={15} aria-hidden="true" />
+                      Kênh nhà bán hàng
+                    </Link>
+                  ) : !isAdmin ? (
+                    <Link
+                      to="/profile/merchant-registration"
+                      onClick={closeAccountMenu}
+                      role="menuitem"
+                      className={`flex items-center gap-3 px-4 py-2.5 text-xs text-ink hover:bg-neutral-soft hover:text-primary ${focus}`}
+                    >
+                      <UserRoundPlus size={15} aria-hidden="true" />
+                      Đăng ký nhà bán hàng
+                    </Link>
+                  ) : null}
                   <Link
                     to="/profile?tab=privacy"
                     onClick={closeAccountMenu}
