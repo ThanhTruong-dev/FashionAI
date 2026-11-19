@@ -46,7 +46,11 @@ public sealed record ProductTrendRankingData(
     decimal SentimentModifier,
     bool IsHotProduct,
     string SentimentStatus,
-    bool HasActiveCampaign);
+    int? ActiveCampaignId,
+    string? ActiveCampaignBoostTier)
+{
+    public bool HasActiveCampaign => ActiveCampaignId.HasValue;
+}
 
 public interface IProductTrendService
 {

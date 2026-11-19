@@ -104,14 +104,17 @@ public sealed class ProductTrendService(AppDbContext db, HttpClient httpClient, 
             product.Id,
             Analysis = db.ProductTrendAnalyses.Where(x => x.ProductId == product.Id)
                 .Select(x => new { x.HotnessScore, x.NegativePercentage, x.SentimentModifier, x.IsHotProduct, x.SentimentStatus }).FirstOrDefault(),
-            HasActiveCampaign = db.CampaignProducts.Any(cp => cp.ProductId == product.Id &&
-                (cp.Campaign.Status == "active" || cp.Campaign.Status == "running" || cp.Campaign.Status == "approved") &&
-                cp.Campaign.StartAt <= now && cp.Campaign.EndAt > now)
+            ActiveCampaign = db.CampaignProducts.Where(cp => cp.ProductId == product.Id &&
+                cp.Campaign.Status == "active" && cp.Campaign.StartAt <= now && cp.Campaign.EndAt > now &&
+                cp.Campaign.SpentBudget < cp.Campaign.MaxBudget)
+                .Select(cp => new { cp.Campaign.Id, cp.Campaign.BoostTier })
+                .OrderByDescending(campaign => campaign.BoostTier == "Premium" ? 3 : campaign.BoostTier == "Pro" ? 2 : campaign.BoostTier == "Standard" ? 1 : 0)
+                .FirstOrDefault()
         }).ToListAsync(cancellationToken);
         return rows.ToDictionary(x => x.Id, x => new ProductTrendRankingData(
             x.Id, x.Analysis?.HotnessScore ?? 0m, x.Analysis?.NegativePercentage ?? 0m,
             x.Analysis?.SentimentModifier ?? 0m, x.Analysis?.IsHotProduct ?? false,
-            x.Analysis?.SentimentStatus ?? "Neutral", x.HasActiveCampaign));
+            x.Analysis?.SentimentStatus ?? "Neutral", x.ActiveCampaign?.Id, x.ActiveCampaign?.BoostTier));
     }
 
     private static ProductTrendAnalysisResult Map(ProductTrendAnalysis x, string name) => new(x.ProductId, name, x.SentimentStatus,

@@ -6,6 +6,7 @@ import Button from "../common/Button";
 import formatPrice from "../../utils/formatPrice";
 import { saveOutfit, deleteSavedOutfit } from "../../services/savedOutfitService";
 import { recordRecommendationEvent } from "../../services/feedbackService";
+import { trackCampaignClick } from "../../services/campaignService";
 
 export default function OutfitCard({ outfit, budgetMax }) {
   const [savedId, setSavedId] = useState(null);
@@ -66,7 +67,10 @@ export default function OutfitCard({ outfit, budgetMax }) {
   }
 
   function handleProductClick() {
-    if (outfit.runId) {
+    const product = outfit.items?.[0];
+    if (product?.campaignId && product?.productId) {
+      trackCampaignClick(product.campaignId, product.productId).catch((error) => console.error("Campaign click tracking failed.", error));
+    } else if (outfit.runId) {
       recordRecommendationEvent({
         runId: outfit.runId,
         itemId: outfit.items?.[0]?.recommendationItemId,

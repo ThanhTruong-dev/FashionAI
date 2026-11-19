@@ -449,6 +449,14 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BoostTier")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("Standard")
+                        .HasColumnName("boost_tier");
+
                     b.Property<string>("Caption")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -492,6 +500,13 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("placement_location");
 
+                    b.Property<decimal>("SpentBudget")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("spent_budget");
+
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime2")
                         .HasColumnName("start_at");
@@ -512,9 +527,13 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.ToTable("campaigns", "dbo", t =>
                         {
+                            t.HasCheckConstraint("CK_campaigns_boost_tier", "[boost_tier] IN ('Standard', 'Pro', 'Premium')");
+
                             t.HasCheckConstraint("CK_campaigns_budget", "[max_budget] > 0");
 
                             t.HasCheckConstraint("CK_campaigns_dates", "[end_at] > [start_at]");
+
+                            t.HasCheckConstraint("CK_campaigns_spent_budget", "[spent_budget] >= 0");
                         });
                 });
 

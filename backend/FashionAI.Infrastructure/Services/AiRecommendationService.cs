@@ -328,21 +328,32 @@ public sealed class AiRecommendationService : IAiRecommendationService
         var trends = await _productTrends.GetRankingDataAsync(ids, cancellationToken);
         var applied = response.Items.Select(item =>
         {
-            if (item.Source != "sql_server" || !int.TryParse(item.ProductId, out var id) || !trends.TryGetValue(id, out var trend)) return item;
+            var visualMatchScore = response.ScoreIsProbability ? Math.Clamp(item.Score * 100d, 0d, 100d) : Math.Clamp(item.Score, 0d, 100d);
+            var trend = item.Source == "sql_server" && int.TryParse(item.ProductId, out var id) && trends.TryGetValue(id, out var found)
+                ? found : null;
+            var sentimentModifier = (double)(trend?.SentimentModifier ?? 0m);
+            var boostTier = trend?.ActiveCampaignBoostTier;
+            var adsBoostScore = boostTier switch { "Premium" => 20d, "Pro" => 15d, "Standard" => 10d, _ => 0d };
+            var finalScore = 0.5d * visualMatchScore + adsBoostScore + sentimentModifier;
             var breakdown = item.ScoreBreakdown.ToDictionary(pair => pair.Key, pair => pair.Value);
-            breakdown["product_sentiment_modifier"] = (double)trend.SentimentModifier;
-            breakdown["campaign_boost"] = trend.HasActiveCampaign ? 3.0 : 0.0;
-            breakdown["hotness_boost"] = trend.IsHotProduct ? 5.0 : 0.0;
+            breakdown["visual_match_score"] = visualMatchScore;
+            breakdown["visual_match_contribution"] = 0.5d * visualMatchScore;
+            breakdown["product_sentiment_modifier"] = sentimentModifier;
+            breakdown["campaign_boost"] = adsBoostScore;
+            breakdown["final_score"] = finalScore;
             return item with
             {
-                Score = item.Score + (double)trend.SentimentModifier + (trend.HasActiveCampaign ? 3.0 : 0.0) + (trend.IsHotProduct ? 5.0 : 0.0),
+                Score = finalScore,
                 ScoreBreakdown = breakdown,
-                IsHotProduct = trend.IsHotProduct,
-                SentimentStatus = trend.SentimentStatus,
-                HotnessScore = trend.HotnessScore,
-                Reason = item.Reason + (trend.IsHotProduct ? " Sản phẩm đang có xu hướng tích cực và được ưu tiên hiển thị." : "")
+                IsHotProduct = trend?.IsHotProduct ?? item.IsHotProduct,
+                SentimentStatus = trend?.SentimentStatus ?? item.SentimentStatus,
+                HotnessScore = trend?.HotnessScore ?? item.HotnessScore,
+                CampaignId = trend?.ActiveCampaignId,
+                IsSponsored = trend?.ActiveCampaignId.HasValue ?? false,
+                BoostTier = boostTier,
+                Reason = item.Reason + (trend?.IsHotProduct == true ? " Sản phẩm đang có xu hướng tích cực." : "")
             };
-        }).Where(item => item.SentimentStatus != "Negative" ||
+        }).Where(item => item.Source != "sql_server" ||
             !int.TryParse(item.ProductId, out var id) || !trends.TryGetValue(id, out var trend) || trend.NegativePercentage < 50m)
           .OrderByDescending(item => item.Score).ThenBy(item => item.Rank)
           .Select((item, index) => item with { Rank = index + 1 }).ToArray();
