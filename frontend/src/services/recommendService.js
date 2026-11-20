@@ -174,7 +174,9 @@ export async function getRecommendations(input) {
       id: `real-outfit-${item.product_id || index + 1}`,
       rank: item.rank || index + 1,
       title: item.name || `Outfit phong cách ${input.style || "thanh lịch"}`,
-      isSponsored: false,
+      isSponsored: item.is_sponsored === true,
+      campaignId: item.campaign_id ?? null,
+      boostTier: item.boost_tier ?? null,
       image: item.image_url || null,
       runId: runId,
       items: [
@@ -192,6 +194,12 @@ export async function getRecommendations(input) {
           shopUrl: item.source === "csv" ? null : item.product_url || null,
           isPurchasable: item.source !== "csv" && Boolean(item.product_url),
           category: item.category,
+          isHotProduct: item.is_hot_product === true,
+          isSponsored: item.is_sponsored === true,
+          campaignId: item.campaign_id ?? null,
+          boostTier: item.boost_tier ?? null,
+          sentimentStatus: item.sentiment_status || null,
+          hotnessScore: item.hotness_score ?? null,
         },
       ],
       reasons: [

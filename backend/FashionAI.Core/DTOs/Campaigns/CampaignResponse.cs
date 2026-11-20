@@ -10,6 +10,8 @@ public sealed class CampaignResponse
     public DateTime StartAt { get; init; }
     public DateTime EndAt { get; init; }
     public decimal MaxBudget { get; init; }
+    public string BoostTier { get; init; } = "Standard";
+    public decimal SpentBudget { get; init; }
     public string ImageUrl { get; init; } = string.Empty;
     public string Caption { get; init; } = string.Empty;
     public List<int> StyleTagIds { get; init; } = [];

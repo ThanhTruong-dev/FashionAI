@@ -79,7 +79,7 @@ export default function RegisterPage() {
       return;
     }
     setSuccess(true);
-    const destination = "/";
+    const destination = form.role === "merchant" ? "/profile/merchant-registration" : "/";
     window.setTimeout(() => navigate(result.requiresLogin ? "/login?registered=1" : destination, {
       replace: true,
       state: result.requiresLogin ? { from: destination } : null,

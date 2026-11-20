@@ -23,6 +23,10 @@ public sealed class CreateCampaignRequest : IValidatableObject
     public decimal MaxBudget { get; init; }
 
     [Required]
+    [StringLength(32)]
+    public string BoostTier { get; init; } = "Standard";
+
+    [Required]
     [StringLength(2048)]
     public string ImageUrl { get; init; } = string.Empty;
 

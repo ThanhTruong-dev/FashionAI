@@ -8,6 +8,44 @@ namespace FashionAI.Infrastructure.Repositories;
 
 public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignRepository
 {
+    private const decimal ClickCostVnd = 1000m;
+
+    public async Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var updated = await dbContext.Campaigns
+            .Where(campaign => campaign.Id == request.CampaignId && campaign.Status == "active" &&
+                campaign.StartAt <= now && campaign.EndAt > now && campaign.SpentBudget < campaign.MaxBudget &&
+                dbContext.CampaignProducts.Any(link => link.CampaignId == campaign.Id && link.ProductId == request.ProductId))
+            .ExecuteUpdateAsync(update => update
+                .SetProperty(campaign => campaign.SpentBudget, campaign => campaign.SpentBudget + ClickCostVnd)
+                .SetProperty(campaign => campaign.Status, campaign => campaign.SpentBudget + ClickCostVnd >= campaign.MaxBudget ? "completed" : campaign.Status), cancellationToken);
+
+        if (updated == 0)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return null;
+        }
+
+        dbContext.CampaignClicks.Add(new CampaignClick
+        {
+            CampaignId = request.CampaignId,
+            ProductId = request.ProductId,
+            UserId = userId,
+            OccurredAt = now
+        });
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        var campaignState = await dbContext.Campaigns.AsNoTracking()
+            .Where(campaign => campaign.Id == request.CampaignId)
+            .Select(campaign => new { campaign.SpentBudget, campaign.MaxBudget, campaign.Status })
+            .SingleAsync(cancellationToken);
+        return new TrackCampaignClickResponse(request.CampaignId, request.ProductId, ClickCostVnd,
+            campaignState.SpentBudget, campaignState.MaxBudget, campaignState.Status);
+    }
+
     public Task<int?> FindMerchantIdByOwnerAsync(int userId, CancellationToken cancellationToken) =>
         dbContext.Merchants
             .Where(merchant => merchant.OwnerUserId == userId)
@@ -51,6 +89,8 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             Status = request.IsDraft ? "draft" : "pending_review",
             PlacementLocation = request.PlacementLocation.Trim(),
             MaxBudget = request.MaxBudget,
+            BoostTier = string.Equals(request.BoostTier, "Pro", StringComparison.OrdinalIgnoreCase) ? "Pro"
+                : string.Equals(request.BoostTier, "Premium", StringComparison.OrdinalIgnoreCase) ? "Premium" : "Standard",
             ImageUrl = request.ImageUrl.Trim(),
             Caption = request.Caption.Trim(),
             CreatedAt = DateTime.UtcNow
@@ -87,6 +127,8 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             StartAt = campaign.StartAt,
             EndAt = campaign.EndAt,
             MaxBudget = campaign.MaxBudget,
+            BoostTier = campaign.BoostTier,
+            SpentBudget = campaign.SpentBudget,
             ImageUrl = campaign.ImageUrl,
             Caption = campaign.Caption,
             StyleTagIds = styleTagIds,
@@ -145,6 +187,8 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
                 StartAt = c.StartAt,
                 EndAt = c.EndAt,
                 MaxBudget = c.MaxBudget,
+                BoostTier = c.BoostTier,
+                SpentBudget = c.SpentBudget,
                 ImageUrl = c.ImageUrl,
                 Caption = c.Caption,
                 StyleTagIds = stylesByCampaign.GetValueOrDefault(c.Id, []),
@@ -191,6 +235,8 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             StartAt = campaign.StartAt,
             EndAt = campaign.EndAt,
             MaxBudget = campaign.MaxBudget,
+            BoostTier = campaign.BoostTier,
+            SpentBudget = campaign.SpentBudget,
             ImageUrl = campaign.ImageUrl,
             Caption = campaign.Caption,
             StyleTagIds = styleTagIds,

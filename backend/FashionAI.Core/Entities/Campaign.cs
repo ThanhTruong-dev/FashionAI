@@ -10,6 +10,8 @@ public class Campaign
     public string Status { get; set; } = "draft";
     public string PlacementLocation { get; set; } = "";
     public decimal MaxBudget { get; set; }
+    public string BoostTier { get; set; } = "Standard";
+    public decimal SpentBudget { get; set; }
     public string ImageUrl { get; set; } = "";
     public string Caption { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

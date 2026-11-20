@@ -173,9 +173,25 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, [session?.accessToken]);
   const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
+  const acceptLogin = useCallback((data, remember = false) => {
+    const next = {
+      id: data.userId,
+      accountId: data.accountId,
+      name: data.fullName,
+      email: data.email,
+      avatar: data.avatarUrl,
+      role: String(data.role || "").trim().toLowerCase(),
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      expiresAt: Date.now() + data.expiresIn * 1000,
+    };
+    writeSession(next, remember);
+    setSession(next);
+    return next;
+  }, []);
   const value = useMemo(
-    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout, setError }),
-    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout],
+    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, acceptLogin, logout, setError }),
+    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, acceptLogin, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
