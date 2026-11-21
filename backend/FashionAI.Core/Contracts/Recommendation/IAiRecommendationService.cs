@@ -22,5 +22,18 @@ public interface IAiRecommendationService
         string? marketplace = null,
         int limit = 1000,
         CancellationToken cancellationToken = default);
+
+    Task<object?> GetTryOn3DStatusAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<object?> GenerateTryOn3DAsync(
+        Stream? garmentStream = null,
+        string? garmentFileName = null,
+        string? garmentContentType = null,
+        string? garmentImageUrl = null,
+        string category = "auto",
+        string? garmentName = null,
+        string bodyShape = "hourglass",
+        CancellationToken cancellationToken = default);
 }
 

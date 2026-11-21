@@ -106,7 +106,7 @@ builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService
     // when the API itself is deliberately run outside Docker.
     var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
     client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(60);//
+    client.Timeout = TimeSpan.FromSeconds(150);
 });
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
