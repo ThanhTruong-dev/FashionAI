@@ -88,6 +88,7 @@ scripts/test-fe-be-live.py
 backend/FashionAI.DatabaseTools/TestDatabaseSetup.cs
 
 # Local databases and database backups
+.local/
 *.db
 *.db-*
 *.sqlite

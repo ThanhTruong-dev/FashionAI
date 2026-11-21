@@ -1630,6 +1630,117 @@ namespace FashionAI.Infrastructure.Migrations
                     b.ToTable("password_reset_tokens", "dbo");
                 });
 
+            modelBuilder.Entity("FashionAI.Core.Entities.PaymentOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("account_name");
+
+                    b.Property<string>("AccountNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("account_number");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("BankCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("bank_code");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("CreditTransactionId")
+                        .HasColumnType("int")
+                        .HasColumnName("credit_transaction_id");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("int")
+                        .HasColumnName("credits");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("int")
+                        .HasColumnName("duration_days");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("PackageCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("package_code");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("paid_at");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int")
+                        .HasColumnName("plan_id");
+
+                    b.Property<string>("PlanName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("plan_name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("CreditTransactionId")
+                        .IsUnique()
+                        .HasFilter("[credit_transaction_id] IS NOT NULL");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("payment_orders", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_payment_orders_values", "[amount] > 0 AND [credits] > 0 AND [duration_days] > 0");
+                        });
+                });
+
             modelBuilder.Entity("FashionAI.Core.Entities.Post", b =>
                 {
                     b.Property<int>("Id")
@@ -2366,6 +2477,43 @@ namespace FashionAI.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_saved_outfits_items_snapshot_json", "ISJSON([items_snapshot_json]) = 1");
                         });
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.SePayTransaction", b =>
+                {
+                    b.Property<string>("Mode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("mode");
+
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("outcome");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("received_at");
+
+                    b.HasKey("Mode", "Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("sepay_transactions", "dbo");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.Style", b =>
@@ -3320,6 +3468,32 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FashionAI.Core.Entities.PaymentOrder", b =>
+                {
+                    b.HasOne("FashionAI.Core.Entities.AiCreditTransaction", "CreditTransaction")
+                        .WithMany()
+                        .HasForeignKey("CreditTransactionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("FashionAI.Core.Entities.VipPlan", "Plan")
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("FashionAI.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("CreditTransaction");
+
+                    b.Navigation("Plan");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FashionAI.Core.Entities.Post", b =>
                 {
                     b.HasOne("FashionAI.Core.Entities.User", "User")
@@ -3538,6 +3712,16 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Run");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.SePayTransaction", b =>
+                {
+                    b.HasOne("FashionAI.Core.Entities.PaymentOrder", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.UserProfile", b =>

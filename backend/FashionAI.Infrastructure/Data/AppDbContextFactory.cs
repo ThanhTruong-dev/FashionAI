@@ -29,7 +29,7 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
         var isAllowedDatabase = string.Equals(connection.InitialCatalog, "fashionai_db", StringComparison.OrdinalIgnoreCase) ||
             connection.InitialCatalog.StartsWith("fashionai_migration_", StringComparison.OrdinalIgnoreCase);
         if (!isLocalTest && (!isAllowedDatabase ||
-            !new[] { "localhost,1433", "127.0.0.1,1433", "sqlserver,1433" }.Contains(connection.DataSource, StringComparer.OrdinalIgnoreCase)))
+            !new[] { "localhost", "lpc:localhost", "localhost,1433", "127.0.0.1,1433", "sqlserver,1433" }.Contains(connection.DataSource, StringComparer.OrdinalIgnoreCase)))
         {
             throw new InvalidOperationException("EF design-time commands are restricted to the configured local FashionAI development database.");
         }

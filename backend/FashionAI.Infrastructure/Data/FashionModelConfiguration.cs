@@ -12,6 +12,7 @@ internal static partial class FashionModelConfiguration
         ConfigureCommunity(modelBuilder);
         ConfigureCommerce(modelBuilder);
         ConfigureRecommendation(modelBuilder);
+        ConfigurePayments(modelBuilder);
 
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {

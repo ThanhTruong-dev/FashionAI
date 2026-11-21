@@ -47,6 +47,12 @@ builder.Services.AddRateLimiter(options =>
         limiter.Window = TimeSpan.FromMinutes(1);
         limiter.QueueLimit = 0;
     });
+    options.AddFixedWindowLimiter("payment-reconciliation", limiter =>
+    {
+        limiter.PermitLimit = 3;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
     options.OnRejected = async (context, ct) =>
     {
         context.HttpContext.Response.StatusCode = 429;
@@ -127,6 +133,12 @@ builder.Services.AddScoped<IAdminPostService, AdminPostService>();
 builder.Services.AddScoped<IMerchantProductService, MerchantProductService>();
 builder.Services.AddScoped<IAdminReportService, AdminReportService>();
 builder.Services.AddScoped<IVipService, VipService>();
+builder.Services.Configure<SePayOptions>(builder.Configuration.GetSection("SePay"));
+builder.Services.AddScoped<IPaymentService, SePayPaymentService>();
+builder.Services.AddHttpClient<ISePayTransactionReader, SePayTransactionReader>(client =>
+    client.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddScoped<IPaymentReconciliationService, PaymentReconciliationService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IPasswordResetEmailSender, SmtpPasswordResetEmailSender>();
 builder.Services.AddSingleton<PasswordResetEmailQueue>();

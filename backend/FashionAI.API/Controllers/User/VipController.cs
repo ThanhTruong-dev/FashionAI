@@ -9,7 +9,7 @@ namespace FashionAI.API.Controllers.User;
 
 [ApiController]
 [Route("api/v1/vip")]
-public sealed class VipController(IVipService vipService) : ControllerBase
+public sealed class VipController(IVipService vipService, IWebHostEnvironment environment, IConfiguration configuration) : ControllerBase
 {
     [HttpGet("plans")]
     [AllowAnonymous]
@@ -42,6 +42,12 @@ public sealed class VipController(IVipService vipService) : ControllerBase
         [FromBody] ConfirmDemoPaymentRequest request,
         CancellationToken cancellationToken)
     {
+        if (!environment.IsDevelopment() || !configuration.GetValue<bool>("Payments:EnableDemo"))
+            return StatusCode(403, ApiResponse<ConfirmDemoPaymentResponse>.Fail("Thanh toán demo chỉ khả dụng trong môi trường Development."));
+        if (request.PaymentId == Guid.Empty ||
+            request.PackageId is not ("starter" or "inspiration" or "creator") ||
+            request.PaymentMethod is not ("qr" or "momo" or "zalopay"))
+            return BadRequest(ApiResponse<ConfirmDemoPaymentResponse>.Fail("Mã thanh toán, gói hoặc phương thức thanh toán không hợp lệ."));
         if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
             return Unauthorized(ApiResponse<ConfirmDemoPaymentResponse>.Fail("Invalid user identity."));
 

@@ -14,6 +14,7 @@ export default function VipPlansPage() {
   const [packages, setPackages] = useState([]);
   const [selected, setSelected] = useState("");
   const [error, setError] = useState("");
+  const [accepted, setAccepted] = useState(false);
   useEffect(() => {
     getVipPlans()
       .then((data) => {
@@ -60,9 +61,9 @@ export default function VipPlansPage() {
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(250px,0.92fr)]">
         <Card>
           <h2 className="text-xs font-bold text-ink">Chọn phương thức thanh toán</h2>
-          <div className="mt-3 flex flex-wrap gap-2 text-[10px]"><Badge variant="primary">▣ Mã QR</Badge><Badge>◉ Ví điện tử</Badge></div>
-          <p className="mt-3 text-[10px] leading-relaxed text-muted">Ví hỗ trợ trong giao diện mẫu: MoMo, ZaloPay. Tại bước tiếp theo, bạn có thể chọn phương thức thanh toán.</p>
-          <label className="mt-4 flex items-start gap-2 border-t border-line pt-3 text-[10px] leading-relaxed text-ink"><input type="checkbox" defaultChecked className="mt-0.5 accent-primary" /><span>Tôi đã đọc điều kiện mua lượt và chính sách hoàn tiền.</span></label>
+          <div className="mt-3 flex flex-wrap gap-2 text-[10px]"><Badge variant="primary">▣ QR chuyển khoản ngân hàng</Badge></div>
+          <p className="mt-3 text-[10px] leading-relaxed text-muted">Trang thanh toán sẽ tạo mã QR theo gói bạn chọn, điền sẵn số tiền và nội dung chuyển khoản. Lượt AI được cộng tự động sau khi giao dịch được xác nhận.</p>
+          <label className="mt-4 flex items-start gap-2 border-t border-line pt-3 text-[10px] leading-relaxed text-ink"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} className="mt-0.5 accent-primary" /><span>Tôi đã kiểm tra gói mua và đồng ý tiếp tục thanh toán.</span></label>
         </Card>
         <Card>
           <h2 className="text-xs font-bold text-ink">Tóm tắt mua hàng</h2>
@@ -70,7 +71,7 @@ export default function VipPlansPage() {
           {chosen && <><div className="mt-3 flex justify-between text-[10px] text-muted"><span>Gói {chosen.name}</span><span>{chosen.credits} lượt</span></div>
           <div className="mt-2 flex justify-between text-[10px] text-muted"><span>Hiện có / Sau khi xác nhận</span><span>{quota ?? "—"} / {quota == null ? "—" : quota + chosen.credits} lượt</span></div>
           <div className="my-3 flex justify-between border-t border-line pt-3 text-xs font-bold text-ink"><span>Tổng thanh toán</span><span>{formatMoney(chosen.price)}</span></div>
-          <Button to="/vip/checkout" state={{ packageId: chosen.code, package: chosen }} fullWidth size="sm" icon={<Sparkles size={14} aria-hidden="true" />}>Tiếp tục thanh toán</Button></>}
+          <Button to="/vip/checkout" disabled={!accepted} state={{ packageId: chosen.code, package: chosen }} fullWidth size="sm" icon={<Sparkles size={14} aria-hidden="true" />}>Tiếp tục thanh toán QR</Button></>}
           <p className="mt-2 text-[9px] leading-relaxed text-muted">Không phát sinh phí ẩn. Lượt AI sẽ được cộng sau khi xác nhận thanh toán.</p>
         </Card>
       </div>
