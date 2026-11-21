@@ -16,10 +16,10 @@ internal static class SchemaVerification
         ExternalLogins MerchantAgreements
         MerchantSupportTickets MerchantSupportMessages MerchantSupportReads
         follows posts post_products post_saves post_likes comments CommentLikes post_images post_product_tags hashtags post_hashtags reports
-        vip_plans vip_subscriptions ai_credit_transactions
+        vip_plans vip_subscriptions ai_credit_transactions payment_orders sepay_transactions
         merchants product_categories products product_images campaigns campaign_products campaign_style_tags campaign_impressions campaign_clicks
         catalog_looks catalog_look_pins catalog_store_settings
-        ai_analysis_requests ai_recommendation_runs ai_recommendation_items ai_feedback saved_outfits
+        ai_analysis_requests ai_recommendation_runs ai_recommendation_items ai_feedback saved_outfits product_trend_analyses
         styles occasions admin_moderation_actions external_products ai_recommendation_events
         """.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
@@ -175,6 +175,7 @@ internal static class SchemaVerification
         {
             ("FK_catalog_look_pins_catalog_looks_look_id", "catalog_look_pins", "catalog_looks", "LookId") => DeleteBehavior.Cascade,
             ("FK_catalog_look_pins_products_product_id", "catalog_look_pins", "products", "ProductId") => DeleteBehavior.Restrict,
+            ("FK_product_trend_analyses_products_product_id", "product_trend_analyses", "products", "ProductId") => DeleteBehavior.Cascade,
             _ => DeleteBehavior.NoAction
         };
 

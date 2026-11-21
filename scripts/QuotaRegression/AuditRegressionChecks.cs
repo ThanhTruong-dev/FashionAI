@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -76,7 +77,10 @@ internal static class AuditRegressionChecks
 
     private static async Task QuotaReadFailureMappingsAsync()
     {
-        var controller = new VipController(new TimeoutVip(), NullLogger<VipController>.Instance)
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Payments:EnableDemo"] = "true" })
+            .Build();
+        var controller = new VipController(new TimeoutVip(), EnvironmentStub, config, NullLogger<VipController>.Instance)
         {
             ControllerContext = new ControllerContext
             {
@@ -88,7 +92,12 @@ internal static class AuditRegressionChecks
         };
         Require(Status(await controller.GetMyQuota(CancellationToken.None)) == 503,
             "quota read timeout maps to a safe 503 response");
-        Require(Status(await controller.ConfirmDemoPayment(new(), CancellationToken.None)) == 503,
+        Require(Status(await controller.ConfirmDemoPayment(new FashionAI.Core.DTOs.Vip.ConfirmDemoPaymentRequest
+            {
+                PaymentId = Guid.NewGuid(),
+                PackageId = "starter",
+                PaymentMethod = "qr"
+            }, CancellationToken.None)) == 503,
             "demo quota update timeout maps to a safe 503 response");
     }
 
@@ -420,8 +429,8 @@ internal static class AuditRegressionChecks
     {
         public int Calls;
         private Task<AiRecommendationResponse> Run(CancellationToken token) { Interlocked.Increment(ref Calls); return invoke(token); }
-        public Task<AiRecommendationResponse> GetRecommendationsAsync(UserPreferences? preferences = null, ProductFilters? filters = null, string? bodyShape = "unknown", string source = "all", string? marketplace = null, int limit = 1000, CancellationToken cancellationToken = default) => Run(cancellationToken);
-        public Task<AiRecommendationResponse> AnalyzeAndRecommendAsync(Stream? imageStream = null, string? fileName = null, string? contentType = null, BodyMeasurements? measurements = null, UserPreferences? preferences = null, ProductFilters? filters = null, string source = "all", string? marketplace = null, int limit = 1000, CancellationToken cancellationToken = default) => Run(cancellationToken);
+        public Task<AiRecommendationResponse> GetRecommendationsAsync(UserPreferences? preferences = null, ProductFilters? filters = null, string? bodyShape = "unknown", string source = "all", string? marketplace = null, int limit = 1000, CancellationToken cancellationToken = default, int topN = 3) => Run(cancellationToken);
+        public Task<AiRecommendationResponse> AnalyzeAndRecommendAsync(Stream? imageStream = null, string? fileName = null, string? contentType = null, BodyMeasurements? measurements = null, UserPreferences? preferences = null, ProductFilters? filters = null, string source = "all", string? marketplace = null, int limit = 1000, CancellationToken cancellationToken = default, int topN = 3) => Run(cancellationToken);
         public Task<AiTryOn2DStatusResponse> GetTryOn2DStatusAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<AiTryOn2DResponse> GenerateTryOn2DAsync(Stream personStream, string personFileName, string personContentType, Stream? garmentStream = null, string? garmentFileName = null, string? garmentContentType = null, string? garmentImageUrl = null, string category = "auto", string? garmentName = null, string? hfToken = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<object?> GetTryOn3DStatusAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();

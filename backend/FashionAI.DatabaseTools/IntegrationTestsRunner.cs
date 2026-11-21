@@ -274,6 +274,7 @@ public static class IntegrationTestsRunner
         // 3.3 Confirm Demo Payment
         var paymentReq = new ConfirmDemoPaymentRequest
         {
+            PaymentId = Guid.NewGuid(),
             PackageId = "inspiration",
             PaymentMethod = "qr"
         };

@@ -25,12 +25,16 @@ internal static class DevelopmentDatabase
         "20261112171434_AddGoogleLogin",
         "20261114080019_AddFacebookLogin",
         "20261115093228_UnifyCatalogWithAppDbContext",
-        "20261115103420_SyncCatalogModelChanges"
+        "20261115103420_SyncCatalogModelChanges",
+        "20261117163400_AddSePayPayments",
+        "20261119075359_AddProductTrendAnalysis",
+        "20261119101146_AddCampaignBoostTierAndSpentBudget"
     ];
     private static readonly string[] CanonicalNewTables =
     [
         "ExternalLogins", "MerchantAgreements", "MerchantSupportTickets", "MerchantSupportMessages", "MerchantSupportReads",
-        "catalog_looks", "catalog_look_pins", "catalog_store_settings"
+        "catalog_looks", "catalog_look_pins", "catalog_store_settings",
+        "payment_orders", "sepay_transactions", "product_trend_analyses"
     ];
 
     public static async Task VerifyServerAsync(string connectionString)
@@ -158,13 +162,13 @@ internal static class DevelopmentDatabase
         var baselineTables = expected.Except(CanonicalNewTables, StringComparer.Ordinal).Order().ToArray();
         if (actual.SequenceEqual(baselineTables))
         {
-            if (baselineTables.Length != 44 || expected.Length != 52 ||
+            if (baselineTables.Length != 44 || expected.Length != 55 ||
                 !applied.SequenceEqual(CanonicalBaselineMigrations, StringComparer.Ordinal) ||
                 !knownMigrations.Order().SequenceEqual(CanonicalBaselineMigrations.Concat(CanonicalUpgradeMigrations).Order(), StringComparer.Ordinal))
-                throw new InvalidOperationException("Canonical upgrade requires exactly the verified 44-table schema, six baseline migrations and twelve known migrations; no changes made.");
+                throw new InvalidOperationException("Canonical upgrade requires exactly the verified 44-table schema, six baseline migrations and fifteen known migrations; no changes made.");
 
             await CheckCampaignImageLengthsAsync(db, applied);
-            Console.WriteLine("Verified canonical 44-table/six-migration baseline; applying six pending migrations without resetting tables.");
+            Console.WriteLine("Verified canonical 44-table/six-migration baseline; applying nine pending migrations without resetting tables.");
             return;
         }
         if (business.Length == 0)
