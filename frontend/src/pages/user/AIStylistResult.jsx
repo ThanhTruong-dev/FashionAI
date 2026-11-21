@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import {
   AlertTriangle,
@@ -13,6 +13,7 @@ import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import Badge from "../../components/common/Badge";
 import OutfitCard from "../../components/recommendation/OutfitCard";
+import TryOn3DModal from "../../components/recommendation/TryOn3DModal";
 import LoadingAnalysis from "../../components/recommendation/LoadingAnalysis";
 import useGenerateRecommendations from "../../components/recommendation/useGenerateRecommendations";
 import formatPrice from "../../utils/formatPrice";
@@ -39,6 +40,7 @@ export default function AIStylistResult() {
   const location = useLocation();
   const { quota } = useAiQuota();
   const { generate, loading, error } = useGenerateRecommendations();
+  const [tryOn3DOutfit, setTryOn3DOutfit] = useState(null);
 
   const result = location.state?.result;
 
@@ -259,9 +261,17 @@ export default function AIStylistResult() {
             key={`${location.key}-${outfit.id}`}
             outfit={outfit}
             budgetMax={criteria.budgetMax}
+            onTryOn3D={(selected) => setTryOn3DOutfit(selected)}
           />
         ))}
       </div>
+
+      <TryOn3DModal
+        isOpen={Boolean(tryOn3DOutfit)}
+        onClose={() => setTryOn3DOutfit(null)}
+        outfit={tryOn3DOutfit}
+        initialBodyShape={shapeKey && shapeKey !== "unknown" ? shapeKey : "hourglass"}
+      />
 
       <Card className="mt-8 flex flex-wrap items-center justify-between gap-5">
         <div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import RecommendationFeedback from "./RecommendationFeedback";
-import { Bookmark, BookmarkCheck, ExternalLink } from "lucide-react";
+import { Bookmark, BookmarkCheck, Box, ExternalLink } from "lucide-react";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
 import formatPrice from "../../utils/formatPrice";
@@ -8,21 +8,22 @@ import { saveOutfit, deleteSavedOutfit } from "../../services/savedOutfitService
 import { recordRecommendationEvent } from "../../services/feedbackService";
 import { trackCampaignClick } from "../../services/campaignService";
 
-export default function OutfitCard({ outfit, budgetMax }) {
+export default function OutfitCard({ outfit, budgetMax, onTryOn3D }) {
   const [savedId, setSavedId] = useState(null);
   const [saved, setSaved] = useState(false);
   const [savingOutfit, setSavingOutfit] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
-  const [imageUnavailable, setImageUnavailable] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState(null);
 
   const total = (outfit.items || []).reduce((sum, item) => sum + (Number(item.price) || 0), 0);
   const overBudget = outfit.alternative?.newTotal && budgetMax
     ? Math.max(0, outfit.alternative.newTotal - budgetMax)
     : 0;
 
-  const image = outfit.image;
+  const image = outfit.image || outfit.image_url || outfit.items?.[0]?.imageUrl || outfit.items?.[0]?.image_url || null;
+  const imageUnavailable = Boolean(image && failedImageSrc === image);
 
   // Xử lý Lưu Outfit vào SQL Server qua Backend API
   async function handleToggleSave() {
@@ -95,7 +96,7 @@ export default function OutfitCard({ outfit, budgetMax }) {
       {image && !imageUnavailable ? (
         <img
           src={image}
-          onError={() => setImageUnavailable(true)}
+          onError={() => setFailedImageSrc(image)}
           alt={outfit.title}
           className="aspect-3/4 w-full rounded-md bg-primary-soft object-cover"
           loading="lazy"
@@ -184,6 +185,17 @@ export default function OutfitCard({ outfit, budgetMax }) {
       )}
 
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        {onTryOn3D && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-primary/40 text-primary hover:bg-primary/5"
+            icon={<Box size={15} aria-hidden="true" />}
+            onClick={() => onTryOn3D({ ...outfit, image: imageUnavailable ? null : image })}
+          >
+            Xem 3D 360°
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"

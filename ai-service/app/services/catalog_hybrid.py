@@ -1,13 +1,35 @@
 """Read-only CSV fallback and embedding content scores; never invent stock or prices."""
 from functools import lru_cache
+from pathlib import Path
+import re
+from typing import Optional
 import numpy as np
 from experiments.recommendation_v1.catalog import Catalog
 from experiments.recommendation_v1.product_sources import UnifiedProduct
+
+ROOT = Path(__file__).resolve().parents[2]
+HM_IMAGE_DIRS = (
+    ROOT / 'datasets' / 'recommendation_body_shape_v1' / 'images',
+    ROOT / 'datasets' / 'recommendation_body_shape_v2_p0_20261107' / 'images',
+)
+_ARTICLE_ID_RE = re.compile(r'^\d{6,12}$')
 
 
 @lru_cache(maxsize=1)
 def get_catalog():
     return Catalog()
+
+
+def resolve_hm_image_path(article_id: str) -> Optional[Path]:
+    """Resolve an H&M article_id to an existing local JPEG path, or None if missing."""
+    clean_id = str(article_id or '').strip()
+    if not _ARTICLE_ID_RE.match(clean_id):
+        return None
+    for img_dir in HM_IMAGE_DIRS:
+        candidate = img_dir / f'{clean_id}.jpg'
+        if candidate.is_file() and candidate.stat().st_size > 0:
+            return candidate
+    return None
 
 
 def csv_candidates(preferences):
