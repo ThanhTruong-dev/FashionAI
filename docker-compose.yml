@@ -61,12 +61,15 @@ services:
       FEATURE_RECOMMENDATION_ML: "true"
       RECOMMENDATION_ENGINE: ml
       RECOMMENDATION_SCORER_VERSION: "v3"
+      BODY_SHAPE_ENGINE: "ensemble_v3"
       AI_PUBLIC_BASE_URL: "http://localhost:5000"
     volumes:
+      - ./ai-service/models/fashionnet.pt:/app/models/fashionnet.pt:ro
       - ./ai-service/models/products.csv:/app/models/products.csv:ro
       - ./ai-service/models/product_emb.npy:/app/models/product_emb.npy:ro
       - ./ai-service/datasets/recommendation_body_shape_v1/images:/app/datasets/recommendation_body_shape_v1/images:ro
       - ./ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images:/app/datasets/recommendation_body_shape_v2_p0_20261107/images:ro
+      - ./frontend/public/models:/frontend/public/models:ro
       - ./ai-service/models/fashion_sentiment_phobert:/app/models/fashion_sentiment_phobert:ro
     ports:
       - "8000:8000"

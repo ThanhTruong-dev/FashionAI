@@ -41,6 +41,39 @@ public sealed class AccountManagementRepository(AppDbContext dbContext) : IAccou
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<bool> RotateSessionAsync(Guid previousSessionId, UserSession replacement, DateTime rotatedAt, CancellationToken cancellationToken)
+    {
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        // The conditional update claims the old session exactly once, including concurrent refresh requests.
+        var revoked = await dbContext.UserSessions
+            .Where(session => session.SessionId == previousSessionId
+                && session.UserId == replacement.UserId
+                && session.RevokedAt == null
+                && session.ExpiresAt > rotatedAt
+                && session.ExpiresAt == replacement.ExpiresAt
+                && session.User.Status == "active")
+            .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.RevokedAt, rotatedAt), cancellationToken);
+        if (revoked != 1)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return false;
+        }
+
+        dbContext.UserSessions.Add(replacement);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> RevokeSessionAsync(int userId, Guid sessionId, DateTime revokedAt, CancellationToken cancellationToken)
+    {
+        var updated = await dbContext.UserSessions
+            .Where(session => session.UserId == userId && session.SessionId == sessionId &&
+                session.RevokedAt == null && session.ExpiresAt > revokedAt && session.User.Status == "active")
+            .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.RevokedAt, revokedAt), cancellationToken);
+        return updated == 1;
+    }
+
     public async Task<bool> IsSessionActiveAsync(Guid publicUserId, Guid sessionId, CancellationToken cancellationToken)
     {
         var session = await dbContext.UserSessions

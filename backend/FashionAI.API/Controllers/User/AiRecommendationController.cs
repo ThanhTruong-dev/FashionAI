@@ -21,6 +21,7 @@ public sealed class AiRecommendationController(
     IAiHistoryService historyService,
     IVipService vipService,
     IRecommendationFeedbackRanking feedbackRanking,
+    IWebHostEnvironment env,
     ILogger<AiRecommendationController> logger) : ControllerBase
 {
     [HttpPost("/api/v1/recommendations/", Name = "GetAiRecommendations")]
@@ -481,6 +482,148 @@ public sealed class AiRecommendationController(
         }
     }
 
+    [HttpGet("try-on-3d/status", Name = "GetTryOn3DStatus")]
+    public async Task<IActionResult> GetTryOn3DStatus(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var status = await aiService.GetTryOn3DStatusAsync(cancellationToken);
+            return Ok(ApiResponse<object?>.Ok(status));
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+    }
+
+    [HttpPost("try-on-3d", Name = "GenerateTryOn3D")]
+    [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
+    public async Task<IActionResult> GenerateTryOn3D(
+        [FromForm] TryOn3DForm form,
+        CancellationToken cancellationToken = default)
+    {
+        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
+        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
+        if (!hasGarmentFile && !hasGarmentUrl)
+        {
+            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 3D.");
+        }
+
+        Stream? localGarmentStream = null;
+        try
+        {
+            Stream? garmentStream = null;
+            string? garmentFileName = null;
+            string? garmentContentType = null;
+            string? remoteGarmentUrl = null;
+
+            if (hasGarmentFile)
+            {
+                garmentStream = form.GarmentImage!.OpenReadStream();
+                garmentFileName = form.GarmentImage.FileName;
+                garmentContentType = form.GarmentImage.ContentType;
+            }
+            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
+            {
+                localGarmentStream = System.IO.File.OpenRead(localPath);
+                garmentStream = localGarmentStream;
+                garmentFileName = Path.GetFileName(localPath);
+                garmentContentType = localMime;
+            }
+            else
+            {
+                remoteGarmentUrl = form.GarmentImageUrl;
+            }
+
+            try
+            {
+                var response = await aiService.GenerateTryOn3DAsync(
+                    garmentStream: garmentStream,
+                    garmentFileName: garmentFileName,
+                    garmentContentType: garmentContentType,
+                    garmentImageUrl: remoteGarmentUrl,
+                    category: form.Category,
+                    garmentName: form.GarmentName,
+                    bodyShape: form.BodyShape,
+                    cancellationToken: cancellationToken);
+
+                return Ok(ApiResponse<object?>.Ok(response));
+            }
+            finally
+            {
+                if (hasGarmentFile && garmentStream is not null)
+                {
+                    await garmentStream.DisposeAsync();
+                }
+            }
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+        finally
+        {
+            if (localGarmentStream is not null)
+            {
+                await localGarmentStream.DisposeAsync();
+            }
+        }
+    }
+
+    private bool TryResolveLocalUploadsFile(string rawUrl, out string fullPath, out string contentType)
+    {
+        fullPath = string.Empty;
+        contentType = "image/jpeg";
+
+        var pathPart = rawUrl.Trim();
+        if (Uri.TryCreate(pathPart, UriKind.Absolute, out var uri))
+        {
+            var reqHost = Request.Host.Host;
+            if (!string.Equals(uri.Host, reqHost, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uri.Host, "127.0.0.1", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            pathPart = uri.AbsolutePath;
+        }
+
+        if (!pathPart.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var pathSegments = pathPart["/uploads/".Length..].Split('/');
+        if (pathSegments.Length < 2 ||
+            !new[] { "posts", "avatars", "products", "campaigns" }.Contains(pathSegments[0], StringComparer.OrdinalIgnoreCase) ||
+            pathSegments.Any(segment => string.IsNullOrWhiteSpace(segment) || segment is "." or ".." ||
+                segment.IndexOfAny(['\\', ':', '%', '?', '#']) >= 0) ||
+            Path.GetExtension(pathSegments[^1]).ToLowerInvariant() is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+        {
+            return false;
+        }
+
+        // Only public upload directories can be used as catalog garment sources.
+        var uploadsRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "uploads"));
+        var relativeSubPath = pathPart["/uploads/".Length..].Replace('/', Path.DirectorySeparatorChar);
+        var candidate = Path.GetFullPath(Path.Combine(uploadsRoot, relativeSubPath));
+
+        if (!candidate.StartsWith(uploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+            !System.IO.File.Exists(candidate))
+        {
+            return false;
+        }
+
+        contentType = Path.GetExtension(candidate).ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => "image/jpeg"
+        };
+        fullPath = candidate;
+        return true;
+    }
+
     private async Task PersistAnalysisHistoryAsync(
         byte[]? imageBytes,
         IFormFile? image,
@@ -570,7 +713,7 @@ public sealed class AiRecommendationController(
     private IActionResult AiFailure(AiServiceException exception)
     {
         logger.LogWarning(exception, "AI service error {StatusCode} [{ErrorCode}]: {Message}", (int)exception.StatusCode, exception.ErrorCode, exception.Message);
-        return new ObjectResult(ProblemDetailsFor(exception.ErrorCode, exception.Message)) { StatusCode = (int)exception.StatusCode };
+        return new ObjectResult(ApiResponse<object?>.Failure(exception.Message, exception.ErrorCode)) { StatusCode = (int)exception.StatusCode };
     }
 
     private static IActionResult InvalidInput(string title, string detail) =>
@@ -624,4 +767,22 @@ public sealed class AnalyzeRecommendationForm
 
     [FromForm(Name = "top_n")]
     public int TopN { get; init; } = 3;
+}
+
+public sealed class TryOn3DForm
+{
+    [FromForm(Name = "garmentImage")]
+    public IFormFile? GarmentImage { get; init; }
+
+    [FromForm(Name = "garmentImageUrl")]
+    public string? GarmentImageUrl { get; init; }
+
+    [FromForm(Name = "category")]
+    public string Category { get; init; } = "auto";
+
+    [FromForm(Name = "garmentName")]
+    public string? GarmentName { get; init; }
+
+    [FromForm(Name = "bodyShape")]
+    public string BodyShape { get; init; } = "hourglass";
 }

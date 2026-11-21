@@ -2,8 +2,10 @@ using System.Data.Common;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FashionAI.Core.Contracts.Catalog;
 using FashionAI.Core.Contracts.ProductTrends;
 using FashionAI.Core.Common;
@@ -222,6 +224,350 @@ public sealed class AiRecommendationService : IAiRecommendationService
         }
     }
 
+    public async Task<object?> GetTryOn3DStatusAsync(CancellationToken cancellationToken = default)
+    {
+        HttpResponseMessage response;
+        try
+        {
+            response = await _httpClient.GetAsync("v1/try-on-3d/status", cancellationToken);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "Timeout connecting to FastAPI /v1/try-on-3d/status.");
+            throw new AiServiceTimeoutException("The 3D try-on status request timed out.", ex);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "Cannot reach FastAPI /v1/try-on-3d/status at {BaseAddress}.", _httpClient.BaseAddress);
+            throw new AiServiceUnavailableException($"AI Service is unreachable at {_httpClient.BaseAddress}.", ex);
+        }
+
+        using (response)
+        {
+            return await HandleTypedAiResponseAsync<System.Text.Json.Nodes.JsonObject>(response, cancellationToken);
+        }
+    }
+
+    public async Task<object?> GenerateTryOn3DAsync(
+        Stream? garmentStream = null,
+        string? garmentFileName = null,
+        string? garmentContentType = null,
+        string? garmentImageUrl = null,
+        string category = "auto",
+        string? garmentName = null,
+        string bodyShape = "hourglass",
+        CancellationToken cancellationToken = default)
+    {
+        MemoryStream? downloadedGarmentStream = null;
+        try
+        {
+            Stream activeGarmentStream;
+            string activeGarmentName;
+            string activeGarmentMime;
+
+            if (garmentStream is not null)
+            {
+                activeGarmentName = string.IsNullOrWhiteSpace(garmentFileName) ? "garment.jpg" : garmentFileName;
+                activeGarmentMime = string.IsNullOrWhiteSpace(garmentContentType) ? "image/jpeg" : garmentContentType;
+                ValidateImage(garmentStream, activeGarmentName, activeGarmentMime);
+                activeGarmentStream = garmentStream;
+            }
+            else if (!string.IsNullOrWhiteSpace(garmentImageUrl))
+            {
+                if (TryExtractHmCatalogPath(garmentImageUrl, out var hmRelativePath))
+                {
+                    (downloadedGarmentStream, activeGarmentName, activeGarmentMime) =
+                        await DownloadHmCatalogGarmentImageAsync(hmRelativePath, cancellationToken);
+                }
+                else
+                {
+                    (downloadedGarmentStream, activeGarmentName, activeGarmentMime) =
+                        await DownloadPublicGarmentImageAsync(garmentImageUrl, cancellationToken);
+                }
+
+                ValidateImage(downloadedGarmentStream, activeGarmentName, activeGarmentMime);
+                activeGarmentStream = downloadedGarmentStream;
+            }
+            else
+            {
+                throw new AiServiceException(HttpStatusCode.UnprocessableEntity, "missing_garment_image",
+                    "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 3D.");
+            }
+
+            using var multipart = new MultipartFormDataContent();
+
+            var garmentContent = new StreamContent(activeGarmentStream);
+            garmentContent.Headers.ContentType = new MediaTypeHeaderValue(activeGarmentMime.Trim().ToLowerInvariant());
+            multipart.Add(garmentContent, "garment_image", Path.GetFileName(activeGarmentName));
+
+            var normalizedCat = string.IsNullOrWhiteSpace(category) ? "auto" : category.Trim().ToLowerInvariant();
+            multipart.Add(new StringContent(normalizedCat, Encoding.UTF8), "category");
+
+            if (!string.IsNullOrWhiteSpace(garmentName))
+            {
+                multipart.Add(new StringContent(garmentName.Trim(), Encoding.UTF8), "garment_name");
+            }
+
+            var normalizedShape = string.IsNullOrWhiteSpace(bodyShape) ? "hourglass" : bodyShape.Trim().ToLowerInvariant();
+            multipart.Add(new StringContent(normalizedShape, Encoding.UTF8), "body_shape");
+
+            HttpResponseMessage response;
+            try
+            {
+                response = await _httpClient.PostAsync("v1/try-on-3d", multipart, cancellationToken);
+            }
+            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogError(ex, "Timeout connecting to FastAPI /v1/try-on-3d.");
+                throw new AiServiceTimeoutException("Quá trình tạo chất liệu mặc thử 3D bị quá thời gian chờ. Vui lòng thử lại.", ex);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Cannot reach FastAPI /v1/try-on-3d at {BaseAddress}.", _httpClient.BaseAddress);
+                throw new AiServiceUnavailableException($"AI Service is unreachable at {_httpClient.BaseAddress}.", ex);
+            }
+
+            using (response)
+            {
+                return await HandleTypedAiResponseAsync<System.Text.Json.Nodes.JsonObject>(response, cancellationToken);
+            }
+        }
+        finally
+        {
+            downloadedGarmentStream?.Dispose();
+        }
+    }
+
+    private static bool TryExtractHmCatalogPath(string rawUrl, out string relativePath)
+    {
+        relativePath = string.Empty;
+        var candidatePath = rawUrl.Trim();
+        if (Uri.TryCreate(candidatePath, UriKind.Absolute, out var uri))
+        {
+            candidatePath = uri.AbsolutePath;
+        }
+
+        if (Regex.IsMatch(candidatePath, @"^/?v1/hm-images/\d{6,12}\.jpg$", RegexOptions.IgnoreCase))
+        {
+            relativePath = candidatePath.TrimStart('/');
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task<(MemoryStream Stream, string FileName, string ContentType)> DownloadHmCatalogGarmentImageAsync(
+        string hmRelativePath, CancellationToken cancellationToken)
+    {
+        HttpResponseMessage response;
+        try
+        {
+            response = await _httpClient.GetAsync(hmRelativePath, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        {
+            throw new AiServiceUnavailableException("Không thể tải ảnh sản phẩm H&M từ AI Service.", ex);
+        }
+
+        using (response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new AiServiceException(HttpStatusCode.BadGateway, "hm_garment_download_failed",
+                    $"Không tìm thấy ảnh sản phẩm H&M trên AI Service (HTTP {(int)response.StatusCode}).");
+            }
+
+            var ms = new MemoryStream();
+            await using var netStream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            await CopyBoundedAsync(netStream, ms, MaxImageSizeBytes, cancellationToken);
+            ms.Position = 0;
+
+            var fileName = Path.GetFileName(hmRelativePath);
+            var mediaType = response.Content.Headers.ContentType?.MediaType?.Trim().ToLowerInvariant() ?? "image/jpeg";
+            return (ms, string.IsNullOrWhiteSpace(fileName) ? "hm_garment.jpg" : fileName, mediaType);
+        }
+    }
+
+    private static async Task<(MemoryStream Stream, string FileName, string ContentType)> DownloadPublicGarmentImageAsync(
+        string rawUrl, CancellationToken cancellationToken)
+    {
+        if (!Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+            !string.IsNullOrEmpty(uri.UserInfo) ||
+            (uri.Scheme == Uri.UriSchemeHttp && uri.Port != 80) ||
+            (uri.Scheme == Uri.UriSchemeHttps && uri.Port != 443))
+        {
+            throw new AiServiceException(HttpStatusCode.UnprocessableEntity, "invalid_garment_url",
+                "URL ảnh trang phục không hợp lệ.");
+        }
+
+        var publicAddresses = await ResolvePublicHostAddressesAsync(uri.DnsSafeHost, cancellationToken);
+
+        using var handler = new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            UseProxy = false,
+            ConnectCallback = async (context, connectCancellationToken) =>
+            {
+                Exception? lastError = null;
+                foreach (var address in publicAddresses)
+                {
+                    var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+                    try
+                    {
+                        await socket.ConnectAsync(
+                            new IPEndPoint(address, context.DnsEndPoint.Port),
+                            connectCancellationToken);
+                        return new NetworkStream(socket, ownsSocket: true);
+                    }
+                    catch (SocketException exception)
+                    {
+                        lastError = exception;
+                        socket.Dispose();
+                    }
+                    catch
+                    {
+                        socket.Dispose();
+                        throw;
+                    }
+                }
+
+                throw new HttpRequestException("Could not connect to the validated public image host.", lastError);
+            }
+        };
+        using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("FashionAI-TryOn3D/1.0");
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        {
+            throw new AiServiceException(HttpStatusCode.BadGateway, "garment_download_failed",
+                "Không tải được ảnh trang phục từ đường dẫn sản phẩm. Bạn có thể tải ảnh trang phục trực tiếp lên.", ex);
+        }
+
+        using (response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new AiServiceException(HttpStatusCode.BadGateway, "garment_download_failed",
+                    $"Máy chủ ảnh sản phẩm trả về mã lỗi HTTP {(int)response.StatusCode}.");
+            }
+
+            var mediaType = response.Content.Headers.ContentType?.MediaType?.Trim().ToLowerInvariant() ?? "image/jpeg";
+            if (!SupportedMimeTypes.Contains(mediaType))
+            {
+                mediaType = "image/jpeg";
+            }
+
+            var ext = mediaType switch
+            {
+                "image/png" => ".png",
+                "image/webp" => ".webp",
+                _ => ".jpg"
+            };
+
+            var ms = new MemoryStream();
+            await using var netStream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            await CopyBoundedAsync(netStream, ms, MaxImageSizeBytes, cancellationToken);
+            ms.Position = 0;
+
+            return (ms, $"catalog_garment{ext}", mediaType);
+        }
+    }
+
+    private static async Task<IPAddress[]> ResolvePublicHostAddressesAsync(string host, CancellationToken cancellationToken)
+    {
+        if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new AiServiceException(HttpStatusCode.UnprocessableEntity, "blocked_garment_host",
+                "Không cho phép tải ảnh sản phẩm từ địa chỉ nội bộ.");
+        }
+
+        IPAddress[] addresses;
+        try
+        {
+            addresses = IPAddress.TryParse(host, out var literalAddress)
+                ? [literalAddress]
+                : await Dns.GetHostAddressesAsync(host, cancellationToken);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new AiServiceException(HttpStatusCode.UnprocessableEntity, "invalid_garment_url",
+                "Tên miền ảnh sản phẩm không hợp lệ.", ex);
+        }
+        catch (SocketException ex)
+        {
+            throw new AiServiceException(HttpStatusCode.BadGateway, "garment_dns_failed",
+                "Không phân giải được tên miền ảnh sản phẩm.", ex);
+        }
+
+        if (addresses.Length == 0 || addresses.Any(IsNonPublicAddress))
+        {
+            throw new AiServiceException(HttpStatusCode.UnprocessableEntity, "blocked_garment_host",
+                "Địa chỉ máy chủ ảnh sản phẩm nằm trong dải mạng nội bộ không được phép.");
+        }
+
+        return addresses;
+    }
+
+    private static bool IsNonPublicAddress(IPAddress ip)
+    {
+        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+        if (IPAddress.IsLoopback(ip)) return true;
+
+        if (ip.AddressFamily == AddressFamily.InterNetwork)
+        {
+            var b = ip.GetAddressBytes();
+            return b[0] == 0 ||
+                   b[0] == 10 ||
+                   b[0] == 127 ||
+                   (b[0] == 169 && b[1] == 254) ||
+                   (b[0] == 172 && b[1] >= 16 && b[1] <= 31) ||
+                   (b[0] == 192 && b[1] == 168) ||
+                   (b[0] == 100 && b[1] >= 64 && b[1] <= 127) ||
+                   (b[0] == 192 && b[1] == 0 && (b[2] == 0 || b[2] == 2)) ||
+                   (b[0] == 192 && b[1] == 88 && b[2] == 99) ||
+                   (b[0] == 198 && (b[1] == 18 || b[1] == 19)) ||
+                   (b[0] == 198 && b[1] == 51 && b[2] == 100) ||
+                   (b[0] == 203 && b[1] == 0 && b[2] == 113) ||
+                   b[0] >= 224;
+        }
+
+        if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+        {
+            if (ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.IsIPv6Multicast || ip.IsIPv6Teredo) return true;
+            var b = ip.GetAddressBytes();
+            return (b[0] & 0xE0) != 0x20 ||
+                   (b[0] == 0x20 && b[1] == 0x02) ||
+                   (b[0] == 0x20 && b[1] == 0x01 && b[2] < 2) ||
+                   (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0D && b[3] == 0xB8);
+        }
+
+        return true;
+    }
+
+    private static async Task CopyBoundedAsync(Stream source, Stream destination, long maxBytes, CancellationToken cancellationToken)
+    {
+        var buffer = new byte[64 * 1024];
+        long total = 0;
+        while (true)
+        {
+            var read = await source.ReadAsync(buffer, cancellationToken);
+            if (read <= 0) break;
+            total += read;
+            if (total > maxBytes)
+            {
+                throw new AiServiceException(HttpStatusCode.RequestEntityTooLarge, "image_too_large",
+                    $"Ảnh trang phục vượt quá giới hạn tối đa {maxBytes / (1024 * 1024)} MiB.");
+            }
+            await destination.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+        }
+    }
+
     private static void ValidateImage(Stream stream, string fileName, string contentType)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -313,6 +659,13 @@ public sealed class AiRecommendationService : IAiRecommendationService
     private async Task<AiRecommendationResponse> HandleAiResponseAsync(
         HttpResponseMessage response, CancellationToken cancellationToken)
     {
+        var result = await HandleTypedAiResponseAsync<AiRecommendationResponse>(response, cancellationToken);
+        return await ApplyProductTrendsAsync(result, cancellationToken);
+    }
+
+    private async Task<TResponse> HandleTypedAiResponseAsync<TResponse>(
+        HttpResponseMessage response, CancellationToken cancellationToken) where TResponse : class
+    {
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
 
         if (!response.IsSuccessStatusCode)
@@ -360,17 +713,17 @@ public sealed class AiRecommendationService : IAiRecommendationService
 
         try
         {
-            var result = JsonSerializer.Deserialize<AiRecommendationResponse>(body, JsonOptions);
+            var result = JsonSerializer.Deserialize<TResponse>(body, JsonOptions);
             if (result is null)
             {
                 throw new AiServiceException(HttpStatusCode.BadGateway, "invalid_ai_response",
                     "AI service returned empty response payload.");
             }
-            return await ApplyProductTrendsAsync(result, cancellationToken);
+            return result;
         }
         catch (JsonException ex)
         {
-            _logger.LogError(ex, "Failed to deserialize AI recommendation response: {Body}", body);
+            _logger.LogError(ex, "Failed to deserialize AI response ({ResponseType}): {Body}", typeof(TResponse).Name, body);
             throw new AiServiceException(HttpStatusCode.BadGateway, "invalid_ai_response",
                 "Failed to deserialize response from AI Service.", ex);
         }

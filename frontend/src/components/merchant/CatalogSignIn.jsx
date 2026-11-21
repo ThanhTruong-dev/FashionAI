@@ -13,8 +13,9 @@ export default function CatalogSignIn() {
     event.preventDefault(); setBusy(true); setError('');
     try {
       const result = await login({ email, password, remember: false });
+      const role = String(result.user?.role || '').toLowerCase();
       if (!result.ok) setError(result.error);
-      else if (!sessionStorage.getItem('catalogAccessToken')) setError('Vui lòng dùng tài khoản quản lý sản phẩm được cấu hình khi chạy backend.');
+      else if (role !== 'merchant' && role !== 'admin') setError('Tài khoản này chưa có quyền quản lý sản phẩm hoặc phối đồ (cần vai trò Nhà bán hàng hoặc Quản trị viên).');
       else setPassword('');
     } finally { setBusy(false); }
   };
