@@ -10,5 +10,6 @@ public interface ICampaignRepository
     Task<CampaignResponse> CreateAsync(CreateCampaignRequest request, int merchantId, CancellationToken cancellationToken);
     Task<IReadOnlyList<CampaignResponse>> GetMerchantCampaignsAsync(int merchantId, CancellationToken cancellationToken);
     Task<CampaignResponse?> GetCampaignByIdAsync(int merchantId, int campaignId, CancellationToken cancellationToken);
+    Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken);
 }
 

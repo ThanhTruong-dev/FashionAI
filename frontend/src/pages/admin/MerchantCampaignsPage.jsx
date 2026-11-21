@@ -15,6 +15,7 @@ const initialForm = {
   startDate: "2026-10-10",
   endDate: "2026-10-31",
   budget: 1500000,
+  boostTier: "Standard",
   placement: "Thịnh hành · Ưu tiên tài trợ",
   confirmedRights: false,
 };
@@ -30,7 +31,7 @@ export default function MerchantCampaignsPage() {
   const savedCampaign = campaigns.find((campaign) => campaign.id === campaignId);
   const reviewStatus = savedCampaign?.status || "Bản nháp";
 
-  const mapCampaign = (campaign) => ({ id: campaign.campaignId, name: campaign.campaignName, startDate: campaign.startAt?.slice(0, 10), endDate: campaign.endAt?.slice(0, 10), placement: campaign.placementLocation, budget: campaign.maxBudget, status: campaign.status, impressions: campaign.impressionsCount, clicks: campaign.clicksCount, ctr: `${campaign.ctr?.toFixed?.(2) ?? campaign.ctr ?? 0}%` });
+  const mapCampaign = (campaign) => ({ id: campaign.campaignId, name: campaign.campaignName, startDate: campaign.startAt?.slice(0, 10), endDate: campaign.endAt?.slice(0, 10), placement: campaign.placementLocation, budget: campaign.maxBudget, spentBudget: campaign.spentBudget ?? 0, boostTier: campaign.boostTier || "Standard", status: campaign.status, impressions: campaign.impressionsCount, clicks: campaign.clicksCount, ctr: `${campaign.ctr?.toFixed?.(2) ?? campaign.ctr ?? 0}%` });
   const loadCampaigns = async () => {
     setLoading(true);
     try { setCampaigns((await getMerchantCampaigns()).map(mapCampaign)); }

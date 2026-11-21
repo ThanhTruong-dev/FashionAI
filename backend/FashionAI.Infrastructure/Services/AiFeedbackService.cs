@@ -28,6 +28,7 @@ public class AiFeedbackService : IAiFeedbackService
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        if (request.IsLiked.HasValue) request.Rating = request.IsLiked.Value ? 5 : 1;
         if (request.Rating is < 1 or > 5)
         {
             throw new ArgumentOutOfRangeException(nameof(request.Rating), "Rating must be between 1 and 5.");
@@ -73,6 +74,7 @@ public class AiFeedbackService : IAiFeedbackService
         if (existingFeedback != null)
         {
             existingFeedback.Rating = request.Rating;
+            existingFeedback.IsLiked = request.IsLiked;
             existingFeedback.Comment = comment;
             existingFeedback.UpdatedAt = DateTime.UtcNow;
 
@@ -90,6 +92,7 @@ public class AiFeedbackService : IAiFeedbackService
             RunId = request.RunId,
             ItemId = request.ItemId,
             Rating = request.Rating,
+            IsLiked = request.IsLiked,
             Comment = comment
         };
 
@@ -163,6 +166,7 @@ public class AiFeedbackService : IAiFeedbackService
                 RunId = f.RunId,
                 ItemId = f.ItemId,
                 Rating = f.Rating,
+                IsLiked = f.IsLiked,
                 Comment = f.Comment,
                 CreatedAt = f.CreatedAt,
                 UpdatedAt = f.UpdatedAt,
@@ -436,6 +440,7 @@ public class AiFeedbackService : IAiFeedbackService
             RunId = feedback.RunId,
             ItemId = feedback.ItemId,
             Rating = feedback.Rating,
+            IsLiked = feedback.IsLiked,
             Comment = feedback.Comment,
             CreatedAt = feedback.CreatedAt,
             UpdatedAt = feedback.UpdatedAt,

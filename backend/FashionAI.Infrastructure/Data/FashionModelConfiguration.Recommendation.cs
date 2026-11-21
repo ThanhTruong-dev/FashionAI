@@ -67,6 +67,7 @@ internal static partial class FashionModelConfiguration
             entity.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(x => x.Run).WithMany().HasForeignKey(x => x.RunId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Comment).HasMaxLength(2000);
+            entity.Property(x => x.IsLiked);
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
@@ -74,6 +75,24 @@ internal static partial class FashionModelConfiguration
             entity.HasIndex(x => new { x.UserId, x.RunId, x.ItemId }).IsUnique().HasFilter(null);
             entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => new { x.ItemId, x.RunId })
                 .HasPrincipalKey(x => new { x.Id, x.RunId }).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<ProductTrendAnalysis>(entity =>
+        {
+            entity.ToTable("product_trend_analyses", table =>
+            {
+                table.HasCheckConstraint("CK_product_trend_analyses_percentages", "[positive_percentage] BETWEEN 0 AND 100 AND [negative_percentage] BETWEEN 0 AND 100 AND [hotness_score] BETWEEN 0 AND 100");
+            });
+            entity.HasKey(x => x.ProductId);
+            entity.HasOne(x => x.Product).WithOne().HasForeignKey<ProductTrendAnalysis>(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            entity.Property(x => x.SentimentStatus).HasMaxLength(32).HasDefaultValue("Neutral").IsRequired();
+            entity.Property(x => x.PositivePercentage).HasPrecision(5, 2);
+            entity.Property(x => x.NegativePercentage).HasPrecision(5, 2);
+            entity.Property(x => x.HotnessScore).HasPrecision(5, 2);
+            entity.Property(x => x.SentimentModifier).HasPrecision(5, 2).HasDefaultValue(0m);
+            entity.Property(x => x.ActionRecommendation).HasMaxLength(500).IsRequired();
+            entity.Property(x => x.LastAnalyzedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.HasIndex(x => new { x.SentimentStatus, x.HotnessScore });
         });
 
         modelBuilder.Entity<SavedOutfit>(entity =>

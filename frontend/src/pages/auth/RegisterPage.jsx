@@ -1,18 +1,18 @@
 import { isRealApi } from "../../config/features";
 import { useState, useId } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import AuthIntro from "../../components/auth/AuthIntro";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
 import PasswordField from "../../components/common/PasswordField";
-import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 const STYLE_OPTIONS = ["Minimalist", "Casual", "Thanh lịch", "Nữ tính", "Streetwear", "Vintage"];
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { register, loginWithGoogle, loading, error: authError, setError } = useAuth();
   const displayNameId = useId();
   const usernameId = useId();
@@ -20,7 +20,7 @@ export default function RegisterPage() {
   const passwordId = useId();
   const confirmId = useId();
   const termsId = useId();
-  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", role: "user", styles: [], terms: false });
+  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirmPassword: "", role: searchParams.get("role") === "merchant" ? "merchant" : "customer", styles: [], terms: false });
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
@@ -46,7 +46,7 @@ export default function RegisterPage() {
     const next = {};
     if (!form.name.trim()) next.name = "Vui lòng nhập tên hiển thị.";
     if (!form.username.trim()) next.username = "Vui lòng nhập tên người dùng.";
-    else if (!/^[a-zA-Z0-9_.]{3,20}$/.test(form.username.trim())) next.username = "Dùng 3–20 ký tự chữ, số, dấu chấm hoặc gạch dưới.";
+    else if (!/^[a-zA-Z0-9_.]{3,20}$/.test(form.username.trim())) next.username = "Tên người dùng không hợp lệ.";
     if (!form.email.trim()) next.email = "Vui lòng nhập email.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = "Email không đúng định dạng.";
     if (!form.password) next.password = "Vui lòng nhập mật khẩu.";
@@ -71,7 +71,7 @@ export default function RegisterPage() {
       password: form.password,
       confirmPassword: form.confirmPassword,
       terms: form.terms,
-      role: "user",
+      role: form.role,
       styleProfile: form.styles.join(", "),
     });
     if (!result.ok) {
@@ -79,7 +79,7 @@ export default function RegisterPage() {
       return;
     }
     setSuccess(true);
-    const destination = "/";
+    const destination = form.role === "merchant" ? "/profile/merchant-registration" : "/";
     window.setTimeout(() => navigate(result.requiresLogin ? "/login?registered=1" : destination, {
       replace: true,
       state: result.requiresLogin ? { from: destination } : null,
@@ -98,15 +98,6 @@ export default function RegisterPage() {
           {authError && !success && <div role="alert" className="mb-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2.5 text-xs text-danger">{authError}</div>}
           {success && <div role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-xs text-success">{isRealApi("AUTH_API") ? "Tạo tài khoản thành công. Vui lòng đăng nhập." : "Tạo tài khoản demo thành công. Đang mở hồ sơ của bạn…"}</div>}
 
-          <div className="mb-6 space-y-3 rounded-lg border border-line bg-white p-4">
-            <h2 className="text-sm font-semibold">Đăng ký nhanh bằng Google</h2>
-            <p className="text-xs leading-5 text-muted">Bắt đầu với tài khoản người dùng. Bạn có thể đăng ký Studio nhà bán hàng tại trang cá nhân sau.</p>
-            <label className="flex items-start gap-2 text-xs leading-5"><input type="checkbox" name="terms" checked={form.terms} onChange={change} disabled={loading} className="mt-1 accent-primary" /><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>
-            <GoogleSignInButton disabled={loading || !form.terms} onCredential={async credential => {
-              const result = await loginWithGoogle(credential, form.terms);
-              if (result.ok) navigate("/", { replace: true });
-            }} />
-          </div>
           <p className="mb-4 text-xs text-muted">Hoặc đăng ký bằng email</p>
 
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -119,7 +110,6 @@ export default function RegisterPage() {
               <PasswordField hint="Tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và số." id={passwordId} label="Mật khẩu" name="password" value={form.password} onChange={change} placeholder="Tạo mật khẩu" error={errors.password} disabled={loading || success} autoComplete="new-password" />
               <PasswordField id={confirmId} label="Xác nhận mật khẩu" name="confirmPassword" value={form.confirmPassword} onChange={change} placeholder="Nhập lại mật khẩu" error={errors.confirmPassword} disabled={loading || success} autoComplete="new-password" />
             </div>
-
 
             <fieldset>
               <legend className="mb-2 text-xs font-semibold text-ink">Phong cách bạn yêu thích <span className="font-normal text-muted">(tối đa 3 · đã chọn {form.styles.length}/3)</span></legend>

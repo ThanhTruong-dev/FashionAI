@@ -2,6 +2,7 @@ using FashionAI.API;
 using FashionAI.Core.Catalog;
 using FashionAI.Infrastructure.Catalog;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 using System.IdentityModel.Tokens.Jwt;
 using AccountResponse = FashionAI.Core.DTOs.ApiResponse<object>;
 using FashionAI.API.Authorization;
@@ -10,6 +11,7 @@ using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics;
 using FashionAI.Core.DTOs;
 using FashionAI.Core.Interfaces;
+using FashionAI.Core.Contracts.ProductTrends;
 using FashionAI.Infrastructure.Repositories;
 using FashionAI.Infrastructure.Services;
 using FashionAI.API.Middleware;
@@ -25,6 +27,16 @@ using System.Threading.RateLimiting;
 using FashionAI.Core.Abstractions;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The local development process may not have permission to write to the
+// Windows Event Log. Keep API errors as HTTP responses instead of allowing
+// the EventLog provider to throw while logging an underlying database error.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddConsole();
+    builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+}
 
 builder.Services.AddOpenApi();
 builder.Services.AddRateLimiter(options =>
@@ -70,24 +82,20 @@ builder.Services.AddScoped<IAdminAccountManagementService, AdminAccountManagemen
 builder.Services.AddScoped<IAdminFinancialAnalyticsRepository, AdminFinancialAnalyticsRepository>();
 builder.Services.AddScoped<IAdminFinancialAnalyticsService, AdminFinancialAnalyticsService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
-}
-
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
-var catalogConnectionString = builder.Configuration.GetConnectionString("CatalogConnection") ?? connectionString;
-builder.Services.AddDbContext<CatalogDbContext>(options => options.UseSqlServer(catalogConnectionString,
-    sql => sql.MigrationsHistoryTable("__CatalogMigrationsHistory")));
 builder.Services.AddScoped<ICatalogProductService, CatalogProductService>();
 builder.Services.AddScoped<ICatalogExperienceService, CatalogExperienceService>();
-var catalogLogin = new CatalogLogin(builder.Configuration, builder.Environment);
-builder.Services.AddSingleton(catalogLogin);
 builder.Services.AddScoped<RecommendationProductService>();
 builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredService<RecommendationProductService>());
 builder.Services.AddScoped<IAiHistoryService, AiHistoryService>();
 builder.Services.AddScoped<ISavedOutfitService, SavedOutfitService>();
 builder.Services.AddScoped<IAiFeedbackService, AiFeedbackService>();
+builder.Services.AddHttpClient<IProductTrendService, ProductTrendService>(client =>
+{
+    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
+    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 builder.Services.AddScoped<IRecommendationFeedbackRanking, RecommendationFeedbackRanking>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
@@ -98,13 +106,18 @@ builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService
     // when the API itself is deliberately run outside Docker.
     var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
     client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
-    client.Timeout = TimeSpan.FromSeconds(60);
+    client.Timeout = TimeSpan.FromSeconds(60);//
 });
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddSingleton<IGoogleIdentityVerifier, GoogleIdentityVerifier>();
 builder.Services.AddScoped<IIdentityOnboardingService, IdentityOnboardingService>();
 builder.Services.AddScoped<IMerchantSupportService, MerchantSupportService>();
+builder.Services.AddHttpClient<IFacebookIdentityVerifier, FacebookIdentityVerifier>(client =>
+{
+    client.BaseAddress = new Uri("https://graph.facebook.com/v23.0/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
 builder.Services.AddScoped<IFashionProfileRepository, FashionProfileRepository>();
 builder.Services.AddScoped<IMasterDataRepository, MasterDataRepository>();
@@ -144,6 +157,26 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+    options.AddPolicy("google-login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.AddPolicy("facebook-login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
     options.OnRejected = async (context, cancellationToken) =>
     {
         context.HttpContext.Response.ContentType = "application/json";
@@ -164,41 +197,7 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret
 
 var jwtIssuer = builder.Configuration["Auth:Issuer"] ?? "FashionAI";
 var jwtAudience = builder.Configuration["Auth:Audience"] ?? "FashionAI.Client";
-builder.Services.AddAuthentication("ApplicationBearer")
-    .AddPolicyScheme("ApplicationBearer", "Application bearer token", options =>
-    {
-        options.ForwardDefaultSelector = context =>
-        {
-            if (builder.Environment.IsDevelopment() &&
-                (context.Request.Path.StartsWithSegments("/api/v1/products") ||
-                 context.Request.Path.StartsWithSegments("/api/v1/categories") ||
-                 context.Request.Path.StartsWithSegments("/api/v1/catalog")))
-            {
-                var authorization = context.Request.Headers.Authorization.ToString();
-                if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-                {
-                    var token = authorization[7..].Trim();
-                    var handler = new JwtSecurityTokenHandler();
-                    if (handler.CanReadToken(token) && handler.ReadJwtToken(token).Audiences.Contains("FashionAI.Catalog"))
-                        return "CatalogBearer";
-                }
-            }
-            return JwtBearerDefaults.AuthenticationScheme;
-        };
-    })
-    .AddJwtBearer("CatalogBearer", options =>
-    {
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(catalogLogin.SigningKey)),
-            ValidateIssuer = true, ValidIssuer = "FashionAI",
-            ValidateAudience = true, ValidAudience = "FashionAI.Catalog",
-            ValidateLifetime = true, RoleClaimType = "Role", NameClaimType = "Email",
-            ClockSkew = TimeSpan.FromSeconds(30), ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
-        };
-    })
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
@@ -283,6 +282,10 @@ builder.Services.AddCors(options =>
         .WithOrigins(
             builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000",
             "http://127.0.0.1:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
+            "http://localhost:3002",
+            "http://127.0.0.1:3002",
             "http://localhost:5173",
             "http://127.0.0.1:5173",
             // Dedicated local Vite test server used with the rehearsal database.
@@ -332,16 +335,6 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
-if (app.Environment.IsDevelopment())
-{
-    app.MapPost("/api/v1/auth/catalog-login", (CatalogCredentials credentials, CatalogLogin login) =>
-    {
-        var token = login.Login(credentials.Email, credentials.Password);
-        return token is null
-            ? Results.Json(new FashionAI.Core.Catalog.ApiResponse<object>(false, "Email hoặc mật khẩu không đúng.", null, ["Invalid credentials"]), statusCode: 401)
-            : Results.Ok(new FashionAI.Core.Catalog.ApiResponse<CatalogSession>(true, "Đăng nhập thành công.", new CatalogSession(token, credentials.Email, "merchant")));
-    }).RequireRateLimiting("login");
-}
 app.MapHealthChecks("/api/v1/health");
 app.MapControllers();
 app.MapFallback(async context =>
@@ -355,6 +348,3 @@ app.MapFallback(async context =>
 app.Run();
 
 public partial class Program { }
-
-record CatalogCredentials(string Email, string Password);
-record CatalogSession(string AccessToken, string Email, string Role);

@@ -1,15 +1,18 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using System.Security.Claims;
 using System.Text;
+using System.Text.RegularExpressions;
 using FashionAI.Core.DTOs;
 using FashionAI.Core.Entities;
 using FashionAI.Core.Interfaces;
+using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
 namespace FashionAI.Infrastructure.Services;
 
-public sealed class AuthService(IAuthRepository authRepository, IAccountManagementRepository accountRepository, IConfiguration configuration) : IAuthService
+public sealed class AuthService(IAuthRepository authRepository, IAccountManagementRepository accountRepository, IFacebookIdentityVerifier facebookIdentityVerifier, IConfiguration configuration) : IAuthService
 {
     private static readonly TimeSpan AccessTokenLifetime = TimeSpan.FromMinutes(15);
 
@@ -51,6 +54,190 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
             return new LoginResult(403, null, "Tài khoản hiện không được phép đăng nhập.");
         }
 
+        return await IssueLoginAsync(user, rememberMe, sessionContext, cancellationToken);
+    }
+
+    public async Task<LoginResult> LoginWithGoogleAsync(GoogleLoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken)
+    {
+        var clientId = configuration["Auth:GoogleClientId"];
+        if (string.IsNullOrWhiteSpace(clientId))
+        {
+            throw new InvalidOperationException("Auth:GoogleClientId must be configured.");
+        }
+
+        GoogleJsonWebSignature.Payload googleUser;
+        try
+        {
+            googleUser = await GoogleJsonWebSignature.ValidateAsync(request.IdToken,
+                new GoogleJsonWebSignature.ValidationSettings { Audience = new[] { clientId } });
+        }
+        catch (InvalidJwtException)
+        {
+            return new LoginResult(401, null, "Không thể xác minh tài khoản Google. Vui lòng thử lại.");
+        }
+
+        if (!googleUser.EmailVerified || string.IsNullOrWhiteSpace(googleUser.Email))
+        {
+            return new LoginResult(401, null, "Google chưa xác minh địa chỉ email này.");
+        }
+
+        var email = googleUser.Email.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(googleUser.Subject))
+        {
+            return new LoginResult(401, null, "Google không trả về mã tài khoản hợp lệ.");
+        }
+
+        var emailIsAuthoritative = email.EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase) ||
+            !string.IsNullOrWhiteSpace(googleUser.HostedDomain);
+        var user = await authRepository.FindByGoogleSubjectAsync(googleUser.Subject, cancellationToken);
+        if (user is null)
+        {
+            var existingEmailUser = await authRepository.FindByEmailAsync(email, cancellationToken);
+            if (existingEmailUser is not null)
+            {
+                if (!string.Equals(existingEmailUser.Status, "active", StringComparison.OrdinalIgnoreCase))
+                {
+                    return new LoginResult(403, null, "Tài khoản hiện không được phép đăng nhập.");
+                }
+
+                if (!emailIsAuthoritative)
+                {
+                    return new LoginResult(409, null, "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu để bảo vệ tài khoản hiện tại.");
+                }
+
+                if (!await authRepository.LinkGoogleSubjectAsync(email, googleUser.Subject, cancellationToken))
+                {
+                    return new LoginResult(409, null, "Không thể liên kết tài khoản Google này với tài khoản FashionAI.");
+                }
+
+                user = await authRepository.FindByGoogleSubjectAsync(googleUser.Subject, cancellationToken);
+            }
+            else
+            {
+                var role = await authRepository.FindRoleByCodeAsync("Shopper", cancellationToken);
+                if (role is null)
+                {
+                    return new LoginResult(500, null, "Hệ thống chưa sẵn sàng tạo tài khoản.");
+                }
+
+                var usernameBase = Regex.Replace(email.Split('@')[0].ToLowerInvariant(), "[^a-z0-9_.]", "");
+                usernameBase = usernameBase.Length < 3 ? "googleuser" : usernameBase[..Math.Min(usernameBase.Length, 38)];
+                var username = $"{usernameBase}-{Guid.NewGuid():N}"[..Math.Min(usernameBase.Length + 9, 50)];
+                for (var attempt = 0; attempt < 3 && await authRepository.UsernameExistsAsync(username, cancellationToken); attempt++)
+                {
+                    username = $"{usernameBase}-{Guid.NewGuid():N}"[..Math.Min(usernameBase.Length + 9, 50)];
+                }
+
+                var now = DateTime.UtcNow;
+                var newUser = new User
+                {
+                    Username = username,
+                    Email = email,
+                    GoogleSubject = googleUser.Subject,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(Convert.ToBase64String(RandomNumberGenerator.GetBytes(48))),
+                    Status = "active",
+                    IsEmailVerified = emailIsAuthoritative,
+                    CreatedAt = now
+                };
+                var displayName = string.IsNullOrWhiteSpace(googleUser.Name) ? email.Split('@')[0] : googleUser.Name.Trim();
+                displayName = displayName[..Math.Min(displayName.Length, 100)];
+                var created = await authRepository.CreateAccountAsync(newUser,
+                    new UserProfile { DisplayName = displayName, AvatarUrl = googleUser.Picture }, role.Id, false, cancellationToken);
+                user = created
+                    ? new AuthUser(newUser.Id, newUser.PublicId, newUser.Email, newUser.PasswordHash, newUser.Status,
+                        displayName, googleUser.Picture, "Shopper")
+                    : await authRepository.FindByGoogleSubjectAsync(googleUser.Subject, cancellationToken);
+            }
+        }
+
+        if (user is null)
+        {
+            return new LoginResult(409, null, "Không thể tạo hoặc liên kết tài khoản FashionAI. Vui lòng thử lại.");
+        }
+
+        if (!string.Equals(user.Status, "active", StringComparison.OrdinalIgnoreCase))
+        {
+            return new LoginResult(403, null, "Tài khoản hiện không được phép đăng nhập.");
+        }
+
+        return await IssueLoginAsync(user, false, sessionContext, cancellationToken);
+    }
+
+    public async Task<LoginResult> LoginWithFacebookAsync(FacebookLoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken)
+    {
+        FacebookIdentity? identity;
+        try
+        {
+            identity = await facebookIdentityVerifier.VerifyAccessTokenAsync(request.AccessToken, cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            return new LoginResult(503, null, "Facebook đang tạm thời không phản hồi. Vui lòng thử lại sau.");
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return new LoginResult(503, null, "Xác minh Facebook đã quá thời gian chờ. Vui lòng thử lại.");
+        }
+        catch (InvalidOperationException)
+        {
+            return new LoginResult(503, null, "Facebook Login chưa được cấu hình ở máy chủ. Hãy cấu hình Facebook App ID và App Secret rồi thử lại.");
+        }
+
+        if (identity is null || string.IsNullOrWhiteSpace(identity.Subject))
+            return new LoginResult(401, null, "Không thể xác minh tài khoản Facebook. Vui lòng thử lại.");
+
+        var user = await authRepository.FindByFacebookSubjectAsync(identity.Subject, cancellationToken);
+        if (user is null)
+        {
+            // This Meta app does not have the email permission. The verified
+            // Facebook subject is the stable identity, so never block login
+            // when Meta omits an email. Keep a private internal address for
+            // the required database field.
+            var email = $"facebook_{identity.Subject}@accounts.fashionai.local";
+
+            if (await authRepository.EmailExistsAsync(email, cancellationToken))
+                return new LoginResult(409, null, "Email này đã có tài khoản FashionAI. Hãy đăng nhập bằng phương thức hiện tại của tài khoản.");
+
+            var role = await authRepository.FindRoleByCodeAsync("Shopper", cancellationToken);
+            if (role is null)
+                return new LoginResult(500, null, "Hệ thống chưa sẵn sàng tạo tài khoản.");
+
+            var usernameBase = Regex.Replace($"facebook_{identity.Subject}".ToLowerInvariant(), "[^a-z0-9_.]", "");
+            usernameBase = usernameBase[..Math.Min(usernameBase.Length, 38)];
+            var username = usernameBase;
+            for (var attempt = 0; attempt < 3 && await authRepository.UsernameExistsAsync(username, cancellationToken); attempt++)
+                username = $"{usernameBase}_{Guid.NewGuid():N}"[..Math.Min(usernameBase.Length + 9, 50)];
+
+            var newUser = new User
+            {
+                Username = username,
+                Email = email,
+                FacebookSubject = identity.Subject,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(Convert.ToBase64String(RandomNumberGenerator.GetBytes(48))),
+                Status = "active",
+                IsEmailVerified = false,
+                CreatedAt = DateTime.UtcNow
+            };
+            var displayName = string.IsNullOrWhiteSpace(identity.Name) ? $"Facebook {identity.Subject}" : identity.Name.Trim();
+            displayName = displayName[..Math.Min(displayName.Length, 100)];
+            var created = await authRepository.CreateAccountAsync(newUser,
+                new UserProfile { DisplayName = displayName, AvatarUrl = identity.AvatarUrl }, role.Id, false, cancellationToken);
+            user = created
+                ? new AuthUser(newUser.Id, newUser.PublicId, newUser.Email, newUser.PasswordHash, newUser.Status,
+                    displayName, identity.AvatarUrl, "Shopper")
+                : await authRepository.FindByFacebookSubjectAsync(identity.Subject, cancellationToken);
+        }
+
+        if (user is null)
+            return new LoginResult(409, null, "Không thể tạo tài khoản FashionAI với Facebook này. Vui lòng đăng nhập lại.");
+        if (!string.Equals(user.Status, "active", StringComparison.OrdinalIgnoreCase))
+            return new LoginResult(403, null, "Tài khoản hiện không được phép đăng nhập.");
+
+        return await IssueLoginAsync(user, false, sessionContext, cancellationToken);
+    }
+
+    private async Task<LoginResult> IssueLoginAsync(AuthUser user, bool rememberMe, LoginSessionContext sessionContext, CancellationToken cancellationToken)
+    {
         var secret = configuration["Auth:JwtSecret"];
         if (string.IsNullOrWhiteSpace(secret) || Encoding.UTF8.GetByteCount(secret) < 32)
         {

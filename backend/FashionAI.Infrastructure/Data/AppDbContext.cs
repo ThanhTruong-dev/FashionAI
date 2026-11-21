@@ -40,6 +40,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AiRecommendationRun> AiRecommendationRuns => Set<AiRecommendationRun>();
     public DbSet<AiRecommendationItem> AiRecommendationItems => Set<AiRecommendationItem>();
     public DbSet<AiFeedback> AiFeedback => Set<AiFeedback>();
+    public DbSet<ProductTrendAnalysis> ProductTrendAnalyses => Set<ProductTrendAnalysis>();
     public DbSet<SavedOutfit> SavedOutfits => Set<SavedOutfit>();
     public DbSet<Style> Styles => Set<Style>();
     public DbSet<AdminModerationAction> AdminModerationActions => Set<AdminModerationAction>();
@@ -57,6 +58,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MerchantSupportTicket> MerchantSupportTickets => Set<MerchantSupportTicket>();
     public DbSet<MerchantSupportMessage> MerchantSupportMessages => Set<MerchantSupportMessage>();
     public DbSet<MerchantSupportRead> MerchantSupportReads => Set<MerchantSupportRead>();
+    public DbSet<CatalogLook> CatalogLooks => Set<CatalogLook>();
+    public DbSet<CatalogLookPin> CatalogLookPins => Set<CatalogLookPin>();
+    public DbSet<CatalogStoreSettings> CatalogStoreSettings => Set<CatalogStoreSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

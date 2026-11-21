@@ -5,6 +5,8 @@ namespace FashionAI.Core.Abstractions;
 public interface IPasswordResetService
 {
     Task<ForgotPasswordResponse> ForgotPasswordAsync(string email, CancellationToken cancellationToken);
+    Task<VerifyResetOtpResponse?> VerifyOtpAsync(string email, string otp, CancellationToken cancellationToken);
+    Task<ResetPasswordResponse?> ResetPasswordByOtpAsync(string email, string otp, string newPassword, CancellationToken cancellationToken);
     Task<ResetPasswordResponse?> ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken);
 }
 

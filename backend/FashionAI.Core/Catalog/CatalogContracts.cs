@@ -35,6 +35,7 @@ public interface ICatalogProductService
 {
     Task<IReadOnlyList<CatalogProductResponse>> ListAsync(CancellationToken ct);
     Task<CatalogProductResponse> GetAsync(int id, CancellationToken ct);
-    Task<CatalogProductResponse> SaveAsync(int? id, SaveCatalogProductRequest request, CancellationToken ct);
-    Task DeleteAsync(int id, CancellationToken ct);
+    Task<CatalogProductResponse> SaveAsync(int? id, int userId, SaveCatalogProductRequest request, CancellationToken ct);
+    Task DeleteAsync(int id, int userId, CancellationToken ct);
+    Task<CatalogProductResponse> UpdateStockAsync(int id, int userId, StockUpdateRequest request, CancellationToken ct);
 }

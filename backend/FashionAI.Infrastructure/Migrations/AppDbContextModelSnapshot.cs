@@ -225,6 +225,10 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
 
+                    b.Property<bool?>("IsLiked")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_liked");
+
                     b.Property<int?>("ItemId")
                         .HasColumnType("int")
                         .HasColumnName("item_id");
@@ -445,6 +449,14 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BoostTier")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("Standard")
+                        .HasColumnName("boost_tier");
+
                     b.Property<string>("Caption")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -488,6 +500,13 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("placement_location");
 
+                    b.Property<decimal>("SpentBudget")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("spent_budget");
+
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime2")
                         .HasColumnName("start_at");
@@ -508,9 +527,13 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.ToTable("campaigns", "dbo", t =>
                         {
+                            t.HasCheckConstraint("CK_campaigns_boost_tier", "[boost_tier] IN ('Standard', 'Pro', 'Premium')");
+
                             t.HasCheckConstraint("CK_campaigns_budget", "[max_budget] > 0");
 
                             t.HasCheckConstraint("CK_campaigns_dates", "[end_at] > [start_at]");
+
+                            t.HasCheckConstraint("CK_campaigns_spent_budget", "[spent_budget] >= 0");
                         });
                 });
 
@@ -628,6 +651,134 @@ namespace FashionAI.Infrastructure.Migrations
                     b.HasIndex("StyleId");
 
                     b.ToTable("campaign_style_tags", "dbo");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CatalogLook", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("caption");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("image_url");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("catalog_looks", "dbo");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CatalogLookPin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("LookId")
+                        .HasColumnType("int")
+                        .HasColumnName("look_id");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("X")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)")
+                        .HasColumnName("x");
+
+                    b.Property<decimal>("Y")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)")
+                        .HasColumnName("y");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("LookId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("catalog_look_pins", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_catalog_look_pins_position", "[x] >= 0 AND [x] <= 1 AND [y] >= 0 AND [y] <= 1");
+                        });
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CatalogStoreSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("LowStockThreshold")
+                        .HasColumnType("int")
+                        .HasColumnName("low_stock_threshold");
+
+                    b.Property<int>("RecommendationLimit")
+                        .HasColumnType("int")
+                        .HasColumnName("recommendation_limit");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("StoreName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("store_name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("catalog_store_settings", "dbo");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            LowStockThreshold = 5,
+                            RecommendationLimit = 6,
+                            Revision = 0,
+                            StoreName = "Linen Studio"
+                        });
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.Comment", b =>
@@ -1871,11 +2022,22 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasColumnName("gender");
 
+                    b.Property<bool>("ImageUsageConfirmed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("image_usage_confirmed");
+
                     b.Property<bool>("IsAvailable")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true)
                         .HasColumnName("is_available");
+
+                    b.Property<string>("Marketplace")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("marketplace");
 
                     b.Property<string>("Material")
                         .HasMaxLength(200)
@@ -1917,6 +2079,16 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("sizes_json");
 
+                    b.Property<string>("Sku")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("sku");
+
+                    b.Property<string>("Slug")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("slug");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -1924,6 +2096,12 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasDefaultValue("active")
                         .HasColumnName("status");
+
+                    b.Property<int>("Stock")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("stock");
 
                     b.Property<int?>("StyleId")
                         .HasColumnType("int")
@@ -1957,6 +2135,14 @@ namespace FashionAI.Infrastructure.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("MerchantId");
+
+                    b.HasIndex("Sku")
+                        .IsUnique()
+                        .HasFilter("[sku] IS NOT NULL");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("[slug] IS NOT NULL");
 
                     b.HasIndex("StyleId");
 
@@ -1995,8 +2181,8 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
                         .HasColumnName("code");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2065,8 +2251,7 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("nvarchar(2048)")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("image_url");
 
                     b.Property<int>("ProductId")
@@ -2085,6 +2270,72 @@ namespace FashionAI.Infrastructure.Migrations
                     b.ToTable("product_images", "dbo", t =>
                         {
                             t.HasCheckConstraint("CK_product_images_sort_order", "[sort_order] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.ProductTrendAnalysis", b =>
+                {
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ActionRecommendation")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("action_recommendation");
+
+                    b.Property<int>("AnalyzedCommentCount")
+                        .HasColumnType("int")
+                        .HasColumnName("analyzed_comment_count");
+
+                    b.Property<decimal>("HotnessScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("hotness_score");
+
+                    b.Property<bool>("IsHotProduct")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_hot_product");
+
+                    b.Property<DateTime>("LastAnalyzedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("last_analyzed_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<decimal>("NegativePercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("negative_percentage");
+
+                    b.Property<decimal>("PositivePercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("positive_percentage");
+
+                    b.Property<decimal>("SentimentModifier")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("sentiment_modifier");
+
+                    b.Property<string>("SentimentStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("Neutral")
+                        .HasColumnName("sentiment_status");
+
+                    b.HasKey("ProductId");
+
+                    b.HasIndex("SentimentStatus", "HotnessScore");
+
+                    b.ToTable("product_trend_analyses", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_product_trend_analyses_percentages", "[positive_percentage] BETWEEN 0 AND 100 AND [negative_percentage] BETWEEN 0 AND 100 AND [hotness_score] BETWEEN 0 AND 100");
                         });
                 });
 
@@ -2419,6 +2670,16 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(254)")
                         .HasColumnName("email");
 
+                    b.Property<string>("FacebookSubject")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("facebook_subject");
+
+                    b.Property<string>("GoogleSubject")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("google_subject");
+
                     b.Property<bool>("IsEmailVerified")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -2459,6 +2720,14 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("FacebookSubject")
+                        .IsUnique()
+                        .HasFilter("[facebook_subject] IS NOT NULL");
+
+                    b.HasIndex("GoogleSubject")
+                        .IsUnique()
+                        .HasFilter("[google_subject] IS NOT NULL");
 
                     b.HasIndex("PublicId")
                         .IsUnique();
@@ -2959,6 +3228,25 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Style");
                 });
 
+            modelBuilder.Entity("FashionAI.Core.Entities.CatalogLookPin", b =>
+                {
+                    b.HasOne("FashionAI.Core.Entities.CatalogLook", "Look")
+                        .WithMany("Pins")
+                        .HasForeignKey("LookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FashionAI.Core.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Look");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("FashionAI.Core.Entities.Comment", b =>
                 {
                     b.HasOne("FashionAI.Core.Entities.Comment", "Parent")
@@ -3372,6 +3660,17 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("FashionAI.Core.Entities.ProductTrendAnalysis", b =>
+                {
+                    b.HasOne("FashionAI.Core.Entities.Product", "Product")
+                        .WithOne()
+                        .HasForeignKey("FashionAI.Core.Entities.ProductTrendAnalysis", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("FashionAI.Core.Entities.Report", b =>
                 {
                     b.HasOne("FashionAI.Core.Entities.Comment", "Comment")
@@ -3483,6 +3782,11 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Plan");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CatalogLook", b =>
+                {
+                    b.Navigation("Pins");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.FashionProfile", b =>

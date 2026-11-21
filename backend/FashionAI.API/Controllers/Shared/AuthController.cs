@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Net.Mail;
 using FashionAI.Core.Abstractions;
 using FashionAI.Core.DTOs.Auth;
 using Microsoft.AspNetCore.Authorization;
@@ -38,6 +39,70 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
         }
 
         var result = await authService.LoginAsync(request, BuildSessionContext(), cancellationToken);
+        var response = result.Data is null
+            ? ApiResponse<LoginResponse>.Fail(result.Message)
+            : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
+        return StatusCode(result.StatusCode, response);
+    }
+
+    [HttpPost("google")]
+    [AllowAnonymous]
+    [EnableRateLimiting("google-login")]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> LoginWithGoogle([FromBody] GoogleLoginRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Dữ liệu đăng nhập Google không hợp lệ.",
+                new Dictionary<string, string[]> { ["request"] = ["Vui lòng gửi ID token từ Google."] }));
+        }
+
+        var validationResults = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
+        {
+            var errors = validationResults
+                .SelectMany(result => (result.MemberNames.DefaultIfEmpty("request")).Select(member => (member, result.ErrorMessage ?? "Giá trị không hợp lệ.")))
+                .GroupBy(error => error.member)
+                .ToDictionary(group => group.Key, group => group.Select(error => error.Item2).ToArray());
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Vui lòng kiểm tra lại dữ liệu đăng nhập Google.", errors));
+        }
+
+        var result = await authService.LoginWithGoogleAsync(request, BuildSessionContext(), cancellationToken);
+        var response = result.Data is null
+            ? ApiResponse<LoginResponse>.Fail(result.Message)
+            : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
+        return StatusCode(result.StatusCode, response);
+    }
+
+    [HttpPost("facebook")]
+    [AllowAnonymous]
+    [EnableRateLimiting("facebook-login")]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> LoginWithFacebook([FromBody] FacebookLoginRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Dữ liệu đăng nhập Facebook không hợp lệ.",
+                new Dictionary<string, string[]> { ["request"] = ["Vui lòng gửi access token Facebook."] }));
+        }
+
+        var validationResults = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
+        {
+            var errors = validationResults
+                .SelectMany(result => (result.MemberNames.DefaultIfEmpty("request")).Select(member => (member, result.ErrorMessage ?? "Giá trị không hợp lệ.")))
+                .GroupBy(error => error.member)
+                .ToDictionary(group => group.Key, group => group.Select(error => error.Item2).ToArray());
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Vui lòng kiểm tra lại dữ liệu đăng nhập Facebook.", errors));
+        }
+
+        var result = await authService.LoginWithFacebookAsync(request, BuildSessionContext(), cancellationToken);
         var response = result.Data is null
             ? ApiResponse<LoginResponse>.Fail(result.Message)
             : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
@@ -111,6 +176,26 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
             return StatusCode(StatusCodes.Status503ServiceUnavailable,
                 ApiResponse<ForgotPasswordResponse>.Fail("Password reset is temporarily unavailable.", "Please try again later."));
         }
+        catch (Exception exception) when (exception is InvalidOperationException or SmtpException)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                ApiResponse<ForgotPasswordResponse>.Fail("Không thể gửi mã OTP.", exception.Message));
+        }
+        catch (PasswordResetValidationException exception)
+        {
+            return BadRequest(ApiResponse<ForgotPasswordResponse>.Fail(exception.Message));
+        }
+    }
+
+    [HttpPost("verify-reset-otp")]
+    [AllowAnonymous]
+    [EnableRateLimiting("forgot-password")]
+    public async Task<IActionResult> VerifyResetOtp([FromBody] VerifyResetOtpRequest request, CancellationToken cancellationToken)
+    {
+        var response = await passwordResetService.VerifyOtpAsync(request.Email, request.Otp, cancellationToken);
+        return response is null
+            ? BadRequest(ApiResponse<VerifyResetOtpResponse>.Fail("Mã OTP không hợp lệ hoặc đã hết hạn."))
+            : Ok(ApiResponse<VerifyResetOtpResponse>.Ok(response, "Mã OTP đã được xác minh."));
     }
 
     [HttpPost("reset-password")]
@@ -127,6 +212,29 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
         catch (PasswordResetValidationException exception)
         {
             return BadRequest(ApiResponse<ResetPasswordResponse>.Fail("Invalid password.", exception.Message));
+        }
+    }
+
+    [HttpPost("/api/v1/password-reset/forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting("forgot-password")]
+    public Task<IActionResult> PasswordResetForgotPassword([FromBody] ForgotPasswordRequestDto request, CancellationToken cancellationToken) =>
+        ForgotPassword(new ForgotPasswordRequest { Email = request.Email }, cancellationToken);
+
+    [HttpPost("/api/v1/password-reset/reset-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> PasswordResetResetPassword([FromBody] ResetPasswordRequestDto request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await passwordResetService.ResetPasswordByOtpAsync(request.Email, request.Otp, request.NewPassword, cancellationToken);
+            return response is null
+                ? BadRequest(ApiResponse<ResetPasswordResponse>.Fail("Mã OTP không hợp lệ hoặc đã hết hạn."))
+                : Ok(ApiResponse<ResetPasswordResponse>.Ok(response, response.Message));
+        }
+        catch (PasswordResetValidationException exception)
+        {
+            return BadRequest(ApiResponse<ResetPasswordResponse>.Fail("Mật khẩu không hợp lệ.", exception.Message));
         }
     }
 }
