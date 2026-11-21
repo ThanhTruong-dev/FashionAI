@@ -2,8 +2,10 @@ import api from './api';
 
 export function apiError(error) {
   if (error.response?.status === 401) {
-    sessionStorage.removeItem('catalogAccessToken');
-    return 'Phiên API đã hết hạn. Vui lòng đăng nhập lại ngay trên trang này để lưu thay đổi.';
+    return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để lưu thay đổi.';
+  }
+  if (error.response?.status === 403) {
+    return 'Tài khoản hiện tại không có quyền thực hiện thao tác này.';
   }
   if (error.response?.status >= 500) {
     return 'Máy chủ gặp lỗi khi xử lý dữ liệu. Vui lòng kiểm tra log backend và cấu hình database.';
@@ -17,7 +19,7 @@ export function apiError(error) {
   return 'Không nhận được phản hồi từ backend. Vui lòng kiểm tra API đang chạy và địa chỉ API.';
 }
 export async function listProducts(signal) {
-  return (await api.get('/products', { signal })).data;
+  return (await api.get('/products/mine', { signal })).data;
 }
 export async function listCategories(signal) {
   const items = [];

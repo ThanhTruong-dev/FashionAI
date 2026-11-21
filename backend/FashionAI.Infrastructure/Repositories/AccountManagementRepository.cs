@@ -65,6 +65,15 @@ public sealed class AccountManagementRepository(AppDbContext dbContext) : IAccou
         return true;
     }
 
+    public async Task<bool> RevokeSessionAsync(int userId, Guid sessionId, DateTime revokedAt, CancellationToken cancellationToken)
+    {
+        var updated = await dbContext.UserSessions
+            .Where(session => session.UserId == userId && session.SessionId == sessionId &&
+                session.RevokedAt == null && session.ExpiresAt > revokedAt && session.User.Status == "active")
+            .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.RevokedAt, revokedAt), cancellationToken);
+        return updated == 1;
+    }
+
     public async Task<bool> IsSessionActiveAsync(Guid publicUserId, Guid sessionId, CancellationToken cancellationToken)
     {
         var session = await dbContext.UserSessions

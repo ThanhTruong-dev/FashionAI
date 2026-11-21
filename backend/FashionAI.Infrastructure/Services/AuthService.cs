@@ -8,14 +8,33 @@ using FashionAI.Core.Entities;
 using FashionAI.Core.Interfaces;
 using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 
 namespace FashionAI.Infrastructure.Services;
 
-public sealed class AuthService(IAuthRepository authRepository, IAccountManagementRepository accountRepository, IFacebookIdentityVerifier facebookIdentityVerifier, IConfiguration configuration) : IAuthService
+public sealed class AuthService : IAuthService
 {
+    private readonly IAuthRepository authRepository;
+    private readonly IAccountManagementRepository accountRepository;
+    private readonly IFacebookIdentityVerifier facebookIdentityVerifier;
+    private readonly IConfiguration configuration;
+
+    [ActivatorUtilitiesConstructor]
+    public AuthService(
+        IAuthRepository authRepository,
+        IAccountManagementRepository accountRepository,
+        IFacebookIdentityVerifier facebookIdentityVerifier,
+        IConfiguration configuration)
+    {
+        this.authRepository = authRepository;
+        this.accountRepository = accountRepository;
+        this.facebookIdentityVerifier = facebookIdentityVerifier;
+        this.configuration = configuration;
+    }
+
     public AuthService(IAuthRepository authRepository, IAccountManagementRepository accountRepository, IConfiguration configuration)
-        : this(authRepository, accountRepository, null!, configuration)
+        : this(authRepository, accountRepository, UnconfiguredFacebookIdentityVerifier.Instance, configuration)
     {
     }
 
@@ -80,7 +99,7 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
 
     public async Task<LoginResult> LoginWithGoogleAsync(GoogleLoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken)
     {
-        var clientId = configuration["Auth:GoogleClientId"];
+        var clientId = configuration["Auth:GoogleClientId"] ?? configuration["Google:ClientId"];
         if (string.IsNullOrWhiteSpace(clientId))
         {
             throw new InvalidOperationException("Auth:GoogleClientId must be configured.");
@@ -334,9 +353,56 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
         return SuccessfulLogin(user, replacement, now, credentials, "Đã gia hạn phiên đăng nhập.");
     }
 
+    public async Task<bool> LogoutAsync(RefreshRequest request, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.RefreshToken) || request.RefreshToken.Length > 8192)
+            return false;
+
+        ClaimsPrincipal principal;
+        try
+        {
+            var credentials = GetSigningCredentials();
+            var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+            principal = handler.ValidateToken(request.RefreshToken, new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = credentials.Key,
+                RequireSignedTokens = true,
+                ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                ValidateIssuer = true,
+                ValidIssuer = configuration["Auth:Issuer"] ?? "FashionAI",
+                ValidateAudience = true,
+                ValidAudience = configuration["Auth:Audience"] ?? "FashionAI.Client",
+                RequireExpirationTime = true,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            }, out _);
+        }
+        catch (Exception exception) when (exception is SecurityTokenException or ArgumentException)
+        {
+            return false;
+        }
+
+        if (principal.FindFirst("token_type")?.Value != "refresh" ||
+            !Guid.TryParse(principal.FindFirst("UserId")?.Value, out var publicUserId) ||
+            !Guid.TryParse(principal.FindFirst("SessionId")?.Value, out var sessionId) ||
+            !int.TryParse(principal.FindFirst("user_id")?.Value, out var accountId))
+            return false;
+
+        var user = await authRepository.FindByPublicIdAsync(publicUserId, cancellationToken);
+        if (user is null || user.Id != accountId || !string.Equals(user.Status, "active", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        return await accountRepository.RevokeSessionAsync(user.Id, sessionId, DateTime.UtcNow, cancellationToken);
+    }
+
     private SigningCredentials GetSigningCredentials()
     {
         var secret = configuration["Auth:JwtSecret"];
+        if (string.IsNullOrWhiteSpace(secret))
+        {
+            secret = configuration["Jwt:SigningKey"];
+        }
         if (string.IsNullOrWhiteSpace(secret) || Encoding.UTF8.GetByteCount(secret) < 32)
         {
             throw new InvalidOperationException("Auth:JwtSecret must be configured with at least 32 bytes.");
@@ -469,4 +535,12 @@ public sealed class AuthService(IAuthRepository authRepository, IAccountManageme
         DateTime expiresAt,
         SigningCredentials credentials) =>
         new(issuer, audience, claims.Append(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())), issuedAt, expiresAt, credentials);
+
+    private sealed class UnconfiguredFacebookIdentityVerifier : IFacebookIdentityVerifier
+    {
+        public static readonly UnconfiguredFacebookIdentityVerifier Instance = new();
+
+        public Task<FacebookIdentity?> VerifyAccessTokenAsync(string accessToken, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Facebook identity verifier is not configured.");
+    }
 }

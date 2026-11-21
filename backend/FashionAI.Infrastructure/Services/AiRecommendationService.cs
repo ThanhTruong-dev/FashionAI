@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
@@ -56,7 +57,8 @@ public sealed class AiRecommendationService : IAiRecommendationService
         string source = "all",
         string? marketplace = null,
         int limit = 1000,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        int topN = 3)
     {
         var normalizedSource = source?.Trim().ToLowerInvariant() ?? "all";
         var normalizedMarketplace = marketplace?.Trim().ToLowerInvariant();
@@ -69,7 +71,8 @@ public sealed class AiRecommendationService : IAiRecommendationService
             Preferences: preferences ?? new UserPreferences(),
             Filters: filters ?? new ProductFilters(),
             CatalogStatus: catalogStatus,
-            BodyShape: normalizedShape);
+            BodyShape: normalizedShape,
+            TopN: Math.Clamp(topN, 1, 5));
 
         var jsonString = JsonSerializer.Serialize(requestPayload, JsonOptions);
         using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "v1/recommendations")
@@ -114,7 +117,8 @@ public sealed class AiRecommendationService : IAiRecommendationService
         string source = "all",
         string? marketplace = null,
         int limit = 1000,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        int topN = 3)
     {
         var hasImage = imageStream != null && (!imageStream.CanSeek || imageStream.Length > 0);
         var hasMeasurements = measurements != null && (measurements.Bust.HasValue || measurements.Waist.HasValue || measurements.Hip.HasValue);
@@ -139,6 +143,7 @@ public sealed class AiRecommendationService : IAiRecommendationService
         var preferencesJson = JsonSerializer.Serialize(preferences ?? new UserPreferences(), JsonOptions);
         var filtersJson = JsonSerializer.Serialize(filters ?? new ProductFilters(), JsonOptions);
         var catalogStatusJson = JsonSerializer.Serialize(catalogStatus, JsonOptions);
+        var topNValue = Math.Clamp(topN, 1, 5);
 
         using var multipart = new MultipartFormDataContent();
 
@@ -169,6 +174,9 @@ public sealed class AiRecommendationService : IAiRecommendationService
 
         // 6. Catalog status JSON text
         multipart.Add(new StringContent(catalogStatusJson, Encoding.UTF8), "catalog_status");
+
+        // 6. Requested number of outfits
+        multipart.Add(new StringContent(topNValue.ToString(CultureInfo.InvariantCulture), Encoding.UTF8), "top_n");
 
         using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "v1/analyze-and-recommend")
         {

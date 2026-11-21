@@ -81,6 +81,7 @@ class RecommendationRequest(Contract):
     filters: Filters = Field(default_factory=Filters)
     catalog_status: CatalogStatus = Field(default_factory=CatalogStatus)
     body_shape: Shape = 'unknown'
+    top_n: int = Field(default=3, ge=1, le=5)
 
 
 class RankedProduct(Product):
@@ -113,7 +114,7 @@ class RecommendationResponse(Contract):
     api_version: Literal['1.0'] = '1.0'
     engine_version: str = 'recommendation_3.5_unified_v1'
     status: Literal['ok', 'insufficient_matches']
-    requested_count: Literal[3] = 3
+    requested_count: int = Field(default=3, ge=1, le=5)
     returned_count: int
     eligible_count: int
     warnings: list[str]

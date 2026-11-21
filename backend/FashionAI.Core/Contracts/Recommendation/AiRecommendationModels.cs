@@ -27,7 +27,8 @@ public sealed record AiRecommendationRequest(
     [property: JsonPropertyName("preferences")] UserPreferences Preferences,
     [property: JsonPropertyName("filters")] ProductFilters Filters,
     [property: JsonPropertyName("catalog_status")] CatalogStatus CatalogStatus,
-    [property: JsonPropertyName("body_shape")] string BodyShape = "unknown");
+    [property: JsonPropertyName("body_shape")] string BodyShape = "unknown",
+    [property: JsonPropertyName("top_n")] int TopN = 3);
 
 public sealed record ImageProcessingResponse(
     [property: JsonPropertyName("status")] string Status,
@@ -97,7 +98,8 @@ public sealed record RecommendationQuery(
     [property: JsonPropertyName("marketplace")] string? Marketplace = null,
     [property: JsonPropertyName("body_shape")] string BodyShape = "unknown",
     [property: JsonPropertyName("limit")] int Limit = 1000,
-    [property: JsonPropertyName("measurements")] BodyMeasurements? Measurements = null);
+    [property: JsonPropertyName("measurements")] BodyMeasurements? Measurements = null,
+    [property: JsonPropertyName("top_n")] int TopN = 3);
 
 public sealed record AiErrorDetail(
     [property: JsonPropertyName("code")] string Code,

@@ -18,7 +18,7 @@ function StockRow({ product, canManage, threshold, onSaved, onError }) {
   return <tr className="border-t border-line"><th scope="row" className="p-3 text-left font-medium">{product.name}<span className="block text-xs text-muted">{product.sku}</span></th><td className="p-3">{product.category}</td><td className="p-3">{product.stock}</td><td className="p-3">{product.stock === 0 ? 'Hết hàng' : product.stock <= threshold ? 'Sắp hết hàng' : 'Đủ hàng'}</td><td className="p-3"><form className="flex items-end gap-2" onSubmit={save}><Input aria-label={`Tồn kho mới của ${product.name}`} type="number" required min="0" max="2147483647" step="1" value={quantity} onChange={e => setQuantity(e.target.value)} disabled={!canManage || busy} /><Button type="submit" size="sm" loading={busy} disabled={!canManage || Number(quantity) === product.stock}>Lưu</Button></form></td></tr>;
 }
 export default function MerchantInventoryPage() {
-  const { session } = useAuth(), canManage = Boolean(session && sessionStorage.getItem('catalogAccessToken'));
+  const { session } = useAuth(), canManage = session?.role === 'merchant';
   const [products, setProducts] = useState([]), [threshold, setThreshold] = useState(5), [loading, setLoading] = useState(true);
   const [query, setQuery] = useState(''), [lowOnly, setLowOnly] = useState(false), [notice, setNotice] = useState(null), [reload, setReload] = useState(0);
   useEffect(() => {

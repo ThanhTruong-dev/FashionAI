@@ -7,6 +7,24 @@ import { getDemoSession } from "../mocks/auth";
 const delay = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
+let nextMockOutfitIndex = 0;
+
+function getNextMockOutfits(topN) {
+  if (mockOutfits.length === 0) return [];
+
+  const requestedCount = Number.isInteger(Number(topN)) && Number(topN) > 0
+    ? Number(topN)
+    : 3;
+  const count = Math.min(requestedCount, mockOutfits.length);
+  const start = nextMockOutfitIndex % mockOutfits.length;
+  nextMockOutfitIndex = (start + 1) % mockOutfits.length;
+
+  return Array.from({ length: count }, (_, index) => ({
+    ...mockOutfits[(start + index) % mockOutfits.length],
+    rank: index + 1,
+  }));
+}
+
 export async function getFashionProfile() {
   if (isRealApi("RECOMMENDATION_API")) {
     try { return fashionView(await getFashionAccount()); }
@@ -48,7 +66,7 @@ export async function getRecommendations(input) {
         height: profile.height,
         weight: profile.weight,
       },
-      outfits: mockOutfits.slice(0, input.topN || 3),
+      outfits: getNextMockOutfits(input.topN),
       isMock: true,
     };
   }
@@ -71,6 +89,7 @@ export async function getRecommendations(input) {
     max_price: Number(input.budgetMax) || 2000000,
   };
 
+  const topN = Math.min(5, Math.max(1, Number.parseInt(input.topN, 10) || 3));
   const limit = 1000;
   let response;
   let runId = null;
@@ -91,6 +110,7 @@ export async function getRecommendations(input) {
       formData.append("filters", JSON.stringify(filters));
       formData.append("source", "all");
       formData.append("limit", limit.toString());
+      formData.append("top_n", topN.toString());
 
       if (hasMeasurements) {
         formData.append("bust", bust.toString());
@@ -115,6 +135,7 @@ export async function getRecommendations(input) {
       formData.append("filters", JSON.stringify(filters));
       formData.append("source", "all");
       formData.append("limit", limit.toString());
+      formData.append("top_n", topN.toString());
 
       response = await apiClient.post("/recommendations/analyze", formData, {
         headers: {
@@ -130,6 +151,7 @@ export async function getRecommendations(input) {
         ...(resolvedBodyShape ? { body_shape: resolvedBodyShape } : {}),
         source: "all",
         limit,
+        top_n: topN,
       };
 
       response = await apiClient.post("/recommendations", body);
@@ -161,7 +183,7 @@ export async function getRecommendations(input) {
       `Dịch vụ AI trả về engine '${data.engine_version || "không xác định"}' thay vì Random Forest AI 3.5. Kết quả không được hiển thị.`,
     );
   }
-  const rawItems = Array.isArray(data.items) ? data.items : [];
+  const rawItems = Array.isArray(data.items) ? data.items.slice(0, topN) : [];
 
   if (rawItems.length === 0) {
     throw new Error("Dịch vụ AI Stylist không tìm thấy sản phẩm phù hợp với tiêu chí hiện tại.");

@@ -36,8 +36,11 @@ internal static class AuditRegressionChecks
         var localServer = cs.DataSource.Equals("127.0.0.1,1433", StringComparison.OrdinalIgnoreCase) ||
                           cs.DataSource.Equals(@"localhost\SQLEXPRESS", StringComparison.OrdinalIgnoreCase) ||
                           cs.DataSource.Equals(@"(localdb)\MSSQLLocalDB", StringComparison.OrdinalIgnoreCase);
+        var isolatedTest = System.Text.RegularExpressions.Regex.IsMatch(cs.InitialCatalog, "^fashionai_fix_test_[a-zA-Z0-9_]+$");
+        var explicitRehearsal = Environment.GetEnvironmentVariable("FASHIONAI_MIGRATION_REHEARSAL") == "1" &&
+                                cs.InitialCatalog == "fashionai_migration_rehearsal_20261117";
         if (Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") != "Development" ||
-            !System.Text.RegularExpressions.Regex.IsMatch(cs.InitialCatalog, "^fashionai_fix_test_[a-zA-Z0-9_]+$") || !localServer)
+            !(isolatedTest || explicitRehearsal) || !localServer)
             throw new InvalidOperationException("Audit checks require a local fashionai_fix_test_* database on Docker SQL Server or SQL Express/LocalDB and Development environment.");
         _connection = cs.ConnectionString;
         var masterConnection = new SqlConnectionStringBuilder(_connection) { InitialCatalog = "master" };
@@ -67,6 +70,7 @@ internal static class AuditRegressionChecks
         await FinalizationAndFailureBoundariesAsync();
         await DataReferencesAsync();
         await RefreshRotationSqlAsync();
+        await SessionLogoutSqlAsync();
         Console.WriteLine("PASS: all audit regression checks completed; isolated fixtures retained.");
     }
 
@@ -249,7 +253,7 @@ internal static class AuditRegressionChecks
         var userId = await UserAsync("references");
         await using var db = Context();
         var merchant = new Merchant { OwnerUserId = userId, ShopName = "Audit fixture", Status = "approved" };
-        var category = new ProductCategory { Name = "Audit fixture", Code = $"audit_{Suffix}" };
+        var category = new ProductCategory { Name = $"Audit fixture {Suffix}", Code = $"audit_{Suffix}" };
         var externalA = new ExternalProduct { Source = "shopee", SourceProductCode = $"shared_{Suffix}", Name = "A", ProductUrl = "https://example.invalid/a" };
         var externalB = new ExternalProduct { Source = "lazada", SourceProductCode = externalA.SourceProductCode, Name = "B", ProductUrl = "https://example.invalid/b" };
         db.AddRange(merchant, category, externalA, externalB);
@@ -280,6 +284,52 @@ internal static class AuditRegressionChecks
         Require(!retained.IsAvailable && retained.Status == "inactive" && await db.ProductImages.AnyAsync(i => i.ProductId == product.Id),
             "merchant deletion retains product and images with inactive status");
         Require((await history.GetHistoryDetailAsync(userId, requestId)) is not null, "history remains readable after merchant deletion");
+
+        var tempUploadsRoot = Path.Combine(Path.GetTempPath(), $"fashionai-catalog-test-{Suffix}");
+        try
+        {
+            var catalogService = new FashionAI.Infrastructure.Catalog.CatalogProductService(db, tempUploadsRoot);
+            var tinyPng = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+            var savedCatalog = await catalogService.SaveAsync(null, userId, new FashionAI.Core.Catalog.SaveCatalogProductRequest
+            {
+                Name = "Catalog studio product",
+                Sku = $"CAT-{Suffix}",
+                Price = 250000m,
+                Stock = 5,
+                CategoryId = category.Id,
+                ImageUrl = tinyPng,
+                Style = "Minimalist",
+                Marketplace = "Shopee",
+                StoreUrl = "https://shopee.vn/audit-fixture",
+                ImageUsageConfirmed = true,
+                Color = "#e9e4de",
+                Status = "Đang bán",
+                IsActive = true,
+                Tags = ["minimal"]
+            }, CancellationToken.None);
+            var storedImage = await db.ProductImages.AsNoTracking().Where(i => i.ProductId == savedCatalog.Id).Select(i => i.ImageUrl).SingleAsync();
+            Require(storedImage.StartsWith("/uploads/products/", StringComparison.Ordinal) && savedCatalog.ImageUrl!.Contains("/uploads/products/", StringComparison.Ordinal),
+                "CatalogProductService stores raster uploads under /uploads/products and resolves public URL");
+            var otherMerchant = new Merchant { OwnerUserId = otherUserId, ShopName = "Other merchant", Status = "approved" };
+            db.Merchants.Add(otherMerchant);
+            await db.SaveChangesAsync();
+            Require((await catalogService.ListByMerchantAsync(userId, CancellationToken.None)).Any(p => p.Id == savedCatalog.Id) &&
+                    !(await catalogService.ListByMerchantAsync(otherUserId, CancellationToken.None)).Any(p => p.Id == savedCatalog.Id),
+                "CatalogProductService.ListByMerchantAsync isolates products per merchant");
+            var catalogHistoryId = await history.SaveRecommendationRunAsync(userId, null, null, null, null,
+                Response() with { Items = [Item(savedCatalog.Id.ToString(), "sql_server", null, 1)] });
+            await catalogService.DeleteAsync(savedCatalog.Id, userId, CancellationToken.None);
+            var softDeleted = await db.Products.AsNoTracking().SingleAsync(p => p.Id == savedCatalog.Id);
+            Require(!softDeleted.IsAvailable && softDeleted.Status == "inactive" &&
+                    !(await catalogService.ListAsync(CancellationToken.None)).Any(p => p.Id == savedCatalog.Id) &&
+                    (await catalogService.ListByMerchantAsync(userId, CancellationToken.None)).Any(p => p.Id == savedCatalog.Id && !p.IsActive) &&
+                    (await history.GetHistoryDetailAsync(userId, catalogHistoryId)) is not null,
+                "CatalogProductService.DeleteAsync soft-deletes referenced products while hiding them from public list and keeping merchant/history visibility");
+        }
+        finally
+        {
+            if (Directory.Exists(tempUploadsRoot)) Directory.Delete(tempUploadsRoot, recursive: true);
+        }
     }
 
     private static async Task RefreshRotationSqlAsync()
@@ -323,6 +373,38 @@ internal static class AuditRegressionChecks
                 new UserSession { SessionId = Guid.NewGuid(), UserId = user.Id, ExpiresAt = expiresAt },
                 DateTime.UtcNow, CancellationToken.None),
             "SQL refresh rotation rejects reuse of the revoked session");
+    }
+
+    private static async Task SessionLogoutSqlAsync()
+    {
+        var userId = await UserAsync("logout_sessions", oneCredit: false);
+        var currentId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        var expiresAt = DateTime.UtcNow.AddDays(1);
+        await using (var seed = Context())
+        {
+            seed.UserSessions.AddRange(
+                new UserSession { UserId = userId, SessionId = currentId, ExpiresAt = expiresAt },
+                new UserSession { UserId = userId, SessionId = otherId, ExpiresAt = expiresAt });
+            await seed.SaveChangesAsync();
+        }
+
+        await using var db = Context();
+        var repository = new AccountManagementRepository(db);
+        Require(await repository.RevokeSessionAsync(userId, currentId, DateTime.UtcNow, CancellationToken.None),
+            "logout revokes the exact current session");
+        Require(!await repository.RevokeSessionAsync(userId, currentId, DateTime.UtcNow, CancellationToken.None),
+            "repeated logout cannot revoke a replaced session twice");
+        var sessions = await db.UserSessions.AsNoTracking().Where(session => session.UserId == userId).ToListAsync();
+        Require(sessions.Single(session => session.SessionId == currentId).RevokedAt.HasValue &&
+                sessions.Single(session => session.SessionId == otherId).RevokedAt is null,
+            "logout keeps other device sessions active");
+        var publicUserId = await db.Users.Where(user => user.Id == userId).Select(user => user.PublicId).SingleAsync();
+        Require(!await repository.IsSessionActiveAsync(publicUserId, currentId, CancellationToken.None),
+            "logged-out access tokens fail the active-session check");
+        Require(!await repository.RotateSessionAsync(currentId,
+                new UserSession { UserId = userId, ExpiresAt = expiresAt }, DateTime.UtcNow, CancellationToken.None),
+            "logged-out sessions cannot be rotated by a refresh token");
     }
 
     private static RankedProduct Item(string code = "audit-csv", string source = "csv", string? marketplace = "hm", int rank = 1) =>

@@ -62,9 +62,30 @@ internal static class RecommendationChecks
                     IpAddress = "127.0.0.1",
                     ExpiresAt = DateTime.UtcNow.AddMinutes(10)
                 };
+                var look = new CatalogLook
+                {
+                    Title = "Schema verification",
+                    Caption = "Rolled-back catalog fixture",
+                    ImageUrl = "https://example.invalid/look.png",
+                    AuthorId = user.PublicId.ToString()
+                };
+                var supportTicket = new MerchantSupportTicket { Merchant = merchant, Subject = "Schema verification" };
+                var supportMessage = new MerchantSupportMessage { Ticket = supportTicket, SenderUser = user, Content = "Rolled-back support fixture" };
 
                 db.AddRange(user, otherUser, role, style, occasion, profile, merchant, category, product, external, request, run, otherRun, bothTargetsRun,
                     internalItem, externalItem, post, comment, hashtag, report, plan, subscription, campaign, impression,
+                    look,
+                    new CatalogLookPin { Look = look, Product = product, X = 0.5m, Y = 0.5m },
+                    // Id=0 requests a generated key; never reuse or modify the seeded Id=1 settings.
+                    new CatalogStoreSettings { Id = 0, StoreName = $"Schema verification {suffix[..8]}" },
+                    new ExternalLogin { User = user, Provider = "Google", Subject = suffix },
+                    new MerchantAgreement
+                    {
+                        Merchant = merchant, User = user, Version = $"verify-{suffix[..8]}", LegalName = "Schema verification",
+                        ContactPhone = "0000000000", ContractText = "Rolled-back agreement fixture", ContractSha256 = new string('0', 64),
+                        AcceptedAt = DateTime.UtcNow, AcceptedIp = "127.0.0.1"
+                    },
+                    supportTicket, supportMessage,
                     new UserRole { User = user, Role = role },
                     new UserProfile { User = user, DisplayName = "Schema verification" },
                     new PasswordResetToken { User = user, TokenHash = suffix, ExpiresAt = DateTime.UtcNow.AddMinutes(10) },
@@ -86,7 +107,8 @@ internal static class RecommendationChecks
                     session);
                 await db.SaveChangesAsync();
 
-                db.AddRange(new DataExportRequest { UserId = user.Id }, new AccountDeletionRequest { UserId = user.Id });
+                db.AddRange(new DataExportRequest { UserId = user.Id }, new AccountDeletionRequest { UserId = user.Id },
+                    new MerchantSupportRead { Ticket = supportTicket, User = user, LastReadMessageId = supportMessage.Id });
                 await db.SaveChangesAsync();
 
                 var invalidRatingItem = new AiRecommendationItem { Run = otherRun, Product = product, Rank = 1, Score = 0.7m };
@@ -128,6 +150,10 @@ internal static class RecommendationChecks
                     "Internal recommendation did not round trip.");
                 SchemaVerification.Require(await db.AiRecommendationItems.AsNoTracking().Where(i => i.RunId == run.Id && i.ExternalProduct != null).CountAsync() == 1,
                     "External recommendation did not round trip.");
+                SchemaVerification.Require(await db.CatalogLookPins.AsNoTracking().AnyAsync(pin => pin.LookId == look.Id && pin.ProductId == product.Id && pin.X == 0.5m && pin.Y == 0.5m),
+                    "Catalog look/product pin did not round trip.");
+                SchemaVerification.Require(await db.MerchantSupportReads.AsNoTracking().AnyAsync(read => read.TicketId == supportTicket.Id && read.UserId == user.Id && read.LastReadMessageId == supportMessage.Id),
+                    "Merchant support message/read did not round trip.");
                 SchemaVerification.Require(await RowCountsAsync(db) is var during &&
                     during.All(row => row.Value > before[row.Key]), "The insert graph did not exercise all specified tables.");
 

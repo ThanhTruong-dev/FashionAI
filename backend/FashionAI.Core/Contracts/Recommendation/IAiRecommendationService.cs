@@ -9,7 +9,8 @@ public interface IAiRecommendationService
         string source = "all",
         string? marketplace = null,
         int limit = 1000,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        int topN = 3);
 
     Task<AiRecommendationResponse> AnalyzeAndRecommendAsync(
         Stream? imageStream = null,
@@ -21,7 +22,8 @@ public interface IAiRecommendationService
         string source = "all",
         string? marketplace = null,
         int limit = 1000,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        int topN = 3);
 
     Task<AiTryOn2DStatusResponse> GetTryOn2DStatusAsync(
         CancellationToken cancellationToken = default);

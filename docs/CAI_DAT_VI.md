@@ -75,7 +75,8 @@ Mở frontend bằng `localhost:13000` để khớp CORS, không đổi sang IP 
 
 `docker-compose.onboarding.yml` là file **độc lập**, không ghép bằng `-f docker-compose.yml`.
 SQL phải healthy rồi container một lần `database-init` mới chạy. Backend chỉ khởi động
-khi container đó kết thúc thành công. Initializer dùng đúng 6 migration có sẵn.
+khi container đó kết thúc thành công. Sau khi gộp `main`, initializer dùng 12 migration có sẵn
+và kiểm tra 52 bảng nghiệp vụ. Migration danh mục cũ nhận diện schema chuẩn để tránh tạo khóa ngoại song song.
 
 Chỉ cho phép môi trường Development, server `onboarding-sql,1433`, database `fashionai_db`
 và cờ bootstrap rõ ràng. Database chưa tồn tại được tạo bằng EF. Nếu database đã tồn tại,
@@ -90,7 +91,7 @@ Không dùng tên project này cho hệ thống thật. Hệ thống thật khô
 ## Checklist xác nhận
 
 - [ ] Restore báo đủ **18 model/weight + 12 metadata + 100 ảnh H&M + avatar 3D**, hash đúng.
-- [ ] `database-init` exit 0, báo 6 migration, 44 bảng và schema khớp.
+- [ ] `database-init` exit 0, báo 12 migration, 52 bảng và schema khớp.
 - [ ] SQL, Redis, AI healthy; Backend/Frontend running.
 - [ ] Script Test báo frontend HTML, backend Healthy, AI ok, 105.100 dòng CSV và 100 ID có ảnh.
 - [ ] Ảnh mẫu tải qua HTTP có SHA-256 khớp file gói; Redis trả PONG.

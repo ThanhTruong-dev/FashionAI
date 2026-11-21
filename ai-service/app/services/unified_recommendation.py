@@ -340,7 +340,9 @@ def _parse_scorer_version_float(raw_ver: Any) -> float:
     return float(f'{parts[0]}.{parts[1]}')
 
 
-def _select_top3_deduplicated(items: List[Dict[str, Any]], strict_dedup: bool = False) -> List[Dict[str, Any]]:
+def _select_top_n_deduplicated(
+    items: List[Dict[str, Any]], strict_dedup: bool = False, top_n: int = 3
+) -> List[Dict[str, Any]]:
     is_ml_mode = any(p.get('suitability_score') is not None for p in items)
     unique_keys = {str(p.get('product_key') or '') for p in items}
     distinct_sigs = {
@@ -380,15 +382,15 @@ def _select_top3_deduplicated(items: List[Dict[str, Any]], strict_dedup: bool = 
             seen_signatures.add(sig)
         deduped_pool.append(p)
 
-    # In ML mode, when len(candidates) > 3 and multiple items tie at the exact same rounded score,
+    # In ML mode, when there are more candidates than requested and multiple items tie at the exact same rounded score,
     # prefer distinct canonical macro garment categories (Dress / Upper / Lower) without ever
     # violating monotonic suitability_score / hybrid score ordering.
-    if is_ml_mode and len(deduped_pool) > 3:
+    if is_ml_mode and len(deduped_pool) > top_n:
         chosen: List[Dict[str, Any]] = []
         seen_macro_cats: set[str] = set()
         idx = 0
         n_pool = len(deduped_pool)
-        while idx < n_pool and len(chosen) < 3:
+        while idx < n_pool and len(chosen) < top_n:
             head = deduped_pool[idx]
             head_tier = (
                 0 if head.get('image_url') else 1,
@@ -415,19 +417,19 @@ def _select_top3_deduplicated(items: List[Dict[str, Any]], strict_dedup: bool = 
                     seen_macro_cats.add(mcat)
                     picked_in_bucket.append(b_i)
                     chosen.append(dict(cand, rank=len(chosen) + 1))
-                    if len(chosen) == 3:
+                    if len(chosen) == top_n:
                         break
-            if len(chosen) < 3:
+            if len(chosen) < top_n:
                 picked_set = set(picked_in_bucket)
                 for b_i, cand in enumerate(bucket):
                     if b_i not in picked_set:
                         seen_macro_cats.add(_macro_garment_category(cand))
                         chosen.append(dict(cand, rank=len(chosen) + 1))
-                        if len(chosen) == 3:
+                        if len(chosen) == top_n:
                             break
         return chosen
 
-    return [dict(p, rank=i + 1) for i, p in enumerate(deduped_pool[:3])]
+    return [dict(p, rank=i + 1) for i, p in enumerate(deduped_pool[:top_n])]
 
 
 def _evaluate_preferences(attrs: Dict[str, Any], prefs: Dict[str, Any], product_name: str = '') -> tuple[float, list[str]]:
@@ -623,7 +625,11 @@ def _recommend_ml(
         p['product_key']
     ))
 
-    chosen = _select_top3_deduplicated(items, strict_dedup=any(p.source == 'csv' for p in eligible_products))
+    chosen = _select_top_n_deduplicated(
+        items,
+        strict_dedup=any(p.source == 'csv' for p in eligible_products),
+        top_n=request.top_n,
+    )
 
     ml_warnings = list(warnings)
     ml_warnings.append('ml_model_random_forest_v1_active')
@@ -636,8 +642,8 @@ def _recommend_ml(
     return dict(
         api_version='1.0',
         engine_version='recommendation_3.5_ml_rf_v1',
-        status='ok' if len(chosen) == 3 else 'insufficient_matches',
-        requested_count=3,
+        status='ok' if len(chosen) == request.top_n else 'insufficient_matches',
+        requested_count=request.top_n,
         returned_count=len(chosen),
         eligible_count=len(items),
         warnings=ml_warnings,
@@ -704,15 +710,19 @@ def _recommend_heuristic(
         ))
 
     items.sort(key=lambda p: (0 if p.get('image_url') else 1, -p['score'], p['product_id'], p['product_key']))
-    chosen = _select_top3_deduplicated(items, strict_dedup=any(p.source == 'csv' for p in eligible_products))
+    chosen = _select_top_n_deduplicated(
+        items,
+        strict_dedup=any(p.source == 'csv' for p in eligible_products),
+        top_n=request.top_n,
+    )
 
     heuristic_warnings = ['heuristic_score_not_probability', 'styling_rules_not_verified', 'no_external_embeddings_used'] + warnings
 
     return dict(
         api_version='1.0',
         engine_version='recommendation_3.5_unified_v1',
-        status='ok' if len(chosen) == 3 else 'insufficient_matches',
-        requested_count=3,
+        status='ok' if len(chosen) == request.top_n else 'insufficient_matches',
+        requested_count=request.top_n,
         returned_count=len(chosen),
         eligible_count=len(items),
         warnings=heuristic_warnings,

@@ -42,6 +42,8 @@ services:
       Redis__ConnectionString: redis:6379
       # Docker DNS, not localhost: localhost inside this container is the .NET API itself.
       AiService__BaseUrl: http://ai-service:8000
+    volumes:
+      - backend_uploads:/app/uploads
     depends_on:
       sqlserver:
         condition: service_started
@@ -104,5 +106,7 @@ services:
 
 volumes:
   sqlserver_data:
+  backend_uploads:
+    name: fashionai_backend_uploads
   # Keep the existing MySQL volume declared and untouched; SQL Server uses a new volume.
   db_data:

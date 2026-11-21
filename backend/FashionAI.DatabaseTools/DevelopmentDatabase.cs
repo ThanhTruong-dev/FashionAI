@@ -9,6 +9,29 @@ internal static class DevelopmentDatabase
 {
     private static readonly string[] LegacyTables = ["Campaigns", "ClickLogs", "FashionProfiles", "PostTags", "Posts", "Products", "Users"];
     private const string LegacyMigration = "20261022153205_InitialSqlServerMigration";
+    private static readonly string[] CanonicalBaselineMigrations =
+    [
+        "20261031150350_InitialFashionAi37Tables",
+        "20261104162747_AddCampaignAdvertisingFields",
+        "20261105085240_AddAdminModerationReason",
+        "20261105145149_AddAccountAndCommunityEnhancements",
+        "20261105175233_AddMasterDataCatalogsPreservingExistingIds",
+        "20261106170758_CompleteCommunityAndProductFeedback"
+    ];
+    private static readonly string[] CanonicalUpgradeMigrations =
+    [
+        "20261104070808_AddProductCategories",
+        "20261112124030_AddMerchantOnboardingAndSupport",
+        "20261112171434_AddGoogleLogin",
+        "20261114080019_AddFacebookLogin",
+        "20261115093228_UnifyCatalogWithAppDbContext",
+        "20261115103420_SyncCatalogModelChanges"
+    ];
+    private static readonly string[] CanonicalNewTables =
+    [
+        "ExternalLogins", "MerchantAgreements", "MerchantSupportTickets", "MerchantSupportMessages", "MerchantSupportReads",
+        "catalog_looks", "catalog_look_pins", "catalog_store_settings"
+    ];
 
     public static async Task VerifyServerAsync(string connectionString)
     {
@@ -30,11 +53,58 @@ internal static class DevelopmentDatabase
     {
         var tables = new List<(string, string)>();
         await db.Database.OpenConnectionAsync();
+        await VerifyOptionalDiagramTableAsync(db);
         await using var command = db.Database.GetDbConnection().CreateCommand();
-        command.CommandText = "SELECT SCHEMA_NAME(schema_id), name FROM sys.tables WHERE is_ms_shipped = 0 ORDER BY name";
+        command.CommandText = "SELECT SCHEMA_NAME(schema_id), name FROM sys.tables WHERE is_ms_shipped = 0 AND object_id <> ISNULL(OBJECT_ID(N'dbo.sysdiagrams', N'U'), -1) ORDER BY name";
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync()) tables.Add((reader.GetString(0), reader.GetString(1)));
         return tables;
+    }
+
+    private static async Task VerifyOptionalDiagramTableAsync(AppDbContext db)
+    {
+        await using var command = db.Database.GetDbConnection().CreateCommand();
+        // SQL Server Management Studio creates this optional table outside EF.
+        // Exclude it only after verifying the exact standard metadata signature;
+        // never read, change or remove the saved diagram definitions.
+        command.CommandText = """
+            DECLARE @diagram int = OBJECT_ID(N'dbo.sysdiagrams', N'U');
+            IF @diagram IS NOT NULL
+            BEGIN
+                IF (SELECT COUNT(*) FROM sys.columns WHERE object_id = @diagram) <> 5
+                   OR EXISTS (
+                       SELECT 1 FROM (VALUES
+                         (N'name', N'nvarchar', 256, 0, 0),
+                         (N'principal_id', N'int', 4, 0, 0),
+                         (N'diagram_id', N'int', 4, 0, 1),
+                         (N'version', N'int', 4, 1, 0),
+                         (N'definition', N'varbinary', -1, 1, 0)
+                       ) expected(name, type_name, max_length, is_nullable, is_identity)
+                       WHERE NOT EXISTS (SELECT 1 FROM sys.columns c
+                           WHERE c.object_id = @diagram AND c.name = expected.name
+                             AND TYPE_NAME(c.system_type_id) = expected.type_name
+                             AND c.max_length = expected.max_length AND c.is_nullable = expected.is_nullable
+                             AND c.is_identity = expected.is_identity AND c.is_computed = 0))
+                   OR (SELECT COUNT(*) FROM sys.indexes WHERE object_id = @diagram AND index_id > 0) <> 2
+                   OR NOT EXISTS (SELECT 1 FROM sys.indexes i
+                       WHERE i.object_id = @diagram AND i.is_primary_key = 1 AND i.is_disabled = 0
+                         AND (SELECT COUNT(*) FROM sys.index_columns ic WHERE ic.object_id = @diagram AND ic.index_id = i.index_id) = 1
+                         AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                             WHERE ic.object_id = @diagram AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND c.name = N'diagram_id'))
+                   OR NOT EXISTS (SELECT 1 FROM sys.indexes i
+                       WHERE i.object_id = @diagram AND i.is_unique_constraint = 1 AND i.is_disabled = 0
+                         AND (SELECT COUNT(*) FROM sys.index_columns ic WHERE ic.object_id = @diagram AND ic.index_id = i.index_id AND ic.key_ordinal > 0) = 2
+                         AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                             WHERE ic.object_id = @diagram AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND c.name = N'principal_id')
+                         AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                             WHERE ic.object_id = @diagram AND ic.index_id = i.index_id AND ic.key_ordinal = 2 AND c.name = N'name'))
+                   OR EXISTS (SELECT 1 FROM sys.foreign_keys WHERE parent_object_id = @diagram OR referenced_object_id = @diagram)
+                   OR EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = @diagram)
+                   OR EXISTS (SELECT 1 FROM sys.triggers WHERE parent_id = @diagram)
+                    THROW 51003, 'dbo.sysdiagrams does not match the standard SQL Server diagram-table signature. No tables or diagram data were changed.', 1;
+            END;
+            """;
+        await command.ExecuteNonQueryAsync();
     }
 
     public static async Task InspectAsync(AppDbContext db)
@@ -55,6 +125,8 @@ internal static class DevelopmentDatabase
 
     public static async Task PrepareForMigrationAsync(AppDbContext db)
     {
+        if (db.Database.HasPendingModelChanges())
+            throw new InvalidOperationException("Model differs from its migration snapshot; no changes made.");
         // No existing database: EF may create only the explicitly verified catalog.
         if (!await db.Database.CanConnectAsync()) return;
         var tables = await GetTablesAsync(db);
@@ -65,11 +137,13 @@ internal static class DevelopmentDatabase
         var expected = db.Model.GetEntityTypes().Select(x => x.GetTableName()!).Order().ToArray();
         var actual = business.Select(x => x.Name).Order().ToArray();
         var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
+        var knownMigrations = db.Database.GetMigrations().ToArray();
         if (actual.SequenceEqual(expected))
         {
-            var knownMigrations = db.Database.GetMigrations().ToArray();
-            if (applied.Length > knownMigrations.Length ||
-                !knownMigrations.Take(applied.Length).SequenceEqual(applied, StringComparer.Ordinal))
+            // A backdated migration may be absent from a valid, newer history.
+            // Unknown IDs and an absent canonical baseline still fail closed.
+            if (applied.Except(knownMigrations, StringComparer.Ordinal).Any() ||
+                CanonicalBaselineMigrations.Except(applied, StringComparer.Ordinal).Any())
                 throw new InvalidOperationException($"The {expected.Length}-table database has unexpected migration history; no changes made.");
             if (applied.Length == knownMigrations.Length)
             {
@@ -77,7 +151,20 @@ internal static class DevelopmentDatabase
                 return;
             }
 
+            await CheckCampaignImageLengthsAsync(db, applied);
             Console.WriteLine($"Current schema exists with {knownMigrations.Length - applied.Length} pending migration(s); applying them in order without resetting tables.");
+            return;
+        }
+        var baselineTables = expected.Except(CanonicalNewTables, StringComparer.Ordinal).Order().ToArray();
+        if (actual.SequenceEqual(baselineTables))
+        {
+            if (baselineTables.Length != 44 || expected.Length != 52 ||
+                !applied.SequenceEqual(CanonicalBaselineMigrations, StringComparer.Ordinal) ||
+                !knownMigrations.Order().SequenceEqual(CanonicalBaselineMigrations.Concat(CanonicalUpgradeMigrations).Order(), StringComparer.Ordinal))
+                throw new InvalidOperationException("Canonical upgrade requires exactly the verified 44-table schema, six baseline migrations and twelve known migrations; no changes made.");
+
+            await CheckCampaignImageLengthsAsync(db, applied);
+            Console.WriteLine("Verified canonical 44-table/six-migration baseline; applying six pending migrations without resetting tables.");
             return;
         }
         if (business.Length == 0)
@@ -125,6 +212,15 @@ internal static class DevelopmentDatabase
             await transaction.RollbackAsync();
             throw;
         }
+    }
+
+    private static async Task CheckCampaignImageLengthsAsync(AppDbContext db, string[] applied)
+    {
+        if (applied.Contains("20261115103420_SyncCatalogModelChanges", StringComparer.Ordinal)) return;
+        await using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = "SELECT COUNT_BIG(*) FROM [dbo].[campaigns] WHERE DATALENGTH([image_url]) > 4096";
+        if (Convert.ToInt64(await command.ExecuteScalarAsync()) != 0)
+            throw new InvalidOperationException("Campaign image URLs exceed the target 2048-character limit; migration stopped before any changes. Preserve these values and review the schema with the migration owner.");
     }
 
     internal static string Quote(string name) => "[" + name.Replace("]", "]]", StringComparison.Ordinal) + "]";

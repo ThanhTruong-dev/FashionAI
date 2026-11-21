@@ -38,20 +38,6 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddOpenApi();
-builder.Services.AddRateLimiter(options =>
-{
-    options.AddFixedWindowLimiter("login", limiter =>
-    {
-        limiter.PermitLimit = 10;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
-    });
-    options.OnRejected = async (context, ct) =>
-    {
-        context.HttpContext.Response.StatusCode = 429;
-        await context.HttpContext.Response.WriteAsJsonAsync(new FashionAI.Core.Catalog.ApiResponse<object>(false, "Thử đăng nhập quá nhiều lần. Vui lòng chờ một phút.", null, ["Rate limited"]), ct);
-    };
-});
 builder.Services.AddHealthChecks();
 builder.Services.AddControllers(options => options.Filters.Add<ApiResponseActionFilter>());
 builder.Services.Configure<ApiBehaviorOptions>(options =>
@@ -76,7 +62,10 @@ builder.Services.AddScoped<IAdminFinancialAnalyticsRepository, AdminFinancialAna
 builder.Services.AddScoped<IAdminFinancialAnalyticsService, AdminFinancialAnalyticsService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
-builder.Services.AddScoped<ICatalogProductService, CatalogProductService>();
+builder.Services.AddScoped<ICatalogProductService>(sp =>
+    new CatalogProductService(
+        sp.GetRequiredService<AppDbContext>(),
+        sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath));
 builder.Services.AddScoped<ICatalogExperienceService, CatalogExperienceService>();
 builder.Services.AddScoped<RecommendationProductService>();
 builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredService<RecommendationProductService>());
@@ -134,41 +123,37 @@ builder.Services.AddHostedService(services => services.GetRequiredService<Passwo
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("forgot-password", context =>
+    static RateLimitPartition<string> PerIpWindow(HttpContext context, int permitLimit, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(15),
+                PermitLimit = permitLimit,
+                Window = window,
                 QueueLimit = 0,
                 AutoReplenishment = true
-            }));
-    options.AddPolicy("google-login", context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 20,
-                Window = TimeSpan.FromMinutes(5),
-                QueueLimit = 0,
-                AutoReplenishment = true
-            }));
-    options.AddPolicy("facebook-login", context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 20,
-                Window = TimeSpan.FromMinutes(5),
-                QueueLimit = 0,
-                AutoReplenishment = true
-            }));
+            });
+
+    options.AddPolicy("login", context => PerIpWindow(context, 20, TimeSpan.FromMinutes(5)));
+    options.AddPolicy("refresh", context => PerIpWindow(context, 30, TimeSpan.FromMinutes(5)));
+    options.AddPolicy("logout", context => PerIpWindow(context, 30, TimeSpan.FromMinutes(5)));
+    options.AddPolicy("google-login", context => PerIpWindow(context, 20, TimeSpan.FromMinutes(5)));
+    options.AddPolicy("facebook-login", context => PerIpWindow(context, 20, TimeSpan.FromMinutes(5)));
+    options.AddPolicy("forgot-password", context => PerIpWindow(context, 5, TimeSpan.FromMinutes(15)));
     options.OnRejected = async (context, cancellationToken) =>
     {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
         context.HttpContext.Response.ContentType = "application/json";
+        var policy = context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
+        var message = policy switch
+        {
+            "forgot-password" => "Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau ít phút.",
+            "login" or "google-login" or "facebook-login" => "Thử đăng nhập quá nhiều lần. Vui lòng chờ ít phút rồi thử lại.",
+            "refresh" or "logout" => "Thao tác phiên đăng nhập quá nhanh. Vui lòng thử lại sau ít phút.",
+            _ => "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút."
+        };
         await context.HttpContext.Response.WriteAsJsonAsync(
-            FashionAI.Core.DTOs.ApiResponse<object>.Fail("Too many requests.", "Please wait before requesting another password reset."),
+            FashionAI.Core.DTOs.ApiResponse<object>.Fail(message, "Rate limited."),
             cancellationToken);
     };
 });

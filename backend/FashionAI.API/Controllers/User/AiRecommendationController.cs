@@ -35,6 +35,8 @@ public sealed class AiRecommendationController(
         return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
             var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, query.Filters, cancellationToken);
+            var (rotationFilters, recentProductKeys) = await MergeRecentRecommendationExclusionsSafeAsync(
+                userId, query.Preferences, effectiveFilters, query.BodyShape, cancellationToken);
             AiRecommendationResponse response;
             var hasMeasurements = query.Measurements is { } measurements &&
                                   (measurements.Bust.HasValue || measurements.Waist.HasValue || measurements.Hip.HasValue);
@@ -44,22 +46,49 @@ public sealed class AiRecommendationController(
                 response = await aiService.AnalyzeAndRecommendAsync(
                     measurements: query.Measurements,
                     preferences: query.Preferences,
-                    filters: effectiveFilters,
+                    filters: rotationFilters,
                     source: query.Source,
                     marketplace: query.Marketplace,
                     limit: query.Limit,
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken,
+                    topN: query.TopN);
             }
             else
             {
                 response = await aiService.GetRecommendationsAsync(
                     preferences: query.Preferences,
-                    filters: effectiveFilters,
+                    filters: rotationFilters,
                     bodyShape: query.BodyShape,
                     source: query.Source,
                     marketplace: query.Marketplace,
                     limit: query.Limit,
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken,
+                    topN: query.TopN);
+            }
+
+            if (response.Items.Count < response.RequestedCount && recentProductKeys.Count > 0)
+            {
+                logger.LogInformation("Retrying recommendation without recent-product rotation for user {UserId}; only {ReturnedCount} of {RequestedCount} items matched.",
+                    userId, response.Items.Count, response.RequestedCount);
+                response = hasMeasurements && (string.IsNullOrWhiteSpace(query.BodyShape) || query.BodyShape == "unknown")
+                    ? await aiService.AnalyzeAndRecommendAsync(
+                        measurements: query.Measurements,
+                        preferences: query.Preferences,
+                        filters: effectiveFilters,
+                        source: query.Source,
+                        marketplace: query.Marketplace,
+                        limit: query.Limit,
+                        cancellationToken: cancellationToken,
+                        topN: query.TopN)
+                    : await aiService.GetRecommendationsAsync(
+                        preferences: query.Preferences,
+                        filters: effectiveFilters,
+                        bodyShape: query.BodyShape,
+                        source: query.Source,
+                        marketplace: query.Marketplace,
+                        limit: query.Limit,
+                        cancellationToken: cancellationToken,
+                        topN: query.TopN);
             }
 
             if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
@@ -110,6 +139,8 @@ public sealed class AiRecommendationController(
         return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
             var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, parsedFiltersResult.Value, cancellationToken);
+            var (rotationFilters, recentProductKeys) = await MergeRecentRecommendationExclusionsSafeAsync(
+                userId, parsedPreferencesResult.Value, effectiveFilters, null, cancellationToken);
             byte[]? imageBytes = null;
             if (hasImage)
             {
@@ -126,11 +157,31 @@ public sealed class AiRecommendationController(
                 contentType: form.Image?.ContentType,
                 measurements: parsedMeasurements,
                 preferences: parsedPreferencesResult.Value,
-                filters: effectiveFilters,
+                filters: rotationFilters,
                 source: form.Source,
                 marketplace: form.Marketplace,
                 limit: form.Limit,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                topN: form.TopN);
+
+            if (response.Items.Count < response.RequestedCount && recentProductKeys.Count > 0)
+            {
+                logger.LogInformation("Retrying analyzed recommendation without recent-product rotation for user {UserId}; only {ReturnedCount} of {RequestedCount} items matched.",
+                    userId, response.Items.Count, response.RequestedCount);
+                using var retryImageStream = imageBytes is null ? null : new MemoryStream(imageBytes);
+                response = await aiService.AnalyzeAndRecommendAsync(
+                    imageStream: retryImageStream,
+                    fileName: form.Image?.FileName,
+                    contentType: form.Image?.ContentType,
+                    measurements: parsedMeasurements,
+                    preferences: parsedPreferencesResult.Value,
+                    filters: effectiveFilters,
+                    source: form.Source,
+                    marketplace: form.Marketplace,
+                    limit: form.Limit,
+                    cancellationToken: cancellationToken,
+                    topN: form.TopN);
+            }
 
             if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
             {
@@ -547,6 +598,155 @@ public sealed class AiRecommendationController(
         }
     }
 
+    private async Task<(ProductFilters? Filters, IReadOnlyList<string> ProductKeys)> MergeRecentRecommendationExclusionsSafeAsync(
+        int userId, UserPreferences? preferences, ProductFilters? filters, string? bodyShape, CancellationToken cancellationToken)
+    {
+        var db = HttpContext?.RequestServices?.GetService<AppDbContext>();
+        if (db is null)
+        {
+            return (filters, Array.Empty<string>());
+        }
+
+        try
+        {
+            const int recentRunSearchWindow = 12;
+            const int matchingRunsToRotate = 2;
+            var recentRuns = await db.AiRecommendationRuns
+                .AsNoTracking()
+                .Where(run => run.Request.UserId == userId && run.Request.Status == "completed")
+                .OrderByDescending(run => run.CreatedAt)
+                .ThenByDescending(run => run.Id)
+                .Select(run => new { run.Id, run.PreferencesJson })
+                .Take(recentRunSearchWindow)
+                .ToListAsync(cancellationToken);
+
+            var recentRunIds = recentRuns
+                .Where(run => HasSameRecommendationCriteria(run.PreferencesJson, preferences, filters, bodyShape))
+                .Take(matchingRunsToRotate)
+                .Select(run => run.Id)
+                .ToArray();
+
+            if (recentRunIds.Length == 0)
+            {
+                return (filters, Array.Empty<string>());
+            }
+
+            var items = await db.AiRecommendationItems
+                .AsNoTracking()
+                .Where(item => recentRunIds.Contains(item.RunId))
+                .Select(item => new
+                {
+                    item.ProductId,
+                    item.ExternalProductCode,
+                    IsCsv = item.ProductSnapshotJson != null,
+                    Marketplace = item.ExternalProduct == null ? null : item.ExternalProduct.Source
+                })
+                .ToListAsync(cancellationToken);
+
+            var recentKeys = items
+                .Select(item => item.ProductId.HasValue
+                    ? $"sql_server:{item.ProductId.Value}"
+                    : string.IsNullOrWhiteSpace(item.ExternalProductCode)
+                        ? null
+                        : item.IsCsv
+                            ? $"csv:{item.ExternalProductCode}"
+                            : string.IsNullOrWhiteSpace(item.Marketplace)
+                                ? null
+                                : $"external:{item.Marketplace.Trim().ToLowerInvariant()}:{item.ExternalProductCode}")
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Cast<string>()
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+
+            if (recentKeys.Length == 0)
+            {
+                return (filters, Array.Empty<string>());
+            }
+
+            var merged = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            if (filters?.ExcludeProductKeys is { Count: > 0 })
+            {
+                foreach (var existing in filters.ExcludeProductKeys)
+                {
+                    if (!string.IsNullOrWhiteSpace(existing) && seen.Add(existing))
+                    {
+                        merged.Add(existing);
+                    }
+                }
+            }
+
+            foreach (var key in recentKeys)
+            {
+                if (seen.Add(key))
+                {
+                    merged.Add(key);
+                }
+            }
+
+            return ((filters ?? new ProductFilters()) with { ExcludeProductKeys = merged }, recentKeys);
+        }
+        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException or InvalidOperationException)
+        {
+            logger.LogWarning(ex, "Skipping recent-product rotation due to SQL Server error for user {UserId}: {Message}", userId, ex.Message);
+            return (filters, Array.Empty<string>());
+        }
+    }
+
+    private static bool HasSameRecommendationCriteria(
+        string preferencesJson, UserPreferences? preferences, ProductFilters? filters, string? bodyShape)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(preferencesJson);
+            if (!document.RootElement.TryGetProperty("preferences", out var savedPreferencesElement) ||
+                !document.RootElement.TryGetProperty("filters", out var savedFiltersElement))
+            {
+                return false;
+            }
+
+            var savedPreferences = JsonSerializer.Deserialize<UserPreferences>(savedPreferencesElement.GetRawText()) ?? new UserPreferences();
+            var savedFilters = JsonSerializer.Deserialize<ProductFilters>(savedFiltersElement.GetRawText()) ?? new ProductFilters();
+            var currentPreferences = preferences ?? new UserPreferences();
+            var currentFilters = filters ?? new ProductFilters();
+            var savedBodyShape = document.RootElement.TryGetProperty("body_shape", out var savedBodyShapeElement)
+                ? savedBodyShapeElement.GetString()
+                : null;
+
+            return SameValues(savedPreferences.ProductTypes, currentPreferences.ProductTypes) &&
+                   SameValues(savedPreferences.Colours, currentPreferences.Colours) &&
+                   SameValues(savedPreferences.Patterns, currentPreferences.Patterns) &&
+                   SameValues(savedPreferences.Keywords, currentPreferences.Keywords) &&
+                   SameValues(savedPreferences.Styles, currentPreferences.Styles) &&
+                   SameValues(savedPreferences.Occasions, currentPreferences.Occasions) &&
+                   savedFilters.MinPrice == currentFilters.MinPrice &&
+                   savedFilters.MaxPrice == currentFilters.MaxPrice &&
+                   SameValues(savedFilters.Categories, currentFilters.Categories) &&
+                   SameValues(savedFilters.Sources, currentFilters.Sources) &&
+                   (string.IsNullOrWhiteSpace(bodyShape) || bodyShape == "unknown" ||
+                    string.Equals(savedBodyShape, bodyShape, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static bool SameValues(IReadOnlyList<string>? left, IReadOnlyList<string>? right)
+    {
+        var normalizedLeft = (left ?? Array.Empty<string>())
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        var normalizedRight = (right ?? Array.Empty<string>())
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        return normalizedLeft.SequenceEqual(normalizedRight, StringComparer.OrdinalIgnoreCase);
+    }
+
     private async Task<AiRecommendationResponse> ApplyFeedbackRankingSafeAsync(
         int userId, AiRecommendationResponse response, CancellationToken cancellationToken)
     {
@@ -705,6 +905,9 @@ public sealed class AnalyzeRecommendationForm
 
     [FromForm(Name = "limit")]
     public int Limit { get; init; } = 1000;
+
+    [FromForm(Name = "top_n")]
+    public int TopN { get; init; } = 3;
 }
 
 public sealed class TryOn2DForm

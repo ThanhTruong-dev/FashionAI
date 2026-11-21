@@ -101,6 +101,7 @@ def analyze_and_recommend(
     measurements: str = Form('{}'),
     preferences: str = Form('{}'), filters: str = Form('{}'),
     catalog_status: str = Form('{}'),
+    top_n: int = Form(3, ge=1, le=5),
     engine: Optional[str] = Query(None, description="Recommendation engine override: 'heuristic' or 'ml'"),
     include_hm_catalog: Optional[bool] = Query(None, description="Merge H&M catalog for joint ranking"),
     x_recommendation_engine: Optional[str] = Header(None, alias="X-Recommendation-Engine"),
@@ -111,7 +112,8 @@ def analyze_and_recommend(
         payload = {'products': parse_field(products, 'products', 512 * 1024),
                    'preferences': parse_field(preferences, 'preferences', 16 * 1024),
                    'filters': parse_field(filters, 'filters', 16 * 1024),
-                   'catalog_status': parse_field(catalog_status, 'catalog_status', 1024)}
+                   'catalog_status': parse_field(catalog_status, 'catalog_status', 1024),
+                   'top_n': top_n}
         request = RecommendationRequest.model_validate(payload)
 
         meas_dict = parse_measurements(measurements)

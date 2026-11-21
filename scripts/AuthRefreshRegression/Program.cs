@@ -95,6 +95,25 @@ await Check("only one concurrent refresh succeeds", async () =>
     var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => f.Service.RefreshAsync(new RefreshRequest { RefreshToken = token }, default))));
     Assert(results.Count(result => result.StatusCode == 200) == 1 && f.Repository.Sessions.Count == 2, "Multiple rotations succeeded.");
 });
+await Check("logout revokes only the refresh token's session", async () =>
+{
+    var fixture = new Fixture();
+    var refresh = fixture.Token();
+    var other = new UserSession { UserId = fixture.Repository.User.Id, ExpiresAt = DateTime.UtcNow.AddDays(1) };
+    fixture.Repository.Sessions.Add(other.SessionId, other);
+    Assert(await fixture.Service.LogoutAsync(new RefreshRequest { RefreshToken = refresh }, default), "Logout rejected the active refresh session.");
+    Assert(fixture.Repository.Session.RevokedAt.HasValue, "Logout did not revoke its session.");
+    Assert(other.RevokedAt is null, "Logout revoked a different session on another device.");
+    Assert((await fixture.Service.RefreshAsync(new RefreshRequest { RefreshToken = refresh }, default)).StatusCode == 401,
+        "A logged-out refresh token was accepted.");
+});
+await Check("logout rejects access tokens and malformed refresh tokens", async () =>
+{
+    var fixture = new Fixture();
+    Assert(!await fixture.Service.LogoutAsync(new RefreshRequest { RefreshToken = fixture.Token("access") }, default), "Logout accepted an access token.");
+    Assert(!await fixture.Service.LogoutAsync(new RefreshRequest { RefreshToken = "invalid.jwt" }, default), "Logout accepted a malformed token.");
+    Assert(fixture.Repository.Session.RevokedAt is null, "Rejected logout modified the session.");
+});
 await Check("access token capped at original session expiry", async () =>
 {
     var f = new Fixture(); f.Repository.Session.ExpiresAt = DateTime.UtcNow.AddMinutes(2); var token = f.Token();
@@ -114,6 +133,25 @@ foreach (var remember in new[] { false, true })
         Assert(response.ExpiresIn == 900, "Login access lifetime changed.");
     });
 }
+await Check("Jwt:SigningKey fallback works and 3-arg constructor safely returns 503 on Facebook login", async () =>
+{
+    var f = new Fixture();
+    var ctx = new LoginSessionContext("test", "test", "test", "test", "127.0.0.1");
+    var fallbackConfig = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Jwt:SigningKey"] = Fixture.Key,
+        ["Auth:Issuer"] = "test-issuer",
+        ["Auth:Audience"] = "test-audience"
+    }).Build();
+    var fallbackAuth = new AuthService(f.Repository, f.Repository, fallbackConfig);
+    var login = await fallbackAuth.LoginAsync(new LoginRequest { Email = f.Repository.User.Email, Password = Fixture.Password }, ctx, default);
+    Assert(login.StatusCode == 200 && !string.IsNullOrWhiteSpace(login.Data?.RefreshToken), "Jwt:SigningKey fallback failed to issue tokens.");
+    var refreshed = await fallbackAuth.RefreshAsync(new RefreshRequest { RefreshToken = login.Data!.RefreshToken }, default);
+    Assert(refreshed.StatusCode == 200, "Jwt:SigningKey fallback failed to refresh session.");
+    Assert(await fallbackAuth.LogoutAsync(new RefreshRequest { RefreshToken = refreshed.Data!.RefreshToken }, default), "Jwt:SigningKey fallback failed to revoke session.");
+    var fbResult = await fallbackAuth.LoginWithFacebookAsync(new FacebookLoginRequest { AccessToken = "dummy" }, ctx, default);
+    Assert(fbResult.StatusCode == 503, "3-arg AuthService constructor should return 503 instead of throwing NullReferenceException.");
+});
 Console.WriteLine($"Auth refresh regressions: {passed} passed.");
 
 sealed class Fixture
@@ -166,6 +204,17 @@ sealed class MemoryRepository : IAuthRepository, IAccountManagementRepository
         {
             if (!Sessions.TryGetValue(id, out var old) || old.UserId != replacement.UserId || old.RevokedAt.HasValue || old.ExpiresAt <= now || old.ExpiresAt != replacement.ExpiresAt || User.Status != "active") return Task.FromResult(false);
             old.RevokedAt = now; Sessions.Add(replacement.SessionId, replacement); return Task.FromResult(true);
+        }
+    }
+    public Task<bool> RevokeSessionAsync(int userId, Guid sessionId, DateTime now, CancellationToken cancellationToken)
+    {
+        lock (gate)
+        {
+            if (!Sessions.TryGetValue(sessionId, out var session) || session.UserId != userId ||
+                session.RevokedAt.HasValue || session.ExpiresAt <= now || User.Status != "active")
+                return Task.FromResult(false);
+            session.RevokedAt = now;
+            return Task.FromResult(true);
         }
     }
     public Task CreateSessionAsync(UserSession session, CancellationToken cancellationToken) { lock (gate) Sessions.Add(session.SessionId, session); return Task.CompletedTask; }

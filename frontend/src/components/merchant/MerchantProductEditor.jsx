@@ -49,8 +49,8 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
     event.target.value = "";
     setImageError("");
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setImageError("Vui lòng chọn tệp hình ảnh hợp lệ.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setImageError("Vui lòng chọn ảnh PNG, JPEG hoặc WebP.");
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
@@ -139,7 +139,7 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
             <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-white px-3 py-2.5 text-xs font-medium text-ink transition hover:border-primary hover:bg-primary-soft focus-within:outline-2 focus-within:outline-primary">
               <UploadCloud size={15} aria-hidden="true" />
               {readingImage ? "Đang đọc ảnh…" : "Chọn ảnh từ máy"}
-              <input className="sr-only" type="file" accept="image/*" onChange={chooseImage} disabled={readingImage} />
+              <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage} disabled={readingImage} />
             </label>
             <Input
               className="mt-2"

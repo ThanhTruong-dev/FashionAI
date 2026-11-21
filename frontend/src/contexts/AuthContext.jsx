@@ -1,6 +1,7 @@
 import { isRealApi } from "../config/features";
 import { loginAccount, loginWithFacebook as loginWithFacebookAccount, loginWithGoogle as loginWithGoogleAccount, registerAccount } from "../services/authService";
 import { readSession, writeSession, clearSession, patchSession, sessionFromAuthResponse } from "../services/sessionStore";
+import { revokeSession } from "../services/api";
 import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
 import { errorMessage, fieldErrors } from "../services/apiErrors";
 import { createContext, useCallback, useMemo, useState, useEffect } from "react";
@@ -156,9 +157,11 @@ export function AuthProvider({ children }) {
   }, [session]);
 
   const logout = useCallback(() => {
+    const current = isRealApi("AUTH_API") ? readSession() : null;
     clearSession();
     clearDemoSession();
     setSession(null);
+    if (current?.refreshToken) void revokeSession(current.refreshToken).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -179,10 +182,27 @@ export function AuthProvider({ children }) {
     getAccount().then((data) => { if (active && readSession()?.clientSessionId === session.clientSessionId) setSession(patchSession(accountView(data))); }).catch((failure) => { if (active && readSession()?.clientSessionId === session.clientSessionId) setError(errorMessage(failure)); });
     return () => { active = false; };
   }, [session?.accessToken, session?.clientSessionId]);
+  const acceptLogin = useCallback((data, remember) => {
+    if (!isRealApi("AUTH_API")) {
+      const safe = setDemoSession(data);
+      setSession(safe);
+      return safe;
+    }
+    const previous = readSession();
+    const shouldRemember = typeof remember === "boolean"
+      ? remember
+      : sessionStorage.getItem("fashionai_live_session") === null && localStorage.getItem("fashionai_live_session") !== null;
+    const next = writeSession(sessionFromAuthResponse(data), shouldRemember);
+    setSession(next);
+    if (previous?.refreshToken && previous.refreshToken !== next.refreshToken) {
+      void revokeSession(previous.refreshToken).catch(() => {});
+    }
+    return next;
+  }, []);
   const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
   const value = useMemo(
-    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout, setError }),
-    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, logout],
+    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptLogin, acceptAccount, logout, setError }),
+    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptLogin, acceptAccount, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

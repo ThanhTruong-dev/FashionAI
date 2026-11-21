@@ -13,7 +13,7 @@ const STYLE_OPTIONS = ["Minimalist", "Casual", "Thanh lịch", "Nữ tính", "St
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { register, loginWithGoogle, loading, error: authError, setError } = useAuth();
+  const { register, loading, error: authError, setError } = useAuth();
   const displayNameId = useId();
   const usernameId = useId();
   const emailId = useId();

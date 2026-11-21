@@ -38,8 +38,15 @@ internal static class SupportIntegrationChecks
                 db.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = roles[label.StartsWith("admin") ? "Admin" : "Shopper"] });
             }
             await db.SaveChangesAsync();
-            var auth = new AuthService(new AuthRepository(db), new AccountManagementRepository(db), config);
-            var onboarding = new IdentityOnboardingService(db, null!, auth);
+            var authRepo = new AuthRepository(db);
+            var auth = new AuthService(authRepo, new AccountManagementRepository(db), config);
+            var googleSub = "google-sub-" + Guid.NewGuid().ToString("N");
+            var onboarding = new IdentityOnboardingService(db, new StubGoogleVerifier(googleSub, users[4].Email), auth);
+            await onboarding.LinkGoogleAsync(users[4].PublicId, new GoogleSignInRequest { Credential = "stub-credential" }, default);
+            Check((await db.Users.AsNoTracking().SingleAsync(x => x.Id == users[4].Id)).GoogleSubject == googleSub, "LinkGoogleAsync must synchronize Users.GoogleSubject.");
+            Check(await db.ExternalLogins.AsNoTracking().AnyAsync(x => x.UserId == users[4].Id && x.Provider == "Google" && x.Subject == googleSub), "LinkGoogleAsync must persist ExternalLogins.");
+            Check((await authRepo.FindByGoogleSubjectAsync(googleSub, default))?.PublicId == users[4].PublicId, "AuthRepository must resolve linked Google subject.");
+            Check((await onboarding.GoogleSignInAsync(new GoogleSignInRequest { Credential = "stub-credential" }, session, default)).Data?.UserId == users[4].PublicId, "Onboarding Google sign-in must resolve linked account.");
             var contract = onboarding.GetContract();
             var request = new MerchantEnrollmentRequest { ShopName = "Integration shop", LegalName = "Integration representative", ContactPhone = "0901234567", AcceptContract = true, ContractVersion = contract.Version };
             var enrolled = await onboarding.EnrollMerchantAsync(users[0].PublicId, request, session, default);
@@ -86,6 +93,7 @@ internal static class SupportIntegrationChecks
             await db.MerchantSupportReads.Where(x => tickets.Contains(x.TicketId)).ExecuteDeleteAsync();
             await db.MerchantSupportMessages.Where(x => tickets.Contains(x.TicketId)).ExecuteDeleteAsync();
             await db.MerchantSupportTickets.Where(x => tickets.Contains(x.Id)).ExecuteDeleteAsync();
+            await db.ExternalLogins.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
             await db.MerchantAgreements.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
             await db.UserSessions.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
             await db.UserRoles.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
@@ -94,5 +102,11 @@ internal static class SupportIntegrationChecks
             await db.Users.Where(x => ids.Contains(x.Id)).ExecuteDeleteAsync();
             Console.WriteLine("Integration fixtures removed; existing data retained.");
         }
+    }
+
+    private sealed class StubGoogleVerifier(string subject, string email) : FashionAI.Core.Interfaces.IGoogleIdentityVerifier
+    {
+        public Task<GoogleIdentity> VerifyAsync(string credential, CancellationToken cancellationToken) =>
+            Task.FromResult(new GoogleIdentity(subject, email, "Stub Google User", null));
     }
 }

@@ -7,7 +7,11 @@ const apiClient = axios.create(options);
 // Refresh has no auth interceptors, so its own 401 cannot recursively refresh.
 const refreshClient = axios.create(options);
 let pendingRefresh = null;
-const isAuthRequest = (config) => /(?:^|\/)auth(?:\/|$)/.test(config?.url?.split("?")[0] || "");
+const isAuthRequest = (config) => {
+  const path = config?.url?.split("?")[0] || "";
+  if (/(?:^|\/)auth\/google\/link\/?$/.test(path)) return false;
+  return /(?:^|\/)(?:auth(?:\/|$)|onboarding\/google\/?$|password-reset(?:\/|$))/.test(path);
+};
 const sessionChangedError = () => Object.assign(new Error("Phiên đăng nhập đã thay đổi."), { code: "ERR_CANCELED" });
 const isSameSession = (current, expected) => Boolean(current && expected && current.clientSessionId === expected.clientSessionId);
 
@@ -28,17 +32,35 @@ function refreshSession(expected) {
     return Promise.reject(new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."));
   }
   const refresh = { clientSessionId: current.clientSessionId, refreshToken: current.refreshToken };
-  refresh.promise = (async () => {
-    try {
+  const performRefresh = async () => {
+      // Another tab may have completed a rotation while this tab waited for its lock.
+      const latestBeforeRefresh = readSession();
+      if (!isSameSession(latestBeforeRefresh, current)) throw sessionChangedError();
+      if (latestBeforeRefresh.accessToken !== current.accessToken || latestBeforeRefresh.refreshToken !== current.refreshToken)
+        return latestBeforeRefresh;
       const response = await refreshClient.post("/auth/refresh", { refreshToken: current.refreshToken });
       const envelope = response.data;
       const data = envelope?.success === true ? envelope.data : null;
       if (!data?.accessToken || !data.refreshToken || !data.role || !(data.expiresIn > 0) || (current.id && data.userId !== current.id)) {
         throw new Error(envelope?.message || "Không thể gia hạn phiên đăng nhập.");
       }
+      if (refresh.revokeOnComplete) {
+        await refreshClient.post("/auth/logout", { refreshToken: data.refreshToken }, { timeout: 5000 });
+        throw sessionChangedError();
+      }
       const latest = readSession();
-      if (!isSameSession(latest, current) || latest.refreshToken !== current.refreshToken) throw sessionChangedError();
+      if (!isSameSession(latest, current) || latest.refreshToken !== current.refreshToken) {
+        await refreshClient.post("/auth/logout", { refreshToken: data.refreshToken }, { timeout: 5000 });
+        throw sessionChangedError();
+      }
       return patchSession(sessionFromAuthResponse(data));
+  };
+  refresh.promise = (async () => {
+    try {
+      const locks = globalThis.navigator?.locks;
+      return await (locks?.request
+        ? locks.request(`fashionai-refresh:${current.clientSessionId}`, performRefresh)
+        : performRefresh());
     } catch (error) {
       expireSession(current);
       error.message = errorMessage(error);
@@ -92,3 +114,8 @@ apiClient.interceptors.response.use((response) => {
   return apiClient(config);
 });
 export default apiClient;
+
+export function revokeSession(refreshToken) {
+  if (pendingRefresh?.refreshToken === refreshToken) pendingRefresh.revokeOnComplete = true;
+  return refreshClient.post("/auth/logout", { refreshToken }, { timeout: 5000 });
+}

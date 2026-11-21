@@ -17,6 +17,14 @@ public class ProductsController(ICatalogProductService service) : ControllerBase
             return Unauthorized(new ApiResponse<CatalogProductResponse>(false, "Không xác định được tài khoản.", null, ["Invalid user identity."]));
         return Ok(new ApiResponse<CatalogProductResponse>(true, "Đã cập nhật tồn kho.", await service.UpdateStockAsync(id, userId, request, ct)));
     }
+    [HttpGet("mine")]
+    public async Task<IActionResult> ListMine(CancellationToken ct)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(new ApiResponse<IReadOnlyList<CatalogProductResponse>>(false, "Không xác định được tài khoản.", null, ["Invalid user identity."]));
+        return Ok(new ApiResponse<IReadOnlyList<CatalogProductResponse>>(true, "Danh sách sản phẩm của cửa hàng.", await service.ListByMerchantAsync(userId, ct)));
+    }
+
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> List(CancellationToken ct) =>
@@ -25,7 +33,10 @@ public class ProductsController(ICatalogProductService service) : ControllerBase
     [HttpGet("{id:int:min(1)}")]
     [AllowAnonymous]
     public async Task<IActionResult> Get(int id, CancellationToken ct) =>
-        Ok(new ApiResponse<CatalogProductResponse>(true, "Thông tin sản phẩm.", await service.GetAsync(id, ct)));
+        Ok(new ApiResponse<CatalogProductResponse>(
+            true,
+            "Thông tin sản phẩm.",
+            await service.GetAsync(id, ct, AuthenticatedUserResolver.TryGetUserId(User, out var userId) ? userId : null)));
 
     [HttpPost]
     public async Task<IActionResult> Create(SaveCatalogProductRequest request, CancellationToken ct)
@@ -50,6 +61,6 @@ public class ProductsController(ICatalogProductService service) : ControllerBase
         if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
             return Unauthorized(new ApiResponse<object>(false, "Không xác định được tài khoản.", null, ["Invalid user identity."]));
         await service.DeleteAsync(id, userId, ct);
-        return Ok(new ApiResponse<object>(true, "Đã xóa sản phẩm.", null));
+        return Ok(new ApiResponse<object>(true, "Đã ngừng bán sản phẩm.", null));
     }
 }
