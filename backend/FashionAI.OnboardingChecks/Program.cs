@@ -63,6 +63,9 @@ public sealed class AuthRepositoryStub : IAuthRepository
     public bool? CreatedMerchant { get; private set; }
     public Task<AuthUser?> FindByEmailAsync(string email, CancellationToken ct) => Task.FromResult<AuthUser?>(Current);
     public Task<AuthUser?> FindByPublicIdAsync(Guid id, CancellationToken ct) => Task.FromResult<AuthUser?>(Current);
+    public Task<AuthUser?> FindByGoogleSubjectAsync(string googleSubject, CancellationToken ct) => Task.FromResult<AuthUser?>(Current);
+    public Task<bool> LinkGoogleSubjectAsync(string email, string googleSubject, CancellationToken ct) => Task.FromResult(true);
+    public Task<AuthUser?> FindByFacebookSubjectAsync(string facebookSubject, CancellationToken ct) => Task.FromResult<AuthUser?>(Current);
     public Task<bool> EmailExistsAsync(string email, CancellationToken ct) => Task.FromResult(false);
     public Task<bool> UsernameExistsAsync(string username, CancellationToken ct) => Task.FromResult(false);
     public Task<Role?> FindRoleByCodeAsync(string role, CancellationToken ct) { RequestedRole = role; return Task.FromResult<Role?>(new Role { Id = 1, Code = role }); }

@@ -17,6 +17,14 @@ public class ProductsController(ICatalogProductService service) : ControllerBase
             return Unauthorized(new ApiResponse<CatalogProductResponse>(false, "Không xác định được tài khoản.", null, ["Invalid user identity."]));
         return Ok(new ApiResponse<CatalogProductResponse>(true, "Đã cập nhật tồn kho.", await service.UpdateStockAsync(id, userId, request, ct)));
     }
+    [HttpGet("mine")]
+    public async Task<IActionResult> ListMine(CancellationToken ct)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(new ApiResponse<IReadOnlyList<CatalogProductResponse>>(false, "Không xác định được tài khoản.", null, ["Invalid user identity."]));
+        return Ok(new ApiResponse<IReadOnlyList<CatalogProductResponse>>(true, "Danh sách sản phẩm của cửa hàng.", await service.ListByMerchantAsync(userId, ct)));
+    }
+
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> List(CancellationToken ct) =>

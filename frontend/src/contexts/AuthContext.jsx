@@ -1,6 +1,7 @@
 import { isRealApi } from "../config/features";
 import { loginAccount, loginWithFacebook as loginWithFacebookAccount, loginWithGoogle as loginWithGoogleAccount, registerAccount } from "../services/authService";
-import { readSession, writeSession, clearSession, patchSession } from "../services/sessionStore";
+import { readSession, writeSession, clearSession, patchSession, sessionFromAuthResponse } from "../services/sessionStore";
+import { revokeSession } from "../services/api";
 import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
 import { errorMessage, fieldErrors } from "../services/apiErrors";
 import { createContext, useCallback, useMemo, useState, useEffect } from "react";
@@ -29,10 +30,11 @@ export function AuthProvider({ children }) {
     try {
       if (isRealApi("AUTH_API")) {
         const data = await loginAccount({ email, password, remember });
-        const next = { id: data.userId, accountId: data.accountId, name: data.fullName, email: data.email, avatar: data.avatarUrl, role: data.role.toLowerCase(), accessToken: data.accessToken, expiresAt: Date.now() + data.expiresIn * 1000 };
-        writeSession(next, remember);
+        const next = writeSession(sessionFromAuthResponse(data), remember);
         setSession(next);
-        if (remember) localStorage.setItem("fashionai_remember_email", email.trim());
+        if (remember) {
+          try { localStorage.setItem("fashionai_remember_email", email.trim()); } catch { /* Email hint is optional. */ }
+        }
         return { ok: true, user: next };
       }
       await new Promise((resolve) => setTimeout(resolve, 650));
@@ -67,8 +69,7 @@ export function AuthProvider({ children }) {
         throw new Error("Đăng nhập Google cần bật kết nối API thật.");
       }
       const data = await loginWithGoogleAccount(idToken);
-      const next = { id: data.userId, accountId: data.accountId, name: data.fullName, email: data.email, avatar: data.avatarUrl, role: data.role.toLowerCase(), accessToken: data.accessToken, expiresAt: Date.now() + data.expiresIn * 1000 };
-      writeSession(next, false);
+      const next = writeSession(sessionFromAuthResponse(data), false);
       setSession(next);
       return { ok: true, user: next };
     } catch (failure) {
@@ -88,8 +89,7 @@ export function AuthProvider({ children }) {
         throw new Error("Đăng nhập Facebook cần bật kết nối API thật.");
       }
       const data = await loginWithFacebookAccount(accessToken);
-      const next = { id: data.userId, accountId: data.accountId, name: data.fullName, email: data.email, avatar: data.avatarUrl, role: data.role.toLowerCase(), accessToken: data.accessToken, expiresAt: Date.now() + data.expiresIn * 1000 };
-      writeSession(next, false);
+      const next = writeSession(sessionFromAuthResponse(data), false);
       setSession(next);
       return { ok: true, user: next };
     } catch (failure) {
@@ -145,6 +145,7 @@ export function AuthProvider({ children }) {
     if (!session) return;
     if (isRealApi("ACCOUNT_API")) {
       const changes = updates.fashionProfile ? { fashionProfile: await saveFashion(updates.fashionProfile) } : await saveAccount({ ...session, ...updates });
+      if (readSession()?.clientSessionId !== session.clientSessionId) return;
       const next = patchSession(changes);
       setSession(next);
       return next;
@@ -156,42 +157,52 @@ export function AuthProvider({ children }) {
   }, [session]);
 
   const logout = useCallback(() => {
+    const current = isRealApi("AUTH_API") ? readSession() : null;
     clearSession();
     clearDemoSession();
     setSession(null);
+    if (current?.refreshToken) void revokeSession(current.refreshToken).catch(() => {});
   }, []);
 
   useEffect(() => {
     const expire = () => { setSession(null); setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."); };
+    const sync = () => { if (isRealApi("AUTH_API")) setSession(readSession()); };
     window.addEventListener("fashionai-session-expired", expire);
-    return () => window.removeEventListener("fashionai-session-expired", expire);
+    window.addEventListener("fashionai-session-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("fashionai-session-expired", expire);
+      window.removeEventListener("fashionai-session-changed", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
   useEffect(() => {
     if (!isRealApi("ACCOUNT_API") || !session?.accessToken) return;
     let active = true;
-    getAccount().then((data) => { if (active) setSession(patchSession(accountView(data))); }).catch((failure) => { if (active) setError(errorMessage(failure)); });
+    getAccount().then((data) => { if (active && readSession()?.clientSessionId === session.clientSessionId) setSession(patchSession(accountView(data))); }).catch((failure) => { if (active && readSession()?.clientSessionId === session.clientSessionId) setError(errorMessage(failure)); });
     return () => { active = false; };
-  }, [session?.accessToken]);
-  const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
-  const acceptLogin = useCallback((data, remember = false) => {
-    const next = {
-      id: data.userId,
-      accountId: data.accountId,
-      name: data.fullName,
-      email: data.email,
-      avatar: data.avatarUrl,
-      role: String(data.role || "").trim().toLowerCase(),
-      accessToken: data.accessToken,
-      refreshToken: data.refreshToken,
-      expiresAt: Date.now() + data.expiresIn * 1000,
-    };
-    writeSession(next, remember);
+  }, [session?.accessToken, session?.clientSessionId]);
+  const acceptLogin = useCallback((data, remember) => {
+    if (!isRealApi("AUTH_API")) {
+      const safe = setDemoSession(data);
+      setSession(safe);
+      return safe;
+    }
+    const previous = readSession();
+    const shouldRemember = typeof remember === "boolean"
+      ? remember
+      : sessionStorage.getItem("fashionai_live_session") === null && localStorage.getItem("fashionai_live_session") !== null;
+    const next = writeSession(sessionFromAuthResponse(data), shouldRemember);
     setSession(next);
+    if (previous?.refreshToken && previous.refreshToken !== next.refreshToken) {
+      void revokeSession(previous.refreshToken).catch(() => {});
+    }
     return next;
   }, []);
+  const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
   const value = useMemo(
-    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, acceptLogin, logout, setError }),
-    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptAccount, acceptLogin, logout],
+    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptLogin, acceptAccount, logout, setError }),
+    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptLogin, acceptAccount, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
