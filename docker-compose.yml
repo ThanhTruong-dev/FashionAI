@@ -60,6 +60,7 @@ services:
     environment:
       FEATURE_RECOMMENDATION_ML: "true"
       RECOMMENDATION_ENGINE: ml
+      BODY_SHAPE_ENGINE: "ensemble_v3"
     volumes:
       - ./ai-service/models/products.csv:/app/models/products.csv:ro
       - ./ai-service/models/product_emb.npy:/app/models/product_emb.npy:ro
