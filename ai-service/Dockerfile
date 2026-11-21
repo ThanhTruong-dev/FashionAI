@@ -19,6 +19,7 @@ COPY training/body_shape_baseline ./training/body_shape_baseline
 COPY training/bodym_ratio_baseline_v1 ./training/bodym_ratio_baseline_v1
 COPY training/recommendation_scorer_v1/feature_pipeline.py ./training/recommendation_scorer_v1/feature_pipeline.py
 COPY models/recommendation_scorer_v1 ./models/recommendation_scorer_v1
+COPY models/recommendation_scorer_v3 ./models/recommendation_scorer_v3
 COPY models/body_shape_baseline ./models/body_shape_baseline
 COPY models/bodym_ratio_baseline ./models/bodym_ratio_baseline
 COPY weights ./weights
