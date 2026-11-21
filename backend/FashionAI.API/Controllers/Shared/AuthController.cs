@@ -15,6 +15,8 @@ namespace FashionAI.API.Controllers.Shared;
 public sealed class AuthController(IAuthService authService, IPasswordResetService passwordResetService) : ControllerBase
 {
     [HttpPost("login")]
+    [AllowAnonymous]
+    [EnableRateLimiting("login")]
     [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
@@ -43,6 +45,37 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
             ? ApiResponse<LoginResponse>.Fail(result.Message)
             : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
         return StatusCode(result.StatusCode, response);
+    }
+
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [EnableRateLimiting("refresh")]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh([FromBody] RefreshRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.RefreshToken) || request.RefreshToken.Length > 8192)
+        {
+            return BadRequest(ApiResponse<LoginResponse>.Fail("Refresh token không hợp lệ."));
+        }
+
+        var result = await authService.RefreshAsync(request, cancellationToken);
+        var response = result.Data is null
+            ? ApiResponse<LoginResponse>.Fail(result.Message)
+            : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
+        return StatusCode(result.StatusCode, response);
+    }
+
+    [HttpPost("logout")]
+    [AllowAnonymous]
+    [EnableRateLimiting("logout")]
+    public async Task<IActionResult> Logout([FromBody] RefreshRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null || !await authService.LogoutAsync(request, cancellationToken))
+            return Unauthorized(ApiResponse<object?>.Fail("Phiên đăng nhập không còn hoạt động."));
+
+        return Ok(ApiResponse<object?>.Ok(new { }, "Đã đăng xuất."));
     }
 
     [HttpPost("google")]

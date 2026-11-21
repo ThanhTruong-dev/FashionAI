@@ -22,6 +22,18 @@ public sealed class CatalogProductService(AppDbContext db) : ICatalogProductServ
         return products.Select(product => Map(product, images.GetValueOrDefault(product.Id))).ToArray();
     }
 
+    public async Task<IReadOnlyList<CatalogProductResponse>> ListByMerchantAsync(int userId, CancellationToken ct)
+    {
+        var merchantId = await GetMerchantIdAsync(userId, ct);
+        var products = await CatalogProducts.AsNoTracking()
+            .Where(product => product.MerchantId == merchantId)
+            .OrderByDescending(product => product.UpdatedAt)
+            .ThenByDescending(product => product.Id)
+            .ToListAsync(ct);
+        var images = await LoadImagesAsync(products.Select(product => product.Id), ct);
+        return products.Select(product => Map(product, images.GetValueOrDefault(product.Id))).ToArray();
+    }
+
     public async Task<CatalogProductResponse> GetAsync(int id, CancellationToken ct)
     {
         var product = await CatalogProducts.AsNoTracking()

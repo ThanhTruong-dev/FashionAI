@@ -31,26 +31,37 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
     public async Task<LoginResult> GoogleSignInAsync(GoogleSignInRequest request, LoginSessionContext session, CancellationToken cancellationToken)
     {
         var identity = await google.VerifyAsync(request.Credential, cancellationToken);
-        var linked = await db.ExternalLogins.AsNoTracking().Where(x => x.Provider == "Google" && x.Subject == identity.Subject)
-            .Select(x => new { x.User.PublicId }).SingleOrDefaultAsync(cancellationToken);
-        if (linked is not null) return await auth.CreateSessionAsync(linked.PublicId, session, cancellationToken);
+        var linkedUsers = await db.Users.AsNoTracking()
+            .Where(x => x.GoogleSubject == identity.Subject ||
+                        db.ExternalLogins.Any(login => login.UserId == x.Id && login.Provider == "Google" && login.Subject == identity.Subject))
+            .Select(x => x.PublicId)
+            .Take(2)
+            .ToListAsync(cancellationToken);
+        if (linkedUsers.Count > 1)
+            throw new OnboardingException(409, "Tài khoản Google đang xung đột liên kết. Vui lòng liên hệ hỗ trợ.");
+        if (linkedUsers.Count == 1)
+            return await auth.CreateSessionAsync(linkedUsers[0], session, cancellationToken);
         if (!request.AcceptTerms) throw new OnboardingException(400, "Vui lòng đồng ý điều khoản và chính sách quyền riêng tư để tạo tài khoản.");
         // An email match alone never links a Google identity to an existing account.
         if (await db.Users.AnyAsync(x => x.Email == identity.Email, cancellationToken))
             throw new OnboardingException(409, "Email đã có tài khoản FashionAI. Hãy đăng nhập bằng mật khẩu rồi liên kết Google tại trang cá nhân.");
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        if (await db.Users.AnyAsync(x => x.Email == identity.Email || x.GoogleSubject == identity.Subject, cancellationToken) ||
+            await db.ExternalLogins.AnyAsync(x => x.Provider == "Google" && x.Subject == identity.Subject, cancellationToken))
+            throw new OnboardingException(409, "Tài khoản Google hoặc email này vừa được đăng ký. Vui lòng đăng nhập lại.");
         var role = await db.Roles.SingleAsync(x => x.Code == "Shopper", cancellationToken);
         var user = new User
         {
-            Email = identity.Email, Username = "g_" + Guid.NewGuid().ToString("N"), IsEmailVerified = true,
+            Email = identity.Email, Username = "g_" + Guid.NewGuid().ToString("N"),
+            GoogleSubject = identity.Subject, IsEmailVerified = true,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)))
         };
         db.Users.Add(user);
         await db.SaveChangesAsync(cancellationToken);
         db.UserProfiles.Add(new UserProfile { UserId = user.Id, DisplayName = identity.Name[..Math.Min(identity.Name.Length, 150)], AvatarUrl = identity.Picture });
         db.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = role.Id });
-        db.ExternalLogins.Add(new ExternalLogin { UserId = user.Id, Subject = identity.Subject });
+        db.ExternalLogins.Add(new ExternalLogin { UserId = user.Id, Provider = "Google", Subject = identity.Subject });
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return await auth.CreateSessionAsync(user.PublicId, session, cancellationToken);
@@ -59,18 +70,32 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
     public async Task LinkGoogleAsync(Guid userId, GoogleSignInRequest request, CancellationToken cancellationToken)
     {
         var identity = await google.VerifyAsync(request.Credential, cancellationToken);
-        var user = await db.Users.SingleAsync(x => x.PublicId == userId, cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        var user = await db.Users.SingleOrDefaultAsync(x => x.PublicId == userId, cancellationToken)
+            ?? throw new OnboardingException(404, "Không tìm thấy tài khoản.");
+        if (!string.Equals(user.Status, "active", StringComparison.OrdinalIgnoreCase))
+            throw new OnboardingException(403, "Tài khoản hiện không được phép liên kết Google.");
         if (!string.Equals(user.Email, identity.Email, StringComparison.OrdinalIgnoreCase))
             throw new OnboardingException(400, "Hãy chọn tài khoản Google có cùng email với tài khoản FashionAI.");
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        if ((!string.IsNullOrEmpty(user.GoogleSubject) && user.GoogleSubject != identity.Subject) ||
+            await db.Users.AnyAsync(x => x.Id != user.Id && x.GoogleSubject == identity.Subject, cancellationToken))
+            throw new OnboardingException(409, "Tài khoản Google đã liên kết với một tài khoản khác.");
         var existing = await db.ExternalLogins.Where(x => x.Provider == "Google" && (x.UserId == user.Id || x.Subject == identity.Subject))
             .ToListAsync(cancellationToken);
         if (existing.Any(x => x.UserId != user.Id || x.Subject != identity.Subject))
             throw new OnboardingException(409, "Tài khoản Google đã liên kết với một tài khoản khác.");
-        if (existing.Count == 0) db.ExternalLogins.Add(new ExternalLogin { UserId = user.Id, Subject = identity.Subject });
+        if (existing.Count == 0) db.ExternalLogins.Add(new ExternalLogin { UserId = user.Id, Provider = "Google", Subject = identity.Subject });
+        user.GoogleSubject = identity.Subject;
         user.IsEmailVerified = true;
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            throw new OnboardingException(409, "Tài khoản Google đã liên kết với một tài khoản khác.");
+        }
     }
 
     public async Task<MerchantEnrollmentStatusDto> GetMerchantStatusAsync(Guid userId, CancellationToken cancellationToken)
