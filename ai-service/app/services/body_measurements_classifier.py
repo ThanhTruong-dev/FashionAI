@@ -7,6 +7,7 @@ based on Bust, Waist, and Hip circumference measurements in centimeters.
 Includes boundary handling, borderline detection, and cross-modal fusion with ResNet18.
 """
 from dataclasses import dataclass
+import math
 from typing import Dict, List, Optional, Tuple
 
 CLASSES = ["apple", "pear", "hourglass", "rectangle", "inverted_triangle"]
@@ -54,10 +55,14 @@ def classify_from_measurements(
         )
 
     try:
+        if any(isinstance(value, bool) for value in (bust, waist, hip)):
+            raise ValueError('Boolean measurements are not numbers')
         b = float(bust)
         w = float(waist)
         h = float(hip)
-    except (ValueError, TypeError):
+        if not all(math.isfinite(value) for value in (b, w, h)):
+            raise ValueError('Measurements must be finite')
+    except (ValueError, TypeError, OverflowError):
         return MeasurementResult(
             status="invalid_number",
             predicted_shape="unknown",
@@ -266,17 +271,85 @@ def classify_from_measurements(
     )
 
 
+def _valid_class_probabilities(raw_probs: Optional[dict]) -> Optional[Dict[str, float]]:
+    """Validate and normalize a 5-class probability dictionary if present."""
+    if not isinstance(raw_probs, dict) or set(raw_probs.keys()) != set(CLASSES):
+        return None
+    vals: List[float] = []
+    for c in CLASSES:
+        v = raw_probs.get(c)
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v < 0.0 or v > 1.0:
+            return None
+        vals.append(float(v))
+    total = sum(vals)
+    if total <= 0.0 or not math.isclose(total, 1.0, abs_tol=1e-2):
+        return None
+    return {CLASSES[i]: vals[i] / total for i in range(len(CLASSES))}
+
+
+def compute_measurement_probabilities(measurement_result: MeasurementResult) -> Optional[Dict[str, float]]:
+    """Compute smooth calibrated 5-class anthropometric probabilities from 3-circumference ratios & differences."""
+    if measurement_result.status != "success" or measurement_result.predicted_shape not in CLASSES:
+        return None
+    r = measurement_result.ratios
+    d = measurement_result.differences_cm
+    whr = float(r.get("waist_to_hip_ratio", 0.80))
+    wbr = float(r.get("waist_to_bust_ratio", 0.80))
+    diff_bh = float(d.get("bust_minus_hip", 0.0))
+    diff_bw = float(d.get("bust_minus_waist", 14.0))
+    diff_hw = float(d.get("hip_minus_waist", 14.0))
+    waist_indent = 0.5 * ((1.0 - whr) + (1.0 - wbr))
+
+    logits = {
+        "apple": (
+            9.5 * (whr - 0.845)
+            + 7.5 * (wbr - 0.835)
+            - 0.20 * max(0.0, max(diff_bw, diff_hw) - 13.0)
+        ),
+        "pear": (
+            0.28 * (-diff_bh - 4.2)
+            + 4.0 * (waist_indent - 0.17)
+            - 0.22 * max(0.0, diff_bh + 3.0)
+        ),
+        "hourglass": (
+            7.5 * (waist_indent - 0.195)
+            - ((diff_bh / 7.5) ** 2)
+            + 0.04 * (min(diff_bw, diff_hw) - 16.0)
+        ),
+        "rectangle": (
+            0.65
+            - (((whr - 0.805) / 0.055) ** 2)
+            - ((diff_bh / 6.8) ** 2)
+        ),
+        "inverted_triangle": (
+            0.28 * (diff_bh - 4.2)
+            + 4.0 * (waist_indent - 0.17)
+            - 0.22 * max(0.0, 3.0 - diff_bh)
+        ),
+    }
+    anchor = 0.15 if measurement_result.is_borderline else 0.35
+    logits[measurement_result.predicted_shape] += anchor
+
+    temp = 1.45 if measurement_result.is_borderline else 1.0
+    scaled = {c: logits[c] / temp for c in CLASSES}
+    max_l = max(scaled.values())
+    exps = {c: math.exp(scaled[c] - max_l) for c in CLASSES}
+    denom = sum(exps.values())
+    return {c: exps[c] / denom for c in CLASSES}
+
+
 def fuse_image_and_measurements(
     image_result: Optional[dict],
     measurement_result: Optional[MeasurementResult],
 ) -> dict:
-    """Fuses ResNet18 image prediction and anthropometric measurement prediction.
+    """Fuses RGB image prediction (legacy ResNet18 or Multi-Modal V3) and anthropometric measurement prediction.
 
     Handles:
     - Image only
     - Measurements only
     - Agreement (cross-modal confirmation)
-    - Conflict (reasoning, prioritized guidance)
+    - Borderline measurements + V3 `class_probabilities` (calibrated log-probability fusion)
+    - Direct high-confidence conflict (honors non-borderline tape measurements with transparent warning)
     """
     has_image = (
         image_result is not None
@@ -357,12 +430,16 @@ def fuse_image_and_measurements(
     meas_shape = measurement_result.predicted_shape
     img_conf = float(image_result.get("confidence") or 0.5)
     meas_conf = float(measurement_result.confidence or 0.85)
+    img_probs = _valid_class_probabilities(image_result.get("class_probabilities"))
 
     all_warnings = list(measurement_result.warnings)
 
     if img_shape == meas_shape:
         # Cross-modal agreement: Do NOT artificially boost to 0.98. Use honest, measured confidence.
-        fused_conf = round(meas_conf, 4)
+        if img_probs is not None:
+            fused_conf = round(min(0.92, max(meas_conf, 0.55 * meas_conf + 0.45 * img_probs[meas_shape])), 4)
+        else:
+            fused_conf = round(meas_conf, 4)
         return {
             "predicted_shape": meas_shape,
             "confidence": fused_conf,
@@ -376,27 +453,78 @@ def fuse_image_and_measurements(
             ] + measurement_result.reasons,
             "measurement_ratios": measurement_result.ratios,
         }
-    else:
-        # Cross-modal conflict:
-        # User self-reported tape measurements vs RGB image drape.
-        # Prioritize measurement ratios for personalized fit, but state uncertainty transparently.
-        conflict_msg = (
-            f"Phát hiện sự khác biệt giữa hai phương pháp: Ảnh gợi ý dáng {img_shape.upper()} (tham khảo {img_conf*100:.0f}%), "
-            f"trong khi số đo bạn cung cấp phù hợp hơn với dáng {meas_shape.upper()} (tham khảo {meas_conf*100:.0f}%). "
-            f"Hệ thống tạm ưu tiên số đo bạn cung cấp để đề xuất trang phục, "
-            f"tuy nhiên bạn nên cân nhắc thêm dáng người thực tế vì đây chỉ là dữ liệu tự nhập."
-        )
-        all_warnings.append(conflict_msg)
-        return {
-            "predicted_shape": meas_shape,
-            "confidence": round(meas_conf * 0.88, 4),
-            "reliability_level": "medium",
-            "analysis_method": "hybrid_fusion",
-            "body_shape_source": "hybrid",
-            "shape_verified": False,
-            "warnings": all_warnings,
-            "reasons": [
-                f"Phát hiện khác biệt giữa ảnh và số đo: Tạm ưu tiên dáng {meas_shape.upper()} theo số đo người dùng cung cấp (kết quả mang tính tham khảo)."
-            ] + measurement_result.reasons,
-            "measurement_ratios": measurement_result.ratios,
-        }
+
+    # Borderline 3-circumference case + calibrated V3 visual class probabilities -> smooth log-probability fusion
+    if measurement_result.is_borderline and img_probs is not None:
+        meas_probs = compute_measurement_probabilities(measurement_result)
+        if meas_probs is not None:
+            img_rel = str(image_result.get("reliability_level", "low")).lower()
+            w_img = 0.46 if img_rel == "high" else (0.42 if img_rel == "medium" else 0.30)
+            w_meas = 1.0 - w_img
+
+            log_fused = {
+                c: w_meas * math.log(max(meas_probs[c], 1e-4)) + w_img * math.log(max(img_probs[c], 1e-4))
+                for c in CLASSES
+            }
+            max_lf = max(log_fused.values())
+            exp_lf = {c: math.exp(log_fused[c] - max_lf) for c in CLASSES}
+            sum_lf = sum(exp_lf.values())
+            fused_probs = {c: exp_lf[c] / sum_lf for c in CLASSES}
+
+            winner = max(CLASSES, key=lambda c: fused_probs[c])
+            winner_prob = fused_probs[winner]
+            fused_conf = round(min(0.89, max(0.55, 0.50 * meas_conf + 0.50 * winner_prob)), 4)
+
+            if winner != meas_shape:
+                all_warnings.append(
+                    f"Số đo 3 vòng nằm sát ranh giới ({meas_shape.upper()} / {winner.upper()}); "
+                    f"hợp nhất xác suất log đa phương thức với hình ảnh V3 ({img_conf*100:.0f}%) chọn dáng {winner.upper()}."
+                )
+                reason_line = (
+                    f"Hợp nhất log-probability trên vùng số đo giáp ranh: Tỷ lệ vai/eo/hông từ ảnh V3 xác nhận dáng {winner.upper()}."
+                )
+                rel_out = "high" if (img_rel in ("medium", "high") and winner_prob >= 0.48) else "medium"
+            else:
+                all_warnings.append(
+                    f"Số đo nằm vùng giáp ranh và khác gợi ý ảnh ({img_shape.upper()}); "
+                    f"hợp nhất xác suất log giữ dáng {meas_shape.upper()} theo tỷ lệ 3 vòng."
+                )
+                reason_line = (
+                    f"Hợp nhất log-probability trên vùng giáp ranh: Duy trì dáng {meas_shape.upper()} phù hợp giải phẫu số đo."
+                )
+                rel_out = "medium"
+
+            return {
+                "predicted_shape": winner,
+                "confidence": fused_conf,
+                "reliability_level": rel_out,
+                "analysis_method": "hybrid_fusion",
+                "body_shape_source": "hybrid",
+                "shape_verified": False,
+                "warnings": all_warnings,
+                "reasons": [reason_line] + measurement_result.reasons,
+                "measurement_ratios": measurement_result.ratios,
+            }
+
+    # Non-borderline conflict (or legacy image_result without class_probabilities):
+    # Honor direct 3-circumference tape measurements while stating discrepancy transparently.
+    conflict_msg = (
+        f"Phát hiện sự khác biệt giữa hai phương pháp: Ảnh gợi ý dáng {img_shape.upper()} (tham khảo {img_conf*100:.0f}%), "
+        f"trong khi số đo bạn cung cấp phù hợp hơn với dáng {meas_shape.upper()} (tham khảo {meas_conf*100:.0f}%). "
+        f"Hệ thống tạm ưu tiên số đo bạn cung cấp để đề xuất trang phục, "
+        f"tuy nhiên bạn nên cân nhắc thêm dáng người thực tế vì đây chỉ là dữ liệu tự nhập."
+    )
+    all_warnings.append(conflict_msg)
+    return {
+        "predicted_shape": meas_shape,
+        "confidence": round(meas_conf * 0.88, 4),
+        "reliability_level": "medium",
+        "analysis_method": "hybrid_fusion",
+        "body_shape_source": "hybrid",
+        "shape_verified": False,
+        "warnings": all_warnings,
+        "reasons": [
+            f"Phát hiện khác biệt giữa ảnh và số đo: Tạm ưu tiên dáng {meas_shape.upper()} theo số đo người dùng cung cấp (kết quả mang tính tham khảo)."
+        ] + measurement_result.reasons,
+        "measurement_ratios": measurement_result.ratios,
+    }
