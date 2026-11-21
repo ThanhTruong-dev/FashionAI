@@ -73,7 +73,13 @@ public sealed record RankedProduct(
     [property: JsonPropertyName("rank")] int Rank,
     [property: JsonPropertyName("score")] double Score,
     [property: JsonPropertyName("reason")] string Reason,
-    [property: JsonPropertyName("score_breakdown")] IReadOnlyDictionary<string, double> ScoreBreakdown);
+    [property: JsonPropertyName("score_breakdown")] IReadOnlyDictionary<string, double> ScoreBreakdown,
+    [property: JsonPropertyName("is_hot_product")] bool IsHotProduct = false,
+    [property: JsonPropertyName("sentiment_status")] string? SentimentStatus = null,
+    [property: JsonPropertyName("hotness_score")] decimal? HotnessScore = null,
+    [property: JsonPropertyName("campaign_id")] int? CampaignId = null,
+    [property: JsonPropertyName("is_sponsored")] bool IsSponsored = false,
+    [property: JsonPropertyName("boost_tier")] string? BoostTier = null);
 
 public sealed record AiRecommendationResponse(
     [property: JsonPropertyName("api_version")] string ApiVersion,

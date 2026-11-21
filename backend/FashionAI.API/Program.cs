@@ -11,6 +11,7 @@ using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics;
 using FashionAI.Core.DTOs;
 using FashionAI.Core.Interfaces;
+using FashionAI.Core.Contracts.ProductTrends;
 using FashionAI.Infrastructure.Repositories;
 using FashionAI.Infrastructure.Services;
 using FashionAI.API.Middleware;
@@ -72,6 +73,12 @@ builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredSe
 builder.Services.AddScoped<IAiHistoryService, AiHistoryService>();
 builder.Services.AddScoped<ISavedOutfitService, SavedOutfitService>();
 builder.Services.AddScoped<IAiFeedbackService, AiFeedbackService>();
+builder.Services.AddHttpClient<IProductTrendService, ProductTrendService>(client =>
+{
+    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
+    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 builder.Services.AddScoped<IRecommendationFeedbackRanking, RecommendationFeedbackRanking>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
@@ -115,6 +122,12 @@ builder.Services.AddScoped<IAdminPostService, AdminPostService>();
 builder.Services.AddScoped<IMerchantProductService, MerchantProductService>();
 builder.Services.AddScoped<IAdminReportService, AdminReportService>();
 builder.Services.AddScoped<IVipService, VipService>();
+builder.Services.Configure<SePayOptions>(builder.Configuration.GetSection("SePay"));
+builder.Services.AddScoped<IPaymentService, SePayPaymentService>();
+builder.Services.AddHttpClient<ISePayTransactionReader, SePayTransactionReader>(client =>
+    client.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddScoped<IPaymentReconciliationService, PaymentReconciliationService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IPasswordResetEmailSender, SmtpPasswordResetEmailSender>();
 builder.Services.AddSingleton<PasswordResetEmailQueue>();
@@ -140,6 +153,7 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("google-login", context => PerIpWindow(context, 20, TimeSpan.FromMinutes(5)));
     options.AddPolicy("facebook-login", context => PerIpWindow(context, 20, TimeSpan.FromMinutes(5)));
     options.AddPolicy("forgot-password", context => PerIpWindow(context, 5, TimeSpan.FromMinutes(15)));
+    options.AddPolicy("payment-reconciliation", context => PerIpWindow(context, 3, TimeSpan.FromMinutes(1)));
     options.OnRejected = async (context, cancellationToken) =>
     {
         context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
@@ -150,6 +164,7 @@ builder.Services.AddRateLimiter(options =>
             "forgot-password" => "Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau ít phút.",
             "login" or "google-login" or "facebook-login" => "Thử đăng nhập quá nhiều lần. Vui lòng chờ ít phút rồi thử lại.",
             "refresh" or "logout" => "Thao tác phiên đăng nhập quá nhanh. Vui lòng thử lại sau ít phút.",
+            "payment-reconciliation" => "Bạn đối soát thanh toán quá nhanh. Vui lòng thử lại sau một phút.",
             _ => "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút."
         };
         await context.HttpContext.Response.WriteAsJsonAsync(

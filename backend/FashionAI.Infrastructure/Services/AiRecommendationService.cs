@@ -7,8 +7,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using FashionAI.Core.Contracts.Catalog;
+using FashionAI.Core.Contracts.ProductTrends;
 using FashionAI.Core.Common;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FashionAI.Infrastructure.Services;
 
@@ -39,15 +41,27 @@ public sealed class AiRecommendationService : IAiRecommendationService
     private readonly HttpClient _httpClient;
     private readonly IRecommendationProductService _productService;
     private readonly ILogger<AiRecommendationService> _logger;
+    private readonly IProductTrendService? _productTrends;
+
+    [ActivatorUtilitiesConstructor]
+    public AiRecommendationService(
+        HttpClient httpClient,
+        IRecommendationProductService productService,
+        IProductTrendService productTrends,
+        ILogger<AiRecommendationService> logger)
+    {
+        _httpClient = httpClient;
+        _productService = productService;
+        _productTrends = productTrends;
+        _logger = logger;
+    }
 
     public AiRecommendationService(
         HttpClient httpClient,
         IRecommendationProductService productService,
         ILogger<AiRecommendationService> logger)
+        : this(httpClient, productService, null!, logger)
     {
-        _httpClient = httpClient;
-        _productService = productService;
-        _logger = logger;
     }
 
     public async Task<AiRecommendationResponse> GetRecommendationsAsync(
@@ -767,9 +781,12 @@ public sealed class AiRecommendationService : IAiRecommendationService
         return s is "apple" or "pear" or "hourglass" or "rectangle" or "inverted_triangle" ? s : "unknown";
     }
 
-    private Task<AiRecommendationResponse> HandleAiResponseAsync(
-        HttpResponseMessage response, CancellationToken cancellationToken) =>
-        HandleTypedAiResponseAsync<AiRecommendationResponse>(response, cancellationToken);
+    private async Task<AiRecommendationResponse> HandleAiResponseAsync(
+        HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        var result = await HandleTypedAiResponseAsync<AiRecommendationResponse>(response, cancellationToken);
+        return await ApplyProductTrendsAsync(result, cancellationToken);
+    }
 
     private async Task<TResponse> HandleTypedAiResponseAsync<TResponse>(
         HttpResponseMessage response, CancellationToken cancellationToken) where TResponse : class
@@ -835,5 +852,50 @@ public sealed class AiRecommendationService : IAiRecommendationService
             throw new AiServiceException(HttpStatusCode.BadGateway, "invalid_ai_response",
                 "Failed to deserialize response from AI Service.", ex);
         }
+    }
+
+    private async Task<AiRecommendationResponse> ApplyProductTrendsAsync(AiRecommendationResponse response, CancellationToken cancellationToken)
+    {
+        var ids = response.Items.Where(item => item.Source == "sql_server" && int.TryParse(item.ProductId, out _))
+            .Select(item => int.Parse(item.ProductId, System.Globalization.CultureInfo.InvariantCulture)).Distinct().ToArray();
+        if (ids.Length == 0 || _productTrends is null) return response;
+        var trends = await _productTrends.GetRankingDataAsync(ids, cancellationToken);
+        var applied = response.Items.Select(item =>
+        {
+            var visualMatchScore = response.ScoreIsProbability ? Math.Clamp(item.Score * 100d, 0d, 100d) : Math.Clamp(item.Score, 0d, 100d);
+            var trend = item.Source == "sql_server" && int.TryParse(item.ProductId, out var id) && trends.TryGetValue(id, out var found)
+                ? found : null;
+            var sentimentModifier = (double)(trend?.SentimentModifier ?? 0m);
+            var boostTier = trend?.ActiveCampaignBoostTier;
+            var adsBoostScore = boostTier switch { "Premium" => 20d, "Pro" => 15d, "Standard" => 10d, _ => 0d };
+            var finalScore = 0.5d * visualMatchScore + adsBoostScore + sentimentModifier;
+            var breakdown = item.ScoreBreakdown.ToDictionary(pair => pair.Key, pair => pair.Value);
+            breakdown["visual_match_score"] = visualMatchScore;
+            breakdown["visual_match_contribution"] = 0.5d * visualMatchScore;
+            breakdown["product_sentiment_modifier"] = sentimentModifier;
+            breakdown["campaign_boost"] = adsBoostScore;
+            breakdown["final_score"] = finalScore;
+            return item with
+            {
+                Score = finalScore,
+                ScoreBreakdown = breakdown,
+                IsHotProduct = trend?.IsHotProduct ?? item.IsHotProduct,
+                SentimentStatus = trend?.SentimentStatus ?? item.SentimentStatus,
+                HotnessScore = trend?.HotnessScore ?? item.HotnessScore,
+                CampaignId = trend?.ActiveCampaignId,
+                IsSponsored = trend?.ActiveCampaignId.HasValue ?? false,
+                BoostTier = boostTier,
+                Reason = item.Reason + (trend?.IsHotProduct == true ? " Sản phẩm đang có xu hướng tích cực." : "")
+            };
+        }).Where(item => item.Source != "sql_server" ||
+            !int.TryParse(item.ProductId, out var id) || !trends.TryGetValue(id, out var trend) || trend.NegativePercentage < 50m)
+          .OrderByDescending(item => item.Score).ThenBy(item => item.Rank)
+          .Select((item, index) => item with { Rank = index + 1 }).ToArray();
+        return response with
+        {
+            Items = applied,
+            ReturnedCount = applied.Length,
+            Warnings = applied.Length < response.Items.Count ? response.Warnings.Append("severely_negative_products_excluded").ToArray() : response.Warnings
+        };
     }
 }

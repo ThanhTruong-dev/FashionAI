@@ -217,9 +217,30 @@ public sealed class VipService(AppDbContext dbContext) : IVipService
         ConfirmDemoPaymentRequest request,
         CancellationToken cancellationToken)
     {
+        if (request.PaymentId == Guid.Empty)
+            throw new ArgumentException("PaymentId is required.");
+        await using var paymentTransaction = await dbContext.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable, cancellationToken);
+        var reference = $"[demo:{request.PaymentId:D}]";
+        var existing = await dbContext.AiCreditTransactions.AsNoTracking()
+            .Include(t => t.Subscription)
+            .FirstOrDefaultAsync(t => t.UserId == userId && t.Reason.EndsWith(reference), cancellationToken);
+        if (existing is not null)
+        {
+            var previousQuota = await GetUserQuotaAsync(userId, cancellationToken);
+            await paymentTransaction.CommitAsync(cancellationToken);
+            return new ConfirmDemoPaymentResponse
+            {
+                Message = "Giao dịch demo đã được xác nhận trước đó; không cộng lượt lần nữa.",
+                AddedCredits = existing.CreditChange,
+                NewQuotaBalance = previousQuota.QuotaBalance,
+                SubscriptionId = existing.SubscriptionId ?? 0,
+                VipEndsAt = existing.Subscription?.EndsAt ?? DateTime.UtcNow
+            };
+        }
         var packageId = request.PackageId.Trim().ToLowerInvariant();
         var canonical = CanonicalPlans.FirstOrDefault(p => p.Code.Equals(packageId, StringComparison.OrdinalIgnoreCase))
-            ?? CanonicalPlans[1]; // default to inspiration
+            ?? throw new ArgumentException("Invalid package.");
 
         // Find or create VipPlan entity in database
         var plan = await dbContext.VipPlans
@@ -262,12 +283,13 @@ public sealed class VipService(AppDbContext dbContext) : IVipService
             UserId = userId,
             SubscriptionId = subscription.Id,
             CreditChange = canonical.Credits,
-            Reason = $"Thanh toán Demo gói {canonical.Name} qua {methodLabel}"
+            Reason = $"Thanh toán Demo gói {canonical.Name} qua {methodLabel} {reference}"
         };
         dbContext.AiCreditTransactions.Add(transaction);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         var updatedQuota = await GetUserQuotaAsync(userId, cancellationToken);
+        await paymentTransaction.CommitAsync(cancellationToken);
 
         return new ConfirmDemoPaymentResponse
         {

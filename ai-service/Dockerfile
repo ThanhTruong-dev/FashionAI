@@ -2,8 +2,10 @@ FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-RUN pip install --no-cache-dir "onnxruntime>=1.19,<2.0"
+RUN pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir --no-deps underthesea==6.8.4 && \
+    pip install --no-cache-dir python-crfsuite nltk && \
+    pip install --no-cache-dir "onnxruntime>=1.19,<2.0"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \

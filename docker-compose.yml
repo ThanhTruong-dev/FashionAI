@@ -76,6 +76,9 @@ services:
       - ./ai-service/datasets/recommendation_body_shape_v2_p0_20261107/images:/app/datasets/recommendation_body_shape_v2_p0_20261107/images:ro
       - ./frontend/public/models:/frontend/public/models:ro
       - ./ai-service/uploads:/app/uploads
+      - ./ai-service/models/fashion_sentiment_phobert:/app/models/fashion_sentiment_phobert:ro
+    ports:
+      - "8000:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
       interval: 10s

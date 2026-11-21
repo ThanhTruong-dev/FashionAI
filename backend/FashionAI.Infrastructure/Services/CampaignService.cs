@@ -5,6 +5,9 @@ namespace FashionAI.Infrastructure.Services;
 
 public sealed class CampaignService(ICampaignRepository campaignRepository) : ICampaignService
 {
+    public Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken) =>
+        campaignRepository.TrackClickAsync(userId, request, cancellationToken);
+
     public async Task<CampaignCreationResult> CreateAsync(
         int userId,
         CreateCampaignRequest request,
@@ -18,6 +21,8 @@ public sealed class CampaignService(ICampaignRepository campaignRepository) : IC
             return new CampaignCreationResult(null, "EndAt must be later than a valid StartAt.");
         if (request.MaxBudget <= 0)
             return new CampaignCreationResult(null, "MaxBudget must be greater than zero.");
+        if (string.IsNullOrWhiteSpace(request.BoostTier) || !new[] { "Standard", "Pro", "Premium" }.Contains(request.BoostTier, StringComparer.OrdinalIgnoreCase))
+            return new CampaignCreationResult(null, "BoostTier must be Standard, Pro, or Premium.");
         var ownUpload = System.Text.RegularExpressions.Regex.IsMatch(request.ImageUrl ?? "",
             $@"^/uploads/campaigns/{userId}/[a-f0-9]{{32}}\.(jpg|jpeg|png|webp)$");
         if (!ownUpload && (!Uri.TryCreate(request.ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps))

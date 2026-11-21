@@ -21,7 +21,7 @@ function validateEmail(v) {
 function getRoleHome(role) {
   const normalizedRole = String(role || "").trim().toLowerCase();
   if (normalizedRole === "admin") return "/admin";
-  if (normalizedRole === "merchant") return "/";
+  if (normalizedRole === "merchant") return "/merchant";
   return "/";
 }
 

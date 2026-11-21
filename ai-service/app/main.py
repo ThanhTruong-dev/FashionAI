@@ -10,6 +10,8 @@ from app.services.analyze_recommend_service import AnalyzeRecommendService
 from app.services.tryon_3d_service import TryOn3DService
 from app.services.virtual_tryon import VirtualTryOnService
 from app.services.vision_models import FashionNetService, VisionModelsService
+from app.services.sentiment_service import FashionSentimentService
+from app.api.routes import product_trends
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +24,8 @@ async def lifespan(app):
     app.state.tryon_3d_service = TryOn3DService()
     app.state.fashionnet_service = FashionNetService()
     app.state.vision_models_service = VisionModelsService()
+    app.state.sentiment_service = FashionSentimentService()
+    app.state.sentiment_service.load()
 
     try:
         from app.services.unified_recommendation import is_ml_recommendation_enabled
@@ -60,3 +64,4 @@ app.include_router(recommendation.router)
 app.include_router(tryon_3d.router)
 app.include_router(virtual_tryon.router)
 app.include_router(vision.router)
+app.include_router(product_trends.router)

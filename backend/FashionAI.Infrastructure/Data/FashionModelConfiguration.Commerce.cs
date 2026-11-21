@@ -155,6 +155,8 @@ internal static partial class FashionModelConfiguration
             {
                 table.HasCheckConstraint("CK_campaigns_dates", "[end_at] > [start_at]");
                 table.HasCheckConstraint("CK_campaigns_budget", "[max_budget] > 0");
+                table.HasCheckConstraint("CK_campaigns_boost_tier", "[boost_tier] IN ('Standard', 'Pro', 'Premium')");
+                table.HasCheckConstraint("CK_campaigns_spent_budget", "[spent_budget] >= 0");
             });
             entity.HasOne(x => x.Merchant).WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Name).HasMaxLength(200);
@@ -162,6 +164,8 @@ internal static partial class FashionModelConfiguration
             entity.Property(x => x.Status).HasDefaultValue("draft");
             entity.Property(x => x.PlacementLocation).HasMaxLength(100);
             entity.Property(x => x.MaxBudget).HasPrecision(18, 2);
+            entity.Property(x => x.BoostTier).HasMaxLength(32).HasDefaultValue("Standard");
+            entity.Property(x => x.SpentBudget).HasPrecision(18, 2).HasDefaultValue(0m);
             entity.Property(x => x.ImageUrl).HasMaxLength(2048);
             entity.Property(x => x.Caption).HasMaxLength(4000);
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");

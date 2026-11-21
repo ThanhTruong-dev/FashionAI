@@ -7,6 +7,7 @@ public class AiFeedback
     public int RunId { get; set; }
     public int? ItemId { get; set; }
     public int Rating { get; set; }
+    public bool? IsLiked { get; set; }
     public string? Comment { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
