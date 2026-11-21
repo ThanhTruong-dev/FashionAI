@@ -4,7 +4,7 @@ import { useAiQuota } from "../../contexts/AiQuotaContext";
 import { getRecommendations } from "../../services/recommendService";
 
 export default function useGenerateRecommendations() {
-  const { quota, useQuota: consumeQuota } = useAiQuota();
+  const { quota, useQuota: consumeQuota, refreshQuota } = useAiQuota();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const active = useRef(true);
@@ -29,6 +29,7 @@ export default function useGenerateRecommendations() {
       const quotaAfter = consumeQuota();
       navigate("/ai-stylist/result", { state: { result, quotaAfter: quotaAfter ?? 0 } });
     } catch (failure) {
+      refreshQuota?.();
       if (active.current)
         setError(failure.message || "Không thể tạo đề xuất. Vui lòng thử lại.");
     } finally {

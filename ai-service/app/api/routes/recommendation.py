@@ -4,6 +4,7 @@ import logging
 import math
 from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import ValidationError
 
 from app.api.routes.body_shape import get_analyze_recommend_service
@@ -13,10 +14,27 @@ from app.services.body_measurements_classifier import (
     classify_from_measurements,
     fuse_image_and_measurements,
 )
+from app.services.catalog_hybrid import get_hm_catalog_image_audit, resolve_hm_image_path
 from app.services.unified_recommendation import recommend
 
 router = APIRouter(prefix='/v1', tags=['recommendation-3.5'])
 logger = logging.getLogger(__name__)
+
+
+@router.get('/hm-images/{article_id}.jpg', summary='Serve verified local H&M product image by article_id')
+def get_hm_product_image(article_id: str):
+    path = resolve_hm_image_path(article_id)
+    if path is None:
+        raise HTTPException(
+            status_code=404,
+            detail={'code': 'hm_image_not_found', 'message': f'Local H&M image for article_id {article_id} does not exist on disk.'}
+        )
+    return FileResponse(path, media_type='image/jpeg')
+
+
+@router.get('/hm-images-audit', summary='Report H&M catalog and local image coverage statistics')
+def hm_images_audit():
+    return get_hm_catalog_image_audit()
 
 
 @router.post('/recommendations', response_model=RecommendationResponse,
@@ -24,10 +42,17 @@ logger = logging.getLogger(__name__)
 def recommendations(
     request: RecommendationRequest,
     engine: Optional[str] = Query(None, description="Recommendation engine override: 'heuristic' or 'ml'"),
-    x_recommendation_engine: Optional[str] = Header(None, alias="X-Recommendation-Engine")
+    include_hm_catalog: Optional[bool] = Query(None, description="Merge H&M catalog for joint ranking"),
+    x_recommendation_engine: Optional[str] = Header(None, alias="X-Recommendation-Engine"),
+    x_include_hm_catalog: Optional[str] = Header(None, alias="X-Include-Hm-Catalog"),
 ):
     selected_engine = engine or x_recommendation_engine
-    return recommend(request, engine_override=selected_engine)
+    use_hm = (
+        include_hm_catalog
+        if include_hm_catalog is not None
+        else str(x_include_hm_catalog or '').strip().lower() in ('true', '1', 'yes', 'on')
+    )
+    return recommend(request, engine_override=selected_engine, include_hm_catalog=use_hm)
 
 
 def parse_field(raw, name, limit):
@@ -76,15 +101,19 @@ def analyze_and_recommend(
     measurements: str = Form('{}'),
     preferences: str = Form('{}'), filters: str = Form('{}'),
     catalog_status: str = Form('{}'),
+    top_n: int = Form(3, ge=1, le=5),
     engine: Optional[str] = Query(None, description="Recommendation engine override: 'heuristic' or 'ml'"),
+    include_hm_catalog: Optional[bool] = Query(None, description="Merge H&M catalog for joint ranking"),
     x_recommendation_engine: Optional[str] = Header(None, alias="X-Recommendation-Engine"),
+    x_include_hm_catalog: Optional[str] = Header(None, alias="X-Include-Hm-Catalog"),
     service=Depends(get_analyze_recommend_service),
 ):
     try:
         payload = {'products': parse_field(products, 'products', 512 * 1024),
                    'preferences': parse_field(preferences, 'preferences', 16 * 1024),
                    'filters': parse_field(filters, 'filters', 16 * 1024),
-                   'catalog_status': parse_field(catalog_status, 'catalog_status', 1024)}
+                   'catalog_status': parse_field(catalog_status, 'catalog_status', 1024),
+                   'top_n': top_n}
         request = RecommendationRequest.model_validate(payload)
 
         meas_dict = parse_measurements(measurements)
@@ -131,7 +160,12 @@ def analyze_and_recommend(
         }
 
         selected_engine = engine or x_recommendation_engine
-        return recommend(request, analysis, engine_override=selected_engine)
+        use_hm = (
+            include_hm_catalog
+            if include_hm_catalog is not None
+            else str(x_include_hm_catalog or '').strip().lower() in ('true', '1', 'yes', 'on')
+        )
+        return recommend(request, analysis, engine_override=selected_engine, include_hm_catalog=use_hm)
     except UploadInputError as exc:
         raise HTTPException(exc.status, detail={'code': exc.code, 'message': exc.message}) from exc
     except ValidationError as exc:

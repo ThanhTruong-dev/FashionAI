@@ -29,7 +29,8 @@ public sealed record ProductAttributes(
     [property: JsonPropertyName("graphical_appearance_name")] string? GraphicalAppearanceName,
     [property: JsonPropertyName("detail_desc")] string DetailDesc,
     [property: JsonPropertyName("styles")] IReadOnlyList<string> Styles,
-    [property: JsonPropertyName("occasions")] IReadOnlyList<string> Occasions);
+    [property: JsonPropertyName("occasions")] IReadOnlyList<string> Occasions,
+    [property: JsonPropertyName("index_group_name")] string? IndexGroupName = null);
 
 public sealed record RecommendationProductPage(
     [property: JsonPropertyName("products")] IReadOnlyList<RecommendationProduct> Products,

@@ -22,6 +22,7 @@ COPY training/bodym_ratio_baseline_v1 ./training/bodym_ratio_baseline_v1
 COPY training/recommendation_scorer_v1/feature_pipeline.py ./training/recommendation_scorer_v1/feature_pipeline.py
 COPY models/fashionnet.pt ./models/fashionnet.pt
 COPY models/recommendation_scorer_v1 ./models/recommendation_scorer_v1
+COPY models/recommendation_scorer_v3 ./models/recommendation_scorer_v3
 COPY models/body_shape_baseline ./models/body_shape_baseline
 COPY models/body_shape_ensemble_v3 ./models/body_shape_ensemble_v3
 COPY models/bodym_ratio_baseline ./models/bodym_ratio_baseline

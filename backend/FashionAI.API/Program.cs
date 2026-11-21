@@ -88,6 +88,12 @@ builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService
     client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(150);
 });
+builder.Services.AddHttpClient<FashionAI.Core.Contracts.Catalog.IHmCatalogImageService, HmCatalogImageService>(client =>
+{
+    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
+    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddSingleton<IGoogleIdentityVerifier, GoogleIdentityVerifier>();

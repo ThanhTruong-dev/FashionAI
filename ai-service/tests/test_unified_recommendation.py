@@ -72,6 +72,33 @@ class UnifiedRankingTests(unittest.TestCase):
         self.assertEqual(before, payload)
         self.assertIn('duplicate_product_keys_first_wins', self.rank(payload)['warnings'])
 
+    def test_excluding_recent_top_three_rotates_to_next_ranked_products(self):
+        payload = mock_request()
+        first = self.rank(payload)
+        payload.setdefault('filters', {})['exclude_product_keys'] = [item['product_key'] for item in first['items']]
+
+        next_result = self.rank(payload)
+
+        self.assertEqual(next_result['returned_count'], 3)
+        self.assertTrue(set(item['product_key'] for item in first['items']).isdisjoint(
+            item['product_key'] for item in next_result['items']))
+
+    def test_top_n_is_honored_by_ml_and_heuristic_and_defaults_to_three(self):
+        default_payload = mock_request()
+        default_result = recommend(RecommendationRequest.model_validate(default_payload), engine_override='heuristic')
+        self.assertEqual(default_result['requested_count'], 3)
+        self.assertEqual(default_result['returned_count'], 3)
+
+        payload = mock_request()
+        payload['top_n'] = 5
+        request = RecommendationRequest.model_validate(payload)
+        for engine in ('heuristic', 'ml'):
+            with self.subTest(engine=engine):
+                result = recommend(request, engine_override=engine)
+                self.assertEqual(result['requested_count'], 5)
+                self.assertEqual(result['returned_count'], 5)
+                self.assertEqual([item['rank'] for item in result['items']], [1, 2, 3, 4, 5])
+
 
 class UnifiedApiTests(unittest.TestCase):
     def setUp(self):
@@ -97,6 +124,25 @@ class UnifiedApiTests(unittest.TestCase):
         result = self.client.post('/v1/recommendations', json={'products': [], 'filters': {'sources': ['sql_server']}}).json()
         self.assertEqual(result['returned_count'], 0)
         self.assertEqual(result['status'], 'insufficient_matches')
+
+    def test_top_n_contract_and_multipart_route(self):
+        for top_n in (0, 6):
+            payload = mock_request()
+            payload['top_n'] = top_n
+            with self.subTest(top_n=top_n):
+                self.assertEqual(self.client.post('/v1/recommendations', json=payload).status_code, 422)
+
+        service = Mock()
+        service.analyze.return_value = dict(predicted_shape='unknown', confidence=None, reliability_level='low',
+            prediction_kind='unknown', shape_verified=False, confidence_is_accuracy=False,
+            image_processing={'status': 'processed', 'rgb_invoked': True, 'reasons': []},
+            warnings=[], warning_codes=[], unknown_reasons=[], reasons=[])
+        app.dependency_overrides[get_analyze_recommend_service] = lambda: service
+        response = self.client.post('/v1/analyze-and-recommend', files=self.files,
+            data={'products': json.dumps(mock_request()['products']), 'top_n': '4'})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['requested_count'], 4)
+        self.assertEqual(response.json()['returned_count'], 4)
 
     def test_invalid_multipart_before_inference(self):
         for field, value in [('products', '{'), ('products', '{}'), ('preferences', '[]'),
