@@ -13,7 +13,16 @@ public sealed class AdminPostResponse
     public DateTime? ModeratedAt { get; init; }
     public int? ModeratedBy { get; init; }
     public string? ModerationReason { get; init; }
+    public decimal NsfwScore { get; init; }
+    public decimal ToxicScore { get; init; }
+    public IReadOnlyList<string> AiModerationFlags { get; init; } = [];
     public IReadOnlyList<PostImageResponse> Images { get; init; } = [];
+}
+
+public sealed class AdminPostModerationRequest
+{
+    [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.StringLength(2000, MinimumLength = 1)]
+    public string Reason { get; init; } = string.Empty;
 }
 
 public sealed class ModerationResultResponse

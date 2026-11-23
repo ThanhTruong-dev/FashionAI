@@ -14,6 +14,10 @@ public sealed class PostResponse
     public bool IsSponsored { get; init; }
     public int? CampaignId { get; init; }
     public string? BoostTier { get; init; }
+    public string Status { get; init; } = "active";
+    public decimal NsfwScore { get; init; }
+    public decimal ToxicScore { get; init; }
+    public IReadOnlyList<string> AiModerationFlags { get; init; } = [];
 }
 
 public sealed class PostImageResponse

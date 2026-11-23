@@ -9,6 +9,7 @@ public interface IAdminPostService
     Task<ModerationResultResponse?> HideAsync(int adminId, int postId, string reason, CancellationToken cancellationToken);
     Task<ModerationResultResponse?> RestoreAsync(int adminId, int postId, CancellationToken cancellationToken);
     Task<ModerationResultResponse?> DeleteAsync(int adminId, int postId, string reason, CancellationToken cancellationToken);
+    Task<ModerationResultResponse?> ReviewAsync(int adminId, int postId, bool approve, string reason, CancellationToken cancellationToken);
 }
 
 public sealed class ModerationStateConflictException(string message) : Exception(message);

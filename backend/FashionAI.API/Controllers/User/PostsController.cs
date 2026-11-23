@@ -33,7 +33,8 @@ public sealed class PostsController(IPostService postService, IEngagementService
     [AllowAnonymous]
     public async Task<IActionResult> GetPage([FromQuery, Range(1, 1_000_000)] int page = 1, [FromQuery, Range(1, 50)] int pageSize = 20, [FromQuery, Range(1, int.MaxValue)] int? authorId = null, CancellationToken cancellationToken = default)
     {
-        var result = await postService.GetPageAsync(page, pageSize, authorId, cancellationToken);
+        int? currentUserId = AuthenticatedUserResolver.TryGetUserId(User, out var authenticatedUserId) ? authenticatedUserId : null;
+        var result = await postService.GetPageAsync(page, pageSize, authorId, currentUserId, cancellationToken);
         return Ok(ApiResponse<PagedPostsResponse>.Ok(result, "Posts retrieved."));
     }
 
@@ -60,7 +61,8 @@ public sealed class PostsController(IPostService postService, IEngagementService
     [AllowAnonymous]
     public async Task<IActionResult> GetById(int postId, CancellationToken cancellationToken)
     {
-        var post = await postService.GetByIdAsync(postId, cancellationToken);
+        int? currentUserId = AuthenticatedUserResolver.TryGetUserId(User, out var authenticatedUserId) ? authenticatedUserId : null;
+        var post = await postService.GetByIdAsync(postId, currentUserId, cancellationToken);
         return post is null
             ? NotFound(ApiResponse<PostResponse>.Fail("Post not found.", "The post does not exist or is not publicly available."))
             : Ok(ApiResponse<PostResponse>.Ok(post, "Post retrieved."));

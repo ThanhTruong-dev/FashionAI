@@ -66,6 +66,11 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AiModerationFlags")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("ai_moderation_flags");
+
                     b.Property<string>("Action")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -146,6 +151,18 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasDefaultValue("pending")
                         .HasColumnName("status");
+
+                    b.Property<decimal>("NsfwScore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(5,4)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("nsfw_score");
+
+                    b.Property<decimal>("ToxicScore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(5,4)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("toxic_score");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int")
@@ -1787,7 +1804,11 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.HasIndex("Status", "Visibility", "CreatedAt");
 
-                    b.ToTable("posts", "dbo");
+                    b.ToTable("posts", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_posts_nsfw_score_range", "[nsfw_score] >= 0 AND [nsfw_score] <= 1");
+                            t.HasCheckConstraint("CK_posts_toxic_score_range", "[toxic_score] >= 0 AND [toxic_score] <= 1");
+                        });
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.PostHashtag", b =>

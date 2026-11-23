@@ -9,22 +9,24 @@ namespace FashionAI.Infrastructure.Services;
 
 public sealed class AdminPostService(AppDbContext dbContext) : IAdminPostService
 {
-    private static readonly string[] SupportedStatuses = ["active", "hidden", "deleted"];
+    private static readonly string[] SupportedStatuses = ["active", "pending_review", "rejected", "hidden", "deleted"];
 
     public async Task<PagedAdminPostsResponse> GetPageAsync(int adminId, string? status, int page, int pageSize, CancellationToken cancellationToken)
     {
         await EnsureAdminAsync(adminId, cancellationToken);
-        if (!string.IsNullOrWhiteSpace(status) && !SupportedStatuses.Contains(status.Trim(), StringComparer.OrdinalIgnoreCase))
-            throw new ModerationValidationException("Status must be one of: active, hidden, deleted.");
+        var normalizedStatus = status?.Trim().ToLowerInvariant();
+        if (!string.IsNullOrWhiteSpace(normalizedStatus) && !SupportedStatuses.Contains(normalizedStatus, StringComparer.Ordinal))
+            throw new ModerationValidationException("Unsupported post status filter.");
 
         var posts = dbContext.Posts.AsNoTracking().AsQueryable();
-        if (!string.IsNullOrWhiteSpace(status)) posts = posts.Where(post => post.Status == status.Trim().ToLowerInvariant());
+        if (!string.IsNullOrWhiteSpace(normalizedStatus)) posts = posts.Where(post => post.Status == normalizedStatus);
         var totalCount = await posts.CountAsync(cancellationToken);
-        var ids = await posts.OrderByDescending(post => post.CreatedAt).ThenByDescending(post => post.Id)
+        var ids = await posts.OrderByDescending(post => normalizedStatus == "pending_review" ? post.NsfwScore + post.ToxicScore : 0m)
+            .ThenByDescending(post => post.CreatedAt).ThenByDescending(post => post.Id)
             .Skip((page - 1) * pageSize).Take(pageSize).Select(post => post.Id).ToListAsync(cancellationToken);
         return new PagedAdminPostsResponse
         {
-            Items = await BuildResponses(ids, false, cancellationToken),
+            Items = await BuildResponses(ids, true, cancellationToken),
             Page = page,
             PageSize = pageSize,
             TotalCount = totalCount
@@ -46,6 +48,11 @@ public sealed class AdminPostService(AppDbContext dbContext) : IAdminPostService
 
     public Task<ModerationResultResponse?> DeleteAsync(int adminId, int postId, string reason, CancellationToken cancellationToken) =>
         ChangeStatusAsync(adminId, postId, ["active", "hidden"], "deleted", "post_deleted", reason, "Post soft-deleted.", cancellationToken);
+
+    public Task<ModerationResultResponse?> ReviewAsync(int adminId, int postId, bool approve, string reason, CancellationToken cancellationToken) =>
+        ChangeStatusAsync(adminId, postId, ["pending_review"], approve ? "active" : "rejected",
+            approve ? "approve_post" : "reject_post", reason,
+            approve ? "Post approved and published." : "Post rejected.", cancellationToken);
 
     private async Task<ModerationResultResponse?> ChangeStatusAsync(int adminId, int postId, string[] expectedStatuses, string newStatus, string action, string reason, string message, CancellationToken cancellationToken)
     {
@@ -95,6 +102,9 @@ public sealed class AdminPostService(AppDbContext dbContext) : IAdminPostService
                 post.UserId,
                 post.Status,
                 post.CreatedAt,
+                post.NsfwScore,
+                post.ToxicScore,
+                post.AiModerationFlags,
                 AuthorName = dbContext.UserProfiles.Where(profile => profile.UserId == post.UserId).Select(profile => profile.DisplayName).FirstOrDefault(),
                 LatestModeration = dbContext.AdminModerationActions.Where(action => action.PostId == post.Id)
                     .OrderByDescending(action => action.CreatedAt).ThenByDescending(action => action.Id)
@@ -120,8 +130,18 @@ public sealed class AdminPostService(AppDbContext dbContext) : IAdminPostService
             ModeratedAt = post.LatestModeration?.CreatedAt,
             ModeratedBy = post.LatestModeration?.AdminUserId,
             ModerationReason = post.LatestModeration?.Reason,
+            NsfwScore = post.NsfwScore,
+            ToxicScore = post.ToxicScore,
+            AiModerationFlags = ParseFlags(post.AiModerationFlags),
             Images = imagesByPost.GetValueOrDefault(post.Id, [])
         }).OrderBy(post => orderById[post.PostId]).ToList();
+    }
+
+    private static IReadOnlyList<string> ParseFlags(string? flags)
+    {
+        if (string.IsNullOrWhiteSpace(flags)) return [];
+        try { return System.Text.Json.JsonSerializer.Deserialize<string[]>(flags) ?? []; }
+        catch (System.Text.Json.JsonException) { return [flags]; }
     }
 
     private async Task EnsureAdminAsync(int adminId, CancellationToken cancellationToken)

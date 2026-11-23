@@ -79,6 +79,12 @@ builder.Services.AddHttpClient<IProductTrendService, ProductTrendService>(client
     client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(60);
 });
+builder.Services.AddHttpClient<IPostModerationClient, PostModerationClient>(client =>
+{
+    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
+    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(45);
+});
 builder.Services.AddScoped<IRecommendationFeedbackRanking, RecommendationFeedbackRanking>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
