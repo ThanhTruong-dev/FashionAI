@@ -347,7 +347,7 @@ export default function CommunityCreatePost() {
 
     const title = getPostTitle(caption);
     try {
-    const postId = await addPost({
+    const createdPost = await addPost({
       title,
       caption: caption.trim(),
       image: photos.find((photo) => photo.id === coverPhotoId).dataUrl,
@@ -360,7 +360,7 @@ export default function CommunityCreatePost() {
       sponsored,
     });
     clearDraft();
-    navigate(`/community/${postId}`, { state: { created: true } });
+    navigate(`/community/${createdPost.postId}`, { state: { created: true, moderationStatus: createdPost.status, moderationFlags: createdPost.aiModerationFlags } });
     } catch (failure) { setFormError(failure.message || "Không thể đăng bài."); }
 
   }

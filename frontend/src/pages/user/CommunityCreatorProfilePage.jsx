@@ -280,6 +280,8 @@ export default function CommunityCreatorProfilePage() {
                     className="size-full object-cover"
                     onError={(e) => { e.currentTarget.src = emptyImage; }}
                   />
+                  {post.status === "pending_review" && <span className="absolute left-2 top-2 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-900">Chờ duyệt</span>}
+                  {post.status === "rejected" && <span className="absolute left-2 top-2 rounded-full bg-red-100 px-2 py-1 text-[10px] font-semibold text-red-800">Bị từ chối</span>}
                 </button>
               ) : (
                 <div className="grid size-full place-items-center bg-primary-soft font-serif text-3xl font-bold text-primary">

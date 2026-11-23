@@ -5,12 +5,13 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse
-from app.api.routes import health, body_shape, clip, recommendation, tryon_2d, tryon_3d, vision
+from app.api.routes import health, body_shape, clip, recommendation, tryon_2d, tryon_3d, vision, moderation
 from app.services.analyze_recommend_service import AnalyzeRecommendService
 from app.services.tryon_2d_service import TryOn2DService
 from app.services.tryon_3d_service import TryOn3DService
 from app.services.vision_models import FashionNetService, VisionModelsService
 from app.services.sentiment_service import FashionSentimentService
+from app.services.moderation_service import ModerationService
 from app.api.routes import product_trends
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,8 @@ async def lifespan(app):
     app.state.vision_models_service = VisionModelsService()
     app.state.sentiment_service = FashionSentimentService()
     app.state.sentiment_service.load()
+    app.state.moderation_service = ModerationService()
+    app.state.moderation_service.load()
 
     try:
         from app.services.unified_recommendation import is_ml_recommendation_enabled
@@ -65,3 +68,4 @@ app.include_router(tryon_2d.router)
 app.include_router(tryon_3d.router)
 app.include_router(vision.router)
 app.include_router(product_trends.router)
+app.include_router(moderation.router, prefix="/api/v1/ai")

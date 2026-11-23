@@ -480,6 +480,8 @@ export default function CommunityPostDetail() {
 
   useEffect(() => { if (loadPost) loadPost(postId); }, [loadPost, postId]);
   const post = posts.find((item) => String(item.id) === String(postId));
+  const moderationStatus = location.state?.moderationStatus || post?.status;
+  const moderationFlags = location.state?.moderationFlags || post?.aiModerationFlags || [];
   const creator = creators.find((item) => String(item.id) === String(post?.authorId)) || (post ? {
     id: String(post.authorId),
     name: post.authorName || `Người dùng #${post.authorId}`,
@@ -676,14 +678,24 @@ export default function CommunityPostDetail() {
         </div>
       </div>
 
-      {location.state?.created && (
+      {moderationStatus === "pending_review" ? (
+        <div role="status" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Bài viết đang được hệ thống kiểm duyệt và sẽ hiển thị công khai sau khi Admin xác nhận.
+          {moderationFlags.length > 0 && <ul className="mt-2 list-inside list-disc text-xs">{moderationFlags.map((flag) => <li key={flag}>{flag}</li>)}</ul>}
+        </div>
+      ) : moderationStatus === "rejected" ? (
+        <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          Bài viết chưa được đăng. Hãy chỉnh sửa nội dung theo lý do bên dưới rồi gửi lại.
+          {moderationFlags.length > 0 && <ul className="mt-2 list-inside list-disc text-xs">{moderationFlags.map((flag) => <li key={flag}>{flag}</li>)}</ul>}
+        </div>
+      ) : location.state?.created ? (
         <div
           role="status"
           className="mb-4 rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success"
         >
           Bài đăng của bạn đã được tạo thành công.
         </div>
-      )}
+      ) : null}
       {reportSuccess && (
         <div
           role="status"

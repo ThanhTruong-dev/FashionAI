@@ -23,6 +23,8 @@ internal static partial class FashionModelConfiguration
         {
             entity.ToTable("posts", table =>
             {
+                table.HasCheckConstraint("CK_posts_nsfw_score_range", "[nsfw_score] >= 0 AND [nsfw_score] <= 1");
+                table.HasCheckConstraint("CK_posts_toxic_score_range", "[toxic_score] >= 0 AND [toxic_score] <= 1");
             });
             entity.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             entity.Property(x => x.Caption).HasColumnType("nvarchar(max)");
@@ -30,6 +32,9 @@ internal static partial class FashionModelConfiguration
             entity.Property(x => x.Visibility).HasDefaultValue("public");
             entity.Property(x => x.Status).HasMaxLength(32);
             entity.Property(x => x.Status).HasDefaultValue("active");
+            entity.Property(x => x.NsfwScore).HasPrecision(5, 4).HasDefaultValue(0m);
+            entity.Property(x => x.ToxicScore).HasPrecision(5, 4).HasDefaultValue(0m);
+            entity.Property(x => x.AiModerationFlags).HasMaxLength(1000);
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.UserId, x.CreatedAt });

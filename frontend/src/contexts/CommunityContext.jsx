@@ -208,7 +208,7 @@ function LiveCommunityProvider({ children }) {
       return result;
     }),
     toggleLike: (id) => perform(async () => { const current = await getLikeStatus(id); const result = await setLike(id, !current.isLiked); setData((state) => ({ ...state, likedIds: result.isLiked ? [...new Set([...state.likedIds, String(id)])] : state.likedIds.filter((key) => key !== String(id)), posts: state.posts.map((post) => post.id === String(id) ? { ...post, likeCount: result.totalLikes } : post) })); }),
-    addPost: (input) => perform(async () => { const post = await publishPost(input); merge([postView(post)], [creatorView(post.authorId, post.authorName)]); return String(post.postId); }, true),
+    addPost: (input) => perform(async () => { const post = await publishPost(input); merge([postView(post)], [creatorView(post.authorId, post.authorName)]); return post; }, true),
     editPost: (id, payload) => perform(async () => {
       const updated = await updatePost(id, payload);
       const mapped = postView(updated);

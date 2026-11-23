@@ -74,6 +74,10 @@ export function postView(post) {
     isSponsored: Boolean(post.isSponsored),
     campaignId: post.campaignId ?? null,
     boostTier: post.boostTier || null,
+    status: post.status || "active",
+    nsfwScore: post.nsfwScore ?? 0,
+    toxicScore: post.toxicScore ?? 0,
+    aiModerationFlags: post.aiModerationFlags || [],
     products: (post.tags || []).map((tag) => ({
       id: String(tag.productId),
       name: tag.productName,

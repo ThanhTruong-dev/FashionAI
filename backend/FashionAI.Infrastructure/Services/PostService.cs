@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FashionAI.Infrastructure.Services;
 
-public sealed class PostService(AppDbContext dbContext) : IPostService
+public sealed class PostService(AppDbContext dbContext, IPostModerationClient moderationClient, ILogger<PostService> logger) : IPostService
 {
     public async Task<PostResponse> CreateAsync(int userId, CreatePostRequest request, CancellationToken cancellationToken)
     {
@@ -34,7 +34,7 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         }
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var post = new Post { UserId = userId, Caption = request.Caption.Trim() };
+        var post = new Post { UserId = userId, Caption = request.Caption.Trim(), Status = "pending_review" };
         dbContext.Posts.Add(post);
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -56,12 +56,16 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         }
         await dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        await ApplyAiModerationAsync(post, imageUrls, cancellationToken);
         return (await BuildResponses([post.Id], cancellationToken))[0];
     }
 
-    public async Task<PagedPostsResponse> GetPageAsync(int page, int pageSize, int? authorId, CancellationToken cancellationToken)
+    public async Task<PagedPostsResponse> GetPageAsync(int page, int pageSize, int? authorId, int? currentUserId, CancellationToken cancellationToken)
     {
-        var posts = dbContext.Posts.AsNoTracking().Where(post => post.Status == "active" && post.Visibility == "public");
+        var posts = dbContext.Posts.AsNoTracking().Where(post =>
+            (post.Status == "active" && post.Visibility == "public") ||
+            (authorId.HasValue && currentUserId.HasValue && authorId.Value == currentUserId.Value &&
+             post.UserId == currentUserId.Value && (post.Status == "pending_review" || post.Status == "rejected")));
         if (authorId.HasValue) posts = posts.Where(post => post.UserId == authorId.Value);
         var totalCount = await posts.CountAsync(cancellationToken);
 
@@ -113,9 +117,11 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         return new PagedPostsResponse { Items = await BuildResponses(ids, cancellationToken), Page = page, PageSize = pageSize, TotalCount = totalCount };
     }
 
-    public async Task<PostResponse?> GetByIdAsync(int postId, CancellationToken cancellationToken)
+    public async Task<PostResponse?> GetByIdAsync(int postId, int? currentUserId, CancellationToken cancellationToken)
     {
-        var exists = await dbContext.Posts.AsNoTracking().AnyAsync(post => post.Id == postId && post.Status == "active" && post.Visibility == "public", cancellationToken);
+        var exists = await dbContext.Posts.AsNoTracking().AnyAsync(post => post.Id == postId &&
+            ((post.Status == "active" && post.Visibility == "public") ||
+             (currentUserId.HasValue && post.UserId == currentUserId.Value && (post.Status == "pending_review" || post.Status == "rejected"))), cancellationToken);
         return exists ? (await BuildResponses([postId], cancellationToken))[0] : null;
     }
 
@@ -124,11 +130,12 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         if (request is null || string.IsNullOrWhiteSpace(request.Caption))
             throw new PostValidationException("Nội dung bài viết không được để trống.");
 
-        var post = await dbContext.Posts.FirstOrDefaultAsync(p => p.Id == postId && p.Status == "active", cancellationToken);
+        var post = await dbContext.Posts.FirstOrDefaultAsync(p => p.Id == postId && p.Status != "deleted", cancellationToken);
         if (post is null) return null;
         if (post.UserId != userId) throw new UnauthorizedAccessException("Bạn không có quyền sửa bài viết này.");
 
         post.Caption = request.Caption.Trim();
+        IReadOnlyList<string> moderationImages;
 
         if (request.ImageUrls is { Count: > 0 })
         {
@@ -141,6 +148,7 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
                 .OrderBy(img => img.SortOrder)
                 .ThenBy(img => img.Id)
                 .ToListAsync(cancellationToken);
+            moderationImages = request.ImageUrls;
 
             // Update existing image rows in-place first so PostProductTags referencing PostImageId stay valid
             for (var i = 0; i < request.ImageUrls.Count; i++)
@@ -174,8 +182,15 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
                 dbContext.PostImages.RemoveRange(removedImages);
             }
         }
+        else
+        {
+            moderationImages = await dbContext.PostImages.AsNoTracking().Where(image => image.PostId == postId)
+                .OrderBy(image => image.SortOrder).Select(image => image.ImageUrl).ToListAsync(cancellationToken);
+        }
 
+        post.Status = "pending_review";
         await dbContext.SaveChangesAsync(cancellationToken);
+        await ApplyAiModerationAsync(post, moderationImages, cancellationToken);
         return (await BuildResponses([postId], cancellationToken))[0];
     }
 
@@ -246,7 +261,7 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
     {
         if (postIds.Count == 0) return [];
         var posts = await dbContext.Posts.AsNoTracking().Where(post => postIds.Contains(post.Id))
-            .Select(post => new { post.Id, post.Caption, post.UserId, post.CreatedAt, AuthorName = dbContext.UserProfiles.Where(profile => profile.UserId == post.UserId).Select(profile => profile.DisplayName).FirstOrDefault() })
+            .Select(post => new { post.Id, post.Caption, post.UserId, post.CreatedAt, post.Status, post.NsfwScore, post.ToxicScore, post.AiModerationFlags, AuthorName = dbContext.UserProfiles.Where(profile => profile.UserId == post.UserId).Select(profile => profile.DisplayName).FirstOrDefault() })
             .ToListAsync(cancellationToken);
         var images = await dbContext.PostImages.AsNoTracking().Where(image => postIds.Contains(image.PostId)).OrderBy(image => image.SortOrder)
             .Select(image => new { image.Id, image.PostId, image.ImageUrl, image.SortOrder }).ToListAsync(cancellationToken);
@@ -275,9 +290,47 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
                 Tags = tags, LikeCount = likes.GetValueOrDefault(post.Id), CommentCount = comments.GetValueOrDefault(post.Id),
                 IsSponsored = bestSponsor is not null,
                 CampaignId = bestSponsor?.CampaignId,
-                BoostTier = bestSponsor?.BoostTier
+                BoostTier = bestSponsor?.BoostTier,
+                Status = post.Status,
+                NsfwScore = post.NsfwScore,
+                ToxicScore = post.ToxicScore,
+                AiModerationFlags = ParseFlags(post.AiModerationFlags)
             };
         }).OrderBy(post => orderById[post.PostId]).ToList();
+    }
+
+    private async Task ApplyAiModerationAsync(Post post, IReadOnlyList<string> imageUrls, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await moderationClient.ModerateAsync(post.Caption, imageUrls, cancellationToken);
+            var allowed = result.Decision is "active" or "pending_review" or "rejected";
+            post.Status = allowed ? result.Decision : "pending_review";
+            post.NsfwScore = Math.Clamp(result.NsfwScore, 0m, 1m);
+            post.ToxicScore = Math.Clamp(result.ToxicScore, 0m, 1m);
+            post.AiModerationFlags = SerializeFlags(result.Flags);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "AI moderation unavailable for post {PostId}; keeping it pending review", post.Id);
+            post.Status = "pending_review";
+            post.AiModerationFlags = "[\"Không thể hoàn tất kiểm duyệt tự động; bài viết đang chờ Admin xem xét.\"]";
+        }
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string? SerializeFlags(IReadOnlyList<string> flags) =>
+        flags.Count == 0 ? null : System.Text.Json.JsonSerializer.Serialize(flags);
+
+    private static IReadOnlyList<string> ParseFlags(string? flags)
+    {
+        if (string.IsNullOrWhiteSpace(flags)) return [];
+        try { return System.Text.Json.JsonSerializer.Deserialize<string[]>(flags) ?? []; }
+        catch (System.Text.Json.JsonException) { return [flags]; }
     }
 
     private async Task<Dictionary<int, (int CampaignId, string BoostTier, int Rank)>> GetActiveSponsoredProductsAsync(CancellationToken cancellationToken)

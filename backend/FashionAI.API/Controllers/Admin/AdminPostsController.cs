@@ -10,6 +10,7 @@ namespace FashionAI.API.Controllers.Admin;
 
 [ApiController]
 [Route("api/v1/admin/posts")]
+[Route("api/v1/admin/moderation/posts")]
 [Authorize(Roles = "Admin")]
 public sealed class AdminPostsController(IAdminPostService adminPostService) : ControllerBase
 {
@@ -110,6 +111,38 @@ public sealed class AdminPostsController(IAdminPostService adminPostService) : C
         catch (UnauthorizedAccessException)
         {
             return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<ModerationResultResponse>.Fail("Forbidden.", "The authenticated account is not an active Admin."));
+        }
+        catch (ModerationValidationException exception)
+        {
+            return BadRequest(ApiResponse<ModerationResultResponse>.Fail("Invalid moderation request.", exception.Message));
+        }
+        catch (ModerationStateConflictException exception)
+        {
+            return Conflict(ApiResponse<ModerationResultResponse>.Fail("Invalid post state.", exception.Message));
+        }
+    }
+
+    [HttpPost("{postId:int}/approve")]
+    public Task<IActionResult> Approve(int postId, [FromBody] AdminPostModerationRequest request, CancellationToken cancellationToken) =>
+        Review(postId, request, true, cancellationToken);
+
+    [HttpPost("{postId:int}/reject")]
+    public Task<IActionResult> Reject(int postId, [FromBody] AdminPostModerationRequest request, CancellationToken cancellationToken) =>
+        Review(postId, request, false, cancellationToken);
+
+    private async Task<IActionResult> Review(int postId, AdminPostModerationRequest request, bool approve, CancellationToken cancellationToken)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var adminId)) return Unauthorized(ApiResponse<ModerationResultResponse>.Fail("Invalid admin identity."));
+        try
+        {
+            var response = await adminPostService.ReviewAsync(adminId, postId, approve, request.Reason, cancellationToken);
+            return response is null
+                ? NotFound(ApiResponse<ModerationResultResponse>.Fail("Post not found."))
+                : Ok(ApiResponse<ModerationResultResponse>.Ok(response, response.Message));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<ModerationResultResponse>.Fail("Forbidden."));
         }
         catch (ModerationValidationException exception)
         {

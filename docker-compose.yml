@@ -79,6 +79,10 @@ services:
       RECOMMENDATION_ENGINE: ml
       RECOMMENDATION_SCORER_VERSION: "v3"
       BODY_SHAPE_ENGINE: "ensemble_v3"
+      NSFW_MODEL_ID: "${NSFW_MODEL_ID:-Falconsai/nsfw_image_detection}"
+      MODERATION_BANNED_KEYWORDS: "${MODERATION_BANNED_KEYWORDS:-}"
+      TOXICITY_MODEL_ID: "${TOXICITY_MODEL_ID:-}"
+      TOXICITY_POSITIVE_LABELS: "${TOXICITY_POSITIVE_LABELS:-toxic,hate,offensive,abusive}"
       AI_PUBLIC_BASE_URL: "${AI_PUBLIC_BASE_URL:-http://localhost:5000}"
       HF_TOKEN: "${HF_TOKEN:-}"
       SEGMIND_API_KEY: "${SEGMIND_API_KEY:-}"
