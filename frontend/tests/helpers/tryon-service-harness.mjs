@@ -10,6 +10,7 @@ export async function createTryOnHarness(serviceFile) {
   let reply;
   let notifyRequest;
   let route;
+  let statusReply;
   const calls = [];
   const directCalls = [];
   const primary = createServer((request, response) => {
@@ -21,7 +22,7 @@ export async function createTryOnHarness(serviceFile) {
     }
     request.on("data", (chunk) => { call.body += chunk.toString(); });
     request.on("end", () => {
-      const current = route ? route(call) : reply;
+      const current = route ? route(call) : (serviceFile === "tryOnService.js" && call.url.endsWith("/status") ? statusReply : reply);
       const send = () => {
         if (current.drop) request.socket.destroy();
         else if (!current.hold) {
@@ -72,12 +73,14 @@ export async function createTryOnHarness(serviceFile) {
     directCalls,
     storage,
     respond(status, body) { reply = { status, body }; },
+    respondStatus(status, body) { statusReply = { status, body }; },
     route(handler) { route = handler; },
     hold() { reply = { hold: true }; },
     drop() { reply = { drop: true }; },
     nextRequest(match = () => true) { return new Promise((done) => { notifyRequest = { done, match }; }); },
     reset() {
       route = null;
+      statusReply = { status: 200, body: { success: true, message: "Done", data: { validation_metrics: { local_runtime_configured: false } }, errors: null } };
       calls.length = 0;
       directCalls.length = 0;
       storage.clear();

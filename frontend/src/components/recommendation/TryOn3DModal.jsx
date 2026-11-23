@@ -1179,6 +1179,11 @@ export default function TryOn3DModal({
                   {SLOT_LABELS[tryOn3DData.category_used] || tryOn3DData.category_used}
                 </Badge>
               )}
+              {tryOn3DData?.inference_ms != null && (
+                <span className="text-xs text-muted">
+                  ⚡ {(tryOn3DData.inference_ms / 1000).toFixed(2)}s · {tryOn3DData.model_version}
+                </span>
+              )}
             </div>
             <h2 id="tryon-3d-title" className="mt-1.5 text-xl font-bold text-ink">
               Phòng thử đồ 3D 360°: {outfit.title}

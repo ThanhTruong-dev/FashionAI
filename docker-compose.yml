@@ -79,7 +79,7 @@ services:
       RECOMMENDATION_ENGINE: ml
       RECOMMENDATION_SCORER_VERSION: "v3"
       BODY_SHAPE_ENGINE: "ensemble_v3"
-      AI_PUBLIC_BASE_URL: ""
+      AI_PUBLIC_BASE_URL: "${AI_PUBLIC_BASE_URL:-http://localhost:5000}"
       HF_TOKEN: "${HF_TOKEN:-}"
       SEGMIND_API_KEY: "${SEGMIND_API_KEY:-}"
       FASHN_API_KEY: "${FASHN_API_KEY:-}"
