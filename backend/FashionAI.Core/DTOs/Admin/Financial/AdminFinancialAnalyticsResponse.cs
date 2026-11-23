@@ -104,6 +104,10 @@ public sealed class AdminFinancialDailyMetrics
     public DateTime PeriodStartUtc { get; init; }
     public long ImpressionsCount { get; init; }
     public long PpcClicksCount { get; init; }
+    public decimal AdvertisingRevenueVnd { get; init; }
+    public decimal InFeedAdRevenueVnd { get; init; }
+    public decimal TopNAiAdRevenueVnd { get; init; }
+    public decimal VipRevenueVnd { get; init; }
 }
 
 public sealed class AdminMerchantAdMetrics

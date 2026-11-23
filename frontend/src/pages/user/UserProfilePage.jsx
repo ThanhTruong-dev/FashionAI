@@ -1,6 +1,6 @@
 import { isRealApi } from "../../config/features";
-import GoogleLinkCard from "../../components/profile/GoogleLinkCard";
 import RecommendationFeedback from "../../components/recommendation/RecommendationFeedback";
+import { listProducts } from "../../services/products";
 import {
   getAccount,
   accountView,
@@ -24,6 +24,8 @@ import {
   getFollowing,
   normalizeImageUrl,
   emptyImage,
+  getNumericAccountId,
+  isCurrentUserId,
 } from "../../services/communityService";
 import { errorMessage } from "../../services/apiErrors";
 import ProfileDialog from "../../components/profile/ProfileDialog";
@@ -64,6 +66,7 @@ import {
 } from "../../mocks/recommend";
 import formatHeight from "../../utils/formatHeight";
 import formatPrice from "../../utils/formatPrice";
+import { formatOccasionLabel, formatStyleLabel } from "../../utils/fashionLabels";
 import fashionHero from "../../assets/images/hero.png";
 import {
   getSavedOutfits,
@@ -162,7 +165,14 @@ export default function UserProfilePage() {
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [draft, setDraft] = useState(() => (session ? getProfile(session) : null));
   const [fashionDraft, setFashionDraft] = useState(() => (session ? getFashionProfile(session) : null));
-  const requestedTab = profileTabs.some((tab) => tab.id === searchParams.get("tab"))
+  const isMerchant = Boolean(session && String(session.role || "").toLowerCase() === "merchant");
+  const visibleTabs = useMemo(
+    () => (isMerchant
+      ? [profileTabs[0], { id: "shop-products", label: "Sản phẩm của shop", icon: Store }, ...profileTabs.slice(1)]
+      : profileTabs),
+    [isMerchant],
+  );
+  const requestedTab = visibleTabs.some((tab) => tab.id === searchParams.get("tab"))
     ? searchParams.get("tab")
     : null;
   const [localActiveTab, setLocalActiveTab] = useState(requestedTab || "posts");
@@ -182,12 +192,18 @@ export default function UserProfilePage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [readingAvatar, setReadingAvatar] = useState(false);
+  const [focusedBudgetField, setFocusedBudgetField] = useState(null);
 
   // Followers & Following state
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
   const [userPosts, setUserPosts] = useState([]);
   const [followModal, setFollowModal] = useState(null); // 'followers' | 'following' | null
+
+  // Merchant products state (only used when isMerchant)
+  const [shopProducts, setShopProducts] = useState([]);
+  const [loadingShopProducts, setLoadingShopProducts] = useState(false);
+  const [shopProductsError, setShopProductsError] = useState("");
 
   // Saved Posts state
   const [savedPosts, setSavedPosts] = useState([]);
@@ -224,29 +240,50 @@ export default function UserProfilePage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [avatarPreviewOpen]);
 
+  const sessionUserId = session?.id;
+  const sessionAccountId = session?.accountId;
+
   useEffect(() => {
-    if (!session?.id) return;
+    if (!sessionUserId) return;
     let active = true;
 
-    // Load followers & following
-    getFollowers(session.id)
-      .then((data) => { if (active && Array.isArray(data)) setFollowers(data); })
-      .catch(() => {});
+    const loadSocialAndPosts = (targetAccountId) => {
+      const numericId = getNumericAccountId({ accountId: targetAccountId });
+      if (numericId !== null) {
+        getFollowers(numericId)
+          .then((data) => { if (active && Array.isArray(data)) setFollowers(data); })
+          .catch(() => {});
 
-    getFollowing(session.id)
-      .then((data) => { if (active && Array.isArray(data)) setFollowing(data); })
-      .catch(() => {});
+        getFollowing(numericId)
+          .then((data) => { if (active && Array.isArray(data)) setFollowing(data); })
+          .catch(() => {});
 
-    // Load user's posts
-    getPosts()
-      .then((res) => {
-        if (!active) return;
-        const myPosts = (res.items || []).filter(
-          (p) => String(p.authorId) === String(session.id)
-        );
-        setUserPosts(myPosts.map(postView));
-      })
-      .catch(() => {});
+        getPosts(1, numericId)
+          .then((res) => {
+            if (!active) return;
+            const myPosts = (res.items || []).filter((p) =>
+              isCurrentUserId({ id: sessionUserId, accountId: numericId }, p.authorId),
+            );
+            setUserPosts(myPosts.map(postView));
+          })
+          .catch(() => {});
+      } else if (!isRealApi("ACCOUNT_API")) {
+        getPosts()
+          .then((res) => {
+            if (!active) return;
+            const myPosts = (res.items || []).filter((p) =>
+              isCurrentUserId({ id: sessionUserId, accountId: sessionAccountId }, p.authorId),
+            );
+            setUserPosts(myPosts.map(postView));
+          })
+          .catch(() => {});
+      }
+    };
+
+    const initialAccountId = getNumericAccountId({ accountId: sessionAccountId });
+    if (initialAccountId !== null || !isRealApi("ACCOUNT_API")) {
+      loadSocialAndPosts(initialAccountId);
+    }
 
     // Load saved posts count
     getSavedPosts(1)
@@ -264,6 +301,9 @@ export default function UserProfilePage() {
           const view = accountView(account.value);
           acceptAccount(view);
           setDraft(getProfile(view));
+          if (initialAccountId === null && view.accountId) {
+            loadSocialAndPosts(view.accountId);
+          }
         }
         if (fashion.status === "fulfilled" && fashion.value) setFashionDraft(fashionView(fashion.value));
         if (secure.status === "fulfilled") setSecurity(secure.value);
@@ -277,7 +317,7 @@ export default function UserProfilePage() {
     }
 
     return () => { active = false; };
-  }, [session?.id, acceptAccount]);
+  }, [sessionUserId, sessionAccountId, acceptAccount]);
 
   const dirty = useMemo(() => {
     if (!session || !draft) return false;
@@ -380,6 +420,29 @@ export default function UserProfilePage() {
       setError(errorMessage(err));
     }
   }
+
+  useEffect(() => {
+    if (!isMerchant) return undefined;
+    const controller = new AbortController();
+    // oxlint-disable-next-line react/set-state-in-effect
+    setLoadingShopProducts(true);
+    setShopProductsError("");
+    listProducts(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const items = Array.isArray(data) ? data : (data?.items || data?.products || []);
+        setShopProducts(items);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setShopProductsError(errorMessage(err) || "Không thể tải sản phẩm của cửa hàng.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingShopProducts(false);
+      });
+    return () => controller.abort();
+  }, [isMerchant]);
 
   useEffect(() => {
     if (activeTab === "saved-posts") {
@@ -685,7 +748,6 @@ export default function UserProfilePage() {
 
   const setModalField = (name, value) => setModalValues((current) => ({ ...current, [name]: value }));
   const verified = Boolean(session.emailVerified);
-  const isMerchant = session.role === "merchant" || String(session.role).toLowerCase() === "merchant";
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
@@ -852,7 +914,6 @@ export default function UserProfilePage() {
         </div>
       </section>
 
-      <GoogleLinkCard />
       {/* Status Messages */}
       {message && (
         <div role="status" className="mt-4 flex items-start gap-2 rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-xs text-success">
@@ -871,7 +932,7 @@ export default function UserProfilePage() {
       {/* TIKTOK STYLE NAVIGATION TABS */}
       {/* ========================================================================= */}
       <nav role="tablist" className="mt-6 flex overflow-x-auto border-b border-line gap-1 sm:gap-2" aria-label="Mục tài khoản">
-        {profileTabs.map((tab) => {
+        {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
@@ -894,6 +955,11 @@ export default function UserProfilePage() {
                   {userPosts.length}
                 </span>
               )}
+              {tab.id === "shop-products" && shopProducts.length > 0 && (
+                <span className="rounded-full bg-primary-soft px-1.5 py-0.2 text-[10px] font-semibold text-primary">
+                  {shopProducts.length}
+                </span>
+              )}
               {tab.id === "saved-posts" && savedPosts.length > 0 && (
                 <span className="rounded-full bg-neutral-soft px-1.5 py-0.2 text-[10px] text-muted">
                   {savedPosts.length}
@@ -908,6 +974,106 @@ export default function UserProfilePage() {
           );
         })}
       </nav>
+
+      {/* ========================================================================= */}
+      {/* TAB CONTENT: SẢN PHẨM CỦA SHOP (CHỈ HIỆN VỚI NHÀ BÁN HÀNG) */}
+      {/* ========================================================================= */}
+      {isMerchant && activeTab === "shop-products" && (
+        <div className="mt-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-lg font-bold text-ink">Sản phẩm của cửa hàng</h2>
+              <p className="text-xs text-muted">Hiển thị các sản phẩm bạn đang quản lý trong Studio Nhà bán hàng.</p>
+            </div>
+            <Button to="/merchant/products" size="sm" variant="outline" icon={<Store size={14} />}>
+              Quản lý trong Studio
+            </Button>
+          </div>
+
+          {shopProductsError && (
+            <div role="alert" className="mb-4 rounded-lg border border-danger/20 bg-danger/5 px-4 py-3 text-xs text-danger">
+              {shopProductsError}
+            </div>
+          )}
+
+          {loadingShopProducts ? (
+            <Card className="py-12 text-center text-xs text-muted">Đang tải sản phẩm của shop…</Card>
+          ) : shopProducts.length === 0 ? (
+            <Card className="py-12 text-center">
+              <Store size={36} className="mx-auto mb-2 text-muted/60" />
+              <h3 className="text-sm font-semibold text-ink">Chưa có sản phẩm nào</h3>
+              <p className="mx-auto mt-1 max-w-sm text-xs text-muted">
+                Thêm sản phẩm trong Studio Nhà bán hàng để hiển thị trên trang cá nhân và gắn thẻ vào bài đăng cộng đồng.
+              </p>
+              <Button to="/merchant/products" size="sm" className="mt-4">
+                Thêm sản phẩm ngay
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              {shopProducts.map((product) => {
+                const pid = product.id ?? product.productId ?? product.product_id;
+                const img = normalizeImageUrl(
+                  product.imageUrl || product.image_url || product.images?.[0]?.imageUrl || product.images?.[0] || "",
+                );
+                const buyUrl = (product.externalUrl || product.productUrl || product.product_url || product.shopUrl || "").trim();
+                const isActive = String(product.status || "active").toLowerCase() === "active";
+                return (
+                  <article
+                    key={pid}
+                    className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                  >
+                    <div className="relative aspect-[4/5] overflow-hidden bg-neutral-soft">
+                      <img
+                        src={img || emptyImage}
+                        alt={product.name}
+                        className="size-full object-cover transition duration-300 group-hover:scale-105"
+                        loading="lazy"
+                        onError={(e) => { e.currentTarget.src = emptyImage; }}
+                      />
+                      <span
+                        className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-semibold backdrop-blur ${
+                          isActive ? "bg-success-soft/95 text-success" : "bg-neutral-soft/95 text-muted"
+                        }`}
+                      >
+                        {isActive ? "Đang bán" : product.status || "Tạm ẩn"}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-3">
+                      <h3 className="line-clamp-2 text-xs font-semibold text-ink">{product.name}</h3>
+                      <p className="mt-1.5 text-sm font-bold text-primary">
+                        {product.price != null ? formatPrice(product.price) : "Liên hệ"}
+                      </p>
+                      <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                        <span className="truncate text-[10px] text-muted">
+                          {product.categoryName || product.marketplace || "Kho FashionAI"}
+                        </span>
+                        {buyUrl ? (
+                          <a
+                            href={buyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                          >
+                            Xem <ExternalLink size={11} />
+                          </a>
+                        ) : (
+                          <Link
+                            to="/merchant/products"
+                            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                          >
+                            Sửa
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* TAB CONTENT: BÀI ĐĂNG (TIKTOK STYLE GRID) */}
@@ -1400,7 +1566,7 @@ export default function UserProfilePage() {
                       }`}
                     >
                       <span aria-hidden="true">{selected ? "✓" : "○"}</span>
-                      {style}
+                      {formatStyleLabel(style)}
                     </button>
                   );
                 })}
@@ -1413,14 +1579,20 @@ export default function UserProfilePage() {
                 Ngân sách cho một outfit
               </h3>
               <div className="grid gap-4 sm:grid-cols-2">
-                {[["budgetMin", "Từ (VND)"], ["budgetMax", "Đến (VND)"]].map(([field, label]) => (
+                {[["budgetMin", "Từ (VNĐ)"], ["budgetMax", "Đến (VNĐ)"]].map(([field, label]) => (
                   <Input
                     key={field}
                     label={label}
                     inputMode="numeric"
                     value={
-                      fashionDraft[field] === "" ? "" : formatPrice(Number(fashionDraft[field])).replace(" ₫", "")
+                      fashionDraft[field] === "" || fashionDraft[field] === null || fashionDraft[field] === undefined
+                        ? ""
+                        : focusedBudgetField === field
+                          ? String(fashionDraft[field])
+                          : formatPrice(Number(fashionDraft[field])).replace(" ₫", "")
                     }
+                    onFocus={() => setFocusedBudgetField(field)}
+                    onBlur={() => setFocusedBudgetField((current) => (current === field ? null : current))}
                     onChange={(event) => {
                       const digits = event.target.value.replace(/\D/g, "");
                       setFashionField(field, digits === "" ? "" : Number(digits));
@@ -1446,7 +1618,7 @@ export default function UserProfilePage() {
                       onChange={() => toggleOccasion(occasion)}
                       className="size-3.5 accent-primary"
                     />
-                    {occasion}
+                    {formatOccasionLabel(occasion)}
                   </label>
                 ))}
               </div>
@@ -1665,8 +1837,45 @@ export default function UserProfilePage() {
                 followers.length === 0 ? (
                   <p className="py-8 text-center text-xs text-muted">Chưa có người theo dõi nào.</p>
                 ) : (
-                  followers.map((user) => (
-                    <div key={user.userId || user.id} className="flex items-center gap-3 py-2.5">
+                  followers.map((user) => {
+                    const uid = user.userId || user.id;
+                    return (
+                      <Link
+                        key={uid}
+                        to={isCurrentUserId(session, uid) ? "/profile" : `/profile/${uid}`}
+                        onClick={() => setFollowModal(null)}
+                        className="-mx-1.5 flex items-center gap-3 rounded-lg px-1.5 py-2.5 transition hover:bg-neutral-soft/60"
+                      >
+                        <img
+                          src={normalizeImageUrl(user.avatarUrl)}
+                          alt=""
+                          className="size-9 rounded-full object-cover"
+                          onError={(e) => { e.currentTarget.src = emptyImage; }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-ink">
+                            {user.displayName || user.name}
+                          </p>
+                          <p className="truncate text-[11px] text-muted">
+                            @{user.username || `user${uid}`}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })
+                )
+              ) : following.length === 0 ? (
+                <p className="py-8 text-center text-xs text-muted">Chưa theo dõi người dùng nào.</p>
+              ) : (
+                following.map((user) => {
+                  const uid = user.userId || user.id;
+                  return (
+                    <Link
+                      key={uid}
+                      to={isCurrentUserId(session, uid) ? "/profile" : `/profile/${uid}`}
+                      onClick={() => setFollowModal(null)}
+                      className="-mx-1.5 flex items-center gap-3 rounded-lg px-1.5 py-2.5 transition hover:bg-neutral-soft/60"
+                    >
                       <img
                         src={normalizeImageUrl(user.avatarUrl)}
                         alt=""
@@ -1678,33 +1887,12 @@ export default function UserProfilePage() {
                           {user.displayName || user.name}
                         </p>
                         <p className="truncate text-[11px] text-muted">
-                          @{user.username || `user${user.userId || user.id}`}
+                          @{user.username || `user${uid}`}
                         </p>
                       </div>
-                    </div>
-                  ))
-                )
-              ) : following.length === 0 ? (
-                <p className="py-8 text-center text-xs text-muted">Chưa theo dõi người dùng nào.</p>
-              ) : (
-                following.map((user) => (
-                  <div key={user.userId || user.id} className="flex items-center gap-3 py-2.5">
-                    <img
-                      src={normalizeImageUrl(user.avatarUrl)}
-                      alt=""
-                      className="size-9 rounded-full object-cover"
-                      onError={(e) => { e.currentTarget.src = emptyImage; }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-ink">
-                        {user.displayName || user.name}
-                      </p>
-                      <p className="truncate text-[11px] text-muted">
-                        @{user.username || `user${user.userId || user.id}`}
-                      </p>
-                    </div>
-                  </div>
-                ))
+                    </Link>
+                  );
+                })
               )}
             </div>
           </div>

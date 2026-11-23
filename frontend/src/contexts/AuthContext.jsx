@@ -1,5 +1,5 @@
 import { isRealApi } from "../config/features";
-import { loginAccount, loginWithFacebook as loginWithFacebookAccount, loginWithGoogle as loginWithGoogleAccount, registerAccount } from "../services/authService";
+import { loginAccount, loginWithGoogle as loginWithGoogleAccount, registerAccount } from "../services/authService";
 import { readSession, writeSession, clearSession, patchSession, sessionFromAuthResponse } from "../services/sessionStore";
 import { revokeSession } from "../services/api";
 import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
@@ -74,28 +74,6 @@ export function AuthProvider({ children }) {
       return { ok: true, user: next };
     } catch (failure) {
       const message = errorMessage(failure);
-      setError(message);
-      return { ok: false, error: message };
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const loginWithFacebook = useCallback(async (accessToken) => {
-    setLoading(true);
-    setError(null);
-    try {
-      if (!isRealApi("AUTH_API")) {
-        throw new Error("Đăng nhập Facebook cần bật kết nối API thật.");
-      }
-      const data = await loginWithFacebookAccount(accessToken);
-      const next = writeSession(sessionFromAuthResponse(data), false);
-      setSession(next);
-      return { ok: true, user: next };
-    } catch (failure) {
-      const message = failure.response?.status === 404
-        ? "Backend chưa nạp API đăng nhập Facebook. Hãy cập nhật và khởi động lại backend sau khi áp dụng migration Facebook."
-        : errorMessage(failure);
       setError(message);
       return { ok: false, error: message };
     } finally {
@@ -201,8 +179,8 @@ export function AuthProvider({ children }) {
   }, []);
   const acceptAccount = useCallback((data) => { const next = patchSession(data); setSession(next); return next; }, []);
   const value = useMemo(
-    () => ({ session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptLogin, acceptAccount, logout, setError }),
-    [session, loading, error, login, loginWithGoogle, loginWithFacebook, register, updateProfile, acceptLogin, acceptAccount, logout],
+    () => ({ session, loading, error, login, loginWithGoogle, register, updateProfile, acceptLogin, acceptAccount, logout, setError }),
+    [session, loading, error, login, loginWithGoogle, register, updateProfile, acceptLogin, acceptAccount, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

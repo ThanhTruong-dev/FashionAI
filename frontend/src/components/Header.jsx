@@ -1,13 +1,14 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, LogOut, ShieldCheck, Store, UserRound, UserRoundPlus } from "lucide-react";
+import { ChevronDown, LogOut, ShieldCheck, Store, UserRound, UserRoundPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAiQuota } from "../contexts/AiQuotaContext";
-import Badge from "./common/Badge";
 import { useAuth } from "../hooks/useAuth";
 import MerchantSupportBell from "./common/MerchantSupportBell";
+import UserNotificationBell from "./common/UserNotificationBell";
+import { normalizeImageUrl } from "../services/communityService";
 
 const focus =
-  "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4";
+  "focus-visible:outline-2 focus-visible:outline-[#e7d2b8] focus-visible:outline-offset-4";
 export default function Header() {
   const { quota } = useAiQuota();
   const { session, logout } = useAuth();
@@ -47,20 +48,20 @@ export default function Header() {
   }
 
   return (
-    <header className="border-b border-line bg-white">
-      <div className="mx-auto flex min-h-18 max-w-[1440px] flex-wrap items-center gap-4 px-5 py-4 sm:px-8 md:flex-nowrap md:gap-9">
+    <header className="sticky top-0 z-40 border-b border-white/12 bg-gradient-to-r from-[#3f0b19] via-[#64172b] to-[#4a0f20] text-[#faf7f2] shadow-[0_6px_24px_rgba(38,6,15,0.22)] backdrop-blur-md">
+      <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:min-h-18 sm:px-8 sm:py-3.5 md:flex-nowrap md:gap-9">
         <Link
           to="/"
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap font-serif text-2xl font-bold ${focus}`}
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap font-serif text-xl font-bold tracking-tight text-[#faf7f2] transition hover:opacity-90 sm:text-2xl ${focus}`}
           aria-label="FashionAI — Trang chủ"
         >
           FashionAI
-          <span aria-hidden="true" className="text-primary">
+          <span aria-hidden="true" className="text-[#e7d2b8]">
             ✦
           </span>
         </Link>
         <nav
-          className="order-3 flex w-full items-center gap-6 text-sm md:order-none md:w-auto md:gap-7"
+          className="order-3 flex w-full items-center gap-4 overflow-x-auto text-xs sm:gap-6 sm:text-sm md:order-none md:w-auto md:gap-7"
           aria-label="Điều hướng chính"
         >
           {[
@@ -73,44 +74,38 @@ export default function Header() {
               to={to}
               end={to === "/"}
               className={({ isActive }) =>
-                `whitespace-nowrap py-2 hover:text-primary ${focus} ${isActive ? "font-semibold text-primary" : "text-ink"}`
+                `relative whitespace-nowrap py-2 transition hover:text-white ${focus} ${
+                  isActive
+                    ? "font-semibold text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[#e7d2b8]"
+                    : "text-[#f2e4e7]/85"
+                }`
               }
             >
               {label}
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3 md:gap-5">
+        <div className="ml-auto flex items-center gap-3 md:gap-4">
           {isAdmin && (
             <Link
               to="/admin"
               aria-label="Trang quản trị"
               title="Trang quản trị"
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-white px-2.5 py-2 text-[10px] font-semibold text-primary transition hover:border-primary hover:bg-primary-soft ${focus}`}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-[#faf7f2] transition hover:border-[#e7d2b8] hover:bg-white/20 ${focus}`}
             >
               <ShieldCheck size={14} aria-hidden="true" />
               <span className="hidden sm:inline">Trang quản trị</span>
             </Link>
           )}
           <Link to="/vip" aria-label={`Nâng cấp lượt AI, hiện có ${quota} lượt`} className={focus}>
-            <Badge variant="primary" className="whitespace-nowrap hover:bg-primary/10">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#e7d2b8]/50 bg-[#faf7f2] px-3 py-1 text-xs font-semibold text-[#64172b] shadow-sm transition hover:bg-white">
               ✦ {quota} lượt AI
-            </Badge>
+            </span>
           </Link>
-          {role === "merchant" || role === "admin" ? (
-            <MerchantSupportBell />
+          {isAdmin ? (
+            <MerchantSupportBell dark />
           ) : (
-            <details className="relative">
-              <summary
-                className={`cursor-pointer list-none p-1.5 ${focus}`}
-                aria-label="Thông báo"
-              >
-                <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
-              </summary>
-              <div className="absolute top-full right-0 z-20 mt-3 w-56 rounded-lg border border-line bg-white p-5 text-xs text-muted shadow-lg">
-                Chưa có thông báo mới.
-              </div>
-            </details>
+            <UserNotificationBell />
           )}
           {session ? (
             <div ref={accountMenuRef} className="relative">
@@ -121,19 +116,19 @@ export default function Header() {
                 aria-controls="account-menu"
                 aria-label="Mở menu tài khoản"
                 onClick={() => setAccountMenuOpen((open) => !open)}
-                className={`flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-md ${focus}`}
+                className={`flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full py-0.5 pr-2 pl-0.5 text-[#faf7f2] transition hover:bg-white/10 ${focus}`}
               >
                 {session.avatar ? (
-                  <img src={session.avatar} alt="" className="size-8 rounded-full border border-line object-cover" />
+                  <img src={normalizeImageUrl(session.avatar)} alt="" className="size-8 rounded-full border border-[#e7d2b8]/60 object-cover" />
                 ) : (
-                  <span className="grid size-8 place-items-center rounded-full border border-line bg-neutral-soft font-serif text-neutral" aria-hidden="true">
+                  <span className="grid size-8 place-items-center rounded-full border border-[#e7d2b8]/50 bg-[#faf7f2]/15 font-serif text-sm font-semibold text-[#faf7f2]" aria-hidden="true">
                     {(session.name || "M").charAt(0).toLocaleUpperCase("vi")}
                   </span>
                 )}
-                <span className="hidden text-sm md:inline">{session.name || "Tài khoản"}</span>
+                <span className="hidden text-sm font-medium text-[#faf7f2] md:inline">{session.name || "Tài khoản"}</span>
                 <ChevronDown
                   size={14}
-                  className={`text-muted transition ${accountMenuOpen ? "rotate-180" : ""}`}
+                  className={`text-[#e7d2b8] transition ${accountMenuOpen ? "rotate-180" : ""}`}
                   aria-hidden="true"
                 />
               </button>
@@ -141,7 +136,7 @@ export default function Header() {
                 <div
                   id="account-menu"
                   role="menu"
-                  className="absolute top-full right-0 z-30 mt-3 w-56 overflow-hidden rounded-lg border border-line bg-white py-1.5 shadow-lg"
+                  className="absolute top-full right-0 z-30 mt-3 w-56 overflow-hidden rounded-xl border border-line bg-white py-1.5 text-ink shadow-2xl"
                 >
                   <Link
                     to="/profile"
@@ -198,11 +193,11 @@ export default function Header() {
           ) : (
             <Link
               to="/login"
-              className={`flex items-center gap-2 whitespace-nowrap rounded-md ${focus}`}
+              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#e7d2b8]/45 bg-white/10 px-4 py-1.5 text-xs font-semibold text-[#faf7f2] transition hover:bg-[#faf7f2] hover:text-[#64172b] ${focus}`}
               aria-label="Đăng nhập tài khoản"
             >
-              <span className="grid size-8 place-items-center rounded-full border border-line bg-neutral-soft font-serif text-neutral" aria-hidden="true">M</span>
-              <span className="hidden text-sm md:inline">Đăng nhập</span>
+              <UserRound size={14} aria-hidden="true" />
+              <span>Đăng nhập</span>
             </Link>
           )}
         </div>

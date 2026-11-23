@@ -19,6 +19,11 @@ public sealed class RecommendationProductsController(
         [FromQuery(Name = "page_size")] int pageSize = 50,
         [FromQuery] string source = "all",
         [FromQuery] string? marketplace = null,
+        [FromQuery] string? search = null,
+        [FromQuery(Name = "category_id")] int? categoryId = null,
+        [FromQuery(Name = "style_id")] int? styleId = null,
+        [FromQuery(Name = "min_price")] decimal? minPrice = null,
+        [FromQuery(Name = "max_price")] decimal? maxPrice = null,
         CancellationToken cancellationToken = default)
     {
         var errors = new Dictionary<string, string[]>();
@@ -36,6 +41,17 @@ public sealed class RecommendationProductsController(
         if (normalizedSource == "sql_server" && normalizedMarketplace is not null)
             errors["marketplace"] = ["marketplace filter is only applicable when source is 'all' or 'external'."];
 
+        if (categoryId is <= 0)
+            errors["category_id"] = ["category_id must be at least 1."];
+        if (styleId is <= 0)
+            errors["style_id"] = ["style_id must be at least 1."];
+        if (minPrice is < 0)
+            errors["min_price"] = ["min_price must be at least 0."];
+        if (maxPrice is < 0)
+            errors["max_price"] = ["max_price must be at least 0."];
+        if (minPrice.HasValue && maxPrice.HasValue && minPrice.Value > maxPrice.Value)
+            errors["min_price"] = ["min_price cannot be greater than max_price."];
+
         if (errors.Count > 0)
         {
             var details = errors.SelectMany(pair => pair.Value.Select(error => $"{pair.Key}: {error}"));
@@ -44,7 +60,17 @@ public sealed class RecommendationProductsController(
 
         try
         {
-            var result = await service.GetPageAsync(page, pageSize, normalizedSource, normalizedMarketplace, cancellationToken);
+            var result = await service.GetPageAsync(
+                page,
+                pageSize,
+                normalizedSource,
+                normalizedMarketplace,
+                cancellationToken,
+                search,
+                categoryId,
+                styleId,
+                minPrice,
+                maxPrice);
             return Ok(ApiResponse<object?>.Ok(result));
         }
         catch (Exception exception) when (exception is SqlException or TimeoutException)

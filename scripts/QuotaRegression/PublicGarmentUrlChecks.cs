@@ -126,7 +126,14 @@ internal static class PublicGarmentUrlChecks
 
     private sealed class NoProductService : IRecommendationProductService
     {
-        public Task<RecommendationProductPage> GetPageAsync(int page, int pageSize, string source, string? marketplace, CancellationToken token) => throw new NotSupportedException();
-        public Task<IReadOnlyList<RecommendationProduct>> GetCandidateProductsAsync(int limit = 1000, string source = "all", string? marketplace = null, CancellationToken token = default) => throw new NotSupportedException();
+        public Task<RecommendationProductPage> GetPageAsync(
+            int page, int pageSize, string source, string? marketplace, CancellationToken token,
+            string? search = null, int? categoryId = null, int? styleId = null, decimal? minPrice = null, decimal? maxPrice = null) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<RecommendationProduct>> GetCandidateProductsAsync(
+            int limit = 1000, string source = "all", string? marketplace = null, CancellationToken token = default,
+            decimal? minPrice = null, decimal? maxPrice = null) =>
+            throw new NotSupportedException();
     }
 }

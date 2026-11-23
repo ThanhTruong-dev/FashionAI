@@ -14,11 +14,32 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
     {
         var fromUtc = request.FromUtc.UtcDateTime;
         var toUtc = request.ToUtc.UtcDateTime;
+        var periodDuration = toUtc > fromUtc ? toUtc - fromUtc : TimeSpan.FromDays(30);
+        var prevFromUtc = fromUtc - periodDuration;
+
         var dailyMetrics = await analyticsRepository.GetDailyMetricsAsync(fromUtc, toUtc, cancellationToken);
+        var prevDailyMetrics = await analyticsRepository.GetDailyMetricsAsync(prevFromUtc, fromUtc, cancellationToken);
         var merchantMetrics = await analyticsRepository.GetTopMerchantMetricsAsync(fromUtc, toUtc, 10, cancellationToken);
+        var transactions = await analyticsRepository.GetTransactionsAsync(fromUtc, toUtc, request.Page, request.PageSize, cancellationToken);
+
         var ctrTrend = BuildCtrTrend(dailyMetrics, fromUtc, toUtc, request.Granularity);
         var impressions = dailyMetrics.Sum(item => item.ImpressionsCount);
         var clicks = dailyMetrics.Sum(item => item.PpcClicksCount);
+
+        var adRevenue = dailyMetrics.Sum(item => item.AdvertisingRevenueVnd);
+        var inFeedAdRevenue = dailyMetrics.Sum(item => item.InFeedAdRevenueVnd);
+        var topNAdRevenue = dailyMetrics.Sum(item => item.TopNAiAdRevenueVnd);
+        var vipRevenue = dailyMetrics.Sum(item => item.VipRevenueVnd);
+        var totalRevenue = adRevenue + vipRevenue;
+
+        var prevTotalRevenue = prevDailyMetrics.Sum(item => item.AdvertisingRevenueVnd + item.VipRevenueVnd);
+        double? revenueGrowthPercent = prevTotalRevenue > 0m
+            ? Math.Round((double)((totalRevenue - prevTotalRevenue) / prevTotalRevenue * 100m), 2)
+            : (totalRevenue > 0m ? 100.0 : 0.0);
+
+        double? ShareOf(decimal part) => totalRevenue > 0m
+            ? Math.Round((double)(part / totalRevenue * 100m), 2)
+            : 0.0;
 
         return new AdminFinancialAnalyticsResponse
         {
@@ -31,19 +52,34 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
             Tab = request.Tab.ToLowerInvariant(),
             Kpis = new FinancialKpiDto
             {
-                TotalRevenueVnd = null,
-                AdvertisingRevenueVnd = null,
-                VipSubscriptionRevenueVnd = null,
+                TotalRevenueVnd = totalRevenue,
+                AdvertisingRevenueVnd = adRevenue,
+                VipSubscriptionRevenueVnd = vipRevenue,
                 AffiliateClicksCount = clicks,
-                RevenueGrowthPercent = null,
-                IsRevenueVerified = false
+                RevenueGrowthPercent = revenueGrowthPercent,
+                IsRevenueVerified = true
             },
-            RevenueTrend = BuildRevenueTrend(fromUtc, toUtc, request.Granularity),
+            RevenueTrend = BuildRevenueTrend(dailyMetrics, fromUtc, toUtc, request.Granularity),
             RevenueBreakdown =
             [
-                new RevenueBreakdownItemDto { Source = "in_feed_native_ads" },
-                new RevenueBreakdownItemDto { Source = "top_n_ai_sponsored_boost" },
-                new RevenueBreakdownItemDto { Source = "vip" }
+                new RevenueBreakdownItemDto
+                {
+                    Source = "in_feed_native_ads",
+                    RevenueVnd = inFeedAdRevenue,
+                    SharePercent = ShareOf(inFeedAdRevenue)
+                },
+                new RevenueBreakdownItemDto
+                {
+                    Source = "top_n_ai_sponsored_boost",
+                    RevenueVnd = topNAdRevenue,
+                    SharePercent = ShareOf(topNAdRevenue)
+                },
+                new RevenueBreakdownItemDto
+                {
+                    Source = "vip",
+                    RevenueVnd = vipRevenue,
+                    SharePercent = ShareOf(vipRevenue)
+                }
             ],
             CtrAnalytics = request.Tab.Equals("ctr", StringComparison.OrdinalIgnoreCase)
                 ? new CtrAnalyticsDto
@@ -54,13 +90,7 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
                     Trend = ctrTrend
                 }
                 : null,
-            Transactions = new PagedResult<RevenueTransactionRowDto>
-            {
-                Page = request.Page,
-                PageSize = request.PageSize,
-                TotalCount = 0,
-                Items = []
-            },
+            Transactions = transactions,
             TopMerchants = merchantMetrics.Select(item => new TopSpendingMerchantDto
             {
                 MerchantId = item.MerchantId,
@@ -69,7 +99,7 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
                 CampaignCount = item.CampaignCount,
                 PpcClicksCount = item.PpcClicksCount
             }).ToList(),
-            DataAvailabilityNote = "Revenue transactions, payment methods, and confirmed ad spend are not stored in the current database schema. Revenue fields are null. Merchant campaign totals show configured maximum budgets, not actual spending. CTR is calculated from CampaignImpression and CampaignClick records."
+            DataAvailabilityNote = "Doanh thu VIP được tổng hợp trực tiếp từ các đơn hàng PaymentOrders đã thanh toán qua SePay VietQR; doanh thu quảng cáo được tính từ lượt nhấp PPC thực tế trên CampaignClicks (1.000 ₫/click)."
         };
     }
 
@@ -131,14 +161,35 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
         return points;
     }
 
-    private static List<RevenueTrendPointDto> BuildRevenueTrend(DateTime fromUtc, DateTime toUtc, string granularity)
+    private static List<RevenueTrendPointDto> BuildRevenueTrend(
+        IReadOnlyCollection<AdminFinancialDailyMetrics> dailyMetrics,
+        DateTime fromUtc,
+        DateTime toUtc,
+        string granularity)
     {
+        var byDate = dailyMetrics.ToDictionary(item => item.PeriodStartUtc.Date);
         var points = new List<RevenueTrendPointDto>();
         var bucketStart = GetBucketStart(fromUtc.Date, granularity);
         while (bucketStart < toUtc)
         {
-            points.Add(new RevenueTrendPointDto { PeriodStartUtc = new DateTimeOffset(bucketStart, TimeSpan.Zero) });
-            bucketStart = GetNextBucket(bucketStart, granularity);
+            var nextBucket = GetNextBucket(bucketStart, granularity);
+            var adRev = 0m;
+            var vipRev = 0m;
+            for (var date = bucketStart; date < nextBucket && date < toUtc; date = date.AddDays(1))
+            {
+                if (!byDate.TryGetValue(date.Date, out var metrics)) continue;
+                adRev += metrics.AdvertisingRevenueVnd;
+                vipRev += metrics.VipRevenueVnd;
+            }
+
+            points.Add(new RevenueTrendPointDto
+            {
+                PeriodStartUtc = new DateTimeOffset(bucketStart, TimeSpan.Zero),
+                AdvertisingRevenueVnd = adRev,
+                VipRevenueVnd = vipRev,
+                TotalRevenueVnd = adRev + vipRev
+            });
+            bucketStart = nextBucket;
         }
         return points;
     }
@@ -173,6 +224,10 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
         if (scope.Equals("all", StringComparison.OrdinalIgnoreCase) || scope.Equals("transactions", StringComparison.OrdinalIgnoreCase))
         {
             builder.AppendLine("TransactionCode,RevenueType,Payer,AmountVND,PaymentMethod,Status,CreatedAtUtc");
+            foreach (var tx in report.Transactions.Items)
+            {
+                builder.AppendLine($"{Csv(tx.TransactionCode ?? "")},{Csv(tx.RevenueType)},{Csv(tx.PayerName)},{tx.AmountVnd?.ToString(CultureInfo.InvariantCulture) ?? "0"},{Csv(tx.PaymentMethod ?? "")},{Csv(tx.Status ?? "")},{tx.CreatedAtUtc:O}");
+            }
             builder.AppendLine();
         }
 

@@ -10,12 +10,12 @@ import AdminAccountsPage from "./pages/admin/AdminAccountsPage";
 import AiQuotaProvider from "./contexts/AiQuotaContext";
 import AIStylist from "./pages/user/AIStylist";
 import AIStylistResult from "./pages/user/AIStylistResult";
-import MerchantDataPage from "./pages/merchant/MerchantDataPage";
 import MerchantLayout from "./layouts/MerchantLayout";
 import MerchantCampaignsPage from "./pages/admin/MerchantCampaignsPage";
 import MerchantAnalyticsPage from "./pages/merchant/MerchantAnalyticsPage";
 import MerchantProductsPage from "./pages/merchant/MerchantProductsPage";
 import MerchantEnrollmentPage from "./pages/user/MerchantEnrollmentPage";
+import LegalDocumentPage from "./pages/user/LegalDocumentPage";
 import MerchantFeedbackPage from "./pages/merchant/MerchantFeedbackPage";
 import CommunityPage from "./pages/user/CommunityPage";
 import CommunityPostDetail from "./pages/user/CommunityPostDetail";
@@ -35,6 +35,7 @@ import ErrorBoundary from "./components/common/ErrorBoundary";
 const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
 const AdminMasterDataPage = lazy(() => import("./pages/admin/AdminMasterDataPage"));
 const AdminFinancialAnalyticsPage = lazy(() => import("./pages/admin/AdminFinancialAnalyticsPage"));
+const AdminProductTrendsPage = lazy(() => import("./pages/admin/AdminProductTrendsPage"));
 
 export default function App() {
   return (
@@ -53,7 +54,7 @@ export default function App() {
             <Route path="/merchant" element={<RequireRole role="merchant"><MerchantLayout /></RequireRole>}>
               <Route index element={<Navigate to="analytics" replace />} />
               <Route path="analytics" element={<MerchantAnalyticsPage />} />
-              <Route path="data" element={<MerchantDataPage />} />
+              <Route path="data" element={<Navigate to="/merchant/products" replace />} />
               <Route path="inventory" element={<Navigate to="/merchant/products" replace />} />
               <Route path="products" element={<MerchantProductsPage />} />
               <Route path="campaigns" element={<MerchantCampaignsPage />} />
@@ -65,11 +66,14 @@ export default function App() {
               <Route path="merchant-feedback" element={<MerchantFeedbackPage admin />} />
               <Route path="moderation" element={<AdminModerationPage />} />
               <Route path="financial-analytics" element={<Suspense fallback={<p className="px-4 py-8 text-xs text-muted">Đang tải báo cáo tài chính…</p>}><AdminFinancialAnalyticsPage /></Suspense>} />
+              <Route path="product-trends" element={<Suspense fallback={<p className="px-4 py-8 text-xs text-muted">Đang tải phân tích xu hướng AI…</p>}><AdminProductTrendsPage /></Suspense>} />
               <Route path="master-data" element={<Suspense fallback={<p className="px-4 py-8 text-xs text-muted">Đang tải dữ liệu nền…</p>}><AdminMasterDataPage /></Suspense>} />
               <Route path="*" element={<NotFound />} />
             </Route>
             <Route element={<UserLayout />}>
               <Route index element={<Home />} />
+              <Route path="terms" element={<LegalDocumentPage type="terms" />} />
+              <Route path="privacy" element={<LegalDocumentPage type="privacy" />} />
               <Route path="profile/merchant-registration" element={<RequireAuth><MerchantEnrollmentPage /></RequireAuth>} />
               <Route path="vip" element={<RequireAuth><VipPlansPage /></RequireAuth>} />
               <Route path="vip/checkout" element={<RequireAuth><VipCheckoutPage /></RequireAuth>} />

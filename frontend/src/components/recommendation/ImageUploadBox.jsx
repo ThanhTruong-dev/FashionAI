@@ -60,6 +60,7 @@ export default function ImageUploadBox({
   }
   function remove() {
     validationVersion.current += 1;
+    setPreview("");
     onChange(null);
     setError("");
     onValidationChange(false);
@@ -81,10 +82,10 @@ export default function ImageUploadBox({
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);
-          validate(event.dataTransfer.files[0]);
+          validate(event.dataTransfer.files?.[0]);
         }}
       >
-        {preview ? (
+        {image && preview ? (
           <>
             <img
               src={preview}
@@ -92,7 +93,7 @@ export default function ImageUploadBox({
               className="mb-4 max-h-64 max-w-full rounded-md object-contain"
             />
             <p className="mb-3 max-w-full truncate text-xs text-muted">
-              {image.name}
+              {image?.name || "Ảnh tham khảo"}
             </p>
             <Button
               variant="outline"
@@ -138,7 +139,7 @@ export default function ImageUploadBox({
           tabIndex={-1}
           aria-label="Chọn ảnh tham khảo"
           disabled={disabled}
-          onChange={(event) => validate(event.target.files[0])}
+          onChange={(event) => validate(event.target.files?.[0])}
         />
       </div>
       {error && (

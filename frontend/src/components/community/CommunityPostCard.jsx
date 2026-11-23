@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Bookmark,
+  ChevronLeft,
+  ChevronRight,
   Heart,
+  Images,
   MessageCircle,
   Store,
   UserRoundPlus,
@@ -11,18 +15,21 @@ import Button from "../common/Button";
 import Card from "../common/Card";
 import { useCommunity } from "../../contexts/CommunityContext";
 import { useAuth } from "../../hooks/useAuth";
-import { emptyImage } from "../../services/communityService";
+import { emptyImage, isCurrentUserId } from "../../services/communityService";
+import { trackCampaignClick } from "../../services/campaignService";
 
 import formatPrice from "../../utils/formatPrice";
 
-export function ProductTile({ product }) {
-  return (
-    <a
-      href={product.shopUrl}
-      target="_blank"
-      rel="noreferrer"
-      className="flex min-w-0 items-center gap-3 rounded-lg border border-line p-2.5 transition hover:border-primary"
-    >
+export function ProductTile({ product, campaignId = null }) {
+  const rawUrl = (product.shopUrl || product.product_url || product.externalUrl || "").trim();
+  const hasShopUrl = Boolean(rawUrl);
+  const handleProductClick = () => {
+    if (campaignId && product.id) {
+      trackCampaignClick(campaignId, product.id).catch(() => {});
+    }
+  };
+  const content = (
+    <>
       <img
         src={product.image || emptyImage}
         alt=""
@@ -41,7 +48,31 @@ export function ProductTile({ product }) {
           {product.shopName}
         </span>
       </span>
-      <Store size={15} className="shrink-0 text-muted" aria-hidden="true" />
+      <Store
+        size={15}
+        className={`shrink-0 ${hasShopUrl ? "text-primary" : "text-muted"}`}
+        aria-hidden="true"
+      />
+    </>
+  );
+
+  if (!hasShopUrl) {
+    return (
+      <div className="flex min-w-0 items-center gap-3 rounded-lg border border-line p-2.5">
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <a
+      href={rawUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={handleProductClick}
+      className="flex min-w-0 items-center gap-3 rounded-lg border border-line p-2.5 transition hover:border-primary"
+    >
+      {content}
     </a>
   );
 }
@@ -59,8 +90,15 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
   const isFollowing = followingIds.includes(creator.id);
   const isLiked = likedIds.includes(post.id);
   const isSaved = savedIds.includes(post.id);
-  const isSelf = creator.id === "current-user" || String(creator.id) === String(session?.id || session?.userId);
+  const isSelf = isCurrentUserId(session, creator.id);
   const creatorProfileUrl = isSelf ? "/profile" : `/profile/${encodeURIComponent(creator.id)}`;
+  const gallery = post.images?.length
+    ? post.images
+    : [{ id: "cover", dataUrl: post.image || emptyImage }];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const safeIndex = activeIndex < gallery.length ? activeIndex : 0;
+  const activeImage = gallery[safeIndex]?.dataUrl || post.image || emptyImage;
+  const hasMultiple = gallery.length > 1;
 
   return (
     <Card className="overflow-hidden p-0">
@@ -80,12 +118,19 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
           />
         </Link>
         <div className="min-w-0 flex-1">
-          <Link
-            to={creatorProfileUrl}
-            className="block w-fit max-w-full truncate rounded-sm text-sm font-semibold text-ink hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-          >
-            {creator.name}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to={creatorProfileUrl}
+              className="block w-fit max-w-full truncate rounded-sm text-sm font-semibold text-ink hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              {creator.name}
+            </Link>
+            {post.isSponsored && (
+              <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-primary">
+                Tài trợ
+              </span>
+            )}
+          </div>
           <p className="text-xs text-muted">
             {creator.handle} ·{" "}
             {new Intl.DateTimeFormat("vi-VN", {
@@ -107,19 +152,72 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
         )}
       </div>
 
-      <Link
-        to={`/community/${post.id}`}
-        className="mt-4 block bg-neutral-soft"
-        aria-label={`Mở bài viết: ${post.title}`}
-      >
-        <img
-          src={post.image || emptyImage}
-          alt={post.title}
-          className={`block h-auto w-full object-contain ${compact ? "max-h-[70vh]" : "max-h-[85vh]"}`}
-          loading="lazy"
-          onError={(e) => { e.currentTarget.src = emptyImage; }}
-        />
-      </Link>
+      <div className="relative mt-4 bg-[#f6f3ee]">
+        <Link
+          to={`/community/${post.id}`}
+          className="block"
+          aria-label={`Mở bài viết: ${post.title}`}
+        >
+          <img
+            src={activeImage}
+            alt={post.title}
+            className={`block h-auto w-full object-contain ${compact ? "max-h-[70vh]" : "max-h-[85vh]"}`}
+            loading="lazy"
+            onError={(e) => { e.currentTarget.src = emptyImage; }}
+          />
+        </Link>
+
+        {hasMultiple && (
+          <>
+            <span className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-xs">
+              <Images size={12} aria-hidden="true" />
+              {safeIndex + 1} / {gallery.length}
+            </span>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setActiveIndex((idx) => (idx - 1 + gallery.length) % gallery.length);
+              }}
+              aria-label="Ảnh trước"
+              className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur-xs transition hover:bg-white hover:text-primary"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setActiveIndex((idx) => (idx + 1) % gallery.length);
+              }}
+              aria-label="Ảnh tiếp theo"
+              className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur-xs transition hover:bg-white hover:text-primary"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+              {gallery.map((img, index) => (
+                <button
+                  key={img.id || index}
+                  type="button"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setActiveIndex(index);
+                  }}
+                  aria-label={`Xem ảnh ${index + 1}`}
+                  aria-pressed={index === safeIndex}
+                  className={`h-2 rounded-full transition-all ${
+                    index === safeIndex ? "w-5 bg-primary shadow-sm" : "w-2 bg-white/80 hover:bg-white"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
 
       <div className="space-y-3 px-5 py-4">
         <div>
@@ -143,7 +241,7 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
         {post.products.length > 0 && (
           <div className="grid gap-2 sm:grid-cols-2">
             {post.products.map((product) => (
-              <ProductTile key={product.id} product={product} />
+              <ProductTile key={product.id} product={product} campaignId={post.campaignId} />
             ))}
           </div>
         )}

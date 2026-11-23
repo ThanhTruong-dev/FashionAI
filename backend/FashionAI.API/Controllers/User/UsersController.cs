@@ -90,4 +90,25 @@ public sealed class UsersController(IEngagementService engagementService) : Cont
         var following = await engagementService.GetFollowingAsync(userId, cancellationToken);
         return Ok(ApiResponse<IReadOnlyList<UserFollowDto>>.Ok(following, "Following retrieved."));
     }
+
+    [HttpGet("/api/v1/users/{userId:int}/public-profile")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPublicProfile(int userId, CancellationToken cancellationToken)
+    {
+        var profile = await engagementService.GetPublicProfileAsync(userId, cancellationToken);
+        return profile is null
+            ? NotFound(ApiResponse<PublicUserProfileDto>.Fail("User not found.", "Người dùng không tồn tại hoặc tài khoản không hoạt động."))
+            : Ok(ApiResponse<PublicUserProfileDto>.Ok(profile, "Public profile retrieved."));
+    }
+
+    [HttpGet("/api/v1/users/me/notifications")]
+    [Authorize]
+    public async Task<IActionResult> GetMyNotifications([FromQuery] int limit = 25, CancellationToken cancellationToken = default)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(ApiResponse<UserNotificationsResponse>.Fail("Invalid user identity.", "Phiên đăng nhập không hợp lệ."));
+
+        var response = await engagementService.GetUserNotificationsAsync(userId, limit, cancellationToken);
+        return Ok(ApiResponse<UserNotificationsResponse>.Ok(response, "Notifications retrieved."));
+    }
 }

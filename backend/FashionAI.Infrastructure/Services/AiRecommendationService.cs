@@ -78,7 +78,8 @@ public sealed class AiRecommendationService : IAiRecommendationService
         var normalizedMarketplace = marketplace?.Trim().ToLowerInvariant();
         var normalizedShape = NormalizeBodyShape(bodyShape);
 
-        var (candidateProducts, catalogStatus) = await LoadCandidatesAndStatusAsync(limit, normalizedSource, normalizedMarketplace, cancellationToken);
+        var (candidateProducts, catalogStatus) = await LoadCandidatesAndStatusAsync(
+            limit, normalizedSource, normalizedMarketplace, filters?.MinPrice, filters?.MaxPrice, cancellationToken);
 
         var requestPayload = new AiRecommendationRequest(
             Products: candidateProducts,
@@ -151,7 +152,8 @@ public sealed class AiRecommendationService : IAiRecommendationService
         var normalizedSource = source?.Trim().ToLowerInvariant() ?? "all";
         var normalizedMarketplace = marketplace?.Trim().ToLowerInvariant();
 
-        var (candidateProducts, catalogStatus) = await LoadCandidatesAndStatusAsync(limit, normalizedSource, normalizedMarketplace, cancellationToken);
+        var (candidateProducts, catalogStatus) = await LoadCandidatesAndStatusAsync(
+            limit, normalizedSource, normalizedMarketplace, filters?.MinPrice, filters?.MaxPrice, cancellationToken);
 
         var productsJson = SerializeProductsBounded(candidateProducts);
         var preferencesJson = JsonSerializer.Serialize(preferences ?? new UserPreferences(), JsonOptions);
@@ -221,131 +223,6 @@ public sealed class AiRecommendationService : IAiRecommendationService
         using (response)
         {
             return await HandleAiResponseAsync(response, cancellationToken);
-        }
-    }
-
-    public async Task<AiTryOn2DStatusResponse> GetTryOn2DStatusAsync(CancellationToken cancellationToken = default)
-    {
-        HttpResponseMessage response;
-        try
-        {
-            response = await _httpClient.GetAsync("v1/try-on-2d/status", cancellationToken);
-        }
-        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
-        {
-            _logger.LogError(ex, "Timeout connecting to FastAPI /v1/try-on-2d/status.");
-            throw new AiServiceTimeoutException("The 2D try-on status request timed out.", ex);
-        }
-        catch (HttpRequestException ex)
-        {
-            _logger.LogError(ex, "Cannot reach FastAPI /v1/try-on-2d/status at {BaseAddress}.", _httpClient.BaseAddress);
-            throw new AiServiceUnavailableException($"AI Service is unreachable at {_httpClient.BaseAddress}.", ex);
-        }
-
-        using (response)
-        {
-            return await HandleTypedAiResponseAsync<AiTryOn2DStatusResponse>(response, cancellationToken);
-        }
-    }
-
-    public async Task<AiTryOn2DResponse> GenerateTryOn2DAsync(
-        Stream personStream,
-        string personFileName,
-        string personContentType,
-        Stream? garmentStream = null,
-        string? garmentFileName = null,
-        string? garmentContentType = null,
-        string? garmentImageUrl = null,
-        string category = "auto",
-        string? garmentName = null,
-        string? hfToken = null,
-        CancellationToken cancellationToken = default)
-    {
-        ValidateImage(personStream, string.IsNullOrWhiteSpace(personFileName) ? "person.jpg" : personFileName, personContentType ?? "image/jpeg");
-
-        MemoryStream? downloadedGarmentStream = null;
-        try
-        {
-            Stream activeGarmentStream;
-            string activeGarmentName;
-            string activeGarmentMime;
-
-            if (garmentStream is not null)
-            {
-                activeGarmentName = string.IsNullOrWhiteSpace(garmentFileName) ? "garment.jpg" : garmentFileName;
-                activeGarmentMime = string.IsNullOrWhiteSpace(garmentContentType) ? "image/jpeg" : garmentContentType;
-                ValidateImage(garmentStream, activeGarmentName, activeGarmentMime);
-                activeGarmentStream = garmentStream;
-            }
-            else if (!string.IsNullOrWhiteSpace(garmentImageUrl))
-            {
-                if (TryExtractHmCatalogPath(garmentImageUrl, out var hmRelativePath))
-                {
-                    (downloadedGarmentStream, activeGarmentName, activeGarmentMime) =
-                        await DownloadHmCatalogGarmentImageAsync(hmRelativePath, cancellationToken);
-                }
-                else
-                {
-                    (downloadedGarmentStream, activeGarmentName, activeGarmentMime) =
-                        await DownloadPublicGarmentImageAsync(garmentImageUrl, cancellationToken);
-                }
-
-                ValidateImage(downloadedGarmentStream, activeGarmentName, activeGarmentMime);
-                activeGarmentStream = downloadedGarmentStream;
-            }
-            else
-            {
-                throw new AiServiceException(HttpStatusCode.UnprocessableEntity, "missing_garment_image",
-                    "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 2D.");
-            }
-
-            using var multipart = new MultipartFormDataContent();
-
-            var personContent = new StreamContent(personStream);
-            personContent.Headers.ContentType = new MediaTypeHeaderValue((personContentType ?? "image/jpeg").Trim().ToLowerInvariant());
-            multipart.Add(personContent, "person_image", Path.GetFileName(string.IsNullOrWhiteSpace(personFileName) ? "person.jpg" : personFileName));
-
-            var garmentContent = new StreamContent(activeGarmentStream);
-            garmentContent.Headers.ContentType = new MediaTypeHeaderValue(activeGarmentMime.Trim().ToLowerInvariant());
-            multipart.Add(garmentContent, "garment_image", Path.GetFileName(activeGarmentName));
-
-            var normalizedCat = string.IsNullOrWhiteSpace(category) ? "auto" : category.Trim().ToLowerInvariant();
-            multipart.Add(new StringContent(normalizedCat, Encoding.UTF8), "category");
-
-            if (!string.IsNullOrWhiteSpace(garmentName))
-            {
-                multipart.Add(new StringContent(garmentName.Trim(), Encoding.UTF8), "garment_name");
-            }
-
-            if (!string.IsNullOrWhiteSpace(hfToken))
-            {
-                multipart.Add(new StringContent(hfToken.Trim(), Encoding.UTF8), "hf_token");
-            }
-
-            HttpResponseMessage response;
-            try
-            {
-                response = await _httpClient.PostAsync("v1/try-on-2d", multipart, cancellationToken);
-            }
-            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
-            {
-                _logger.LogError(ex, "Timeout connecting to FastAPI /v1/try-on-2d.");
-                throw new AiServiceTimeoutException("Quá trình ghép ảnh mặc thử 2D bị quá thời gian chờ. Vui lòng thử lại.", ex);
-            }
-            catch (HttpRequestException ex)
-            {
-                _logger.LogError(ex, "Cannot reach FastAPI /v1/try-on-2d at {BaseAddress}.", _httpClient.BaseAddress);
-                throw new AiServiceUnavailableException($"AI Service is unreachable at {_httpClient.BaseAddress}.", ex);
-            }
-
-            using (response)
-            {
-                return await HandleTypedAiResponseAsync<AiTryOn2DResponse>(response, cancellationToken);
-            }
-        }
-        finally
-        {
-            downloadedGarmentStream?.Dispose();
         }
     }
 
@@ -463,6 +340,127 @@ public sealed class AiRecommendationService : IAiRecommendationService
         }
     }
 
+    public async Task<object?> GetTryOn2DStatusAsync(CancellationToken cancellationToken = default)
+    {
+        HttpResponseMessage response;
+        try
+        {
+            response = await _httpClient.GetAsync("v1/try-on-2d/status", cancellationToken);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "Timeout connecting to FastAPI /v1/try-on-2d/status.");
+            throw new AiServiceTimeoutException("The 2D try-on status request timed out.", ex);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "Cannot reach FastAPI /v1/try-on-2d/status at {BaseAddress}.", _httpClient.BaseAddress);
+            throw new AiServiceUnavailableException($"AI Service is unreachable at {_httpClient.BaseAddress}.", ex);
+        }
+
+        using (response)
+        {
+            return await HandleTypedAiResponseAsync<System.Text.Json.Nodes.JsonObject>(response, cancellationToken);
+        }
+    }
+
+    public async Task<object?> GenerateTryOn2DAsync(
+        Stream personStream,
+        string? personFileName = null,
+        string? personContentType = null,
+        Stream? garmentStream = null,
+        string? garmentFileName = null,
+        string? garmentContentType = null,
+        string? garmentImageUrl = null,
+        string category = "auto",
+        string? garmentName = null,
+        CancellationToken cancellationToken = default)
+    {
+        var activePersonName = string.IsNullOrWhiteSpace(personFileName) ? "person.jpg" : personFileName;
+        var activePersonMime = string.IsNullOrWhiteSpace(personContentType) ? "image/jpeg" : personContentType;
+        ValidateImage(personStream, activePersonName, activePersonMime);
+
+        MemoryStream? downloadedGarmentStream = null;
+        try
+        {
+            Stream activeGarmentStream;
+            string activeGarmentName;
+            string activeGarmentMime;
+
+            if (garmentStream is not null)
+            {
+                activeGarmentName = string.IsNullOrWhiteSpace(garmentFileName) ? "garment.jpg" : garmentFileName;
+                activeGarmentMime = string.IsNullOrWhiteSpace(garmentContentType) ? "image/jpeg" : garmentContentType;
+                ValidateImage(garmentStream, activeGarmentName, activeGarmentMime);
+                activeGarmentStream = garmentStream;
+            }
+            else if (!string.IsNullOrWhiteSpace(garmentImageUrl))
+            {
+                if (TryExtractHmCatalogPath(garmentImageUrl, out var hmRelativePath))
+                {
+                    (downloadedGarmentStream, activeGarmentName, activeGarmentMime) =
+                        await DownloadHmCatalogGarmentImageAsync(hmRelativePath, cancellationToken);
+                }
+                else
+                {
+                    (downloadedGarmentStream, activeGarmentName, activeGarmentMime) =
+                        await DownloadPublicGarmentImageAsync(garmentImageUrl, cancellationToken);
+                }
+
+                ValidateImage(downloadedGarmentStream, activeGarmentName, activeGarmentMime);
+                activeGarmentStream = downloadedGarmentStream;
+            }
+            else
+            {
+                throw new AiServiceException(HttpStatusCode.UnprocessableEntity, "missing_garment_image",
+                    "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 2D.");
+            }
+
+            using var multipart = new MultipartFormDataContent();
+
+            var personContent = new StreamContent(personStream);
+            personContent.Headers.ContentType = new MediaTypeHeaderValue(activePersonMime.Trim().ToLowerInvariant());
+            multipart.Add(personContent, "person_image", Path.GetFileName(activePersonName));
+
+            var garmentContent = new StreamContent(activeGarmentStream);
+            garmentContent.Headers.ContentType = new MediaTypeHeaderValue(activeGarmentMime.Trim().ToLowerInvariant());
+            multipart.Add(garmentContent, "garment_image", Path.GetFileName(activeGarmentName));
+
+            var normalizedCat = string.IsNullOrWhiteSpace(category) ? "auto" : category.Trim().ToLowerInvariant();
+            multipart.Add(new StringContent(normalizedCat, Encoding.UTF8), "category");
+
+            if (!string.IsNullOrWhiteSpace(garmentName))
+            {
+                multipart.Add(new StringContent(garmentName.Trim(), Encoding.UTF8), "garment_name");
+            }
+
+            HttpResponseMessage response;
+            try
+            {
+                response = await _httpClient.PostAsync("v1/try-on-2d", multipart, cancellationToken);
+            }
+            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogError(ex, "Timeout connecting to FastAPI /v1/try-on-2d.");
+                throw new AiServiceTimeoutException("Quá trình ghép ảnh mặc thử 2D bị quá thời gian chờ. Vui lòng thử lại.", ex);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Cannot reach FastAPI /v1/try-on-2d at {BaseAddress}.", _httpClient.BaseAddress);
+                throw new AiServiceUnavailableException($"AI Service is unreachable at {_httpClient.BaseAddress}.", ex);
+            }
+
+            using (response)
+            {
+                return await HandleTypedAiResponseAsync<System.Text.Json.Nodes.JsonObject>(response, cancellationToken);
+            }
+        }
+        finally
+        {
+            downloadedGarmentStream?.Dispose();
+        }
+    }
+
     private static bool TryExtractHmCatalogPath(string rawUrl, out string relativePath)
     {
         relativePath = string.Empty;
@@ -561,7 +559,7 @@ public sealed class AiRecommendationService : IAiRecommendationService
             }
         };
         using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("FashionAI-TryOn2D/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("FashionAI-TryOn3D/1.0");
 
         HttpResponseMessage response;
         try
@@ -725,12 +723,23 @@ public sealed class AiRecommendationService : IAiRecommendationService
     }
 
     private async Task<(IReadOnlyList<RecommendationProduct> Products, CatalogStatus Status)> LoadCandidatesAndStatusAsync(
-        int limit, string source, string? marketplace, CancellationToken cancellationToken)
+        int limit,
+        string source,
+        string? marketplace,
+        decimal? minPrice,
+        decimal? maxPrice,
+        CancellationToken cancellationToken)
     {
         var candidateLimit = Math.Clamp(Math.Max(limit, 500), 1, 1000);
         try
         {
-            var products = await _productService.GetCandidateProductsAsync(candidateLimit, source, marketplace, cancellationToken);
+            var products = await _productService.GetCandidateProductsAsync(
+                candidateLimit,
+                source,
+                marketplace,
+                cancellationToken,
+                minPrice,
+                maxPrice);
             return (products, DetermineCatalogStatus(source));
         }
         catch (Exception ex) when (ex is SqlException or TimeoutException or DbException or InvalidOperationException)

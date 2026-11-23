@@ -222,21 +222,20 @@ public sealed class AiRecommendationController(
     {
         if (form.PersonImage is not { Length: > 0 })
         {
-            return InvalidInput("missing_person_image", "Vui lòng tải ảnh người dùng lên để mặc thử 2D.");
+            return InvalidInput("missing_person_image", "Vui lòng tải ảnh dáng người của bạn lên để mặc thử 2D.");
         }
 
         var hasGarmentFile = form.GarmentImage is { Length: > 0 };
         var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
         if (!hasGarmentFile && !hasGarmentUrl)
         {
-            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên.");
+            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 2D.");
         }
 
         Stream? localGarmentStream = null;
         try
         {
             await using var personStream = form.PersonImage.OpenReadStream();
-
             Stream? garmentStream = null;
             string? garmentFileName = null;
             string? garmentContentType = null;
@@ -272,7 +271,6 @@ public sealed class AiRecommendationController(
                     garmentImageUrl: remoteGarmentUrl,
                     category: form.Category,
                     garmentName: form.GarmentName,
-                    hfToken: form.HfToken,
                     cancellationToken: cancellationToken);
 
                 return Ok(ApiResponse<object?>.Ok(response));
@@ -926,9 +924,6 @@ public sealed class TryOn2DForm
 
     [FromForm(Name = "garmentName")]
     public string? GarmentName { get; init; }
-
-    [FromForm(Name = "hfToken")]
-    public string? HfToken { get; init; }
 }
 
 public sealed class TryOn3DForm

@@ -5,6 +5,37 @@ import { isRealApi } from "../config/features";
 export const communityIsLive = () => isRealApi("COMMUNITY_API");
 export const emptyImage = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23eee8df'/%3E%3C/svg%3E";
 
+export function getNumericAccountId(session) {
+  for (const candidate of [session?.accountId, session?.id, session?.userId]) {
+    if (candidate === undefined || candidate === null || candidate === "") continue;
+    const text = String(candidate).trim();
+    if (/^\d+$/.test(text)) {
+      const parsed = Number(text);
+      if (Number.isSafeInteger(parsed) && parsed > 0) return parsed;
+    }
+  }
+  return null;
+}
+
+export function getSessionCreatorId(session) {
+  const numericId = getNumericAccountId(session);
+  if (numericId !== null) return String(numericId);
+  return String(session?.id || session?.userId || "current-user");
+}
+
+export function isCurrentUserId(session, candidateId) {
+  if (candidateId === undefined || candidateId === null || candidateId === "") return false;
+  const target = String(candidateId).trim();
+  if (!target) return false;
+  if (target === "current-user") return true;
+  for (const own of [session?.accountId, session?.id, session?.userId]) {
+    if (own !== undefined && own !== null && own !== "" && String(own).trim() === target) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function normalizeImageUrl(url) {
   if (!url || typeof url !== "string") return emptyImage;
   if (url.includes(".invalid")) return emptyImage;
@@ -39,14 +70,17 @@ export function postView(post) {
     styles: [],
     hashtags: [],
     comments: [],
-    type: "featured",
+    type: post.isSponsored ? "sponsored" : "featured",
+    isSponsored: Boolean(post.isSponsored),
+    campaignId: post.campaignId ?? null,
+    boostTier: post.boostTier || null,
     products: (post.tags || []).map((tag) => ({
       id: String(tag.productId),
       name: tag.productName,
       image: normalizeImageUrl(tag.productImageUrl),
-      price: null,
-      shopName: "",
-      shopUrl: "",
+      price: tag.productPrice ?? null,
+      shopName: tag.shopName || "",
+      shopUrl: tag.productUrl || "",
       positionX: tag.positionX,
       positionY: tag.positionY,
       imageId: String(tag.imageId)
@@ -64,6 +98,8 @@ export const creatorView = (id, name, avatar = null) => ({
 
 export const getPosts = async (page = 1, authorId = null) => (await api.get("/posts", { params: { page, pageSize: 20, ...(authorId == null ? {} : { authorId }) } })).data;
 export const getPost = async (id) => (await api.get(`/posts/${id}`)).data;
+export const updatePost = async (id, payload) => (await api.put(`/posts/${id}`, payload)).data;
+export const deletePost = async (id) => (await api.delete(`/posts/${id}`)).data;
 export const getComments = async (id, page = 1) => (await api.get(`/posts/${id}/comments`, { params: { page, pageSize: 100 } })).data;
 export const getLikeStatus = async (id) => (await api.get(`/posts/${id}/likes/status`)).data;
 export const getSaveStatus = async (id) => (await api.get(`/posts/${id}/save/status`)).data;
@@ -72,6 +108,8 @@ export const getSavedPosts = async (page = 1) => (await api.get("/posts/saved", 
 export const getFollowStatus = async (id) => (await api.get(`/users/${id}/follow/status`)).data;
 export const getFollowers = async (id) => (await api.get(`/users/${id}/followers`)).data;
 export const getFollowing = async (id) => (await api.get(`/users/${id}/following`)).data;
+export const getPublicProfile = async (id) => (await api.get(`/users/${id}/public-profile`)).data;
+export const getMyNotifications = async (limit = 25, signal) => (await api.get("/users/me/notifications", { params: { limit }, signal })).data;
 export const setFollow = async (id, following) => (await api[following ? "post" : "delete"](`/users/${id}/follow`)).data;
 export const setLike = async (id, liked) => (await api[liked ? "post" : "delete"](`/posts/${id}/likes`)).data;
 export const setSave = async (id, saved) => (await api[saved ? "post" : "delete"](`/posts/${id}/save`)).data;

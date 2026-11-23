@@ -12,6 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
+RUN pip install --no-cache-dir "gradio-client>=1.5,<2.0" "underthesea_core"
+
 # Runtime only: existing AI 3.4 inference code/assets and the already-trained
 # AI 3.5 Random Forest artifacts. No training data or training command is copied.
 COPY app ./app

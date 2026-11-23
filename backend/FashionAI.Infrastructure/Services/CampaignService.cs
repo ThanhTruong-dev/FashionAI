@@ -19,18 +19,26 @@ public sealed class CampaignService(ICampaignRepository campaignRepository) : IC
             return new CampaignCreationResult(null, "StyleTagIds cannot be null.");
         if (request.StartAt == default || request.EndAt <= request.StartAt)
             return new CampaignCreationResult(null, "EndAt must be later than a valid StartAt.");
-        if (request.MaxBudget <= 0)
-            return new CampaignCreationResult(null, "MaxBudget must be greater than zero.");
         if (string.IsNullOrWhiteSpace(request.BoostTier) || !new[] { "Standard", "Pro", "Premium" }.Contains(request.BoostTier, StringComparer.OrdinalIgnoreCase))
             return new CampaignCreationResult(null, "BoostTier must be Standard, Pro, or Premium.");
-        var ownUpload = System.Text.RegularExpressions.Regex.IsMatch(request.ImageUrl ?? "",
-            $@"^/uploads/campaigns/{userId}/[a-f0-9]{{32}}\.(jpg|jpeg|png|webp)$");
-        if (!ownUpload && (!Uri.TryCreate(request.ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps))
-            return new CampaignCreationResult(null, "Chọn ảnh đã tải lên hoặc nhập URL HTTPS hợp lệ.");
+        if (!request.IsDraft && string.IsNullOrWhiteSpace(request.Caption))
+            return new CampaignCreationResult(null, "Vui lòng nhập chú thích chiến dịch trước khi thanh toán.");
+
+        if (!request.IsDraft || !string.IsNullOrWhiteSpace(request.ImageUrl))
+        {
+            var ownUpload = System.Text.RegularExpressions.Regex.IsMatch(request.ImageUrl ?? "",
+                $@"^/uploads/campaigns/{userId}/[a-f0-9]{{32}}\.(jpg|jpeg|png|webp)$");
+            if (!ownUpload && (!Uri.TryCreate(request.ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps))
+                return new CampaignCreationResult(null, "Chọn ảnh đã tải lên hoặc nhập URL HTTPS hợp lệ.");
+        }
 
         var merchantId = await campaignRepository.FindMerchantIdByOwnerAsync(userId, cancellationToken);
         if (merchantId is null)
             return new CampaignCreationResult(null, "No merchant profile is associated with the authenticated user.", true);
+
+        var approvedMerchantId = await campaignRepository.FindApprovedMerchantIdByOwnerAsync(userId, cancellationToken);
+        if (approvedMerchantId is null)
+            return new CampaignCreationResult(null, "Hồ sơ nhà bán hàng của bạn đang chờ Admin xét duyệt. Bạn chưa thể tạo chiến dịch quảng cáo cho đến khi được phê duyệt.", true);
 
         if (!await campaignRepository.MerchantOwnsProductsAsync(merchantId.Value, request.ProductIds, cancellationToken))
             return new CampaignCreationResult(null, "One or more selected products do not belong to this merchant.");

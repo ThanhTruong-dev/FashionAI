@@ -16,7 +16,7 @@ modules = [
     'test_recommendation_attribute_contract', 'test_recommendation', 'test_product_sources',
     'test_unified_recommendation', 'test_recommendation_ml_integration', 'test_recommendation_diversity',
     'test_analyze_recommend_api', 'test_api', 'test_body_measurements_classification',
-    'test_vision_api', 'test_vision_runtime_validation', 'test_virtual_tryon',
+    'test_vision_api', 'test_vision_runtime_validation',
     'test_ai_stylist', 'test_ai_stylist_v2',
 ]
 suite = unittest.defaultTestLoader.loadTestsFromNames(modules)

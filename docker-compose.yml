@@ -33,15 +33,30 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
       Google__ClientId: "${GOOGLE_CLIENT_ID:-190727400309-l6v6off2aoeudrtueeodj62e7c1lrsbd.apps.googleusercontent.com}"
+      Google__ClientSecret: "${GOOGLE_CLIENT_SECRET:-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}"
       Auth__JwtSecret: "${JWT_SECRET:-FashionAISecretKeySuperSecureForJwtTokenAuthentication123456!}"
       Auth__GoogleClientId: "${GOOGLE_CLIENT_ID:-190727400309-l6v6off2aoeudrtueeodj62e7c1lrsbd.apps.googleusercontent.com}"
-      Auth__FacebookAppId: "${FACEBOOK_APP_ID:-1828651654999475}"
-      Auth__FacebookAppSecret: "${FACEBOOK_APP_SECRET:-}"
+      Auth__GoogleClientSecret: "${GOOGLE_CLIENT_SECRET:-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}"
+      Email__Smtp__Host: "${EMAIL_SMTP_HOST:-smtp.gmail.com}"
+      Email__Smtp__Port: "${EMAIL_SMTP_PORT:-587}"
+      Email__Smtp__EnableSsl: "${EMAIL_SMTP_ENABLE_SSL:-true}"
+      Email__Smtp__SenderEmail: "${EMAIL_SMTP_SENDER_EMAIL:-fashionaic1se72@gmail.com}"
+      Email__Smtp__SenderName: "${EMAIL_SMTP_SENDER_NAME:-FashionAI}"
+      Email__Smtp__Username: "${EMAIL_SMTP_USERNAME:-fashionaic1se72@gmail.com}"
+      Email__Smtp__Password: "${EMAIL_SMTP_PASSWORD:-ykpj rvah qfzx stab}"
       Jwt__SigningKey: "${JWT_SIGNING_KEY:-${JWT_SECRET:-FashionAISecretKeySuperSecureForJwtTokenAuthentication123456!}}"
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=fashionai_db;User Id=sa;Password=${MSSQL_SA_PASSWORD:-FashionAI_Local_Dev_Only_ChangeMe!2026};Encrypt=False;TrustServerCertificate=True;"
       Redis__ConnectionString: redis:6379
       # Docker DNS, not localhost: localhost inside this container is the .NET API itself.
       AiService__BaseUrl: http://ai-service:8000
+      # SePay VietQR payment configuration (safe test-mode defaults; override in .env for live/sandbox).
+      SePay__BankCode: "${SEPAY_BANK_CODE:-MB}"
+      SePay__AccountNumber: "${SEPAY_ACCOUNT_NUMBER:-0000000000}"
+      SePay__AccountName: "${SEPAY_ACCOUNT_NAME:-FASHIONAI TEST}"
+      SePay__WebhookApiKey: "${SEPAY_WEBHOOK_API_KEY:-FashionAI_Local_Dev_Only_SePay_Webhook_Key_2026!}"
+      SePay__Mode: "${SEPAY_MODE:-test}"
+      SePay__ApiToken: "${SEPAY_API_TOKEN:-}"
+      Payments__EnableDemo: "${PAYMENTS_ENABLE_DEMO:-false}"
     volumes:
       - backend_uploads:/app/uploads
     depends_on:
@@ -64,10 +79,11 @@ services:
       RECOMMENDATION_ENGINE: ml
       RECOMMENDATION_SCORER_VERSION: "v3"
       BODY_SHAPE_ENGINE: "ensemble_v3"
-      AI_PUBLIC_BASE_URL: "http://localhost:5000"
+      AI_PUBLIC_BASE_URL: ""
       HF_TOKEN: "${HF_TOKEN:-}"
-      LOCAL_FASHN_BASE_URL: "http://host.docker.internal:18001"
-      LOCAL_FASHN_KEY_FILE: "/app/uploads/local_fashn_runtime.key"
+      SEGMIND_API_KEY: "${SEGMIND_API_KEY:-}"
+      FASHN_API_KEY: "${FASHN_API_KEY:-}"
+      FAL_KEY: "${FAL_KEY:-}"
     volumes:
       - ./ai-service/models/fashionnet.pt:/app/models/fashionnet.pt:ro
       - ./ai-service/models/products.csv:/app/models/products.csv:ro
@@ -94,9 +110,8 @@ services:
       args:
         # Vite bakes these values into the browser bundle. Browser localhost is the host,
         # whereas backend-to-AI traffic above stays on the Docker network.
-        VITE_API_BASE_URL: http://localhost:5000/api/v1
+        VITE_API_BASE_URL: /api/v1
         VITE_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-190727400309-l6v6off2aoeudrtueeodj62e7c1lrsbd.apps.googleusercontent.com}"
-        VITE_FACEBOOK_APP_ID: "${FACEBOOK_APP_ID:-1828651654999475}"
         VITE_USE_REAL_API: "true"
         VITE_FLAG_RECOMMENDATION_API: "true"
     container_name: fashionai_frontend

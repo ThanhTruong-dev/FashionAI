@@ -1,4 +1,5 @@
 using FashionAI.Core.Abstractions;
+using FashionAI.Core.DTOs.Campaigns;
 using FashionAI.Core.DTOs.Posts;
 using FashionAI.Core.Entities;
 using FashionAI.Infrastructure.Data;
@@ -19,8 +20,18 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
             throw new PostValidationException("Each image must have a URL or data URL no longer than 1,000,000 characters.");
 
         var productIds = request.Tags.Select(tag => tag.ProductId).Distinct().ToArray();
-        if (productIds.Length > 0 && await dbContext.Products.CountAsync(product => productIds.Contains(product.Id), cancellationToken) != productIds.Length)
-            throw new PostValidationException("One or more products do not exist.");
+        if (productIds.Length > 0)
+        {
+            var validApprovedCount = await dbContext.Products.AsNoTracking()
+                .CountAsync(product =>
+                    productIds.Contains(product.Id) &&
+                    product.Status == "active" &&
+                    product.IsAvailable &&
+                    (product.Merchant.Status == "verified" || product.Merchant.Status == "active"),
+                    cancellationToken);
+            if (validApprovedCount != productIds.Length)
+                throw new PostValidationException("Không thể gắn thẻ sản phẩm từ cửa hàng chưa được Admin xét duyệt hoặc đang tạm ẩn.");
+        }
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
         var post = new Post { UserId = userId, Caption = request.Caption.Trim() };
@@ -53,8 +64,52 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         var posts = dbContext.Posts.AsNoTracking().Where(post => post.Status == "active" && post.Visibility == "public");
         if (authorId.HasValue) posts = posts.Where(post => post.UserId == authorId.Value);
         var totalCount = await posts.CountAsync(cancellationToken);
-        var ids = await posts.OrderByDescending(post => post.CreatedAt).ThenByDescending(post => post.Id)
-            .Skip((page - 1) * pageSize).Take(pageSize).Select(post => post.Id).ToListAsync(cancellationToken);
+
+        List<int> ids;
+        if (!authorId.HasValue)
+        {
+            var sponsoredByProduct = await GetActiveSponsoredProductsAsync(cancellationToken);
+            if (sponsoredByProduct.Count > 0)
+            {
+                var promotedProductIds = sponsoredByProduct.Keys.ToList();
+                var promotedPostTags = await dbContext.PostProductTags.AsNoTracking()
+                    .Where(t => promotedProductIds.Contains(t.ProductId))
+                    .Select(t => new { t.PostId, t.ProductId })
+                    .ToListAsync(cancellationToken);
+
+                var boostRankByPost = new Dictionary<int, int>();
+                foreach (var tag in promotedPostTags)
+                {
+                    if (!sponsoredByProduct.TryGetValue(tag.ProductId, out var info)) continue;
+                    if (!boostRankByPost.TryGetValue(tag.PostId, out var existing) || info.Rank > existing)
+                        boostRankByPost[tag.PostId] = info.Rank;
+                }
+
+                var postMetas = await posts
+                    .Select(p => new { p.Id, p.CreatedAt })
+                    .ToListAsync(cancellationToken);
+
+                ids = postMetas
+                    .OrderByDescending(p => boostRankByPost.GetValueOrDefault(p.Id, 0))
+                    .ThenByDescending(p => p.CreatedAt)
+                    .ThenByDescending(p => p.Id)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .Select(p => p.Id)
+                    .ToList();
+            }
+            else
+            {
+                ids = await posts.OrderByDescending(post => post.CreatedAt).ThenByDescending(post => post.Id)
+                    .Skip((page - 1) * pageSize).Take(pageSize).Select(post => post.Id).ToListAsync(cancellationToken);
+            }
+        }
+        else
+        {
+            ids = await posts.OrderByDescending(post => post.CreatedAt).ThenByDescending(post => post.Id)
+                .Skip((page - 1) * pageSize).Take(pageSize).Select(post => post.Id).ToListAsync(cancellationToken);
+        }
+
         return new PagedPostsResponse { Items = await BuildResponses(ids, cancellationToken), Page = page, PageSize = pageSize, TotalCount = totalCount };
     }
 
@@ -62,6 +117,77 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
     {
         var exists = await dbContext.Posts.AsNoTracking().AnyAsync(post => post.Id == postId && post.Status == "active" && post.Visibility == "public", cancellationToken);
         return exists ? (await BuildResponses([postId], cancellationToken))[0] : null;
+    }
+
+    public async Task<PostResponse?> UpdateAsync(int userId, int postId, UpdatePostRequest request, CancellationToken cancellationToken)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Caption))
+            throw new PostValidationException("Nội dung bài viết không được để trống.");
+
+        var post = await dbContext.Posts.FirstOrDefaultAsync(p => p.Id == postId && p.Status == "active", cancellationToken);
+        if (post is null) return null;
+        if (post.UserId != userId) throw new UnauthorizedAccessException("Bạn không có quyền sửa bài viết này.");
+
+        post.Caption = request.Caption.Trim();
+
+        if (request.ImageUrls is { Count: > 0 })
+        {
+            ValidateImages(request.ImageUrls);
+            if (request.ImageUrls.Any(string.IsNullOrWhiteSpace) || request.ImageUrls.Any(url => url.Length > 1_000_000))
+                throw new PostValidationException("Mỗi ảnh phải có URL hoặc dữ liệu ảnh hợp lệ (tối đa 1.000.000 ký tự).");
+
+            var existingImages = await dbContext.PostImages
+                .Where(img => img.PostId == postId)
+                .OrderBy(img => img.SortOrder)
+                .ThenBy(img => img.Id)
+                .ToListAsync(cancellationToken);
+
+            // Update existing image rows in-place first so PostProductTags referencing PostImageId stay valid
+            for (var i = 0; i < request.ImageUrls.Count; i++)
+            {
+                if (i < existingImages.Count)
+                {
+                    existingImages[i].ImageUrl = request.ImageUrls[i];
+                    existingImages[i].SortOrder = i;
+                }
+                else
+                {
+                    dbContext.PostImages.Add(new PostImage
+                    {
+                        PostId = postId,
+                        ImageUrl = request.ImageUrls[i],
+                        SortOrder = i,
+                    });
+                }
+            }
+
+            if (existingImages.Count > request.ImageUrls.Count)
+            {
+                var removedImages = existingImages.Skip(request.ImageUrls.Count).ToList();
+                var removedIds = removedImages.Select(img => img.Id).ToArray();
+                var keepImageId = existingImages[0].Id;
+
+                await dbContext.PostProductTags
+                    .Where(tag => tag.PostId == postId && removedIds.Contains(tag.PostImageId))
+                    .ExecuteUpdateAsync(update => update.SetProperty(tag => tag.PostImageId, keepImageId), cancellationToken);
+
+                dbContext.PostImages.RemoveRange(removedImages);
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return (await BuildResponses([postId], cancellationToken))[0];
+    }
+
+    public async Task<PostServiceResult> DeleteAsync(int userId, bool isAdmin, int postId, CancellationToken cancellationToken)
+    {
+        var post = await dbContext.Posts.FirstOrDefaultAsync(p => p.Id == postId && p.Status == "active", cancellationToken);
+        if (post is null) return new PostServiceResult(false, false);
+        if (post.UserId != userId && !isAdmin) return new PostServiceResult(true, true);
+
+        post.Status = "deleted";
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return new PostServiceResult(true, false);
     }
 
     public async Task<PagedPostsResponse> GetSavedPostsAsync(int userId, int page, int pageSize, CancellationToken cancellationToken)
@@ -89,8 +215,13 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         var post = await dbContext.Posts.FirstOrDefaultAsync(item => item.Id == postId && item.Status == "active", cancellationToken);
         if (post is null) return null;
         if (post.UserId != userId) throw new UnauthorizedAccessException();
-        if (!await dbContext.Products.AnyAsync(product => product.Id == request.ProductId, cancellationToken))
-            throw new PostValidationException("Product does not exist.");
+        if (!await dbContext.Products.AsNoTracking().AnyAsync(product =>
+                product.Id == request.ProductId &&
+                product.Status == "active" &&
+                product.IsAvailable &&
+                (product.Merchant.Status == "verified" || product.Merchant.Status == "active"),
+                cancellationToken))
+            throw new PostValidationException("Không thể gắn thẻ sản phẩm từ cửa hàng chưa được Admin xét duyệt hoặc đang tạm ẩn.");
         var images = await dbContext.PostImages.Where(image => image.PostId == postId).OrderBy(image => image.SortOrder).ToListAsync(cancellationToken);
         var image = ResolveImage(images, request.ImageId, request.ImageIndex);
         var tag = new PostProductTag { PostId = postId, PostImageId = image.Id, ProductId = request.ProductId, PositionX = request.PositionX, PositionY = request.PositionY };
@@ -123,27 +254,80 @@ public sealed class PostService(AppDbContext dbContext) : IPostService
         var comments = await dbContext.Comments.AsNoTracking().Where(comment => postIds.Contains(comment.PostId) && !comment.IsDeleted).GroupBy(comment => comment.PostId).Select(group => new { Id = group.Key, Count = group.Count() }).ToDictionaryAsync(item => item.Id, item => item.Count, cancellationToken);
         var tagGroups = new Dictionary<int, IReadOnlyList<ProductTagResponse>>();
         foreach (var postId in postIds) tagGroups[postId] = await BuildTagResponses(postId, cancellationToken);
+        var sponsoredByProduct = await GetActiveSponsoredProductsAsync(cancellationToken);
         var orderById = postIds.Select((id, index) => new { id, index }).ToDictionary(item => item.id, item => item.index);
-        return posts.Select(post => new PostResponse
+        return posts.Select(post =>
         {
-            PostId = post.Id, Caption = post.Caption, AuthorId = post.UserId, AuthorName = post.AuthorName ?? "FashionAI user", CreatedAt = post.CreatedAt,
-            Images = images.Where(image => image.PostId == post.Id).Select(image => new PostImageResponse { ImageId = image.Id, ImageUrl = image.ImageUrl, ImageIndex = image.SortOrder }).ToList(),
-            Tags = tagGroups[post.Id], LikeCount = likes.GetValueOrDefault(post.Id), CommentCount = comments.GetValueOrDefault(post.Id)
+            var tags = tagGroups[post.Id];
+            (int CampaignId, string BoostTier, int Rank)? bestSponsor = null;
+            foreach (var tag in tags)
+            {
+                if (sponsoredByProduct.TryGetValue(tag.ProductId, out var info))
+                {
+                    if (bestSponsor is null || info.Rank > bestSponsor.Value.Rank)
+                        bestSponsor = info;
+                }
+            }
+            return new PostResponse
+            {
+                PostId = post.Id, Caption = post.Caption, AuthorId = post.UserId, AuthorName = post.AuthorName ?? "FashionAI user", CreatedAt = post.CreatedAt,
+                Images = images.Where(image => image.PostId == post.Id).Select(image => new PostImageResponse { ImageId = image.Id, ImageUrl = image.ImageUrl, ImageIndex = image.SortOrder }).ToList(),
+                Tags = tags, LikeCount = likes.GetValueOrDefault(post.Id), CommentCount = comments.GetValueOrDefault(post.Id),
+                IsSponsored = bestSponsor is not null,
+                CampaignId = bestSponsor?.CampaignId,
+                BoostTier = bestSponsor?.BoostTier
+            };
         }).OrderBy(post => orderById[post.PostId]).ToList();
+    }
+
+    private async Task<Dictionary<int, (int CampaignId, string BoostTier, int Rank)>> GetActiveSponsoredProductsAsync(CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        var activeLinks = await (from cp in dbContext.CampaignProducts.AsNoTracking()
+                                 join c in dbContext.Campaigns.AsNoTracking() on cp.CampaignId equals c.Id
+                                 where c.Status == "active" && c.StartAt <= now && c.EndAt >= now
+                                 select new { cp.ProductId, c.Id, c.BoostTier })
+                                .ToListAsync(cancellationToken);
+
+        var result = new Dictionary<int, (int CampaignId, string BoostTier, int Rank)>();
+        foreach (var link in activeLinks)
+        {
+            var tier = CampaignPricing.NormalizeBoostTier(link.BoostTier);
+            var rank = CampaignPricing.GetBoostRank(tier);
+            if (!result.TryGetValue(link.ProductId, out var existing) || rank > existing.Rank)
+                result[link.ProductId] = (link.Id, tier, rank);
+        }
+        return result;
     }
 
     private async Task<IReadOnlyList<ProductTagResponse>> BuildTagResponses(int postId, CancellationToken cancellationToken)
     {
         return await (from tag in dbContext.PostProductTags.AsNoTracking()
                       join product in dbContext.Products.AsNoTracking() on tag.ProductId equals product.Id
+                      join merchant in dbContext.Merchants.AsNoTracking() on product.MerchantId equals merchant.Id
                       join image in dbContext.PostImages.AsNoTracking() on tag.PostImageId equals image.Id
                       where tag.PostId == postId
+                          && (merchant.Status == "verified" || merchant.Status == "active")
                       orderby tag.Id
                       select new ProductTagResponse
                       {
-                          TagId = tag.Id, ProductId = product.Id, ProductName = product.Name,
-                          ProductImageUrl = dbContext.ProductImages.Where(productImage => productImage.ProductId == product.Id).OrderBy(productImage => productImage.SortOrder).Select(productImage => productImage.ImageUrl).FirstOrDefault(),
-                          PositionX = tag.PositionX, PositionY = tag.PositionY, ImageId = image.Id, ImageIndex = image.SortOrder
+                          TagId = tag.Id,
+                          ProductId = product.Id,
+                          ProductName = product.Name,
+                          ProductImageUrl = dbContext.ProductImages
+                              .Where(productImage => productImage.ProductId == product.Id)
+                              .OrderBy(productImage => productImage.SortOrder)
+                              .Select(productImage => productImage.ImageUrl)
+                              .FirstOrDefault(),
+                          ProductPrice = product.Price,
+                          ProductUrl = product.ExternalUrl,
+                          ShopName = string.IsNullOrWhiteSpace(merchant.ShopName)
+                              ? (product.Marketplace ?? "FashionAI Shop")
+                              : merchant.ShopName,
+                          PositionX = tag.PositionX,
+                          PositionY = tag.PositionY,
+                          ImageId = image.Id,
+                          ImageIndex = image.SortOrder
                       }).ToListAsync(cancellationToken);
     }
 

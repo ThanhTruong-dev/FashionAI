@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const currentYear = new Date().getFullYear();
 
 export default function Footer() {
@@ -8,13 +10,17 @@ export default function Footer() {
         className="flex flex-wrap items-center gap-3"
         aria-label="Thông tin website"
       >
-        <span title="Trang quyền riêng tư chưa có trong bản demo.">
-          Quyền riêng tư
-        </span>
+        <Link to="/terms" className="hover:text-primary hover:underline">
+          Điều khoản
+        </Link>
         <span aria-hidden="true">·</span>
-        <span title="Trang trợ giúp chưa có trong bản demo.">
+        <Link to="/privacy" className="hover:text-primary hover:underline">
+          Quyền riêng tư
+        </Link>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:support@fashionai.example" className="hover:text-primary hover:underline">
           Trợ giúp
-        </span>
+        </a>
         <span aria-hidden="true">·</span>
         <span lang="vi">Tiếng Việt</span>
       </nav>

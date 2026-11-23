@@ -14,6 +14,10 @@ public sealed class MerchantProductService(AppDbContext dbContext) : IMerchantPr
     private static readonly Regex DataImageRegex = new(
         @"^data:image/(?<ext>jpeg|jpg|png|webp);base64,(?<data>[A-Za-z0-9+/=\s]+)$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static bool IsApprovedMerchantStatus(string? status) =>
+        string.Equals(status, "verified", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(status, "active", StringComparison.OrdinalIgnoreCase);
+
     private async Task<int> GetMerchantIdOrThrowAsync(int userId, CancellationToken cancellationToken)
     {
         var merchant = await dbContext.Merchants.AsNoTracking()
@@ -22,6 +26,24 @@ public sealed class MerchantProductService(AppDbContext dbContext) : IMerchantPr
         if (merchant is null)
         {
             throw new UnauthorizedAccessException("Tài khoản này chưa được liên kết với hồ sơ Merchant hợp lệ.");
+        }
+
+        return merchant.Id;
+    }
+
+    private async Task<int> GetApprovedMerchantIdOrThrowAsync(int userId, CancellationToken cancellationToken)
+    {
+        var merchant = await dbContext.Merchants.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.OwnerUserId == userId, cancellationToken);
+
+        if (merchant is null)
+        {
+            throw new UnauthorizedAccessException("Tài khoản này chưa được liên kết với hồ sơ Merchant hợp lệ.");
+        }
+
+        if (!IsApprovedMerchantStatus(merchant.Status))
+        {
+            throw new UnauthorizedAccessException("Hồ sơ nhà bán hàng của bạn đang chờ Admin xét duyệt. Bạn chưa thể thêm, sửa hoặc xóa sản phẩm cho đến khi được phê duyệt.");
         }
 
         return merchant.Id;
@@ -129,7 +151,7 @@ public sealed class MerchantProductService(AppDbContext dbContext) : IMerchantPr
         CreateMerchantProductRequest request,
         CancellationToken cancellationToken)
     {
-        var merchantId = await GetMerchantIdOrThrowAsync(userId, cancellationToken);
+        var merchantId = await GetApprovedMerchantIdOrThrowAsync(userId, cancellationToken);
 
         if (string.IsNullOrWhiteSpace(request.Name))
             throw new ArgumentException("Tên sản phẩm không được để trống.");
@@ -200,7 +222,7 @@ public sealed class MerchantProductService(AppDbContext dbContext) : IMerchantPr
         UpdateMerchantProductRequest request,
         CancellationToken cancellationToken)
     {
-        var merchantId = await GetMerchantIdOrThrowAsync(userId, cancellationToken);
+        var merchantId = await GetApprovedMerchantIdOrThrowAsync(userId, cancellationToken);
 
         var product = await dbContext.Products
             .Include(p => p.Category)
@@ -282,7 +304,7 @@ public sealed class MerchantProductService(AppDbContext dbContext) : IMerchantPr
 
     public async Task<bool> DeleteProductAsync(int userId, int productId, CancellationToken cancellationToken)
     {
-        var merchantId = await GetMerchantIdOrThrowAsync(userId, cancellationToken);
+        var merchantId = await GetApprovedMerchantIdOrThrowAsync(userId, cancellationToken);
 
         var product = await dbContext.Products
             .FirstOrDefaultAsync(p => p.Id == productId && p.MerchantId == merchantId, cancellationToken);

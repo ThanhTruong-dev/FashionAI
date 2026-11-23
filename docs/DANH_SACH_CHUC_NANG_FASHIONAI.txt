@@ -1,0 +1,342 @@
+================================================================================
+                    DANH SÁCH ĐẦY ĐỦ CHỨC NĂNG DỰ ÁN FASHIONAI
+      (Phân loại theo vai trò: Chung/Auth -> User -> Merchant -> Admin
+              và tách chi tiết từng tầng: FE | BE | AI Service)
+================================================================================
+
+TỔNG QUAN KIẾN TRÚC HỆ THỐNG:
+- Frontend (FE)   : React 19 + Vite + TailwindCSS + Three.js (3D Viewer), chạy qua Nginx (:3000)
+- Backend  (BE)   : ASP.NET Core .NET 10 + EF Core + SQL Server (:1433) + Redis (:6379), cổng (:5000)
+- AI Service (AI) : Python 3.12 + FastAPI + PyTorch + ONNX + YOLO/MediaPipe + RandomForest v3 + PhoBERT + Cloud 2D VTON, cổng (:8000)
+
+================================================================================
+PHẦN 1: CHỨC NĂNG CHUNG, KHÁCH (GUEST) & XÁC THỰC (AUTH / SHARED)
+================================================================================
+
+1.1. FRONTEND (FE)
+------------------
+- Trang Chủ & Khám phá (/ - Home.jsx):
+  + Xem trang giới thiệu (Hero editorial kèm minh họa Haute-Couture Atelier & thanh quét AI Stylist), bộ lọc phong cách / dịp mặc nhanh (Style & Occasion Quiz preview).
+  + Xem bảng tin Outfit nổi bật từ Cộng đồng và Catalog (lọc theo nguồn: Tất cả / FashionAI / Sàn TMĐT Shopee-Lazada).
+  + Ưu tiên hiển thị bài viết có gắn sản phẩm được tài trợ (nhãn "TÀI TRỢ") lên đầu bảng tin.
+  + Lưu yêu thích nhanh sản phẩm/outfit (đồng bộ localStorage hoặc API khi đã đăng nhập); yêu cầu đăng nhập với khách vãng lai.
+- Đăng nhập (/login - LoginPage.jsx):
+  + Đăng nhập bằng Email/Username + Mật khẩu.
+  + Đăng nhập một chạm bằng Google OAuth (Google Identity Services).
+  + Ghi nhớ phiên đăng nhập (localStorage / sessionStorage), tự động chuyển trang theo vai trò (User / Merchant / Admin).
+- Đăng ký tài khoản & Xác minh Email OTP (/register - RegisterPage.jsx, authService.js):
+  + Đăng ký tài khoản Shopper mới kèm kiểm tra hợp lệ biểu mẫu và xác minh email bắt buộc bằng mã OTP 6 chữ số gửi qua Gmail SMTP (nút Gửi mã OTP có đếm ngược gửi lại 45s, 6 ô nhập OTP hỗ trợ dán & tự chuyển ô, xác minh ngay trên form hoặc tự gửi/xác minh khi bấm Tạo tài khoản, tự reset trạng thái xác minh nếu người dùng sửa email).
+  + Hỗ trợ luồng Onboarding bằng Google.
+- Quên mật khẩu & Đặt lại mật khẩu (/reset-password - ResetPasswordPage.jsx):
+  + Nhập email nhận mã OTP 6 số gửi qua Gmail SMTP.
+  + Xác thực mã OTP và đặt mật khẩu mới.
+- Quản lý phiên & Bảo vệ route (AuthContext.jsx, RequireAuth.jsx, RequireRole.jsx, api.js):
+  + Tự động refresh Access Token khi hết hạn (401 interceptor gộp request đồng thời, chống race condition giữa nhiều tab).
+  + Phân quyền giao diện chặt chẽ theo role (Shopper / Merchant / Admin), trang 404 (NotFound.jsx), ErrorBoundary.
+  + Header chung hiển thị Avatar (hỗ trợ ảnh upload /uploads/), số dư lượt AI (AiQuotaContext), chuông thông báo theo vai trò (UserNotificationBell cho User/Shopper, MerchantSupportNotificationBell cho Merchant/Admin), chuẩn hóa nhãn tiếng Việt đồng bộ (fashionLabels.js), menu điều hướng theo quyền.
+
+1.2. BACKEND (BE)
+-----------------
+- AuthController (/api/v1/auth) & RegistrationEmailOtpService:
+  + POST /api/v1/auth/register/send-otp                : Kiểm tra trùng email/username, tạo mã OTP 6 số (hash SHA-256, TTL 5 phút, cooldown 45s, rate-limit register-otp) và gửi qua Gmail SMTP.
+  + POST /api/v1/auth/register/verify-otp              : Xác minh mã OTP 6 số (giới hạn 5 lần nhập sai), cấp VerificationToken dùng 1 lần (hiệu lực 15 phút).
+  + POST /api/v1/auth/register                         : Kiểm tra & tiêu thụ VerificationToken hoặc mã OTP 6 số hợp lệ, hash mật khẩu an toàn, gán role Shopper và đánh dấu IsEmailVerified = true.
+  + POST /api/v1/auth/login                            : Đăng nhập, cấp cặp JWT Access Token + Refresh Token (lưu user_sessions).
+  + POST /api/v1/auth/refresh                          : Làm mới Access Token bằng Refresh Token (rotation + thu hồi token cũ).
+  + POST /api/v1/auth/logout                           : Đăng xuất và thu hồi phiên Refresh Token trên server.
+  + POST /api/v1/auth/google                           : Xác thực Google ID Token (GoogleIdentityVerifier) -> đăng nhập / tạo tài khoản.
+  + POST /api/v1/auth/forgot-password                  : Tạo mã OTP reset password và đẩy vào hàng đợi gửi email nền (PasswordResetEmailQueue + SmtpPasswordResetEmailSender).
+  + POST /api/v1/auth/verify-reset-otp                 : Kiểm tra tính hợp lệ và hạn dùng của mã OTP.
+  + POST /api/v1/auth/reset-password                   : Đổi mật khẩu mới và vô hiệu hóa OTP/phiên cũ.
+  + (Alias tương thích: /api/v1/password-reset/forgot-password, /api/v1/password-reset/reset-password).
+- OnboardingController (/api/v1):
+  + POST /api/v1/onboarding/google                     : Đăng nhập / khởi tạo tài khoản qua Google onboarding.
+  + POST /api/v1/auth/google/link                      : Liên kết tài khoản Google vào tài khoản FashionAI hiện có.
+- Shared Catalog, Master Data & Images:
+  + GET  /api/v1/recommendation-products               : Lấy danh sách sản phẩm cho Trang chủ / AI (hỗ trợ lọc source, marketplace, min_price, max_price, search, category_id, style_id, phân trang).
+  + GET  /api/v1/catalog/products                      : Lấy danh sách sản phẩm catalog công khai.
+  + GET  /api/v1/catalog/suggestions                   : Gợi ý tìm kiếm sản phẩm nhanh.
+  + GET  /api/v1/catalog/settings                      : Lấy cấu hình cửa hàng catalog.
+  + GET  /api/v1/catalog/looks                         : Lấy bộ sưu tập phối đồ (Lookbook).
+  + GET  /api/v1/categories & /api/v1/categories/{id}  : Lấy danh mục sản phẩm.
+  + GET  /api/v1/master-data/{groupType}               : Lấy dữ liệu nền (StyleTag, Occasion, Category, Color, BodyShape...) cho các dropdown.
+  + GET  /v1/hm-images/{articleId}.jpg                 : Proxy ảnh sản phẩm H&M từ AI Service về trình duyệt (an toàn, không lộ mạng nội bộ).
+- Bảo mật & Hạ tầng BE:
+  + Rate Limiting theo IP cho login, refresh, logout, google-login, forgot-password, payment-reconciliation.
+  + Phục vụ file tĩnh /uploads/ (avatar, ảnh chiến dịch) qua backend + nginx proxy.
+
+1.3. AI SERVICE (AI)
+--------------------
+- Health & Catalog Image Serving:
+  + GET /health                                        : Kiểm tra sức khỏe dịch vụ AI (Docker healthcheck).
+  + GET /v1/hm-images/{article_id}.jpg                 : Phục vụ ảnh sản phẩm H&M đã xác minh từ bộ dataset local.
+  + GET /v1/hm-images-audit                            : Thống kê độ phủ ảnh H&M trong catalog local.
+
+
+================================================================================
+PHẦN 2: CHỨC NĂNG NGƯỜI DÙNG (USER / SHOPPER)
+================================================================================
+
+2.1. FRONTEND (FE)
+------------------
+A. AI Stylist - Phân tích dáng người & Gợi ý phối đồ:
+- Trang nhập liệu AI Stylist (/ai-stylist - AIStylist.jsx):
+  + Tải lên ảnh toàn thân của người dùng (kéo thả / chọn file, xem trước ảnh).
+  + Nhập thông số tùy chọn: chiều cao, cân nặng, giới tính, dáng người, phong cách yêu thích, dịp mặc, khoảng ngân sách (giá min - max), nguồn sản phẩm (Tất cả / Shop nội bộ FashionAI / H&M).
+  + Hiển thị số lượt AI còn lại trước khi phân tích; nhắc nâng cấp VIP nếu hết lượt.
+- Trang kết quả AI Stylist (/ai-stylist/result - AIStylistResult.jsx, OutfitCard.jsx, RecommendationFeedback.jsx):
+  + Hiển thị kết quả phân tích dáng người (Hourglass, Pear, Apple, Rectangle, Inverted Triangle), độ tin cậy, chỉ số tỷ lệ cơ thể, giải thích tư vấn phong cách.
+  + Từ chối và báo lỗi rõ ràng nếu ảnh tải lên không phải ảnh người (tự động hoàn lượt AI).
+  + Hiển thị danh sách sản phẩm / outfit gợi ý kèm điểm phù hợp (match score), lý do gợi ý, nhãn "Hot" (từ PhoBERT sentiment) và nhãn "Tài trợ" (từ chiến dịch Merchant).
+  + Bấm "Xem cửa hàng / Mua ngay" -> mở link sản phẩm và tự động ghi nhận lượt click (trackCampaignClick nếu là sản phẩm tài trợ).
+  + Lưu outfit yêu thích vào bộ sưu tập cá nhân.
+  + Đánh giá phản hồi nhị phân "Hợp gu / Chưa ưng" (đồng bộ rating 5 / 1 và isLiked true / false) + bình luận để cải thiện gợi ý và tính cảm xúc sản phẩm.
+  + Nút "Mặc thử 2D" (TryOn2DModal.jsx): chọn ảnh người + ảnh trang phục gợi ý + vùng ghép (Tự động / Áo / Quần-Váy / Nguyên bộ) -> tự động phân vùng toàn thân bằng SegFormer-B2-Clothes local kết hợp IDM-VTON giúp ghép đúng phom váy dài không bị cắt ngắn thành áo, cho tải ảnh kết quả.
+  + Nút "Mặc thử 3D" (TryOn3DModal / Three.js Viewer): xem mô hình 3D cơ thể theo đúng dáng người (5 morph targets), xoay 360 độ, thử kiểu áo/váy/tay áo và họa tiết trang phục.
+
+B. Cộng đồng Phối đồ (Community) & Thông báo thời gian thực:
+- Bảng tin Cộng đồng (/community - CommunityPage.jsx, CommunityPostCard.jsx):
+  + Xem danh sách bài đăng phối đồ công khai (phân trang), ưu tiên hiển thị bài đăng gắn sản phẩm thuộc chiến dịch tài trợ lên đầu với nhãn "Tài trợ".
+  + Thanh tìm kiếm nhanh không phân biệt dấu tiếng Việt theo tiêu đề/mô tả bài viết, #hashtag, phong cách, tên/handle người dùng, tên sản phẩm gắn thẻ & tên shop; kèm nút xóa nhanh (x) và khung kết quả nhanh Người dùng & Nhà sáng tạo phù hợp + Sản phẩm gắn thẻ.
+  + Hiển thị thẻ sản phẩm (ProductTile) gắn trong bài: ảnh, tên, giá tiền, tên shop, bấm mở thẳng link mua hàng (và track click nếu là bài tài trợ).
+  + Bấm vào tên/avatar ở mục "Nhà sáng tạo gợi ý" để mở trang cá nhân; Thích (Like), Lưu bài viết (Save), Theo dõi / Bỏ theo dõi tác giả (Follow).
+- Tạo bài đăng mới (/community/create - CommunityCreatePost.jsx):
+  + Tải lên 1-6 ảnh outfit, chọn ảnh bìa, viết caption & hashtag.
+  + Gắn thẻ sản phẩm (Product Tag) trực tiếp lên vị trí (x, y) trên ảnh từ catalog thực tế.
+- Chi tiết, Sửa & Xóa bài đăng (/community/:postId - CommunityPostDetail.jsx, CommentItem.jsx):
+  + Xem ảnh chi tiết có chấm tọa độ tag sản phẩm, danh sách sản phẩm gắn thẻ.
+  + Chủ bài đăng có nút "Sửa bài đăng" (chỉnh sửa caption và tùy chọn đổi ảnh bìa trực tiếp) và "Xóa bài đăng" (có hộp thoại xác nhận).
+  + Bình luận, trả lời bình luận (nested reply), thích bình luận, xóa bình luận của chính mình; bấm vào ảnh/tên tác giả và người bình luận/trả lời để đi thẳng tới trang cá nhân.
+  + Báo cáo vi phạm bài viết / bình luận (Report modal) đối với bài của người khác.
+- Trang cá nhân Creator công khai (/profile/:creatorId - CommunityCreatorProfilePage.jsx):
+  + Giao diện đồng bộ phong cách TikTok: xem hồ sơ, phóng to avatar, thống kê bài viết / người theo dõi / đang theo dõi (bấm xem danh sách Follower & Following dạng modal), lưới bài đăng 3 cột, tab riêng "Sản phẩm của shop" nếu creator là Merchant, ẩn hoàn toàn các tab/cài đặt riêng tư; nút Follow/Unfollow.
+- Chuông Thông báo thời gian thực (Header - UserNotificationBell.jsx):
+  + Nhận thông báo dữ liệu thật: lượt thích bài viết, bình luận/trả lời bình luận, người theo dõi mới và nạp lượt AI (VIP) / thanh toán thành công; hiển thị số chưa đọc, đánh dấu đã đọc từng mục hoặc tất cả và bấm nhảy thẳng đến bài viết / trang cá nhân / gói VIP.
+
+C. Hồ sơ Cá nhân, Lịch sử AI & Bảo mật (/profile - UserProfilePage.jsx):
+- Cập nhật thông tin cá nhân: Tên hiển thị, tiểu sử (bio), đổi Avatar (upload ảnh), đổi Email.
+- Hồ sơ Thời trang (Fashion Profile): lưu số đo, dáng người, phong cách, màu sắc, ngân sách mặc định cho AI Stylist.
+- Các tab dữ liệu cá nhân:
+  + Bài viết đã đăng & Bài viết đã lưu (Saved Posts).
+  + Outfit đã lưu (Saved Outfits): xem, đổi tên, xóa outfit.
+  + Lịch sử phân tích AI (AI History): xem lại các lần phân tích trước đó, ảnh gốc đã tải lên và danh sách gợi ý của lần đó.
+- Bảo mật & Quyền riêng tư:
+  + Đổi mật khẩu, liên kết tài khoản Google.
+  + Cấu hình quyền riêng tư (Privacy).
+  + Xem danh sách phiên đăng nhập (Sessions) & Đăng xuất khỏi các thiết bị khác.
+  + Yêu cầu xuất dữ liệu cá nhân (Data Export) & Yêu cầu xóa tài khoản (Deletion Request).
+
+D. Mua lượt AI (VIP) & Thanh toán SePay VietQR:
+- Danh sách gói VIP (/vip - VipPlansPage.jsx):
+  + Xem các gói lượt AI (giá, số lượt cộng thêm, thời hạn), số dư lượt hiện tại.
+- Thanh toán VietQR (/vip/checkout - VipCheckoutPage.jsx):
+  + Tạo đơn thanh toán SePay VietQR (idempotent theo requestId), hiển thị mã QR động có sẵn số tiền và nội dung chuyển khoản FA..., nút sao chép mã đơn, đếm hạn 30 phút.
+  + Tự động kiểm tra trạng thái đơn mỗi 3 giây -> tự động báo thành công và cập nhật số dư lượt AI ngay khi thanh toán được xác nhận (qua Webhook hoặc Auto-sync SePay Live).
+
+E. Đăng ký trở thành Nhà bán hàng (/profile/merchant-registration - MerchantEnrollmentPage.jsx):
+- Xem hợp đồng / điều khoản nhà bán hàng, điền thông tin cửa hàng (tên shop, mã số kinh doanh, link cửa hàng...) và gửi hồ sơ đăng ký lên hệ thống (hoặc kích hoạt tài khoản Merchant).
+
+2.2. BACKEND (BE)
+-----------------
+- AiRecommendationController (/api/v1/recommendations):
+  + POST /api/v1/recommendations/                      : Gợi ý trang phục từ thông số đầu vào (không cần ảnh).
+  + POST /api/v1/recommendations/analyze               : Nhận ảnh người dùng + bộ lọc -> trừ/giữ chỗ 1 lượt AI (Redis/DB quota) -> gọi AI Service phân tích & gợi ý -> kết hợp điểm xu hướng PhoBERT + cộng điểm quảng cáo (+10/+15/+20) cho sản phẩm có chiến dịch active -> lưu lịch sử -> hoàn lượt nếu AI từ chối ảnh (422).
+  + GET  /api/v1/recommendations/try-on-2d/status      : Kiểm tra trạng thái Cloud 2D Virtual Try-On.
+  + POST /api/v1/recommendations/try-on-2d             : Proxy multipart ảnh người + ảnh/URL trang phục sang AI Service để ghép mặc thử 2D.
+  + GET  /api/v1/recommendations/try-on-3d/status      : Kiểm tra trạng thái 3D Try-On.
+  + POST /api/v1/recommendations/try-on-3d             : Gọi AI Service xử lý họa tiết / tham số cho mô hình mặc thử 3D.
+- AiFeedbackController & QuickProductFeedbackController:
+  + POST/GET/PUT/PATCH/DELETE /api/v1/recommendations/feedback/{id} : Gửi, xem, sửa, xóa đánh giá gợi ý AI (đồng bộ isLiked <-> rating 5/1).
+  + POST /api/v1/ai/recommendations/feedback           : Đánh giá nhanh sản phẩm (Hợp gu / Chưa ưng) từ thẻ outfit.
+  + POST /api/v1/recommendations/events/ & events/batch: Ghi nhận sự kiện tương tác AI (impression, click, save).
+- AiHistoryController (/api/v1/recommendations/history):
+  + GET  /api/v1/recommendations/history/              : Lấy danh sách lịch sử phân tích AI của tôi.
+  + GET  /api/v1/recommendations/history/{id}          : Chi tiết 1 phiên phân tích AI.
+  + GET  /api/v1/recommendations/history/{id}/image    : Tải ảnh gốc đã upload trong lịch sử.
+- SavedOutfitsController (/api/v1/saved-outfits & /api/v1/recommendations/outfits):
+  + POST / GET / GET {id} / PATCH {id} / PATCH {id}/rename / PUT {id} / DELETE {id} : CRUD đầy đủ bộ sưu tập outfit đã lưu.
+- PostsController (/api/v1/posts):
+  + POST   /api/v1/posts                               : Đăng bài phối đồ mới (1-6 ảnh + product tags).
+  + GET    /api/v1/posts                               : Lấy feed bài đăng công khai (tự động sắp xếp ưu tiên bài có sản phẩm thuộc chiến dịch active theo Premium > Pro > Standard > thường, trả về isSponsored, campaignId, boostTier).
+  + GET    /api/v1/posts/{postId}                      : Chi tiết bài đăng (gồm tag sản phẩm kèm giá, link mua, tên shop).
+  + PUT    /api/v1/posts/{postId}                      : Chủ bài viết chỉnh sửa caption & tùy chọn thay ảnh bìa (giữ nguyên các product tags đã gắn).
+  + DELETE /api/v1/posts/{postId}                      : Tác giả hoặc Admin xóa mềm bài đăng (Status = "deleted").
+  + GET    /api/v1/posts/saved & /saved/ids & /api/v1/users/me/saved-posts : Danh sách bài viết đã lưu.
+  + POST/GET/DELETE /api/v1/posts/{postId}/tags        : Thêm / xem / xóa tag sản phẩm trên ảnh.
+  + POST/DELETE/GET /api/v1/posts/{postId}/likes       : Thích / bỏ thích / xem trạng thái thích.
+  + POST/DELETE/GET /api/v1/posts/{postId}/save(s)     : Lưu / bỏ lưu / xem trạng thái lưu.
+  + GET/POST/DELETE /api/v1/posts/{postId}/comments    : Xem / viết / trả lời / xóa bình luận.
+  + GET/POST/DELETE /api/v1/posts/{postId}/comments/{commentId}/likes : Thích / bỏ thích bình luận.
+- UsersController (/api/v1/users):
+  + GET    /api/v1/users/{userId}/public-profile       : Lấy hồ sơ công khai của Creator / Merchant (thông tin cơ bản, số liệu follower/following, bài đăng và sản phẩm shop nếu là Merchant).
+  + GET    /api/v1/users/me/notifications              : Tổng hợp thông báo thật cho người dùng (thích bài viết, bình luận/trả lời, theo dõi mới, nạp VIP / thanh toán SePay thành công).
+  + POST/DELETE/GET /api/v1/users/{userId}/follow(/status) : Theo dõi / bỏ theo dõi / xem trạng thái.
+  + GET    /api/v1/users/{userId}/followers & /following : Danh sách người theo dõi & đang theo dõi.
+- ReportsController (/api/v1/reports):
+  + POST /api/v1/reports                               : Gửi báo cáo vi phạm bài đăng / bình luận.
+- CampaignTrackingController (/api/v1/campaigns):
+  + POST /api/v1/campaigns/track-click                 : Ghi nhận lượt nhấp vào sản phẩm tài trợ (từ AI Stylist & Cộng đồng) để thống kê CTR.
+- AccountController (/api/v1/users/me) & FashionProfileController (/api/v1/users/me/fashion-profile):
+  + GET /api/v1/users/me, POST avatar, PUT profile, PUT email, PUT privacy, PUT password.
+  + GET security, GET sessions, POST sessions/logout-others, POST data-export, POST deletion-request.
+  + GET/PUT /api/v1/users/me/fashion-profile & GET summary.
+- VipController (/api/v1/vip), PaymentsController (/api/v1/payments) & SePayWebhookController (/api/v1/webhooks/sepay):
+  + GET  /api/v1/vip/plans                             : Danh sách các gói VIP.
+  + GET  /api/v1/vip/my-quota                          : Xem số lượt AI còn lại & trạng thái gói VIP.
+  + POST /api/v1/payments                              : Tạo đơn thanh toán SePay VietQR cho gói VIP.
+  + GET  /api/v1/payments/{id}                         : Xem trạng thái đơn + tự động đối soát SePay Live (TryAutoSyncPendingOrderAsync qua SePay__ApiToken, chống rate-limit 4s/đơn).
+  + POST /api/v1/payments/{id}/reconcile               : Đối soát thủ công 1 mã giao dịch SePay cụ thể (rate-limited).
+  + POST /api/v1/webhooks/sepay                        : Nhận Webhook thanh toán từ SePay (xác thực Apikey, SQL transaction + sp_getapplock chống trùng, tự động cộng lượt VIP hoặc kích hoạt chiến dịch).
+- OnboardingController (Đăng ký Merchant):
+  + GET  /api/v1/users/me/merchant-registration/contract : Lấy nội dung điều khoản hợp tác Merchant.
+  + GET  /api/v1/users/me/merchant-registration        : Xem trạng thái hồ sơ đăng ký Merchant.
+  + POST /api/v1/users/me/merchant-registration        : Nộp hồ sơ đăng ký trở thành Merchant.
+
+2.3. AI SERVICE (AI)
+--------------------
+- Phân tích dáng người & Thị giác máy tính (Vision 3.1 - 3.3):
+  + POST /v1/pose                                      : Phát hiện người và trích xuất 17 điểm khớp COCO (YOLO Pose).
+  + POST /v1/segment                                   : Tách nền / phân vùng cơ thể người (Person Segmentation) và mask PNG.
+  + POST /v1/fashionnet/analyze                        : Phân tích ảnh sản phẩm thời trang (loại trang phục, màu sắc, họa tiết, vector embedding) bằng FashionNet (PyTorch).
+- Gợi ý phối đồ thông minh (Recommendation 3.4 & 3.5):
+  + POST /v1/recommendations                           : Gợi ý & xếp hạng trang phục từ thông số dáng người + bộ lọc + danh sách sản phẩm ứng viên (SQL Server + H&M CSV) sử dụng Random Forest Scorer v3 + tối ưu đa dạng (diversity).
+  + POST /v1/analyze-and-recommend (& /analyze-and-recommend): Pipeline gộp toàn trình: Kiểm định ảnh đầu vào (từ chối ảnh không phải người, trả 422 no_person để BE hoàn lượt AI) -> Đo tỷ lệ vai-eo-hông & phân loại 5 dáng người bằng Body Shape Ensemble v3 (RGB + BodyM Ratio) -> Chấm điểm & gợi ý Top-3 outfit cá nhân hóa bằng Random Forest Scorer v3 kèm giải thích chi tiết.
+- Mặc thử ảo 2D (SegFormer Mask + Cloud VTON):
+  + GET  /v1/try-on-2d/status                          : Báo cáo trạng thái dịch vụ 2D Virtual Try-On khả dụng.
+  + POST /v1/try-on-2d                                 : Phân vùng chính xác toàn thân/váy dài/quần/áo bằng SegFormer-B2-Clothes local (tạo RGBA mask chuẩn chiều dài) rồi ghép trang phục lên ảnh người dùng qua Hugging Face Spaces IDM-VTON (is_checked=False, ~25s/ảnh, hỗ trợ auto-fallback).
+- Mặc thử ảo 3D (Virtual Try-On 3D):
+  + GET  /v1/try-on-3d/status                          : Kiểm tra sẵn sàng 3D Try-On.
+  + POST /v1/try-on-3d                                 : Tách nền (RMBG-1.4), phân vùng trang phục (SegFormer-B2-Clothes), nhận diện chất liệu/kiểu dáng (FashionNet) và tạo PBR Texture Atlas 1024x1024 + Normal Map cho mô hình 3D GLB trên trình duyệt.
+
+
+================================================================================
+PHẦN 3: CHỨC NĂNG NHÀ BÁN HÀNG (MERCHANT)
+================================================================================
+
+3.1. FRONTEND (FE)
+------------------
+(Toàn bộ khu vực /merchant được bảo vệ bởi RequireRole="merchant" + MerchantLayout)
+- Tổng quan & CTR, Xu hướng sản phẩm (/merchant/analytics - Menu #1 - MerchantAnalyticsPage.jsx):
+  + Đặt ở vị trí đầu tiên trên thanh menu Nhà bán hàng (MerchantSidebar.jsx).
+  + Xem tổng quan hiệu quả quảng cáo (Impressions, Clicks, CTR, ngân sách/chi phí chiến dịch) theo khung thời gian.
+  + Xuất báo cáo hiệu quả marketing (Export CSV/file).
+  + Xem bảng phân tích cảm xúc & độ Hot từng sản phẩm từ AI PhoBERT (Positive/Negative %, Hotness Score, Gợi ý hành động: "Đang Hot - Nên đẩy mạnh Ads" / "Cần xem xét") và bấm nút chạy phân tích AI cho sản phẩm.
+- Quản lý Sản phẩm & Kho hàng (/merchant/products - MerchantProductsPage.jsx):
+  + Xem danh sách sản phẩm của cửa hàng mình, tìm kiếm, lọc.
+  + Thêm sản phẩm mới, chỉnh sửa thông tin (tên, giá, danh mục, phong cách, link mua hàng ngoài/Shopee/Lazada, ảnh sản phẩm), cập nhật tồn kho nhanh (stock), xóa/lưu trữ sản phẩm.
+- Quản lý Chiến dịch Tài trợ trả phí theo ngày (/merchant/campaigns - MerchantCampaignsPage.jsx, CampaignForm.jsx, CampaignTable.jsx, CampaignPreview.jsx, CampaignPaymentModal.jsx):
+  + Tạo chiến dịch quảng cáo mới: chọn tên, tải ảnh bài tài trợ (hoặc URL HTTPS), viết chú thích, chọn thẻ phong cách, chọn sản phẩm liên kết từ kho của hàng, chọn ngày bắt đầu - ngày kết thúc, vị trí hiển thị, và mức Boost.
+  + Tự động tính giá theo số ngày và mức Boost (không nhập ngân sách tay):
+    * Standard : 10.000 đ/ngày (+10 điểm AI & ưu tiên Cộng đồng)
+    * Pro      : 20.000 đ/ngày (+15 điểm AI & ưu tiên cao)
+    * Premium  : 30.000 đ/ngày (+20 điểm AI & ưu tiên cao nhất)
+  + Xem trước giao diện thẻ bài tài trợ (CampaignPreview).
+  + Lưu Bản nháp (không cần thanh toán ngay, có thể bỏ trống ảnh/chú thích khi lưu nháp) hoặc bấm "Thanh toán & Kích hoạt".
+  + Modal thanh toán SePay VietQR (CampaignPaymentModal): hiển thị mã QR động, số tiền tự động tính, mã chuyển khoản FA..., tự động kiểm tra mỗi 3 giây -> tự động kích hoạt trạng thái "Đang chạy" ngay khi nhận tiền (không cần Admin duyệt!).
+  + Bảng theo dõi chiến dịch (CampaignTable): xem lịch chạy, mức boost, tổng phí trọn gói theo ngày, lượt hiển thị / lượt nhấp / CTR, trạng thái; nút "Thanh toán" cho các chiến dịch bản nháp / chờ thanh toán.
+- Hỗ trợ & Phản hồi với Admin (/merchant/feedback - MerchantFeedbackPage.jsx):
+  + Tạo phiếu hỗ trợ / khiếu nại / góp ý gửi Admin, xem thông báo tin nhắn chưa đọc, nhắn tin trao đổi 2 chiều với Admin theo từng ticket.
+- Ngoài ra Merchant vẫn có thể đăng bài Cộng đồng gắn thẻ sản phẩm của shop mình (/community/create).
+
+3.2. BACKEND (BE)
+-----------------
+- MerchantProductsController (/api/v1/merchants/products) & ProductsController (/api/v1/products):
+  + GET / GET {id} / POST / PUT {id} / DELETE {id}     : CRUD đầy đủ sản phẩm thuộc sở hữu của Merchant (xác minh quyền sở hữu).
+  + GET /api/v1/products/mine                          : Lấy danh sách sản phẩm của tôi cho Merchant Studio & Campaign Picker.
+  + PATCH /api/v1/products/{id}/stock                  : Cập nhật nhanh số lượng tồn kho.
+- CampaignsController (/api/v1/campaigns - Authorize Roles="Merchant"):
+  + POST /api/v1/campaigns/images                      : Upload ảnh chiến dịch (giới hạn 10 MB, JPG/PNG/WebP, lưu /uploads/campaigns/{userId}/).
+  + POST /api/v1/campaigns                             : Tạo chiến dịch mới (Backend tự tính MaxBudget = Số ngày x 10k/20k/30k qua CampaignPricing.cs bất biến múi giờ; lưu trạng thái "draft" hoặc "pending_payment").
+  + GET  /api/v1/campaigns & GET /api/v1/campaigns/{id}: Lấy danh sách & chi tiết chiến dịch của Merchant kèm Impressions, Clicks, CTR.
+  + POST /api/v1/campaigns/{campaignId}/payment        : Tạo đơn SePay VietQR (PackageCode = "campaign:{id}") cho chiến dịch draft/pending_payment. Khi Paid (qua Webhook hoặc Auto-sync) -> SePayPaymentService tự động bật Status = "active" ngay lập tức!
+- MerchantMarketingAnalyticsController (/api/v1/merchants/analytics):
+  + GET  /api/v1/merchants/analytics/marketing         : Thống kê hiệu quả chiến dịch & marketing của Merchant.
+  + POST /api/v1/merchants/analytics/marketing/export  : Xuất báo cáo marketing.
+- ProductTrendsController (/api/v1/ai/trends):
+  + POST /api/v1/ai/trends/analyze/{productId}         : Kích hoạt AI PhoBERT phân tích cảm xúc bình luận + feedback + CTR/Save cho 1 sản phẩm của Merchant.
+  + GET  /api/v1/ai/trends/products                    : Lấy kết quả phân tích cảm xúc & độ Hot cho các sản phẩm của Merchant.
+- MerchantSupportController (/api/v1/merchant-support):
+  + POST /api/v1/merchant-support                      : Merchant tạo ticket hỗ trợ mới.
+  + GET  /api/v1/merchant-support, /notifications, /{id}, POST /{id}/messages, POST /{id}/read : Trao đổi tin nhắn & đánh dấu đã đọc.
+
+3.3. AI SERVICE (AI)
+--------------------
+- Phân tích Cảm xúc & Xu hướng Sản phẩm (PhoBERT tiếng Việt):
+  + POST /api/v1/ai/analyze-product-trends             : Sử dụng mô hình PhoBERT local (ai-service/models/fashion_sentiment_phobert) + bộ tách từ tiếng Việt underthesea để phân loại bình luận & AI feedback (Tích cực / Trung tính / Tiêu cực), tính tỷ lệ Positive/Negative %, Hotness Score (kết hợp CTR + Save + Positive %), Sentiment Modifier (+30 / +15 / 0 / -30 điểm khi xếp hạng AI Stylist) và sinh gợi ý hành động cho Merchant.
+
+
+================================================================================
+PHẦN 4: CHỨC NĂNG QUẢN TRỊ VIÊN (ADMIN)
+================================================================================
+
+4.1. FRONTEND (FE)
+------------------
+(Toàn bộ khu vực /admin được bảo vệ bởi RequireRole="admin" + AdminLayout)
+- Bảng điều khiển Tổng quan (/admin - Menu #1 - AdminDashboard.jsx):
+  + Đặt ở vị trí đầu tiên trên menu Quản trị; giao diện thuần biểu đồ trực quan bao quát toàn bộ 6 phân hệ quản trị: tổng người dùng, nhà bán hàng (hoạt động / chờ duyệt), sản phẩm đang bán, lượt phân tích AI, bài đăng cộng đồng, báo cáo vi phạm.
+  + Biểu đồ xu hướng hoạt động theo tuần / tháng / quý.
+- Xu hướng sản phẩm AI (/admin/product-trends - AdminProductTrendsPage.jsx):
+  + Trang chuyên biệt tách riêng khỏi Tổng quan: bảng Top sản phẩm Hot và Top sản phẩm có phản hồi tiêu cực cao toàn sàn phân tích bằng PhoBERT tiếng Việt, tìm kiếm lọc và nút chạy phân tích hàng loạt.
+- Quản lý Tài khoản, Xét duyệt Merchant & Phân quyền Super Admin (/admin/accounts - AdminAccountsPage.jsx, AccountTable.jsx):
+  + Xem danh sách toàn bộ tài khoản (Shopper / Merchant / Admin / Super Admin), lọc theo vai trò và trạng thái, tìm kiếm.
+  + Xem hồ sơ chi tiết tài khoản và hồ sơ xác minh Merchant (tên doanh nghiệp, mã số đăng ký, link cửa hàng).
+  + Xét duyệt hồ sơ Merchant: Chấp thuận (verified) / Yêu cầu bổ sung (needs_more_info) / Từ chối kèm ghi chú.
+  + Khóa / Mở khóa trạng thái tài khoản người dùng; riêng Super Admin có quyền Thêm tài khoản Admin mới, Khóa/Mở khóa và Xóa tài khoản Admin khác (Admin thường không thể khóa/xóa Super Admin hay tạo Admin mới).
+- Kiểm duyệt Nội dung & Báo cáo Vi phạm (/admin/moderation - AdminModerationPage.jsx, LivePostModeration.jsx, LiveReportModeration.jsx):
+  + Tab Bài đăng Cộng đồng: xem danh sách bài đăng, lọc trạng thái, Ẩn bài (Hide), Khôi phục bài (Restore), Xóa bài vi phạm.
+  + Tab Báo cáo vi phạm (Reports): xem chi tiết báo cáo từ người dùng, xử lý giải quyết báo cáo (Resolve).
+- Phân tích Tài chính & Doanh thu (/admin/financial-analytics - AdminFinancialAnalyticsPage.jsx):
+  + Biểu đồ và chỉ số doanh thu thực tế theo khoảng thời gian: Tổng doanh thu, Doanh thu gói VIP (Shopper), Doanh thu Quảng cáo chiến dịch (Merchant thanh toán SePay), số lượt hiển thị & lượt nhấp quảng cáo.
+  + Bảng Top Merchant chi tiêu quảng cáo cao nhất.
+  + Bảng lịch sử giao dịch chi tiết (phân trang, phân loại "vip" và "advertising", mã đơn SePay, phương thức VietQR, trạng thái).
+  + Xuất báo cáo tài chính (Export).
+- Quản lý Master Data (/admin/master-data - AdminMasterDataPage.jsx, MasterDataEditor.jsx):
+  + Quản lý Master Data gồm Phong cách (StyleTag) và Danh mục sản phẩm (ProductCategory) với tên hiển thị tiếng Việt chuẩn hóa trong DB: xem tổng quan số lượng, thêm mới, chỉnh sửa, bật/tắt trạng thái hoạt động (Active/Inactive).
+- Hỗ trợ Nhà bán hàng (/admin/merchant-feedback - MerchantFeedbackPage.jsx chế độ admin):
+  + Xem toàn bộ ticket hỗ trợ từ các Merchant, nhắn tin trả lời trực tiếp, cập nhật trạng thái xử lý ticket (Đang mở / Đang xử lý / Đã đóng).
+
+4.2. BACKEND (BE)
+-----------------
+- AdminDashboardController (/api/v1/admin):
+  + GET /api/v1/admin/dashboard/overview (& /overview) : Lấy KPI tổng quan toàn hệ thống.
+  + GET /api/v1/admin/dashboard/charts   (& /charts)   : Lấy dữ liệu biểu đồ theo chu kỳ (7/30/90 ngày).
+- AdminAccountsController (/api/v1/admin):
+  + GET    /api/v1/admin/accounts                      : Danh sách tài khoản có lọc (Shopper/Merchant/Admin/SuperAdmin) và phân trang (trả kèm isCurrentUserSuperAdmin).
+  + GET    /api/v1/admin/accounts/{userId}             : Chi tiết tài khoản + hồ sơ xác minh Merchant.
+  + POST   /api/v1/admin/merchants/{merchantId}/verification-review : Duyệt / từ chối / yêu cầu bổ sung hồ sơ Merchant.
+  + PUT    /api/v1/admin/accounts/{userId}/status      : Khóa / mở khóa tài khoản (chặn tuyệt đối khóa Super Admin; chỉ Super Admin được khóa/mở Admin khác).
+  + POST   /api/v1/admin/accounts/admins               : Chỉ Super Admin được tạo tài khoản Admin mới.
+  + DELETE /api/v1/admin/accounts/admins/{userId}      : Chỉ Super Admin được xóa tài khoản Admin khác (thu hồi phiên & quyền ngay, chặn xóa Super Admin).
+- AdminPostsController (/api/v1/admin/posts):
+  + GET    /api/v1/admin/posts & /{postId}             : Danh sách & chi tiết bài đăng cho kiểm duyệt.
+  + PATCH  /api/v1/admin/posts/{postId}/hide           : Ẩn bài viết vi phạm.
+  + PATCH  /api/v1/admin/posts/{postId}/restore        : Khôi phục bài viết đã ẩn.
+  + DELETE /api/v1/admin/posts/{postId}                : Xóa bài viết.
+- AdminReportsController (/api/v1/admin/reports):
+  + GET   /api/v1/admin/reports & /{reportId}          : Danh sách & chi tiết báo cáo vi phạm.
+  + PATCH /api/v1/admin/reports/{reportId}/resolve     : Xử lý / đóng báo cáo vi phạm.
+- AdminFinancialAnalyticsController (/api/v1/admin/financial-analytics):
+  + GET  /api/v1/admin/financial-analytics             : Tổng hợp doanh thu thực từ PaymentOrders (tách bạch doanh thu VIP và doanh thu Quảng cáo campaign:*, không tính trùng PPC), biểu đồ theo ngày, Top Merchant, bảng giao dịch phân trang.
+  + POST /api/v1/admin/financial-analytics/export      : Xuất file báo cáo tài chính.
+- MasterDataController (/api/v1/admin/master-data) & CategoriesController (/api/v1/categories):
+  + GET / GET summary / GET {groupType}/{id} / POST / PUT / PATCH status : CRUD đầy đủ dữ liệu nền (StyleTag, Occasion, Category...).
+- ProductTrendsController (quyền Admin):
+  + POST /api/v1/ai/trends/analyze-all                 : Chạy phân tích PhoBERT hàng loạt cho toàn bộ sản phẩm active trên hệ thống.
+  + GET  /api/v1/ai/trends/summary                     : Tổng hợp Top 10 sản phẩm Hot và Top 10 sản phẩm Tiêu cực toàn sàn.
+- MerchantSupportController (quyền Admin):
+  + PATCH /api/v1/merchant-support/{id}/status         : Cập nhật trạng thái xử lý ticket hỗ trợ của Merchant.
+
+4.3. AI SERVICE (AI)
+--------------------
+- Hỗ trợ kiểm soát chất lượng sản phẩm toàn sàn cho Admin:
+  + POST /api/v1/ai/analyze-product-trends             : Được Backend gọi hàng loạt (/analyze-all) để tổng hợp bảng xếp hạng sản phẩm Hot và cảnh báo sản phẩm có >= 50% phản hồi tiêu cực (tự động loại khỏi gợi ý AI Stylist để bảo vệ trải nghiệm người dùng).
+  + GET  /v1/hm-images-audit                           : Kiểm toán tính toàn vẹn bộ ảnh sản phẩm H&M.
+
+
+================================================================================
+TÓM TẮT SỐ LƯỢNG THÀNH PHẦN CHÍNH TOÀN DỰ ÁN
+================================================================================
+- Frontend  : 33 nhóm chức năng chính (Auth/Chung: 5, User: 16, Merchant: 5, Admin: 7) + 30+ service module.
+- Backend   : 34 nhóm chức năng API (28 Controllers với >115 REST endpoints, gồm PUT/DELETE posts, public-profile, notifications) + 15 EF Core Migrations + SePay Live (Webhook + Auto-sync) + SMTP OTP + OAuth Google + Redis Quota.
+- AI Service: 12 nhóm chức năng thực tế (11 FastAPI endpoints đang chạy live: YOLO Pose, Person Segmentation, FashionNet, Body Shape Ensemble v3, Random Forest Recommendation Scorer v3, PhoBERT Vietnamese Sentiment, SegFormer-B2-Clothes + Cloud 2D Virtual Try-On IDM-VTON, RMBG-1.4 + 3D PBR Texture Try-On).
+================================================================================

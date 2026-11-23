@@ -19,20 +19,17 @@ public sealed class CreateCampaignRequest : IValidatableObject
     public DateTime StartAt { get; init; }
     public DateTime EndAt { get; init; }
 
-    [Range(typeof(decimal), "0.01", "9999999999999999.99")]
     public decimal MaxBudget { get; init; }
 
     [Required]
     [StringLength(32)]
     public string BoostTier { get; init; } = "Standard";
 
-    [Required]
     [StringLength(2048)]
-    public string ImageUrl { get; init; } = string.Empty;
+    public string? ImageUrl { get; init; } = string.Empty;
 
-    [Required]
-    [StringLength(4000, MinimumLength = 1)]
-    public string Caption { get; init; } = string.Empty;
+    [StringLength(4000)]
+    public string? Caption { get; init; } = string.Empty;
 
     public List<int> StyleTagIds { get; init; } = [];
     public bool IsDraft { get; init; }
@@ -53,8 +50,16 @@ public sealed class CreateCampaignRequest : IValidatableObject
         if (StyleTagIds is not null && StyleTagIds.Count != StyleTagIds.Distinct().Count())
             yield return new ValidationResult("StyleTagIds must not contain duplicates.", [nameof(StyleTagIds)]);
 
-        if (!System.Text.RegularExpressions.Regex.IsMatch(ImageUrl ?? "", @"^/uploads/campaigns/[1-9][0-9]*/[a-f0-9]{32}\.(jpg|jpeg|png|webp)$") &&
-            (!Uri.TryCreate(ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps))
-            yield return new ValidationResult("Chọn ảnh tải lên hoặc URL HTTPS hợp lệ.", [nameof(ImageUrl)]);
+        if (!IsDraft && string.IsNullOrWhiteSpace(Caption))
+            yield return new ValidationResult("Vui lòng nhập chú thích chiến dịch trước khi thanh toán.", [nameof(Caption)]);
+
+        if (!IsDraft || !string.IsNullOrWhiteSpace(ImageUrl))
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(ImageUrl ?? "", @"^/uploads/campaigns/[1-9][0-9]*/[a-f0-9]{32}\.(jpg|jpeg|png|webp)$") &&
+                (!Uri.TryCreate(ImageUrl, UriKind.Absolute, out var imageUri) || imageUri.Scheme != Uri.UriSchemeHttps))
+            {
+                yield return new ValidationResult("Chọn ảnh tải lên hoặc URL HTTPS hợp lệ.", [nameof(ImageUrl)]);
+            }
+        }
     }
 }

@@ -56,15 +56,15 @@ function CtrComparisonChart({ points }) {
   const labelStep = Math.max(1, Math.ceil(points.length / 6));
 
   return (
-    <AdminCard title="Impressions và PPC Clicks" action={<span className="rounded bg-primary-soft px-2 py-1 text-[9px] font-semibold text-primary">THEO NGÀY</span>}>
-      <div className="mb-3 flex flex-wrap gap-4 text-[10px] text-muted"><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-primary" />Impressions</span><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-[#bd8b59]" />PPC Clicks</span></div>
+    <AdminCard title="Lượt hiển thị & Lượt nhấp quảng cáo" action={<span className="rounded bg-primary-soft px-2 py-1 text-[9px] font-semibold text-primary">THEO NGÀY</span>}>
+      <div className="mb-3 flex flex-wrap gap-4 text-[10px] text-muted"><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-primary" />Lượt hiển thị</span><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-[#bd8b59]" />Lượt nhấp quảng cáo</span></div>
       {points.length ? <div className="overflow-hidden"><svg className="block aspect-[680/250] w-full" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Biểu đồ so sánh impressions và click chuyển hướng">
         {[0, 0.5, 1].map((ratio) => <g key={ratio}><line x1={left} y1={top + plotHeight * (1 - ratio)} x2={width - right} y2={top + plotHeight * (1 - ratio)} stroke="#e8e2df" /><text x={left - 8} y={top + plotHeight * (1 - ratio) + 4} textAnchor="end" fill="#807977" fontSize="9">{integer.format(Math.round(maxImpressions * ratio))}</text><text x={width - right + 8} y={top + plotHeight * (1 - ratio) + 4} fill="#807977" fontSize="9">{integer.format(Math.round(maxClicks * ratio))}</text></g>)}
         <path d={path("impressions", maxImpressions)} fill="none" stroke="#68182c" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         <path d={path("clicks", maxClicks)} fill="none" stroke="#bd8b59" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         {points.map((point, index) => index % labelStep === 0 || index === points.length - 1 ? <text key={point.date} x={x(index)} y={height - 12} textAnchor={index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"} fill="#696260" fontSize="9">{point.label}</text> : null)}
       </svg></div> : <p className="py-12 text-center text-xs text-muted">Không có dữ liệu CTR trong khoảng thời gian này.</p>}
-      <p className="mt-1 text-[9px] leading-4 text-muted">Hai trục tung độc lập: bên trái là impressions, bên phải là PPC clicks. Dữ liệu mô phỏng.</p>
+      <p className="mt-1 text-[9px] leading-4 text-muted">Hai trục tung độc lập: bên trái là lượt hiển thị, bên phải là lượt nhấp quảng cáo.</p>
     </AdminCard>
   );
 }
@@ -156,7 +156,7 @@ export default function AdminFinancialAnalyticsPage() {
     { key: "name", label: "Merchant" },
     { key: "spending", label: "Chi tiêu Ads", render: (merchant) => `${currency.format(merchant.spending)} ₫` },
     { key: "campaignCount", label: "Campaign", render: (merchant) => integer.format(merchant.campaignCount) },
-    { key: "clicks", label: "PPC Clicks", render: (merchant) => integer.format(merchant.clicks) },
+    { key: "clicks", label: "Lượt nhấp QC", render: (merchant) => integer.format(merchant.clicks) },
   ];
 
   const exportCsv = async () => {
@@ -180,9 +180,9 @@ export default function AdminFinancialAnalyticsPage() {
     { label: "Doanh thu đăng ký VIP", value: `${currency.format(vipRevenue)} ₫`, note: `${successfulTransactions.filter((item) => item.revenueType === "Đăng ký VIP").length} lượt nâng cấp thành công` },
     { label: "Tổng lượt click chuyển hướng", value: integer.format(affiliateClicks), note: "Lượt nhấp Mua ngay · Shopee / Lazada" },
   ] : [
-    { label: "Tổng lượt hiển thị", value: integer.format(totalImpressions), note: "Sponsored impressions" },
-    { label: "PPC Clicks", value: integer.format(totalPpcClicks), note: "Nhấp chuyển hướng sang cửa hàng" },
-    { label: "CTR tổng", value: `${totalCtr.toFixed(2).replace(".", ",")}%`, note: "Tổng PPC clicks / tổng impressions" },
+    { label: "Tổng lượt hiển thị", value: integer.format(totalImpressions), note: "Lượt hiển thị bài tài trợ" },
+    { label: "Lượt nhấp quảng cáo", value: integer.format(totalPpcClicks), note: "Nhấp chuyển hướng sang cửa hàng" },
+    { label: "Tỷ lệ nhấp (CTR)", value: `${totalCtr.toFixed(2).replace(".", ",")}%`, note: "Lượt nhấp / tổng lượt hiển thị" },
     { label: "Ngày có dữ liệu", value: integer.format(ctrPoints.length), note: "Dữ liệu CTR minh họa theo ngày" },
   ];
 
@@ -259,8 +259,8 @@ export default function AdminFinancialAnalyticsPage() {
         <CtrComparisonChart points={ctrPoints} />
         <AdminCard title="Tóm tắt hiệu quả chuyển hướng">
           <div className="grid gap-3 text-[10px] sm:grid-cols-3">
-            <p className="rounded-md bg-cream p-3 text-muted">Impressions tài trợ<strong className="mt-1 block text-sm text-ink">{integer.format(totalImpressions)}</strong></p>
-            <p className="rounded-md bg-cream p-3 text-muted">PPC clicks<strong className="mt-1 block text-sm text-ink">{integer.format(totalPpcClicks)}</strong></p>
+            <p className="rounded-md bg-cream p-3 text-muted">Hiển thị tài trợ<strong className="mt-1 block text-sm text-ink">{integer.format(totalImpressions)}</strong></p>
+            <p className="rounded-md bg-cream p-3 text-muted">Lượt nhấp quảng cáo<strong className="mt-1 block text-sm text-ink">{integer.format(totalPpcClicks)}</strong></p>
             <p className="rounded-md bg-cream p-3 text-muted">CTR tổng<strong className="mt-1 block text-sm text-ink">{totalCtr.toFixed(2).replace(".", ",")} %</strong></p>
           </div>
           <p className="mt-3 text-[9px] leading-4 text-muted">CTR được tính bằng tổng click chuyển hướng chia cho tổng lượt hiển thị; không dùng trung bình CTR theo ngày.</p>

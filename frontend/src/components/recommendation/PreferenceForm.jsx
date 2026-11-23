@@ -1,10 +1,12 @@
-﻿import formatPrice from "../../utils/formatPrice";
+﻿import { useState } from "react";
+import formatPrice from "../../utils/formatPrice";
 import Badge from "../common/Badge";
 import Select from "../common/Select";
 import Input from "../common/Input";
 import { Link } from "react-router-dom";
-import { occasions, styles } from "../../mocks/recommend";
+import { styles } from "../../mocks/recommend";
 import formatHeight from "../../utils/formatHeight";
+import { formatStyleLabel } from "../../utils/fashionLabels";
 
 export default function PreferenceForm({
   profile,
@@ -13,10 +15,18 @@ export default function PreferenceForm({
   errors,
   disabled,
 }) {
-  const budgetValue = (value) =>
-    value === "" ? "" : formatPrice(value).replace(" ₫", "");
-  const updateBudget = (key, value) =>
-    onChange(key, value === "" ? "" : Number(value.replace(/\D/g, "")));
+  const [focusedField, setFocusedField] = useState(null);
+
+  const budgetValue = (key, value) => {
+    if (value === "" || value === null || value === undefined) return "";
+    if (focusedField === key) return String(value);
+    return formatPrice(value).replace(" ₫", "");
+  };
+
+  const updateBudget = (key, raw) => {
+    const digits = raw.replace(/\D/g, "");
+    onChange(key, digits === "" ? "" : Number(digits));
+  };
   return (
     <>
       <h2 className="mb-4 text-base font-semibold">02. Cá nhân hóa đề xuất</h2>
@@ -29,7 +39,7 @@ export default function PreferenceForm({
             ) : (
               <Badge>Chưa có chiều cao/cân nặng trong hồ sơ</Badge>
             )}
-            {profile.style && <Badge variant="primary">{profile.style}</Badge>}
+            {profile.style && <Badge variant="primary">{formatStyleLabel(profile.style)}</Badge>}
           </div>
         </>
       ) : (
@@ -45,15 +55,8 @@ export default function PreferenceForm({
       </Link>
       <div className="mt-5 grid gap-4">
         <Select
-          label="Dịp sử dụng"
-          options={occasions}
-          value={values.occasion}
-          onChange={(event) => onChange("occasion", event.target.value)}
-          disabled={disabled}
-        />
-        <Select
           label="Phong cách"
-          options={styles}
+          options={styles.map((value) => ({ value, label: formatStyleLabel(value) }))}
           value={values.style}
           onChange={(event) => onChange("style", event.target.value)}
           disabled={disabled}
@@ -62,7 +65,9 @@ export default function PreferenceForm({
           <Input
             label="Ngân sách từ (VNĐ)"
             inputMode="numeric"
-            value={budgetValue(values.budgetMin)}
+            value={budgetValue("budgetMin", values.budgetMin)}
+            onFocus={() => setFocusedField("budgetMin")}
+            onBlur={() => setFocusedField((current) => (current === "budgetMin" ? null : current))}
             onChange={(event) => updateBudget("budgetMin", event.target.value)}
             error={errors.budgetMin}
             disabled={disabled}
@@ -71,7 +76,9 @@ export default function PreferenceForm({
           <Input
             label="Đến (VNĐ)"
             inputMode="numeric"
-            value={budgetValue(values.budgetMax)}
+            value={budgetValue("budgetMax", values.budgetMax)}
+            onFocus={() => setFocusedField("budgetMax")}
+            onBlur={() => setFocusedField((current) => (current === "budgetMax" ? null : current))}
             onChange={(event) => updateBudget("budgetMax", event.target.value)}
             error={errors.budgetMax}
             disabled={disabled}

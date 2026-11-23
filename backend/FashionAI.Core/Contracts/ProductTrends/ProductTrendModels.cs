@@ -30,10 +30,13 @@ public sealed class QuickProductFeedbackRequest
     public int RunId { get; set; }
 
     [JsonPropertyName("item_id")]
-    public int ItemId { get; set; }
+    public int? ItemId { get; set; }
 
     [JsonPropertyName("isLiked")]
-    public bool IsLiked { get; set; }
+    public bool? IsLiked { get; set; }
+
+    [JsonPropertyName("rating")]
+    public int? Rating { get; set; }
 
     [JsonPropertyName("comment")]
     public string? Comment { get; set; }

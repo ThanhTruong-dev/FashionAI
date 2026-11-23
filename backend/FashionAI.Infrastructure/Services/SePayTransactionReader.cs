@@ -48,6 +48,47 @@ public sealed class SePayTransactionReader(HttpClient http, IOptions<SePayOption
         { throw new PaymentException(504, "Truy vấn SePay quá thời gian chờ. Vui lòng thử lại sau."); }
     }
 
+    public async Task<IReadOnlyList<SePayWebhookRequest>> ListRecentIncomingAsync(string accountNumber, int limit, CancellationToken ct)
+    {
+        if (options.Value.Mode != "live" || string.IsNullOrWhiteSpace(options.Value.ApiToken))
+            return [];
+
+        var safeLimit = Math.Clamp(limit, 1, 50);
+        var url = $"https://my.sepay.vn/userapi/transactions/list?account_number={Uri.EscapeDataString(accountNumber)}&limit={safeLimit}";
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(url));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.ApiToken.Trim());
+
+        using var response = await http.SendAsync(request, ct);
+        if (!response.IsSuccessStatusCode)
+            return [];
+
+        var result = await response.Content.ReadFromJsonAsync<SePayTransactionListResponse>(cancellationToken: ct);
+        if (result is not { Status: 200, Messages.Success: true, Transactions: { Count: > 0 } items })
+            return [];
+
+        return items
+            .Where(t => t.Id > 0 && t.AmountIn > 0 && t.AmountOut == 0 && !string.IsNullOrWhiteSpace(t.TransactionDate))
+            .Select(t => new SePayWebhookRequest
+            {
+                Id = t.Id,
+                AccountNumber = t.AccountNumber,
+                SubAccount = t.SubAccount,
+                TransferType = "in",
+                TransferAmount = t.AmountIn,
+                TransactionDate = t.TransactionDate,
+                Content = t.Content,
+                Code = t.Code
+            })
+            .ToArray();
+    }
+
+    private sealed class SePayTransactionListResponse
+    {
+        public int Status { get; init; }
+        public SePayMessages? Messages { get; init; }
+        public List<BankTransaction>? Transactions { get; init; }
+    }
+
     private sealed class SePayTransactionResponse
     {
         public int Status { get; init; }

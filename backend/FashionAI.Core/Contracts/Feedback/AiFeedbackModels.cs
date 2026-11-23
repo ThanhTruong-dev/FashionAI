@@ -26,6 +26,9 @@ public class UpdateAiFeedbackRequest
     [JsonPropertyName("rating")]
     public int? Rating { get; set; }
 
+    [JsonPropertyName("isLiked")]
+    public bool? IsLiked { get; set; }
+
     [JsonPropertyName("comment")]
     public string? Comment { get; set; }
 }

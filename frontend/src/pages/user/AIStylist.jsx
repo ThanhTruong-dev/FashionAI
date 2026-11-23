@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { getFashionProfile } from "../../services/recommendService";
@@ -30,6 +30,7 @@ export default function AIStylist() {
   const [hip, setHip] = useState(criteria?.hip ? String(criteria.hip) : "");
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState("");
+  const editedFieldsRef = useRef(new Set());
   const { quota } = useAiQuota();
   const { generate, loading, error } = useGenerateRecommendations();
 
@@ -41,10 +42,18 @@ export default function AIStylist() {
           setProfile(data);
           setValues((current) => ({
             ...current,
-            occasion: criteria?.occasion || data.occasions?.[0] || current.occasion,
-            style: criteria?.style || data.styles?.[0] || data.style || current.style,
-            budgetMin: criteria?.budgetMin ?? data.budgetMin ?? current.budgetMin,
-            budgetMax: criteria?.budgetMax ?? data.budgetMax ?? current.budgetMax,
+            occasion: editedFieldsRef.current.has("occasion")
+              ? current.occasion
+              : criteria?.occasion || data.occasions?.[0] || current.occasion,
+            style: editedFieldsRef.current.has("style")
+              ? current.style
+              : criteria?.style || data.styles?.[0] || data.style || current.style,
+            budgetMin: editedFieldsRef.current.has("budgetMin")
+              ? current.budgetMin
+              : criteria?.budgetMin ?? data.budgetMin ?? current.budgetMin,
+            budgetMax: editedFieldsRef.current.has("budgetMax")
+              ? current.budgetMax
+              : criteria?.budgetMax ?? data.budgetMax ?? current.budgetMax,
           }));
         }
       })
@@ -124,7 +133,7 @@ export default function AIStylist() {
     <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 lg:py-12">
       <div className="mb-7">
         <p className="mb-3 text-xs font-semibold tracking-wide text-primary">
-          PERSONAL STYLE INTELLIGENCE
+          TƯ VẤN PHONG CÁCH CÁ NHÂN
         </p>
         <h1 className="font-serif text-3xl leading-tight font-bold sm:text-4xl">
           Hôm nay, bạn muốn mặc gì?
@@ -180,9 +189,10 @@ export default function AIStylist() {
           <PreferenceForm
             profile={profile}
             values={values}
-            onChange={(key, value) =>
-              setValues((previous) => ({ ...previous, [key]: value }))
-            }
+            onChange={(key, value) => {
+              editedFieldsRef.current.add(key);
+              setValues((previous) => ({ ...previous, [key]: value }));
+            }}
             errors={errors}
             disabled={loading}
           />

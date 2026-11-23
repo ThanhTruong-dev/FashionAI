@@ -193,3 +193,68 @@ summary::-webkit-details-marker {
     padding-left: 16px;
   }
 }
+
+/* Luxury FashionAI editorial motion utilities */
+@keyframes fashion-float {
+  0%, 100% { transform: translateY(0px) rotate(var(--float-rot, 0deg)); }
+  50% { transform: translateY(-9px) rotate(var(--float-rot, 0deg)); }
+}
+
+@keyframes fashion-scan {
+  0%, 100% { transform: translateY(-28px); opacity: 0.25; }
+  50% { transform: translateY(30px); opacity: 0.95; }
+}
+
+@keyframes fashion-shimmer {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes fashion-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fashion-float {
+  animation: fashion-float 5.5s ease-in-out infinite;
+}
+
+.animate-fashion-float-delayed {
+  animation: fashion-float 6.4s ease-in-out 1.4s infinite;
+}
+
+.animate-fashion-scan {
+  animation: fashion-scan 3.4s ease-in-out infinite;
+}
+
+.animate-fashion-fade-up {
+  animation: fashion-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn-fashion-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-fashion-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-fashion-shimmer:hover::after {
+  animation: fashion-shimmer 0.85s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fashion-float,
+  .animate-fashion-float-delayed,
+  .animate-fashion-scan,
+  .animate-fashion-fade-up {
+    animation: none !important;
+  }
+}

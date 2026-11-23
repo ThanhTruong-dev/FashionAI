@@ -1179,11 +1179,6 @@ export default function TryOn3DModal({
                   {SLOT_LABELS[tryOn3DData.category_used] || tryOn3DData.category_used}
                 </Badge>
               )}
-              {tryOn3DData?.inference_ms != null && (
-                <span className="text-xs text-muted">
-                  ⚡ {(tryOn3DData.inference_ms / 1000).toFixed(2)}s · {tryOn3DData.model_version}
-                </span>
-              )}
             </div>
             <h2 id="tryon-3d-title" className="mt-1.5 text-xl font-bold text-ink">
               Phòng thử đồ 3D 360°: {outfit.title}
@@ -1270,7 +1265,7 @@ export default function TryOn3DModal({
               loading={loadingAi}
               onClick={() => runTryOn3D(customGarmentFile, category, bodyShape)}
             >
-              Ánh xạ 3D lại
+              Thử lại 3D
             </Button>
           </div>
         </div>
@@ -1442,8 +1437,8 @@ export default function TryOn3DModal({
                     <div className="mx-auto mb-2.5 h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
                     <p className="text-xs font-semibold text-ink">
                       {loadingGlb
-                        ? "Đang tải mô hình nhân vật hoạt hình 3D Ready Player Me..."
-                        : "Đang tách nền RMBG-1.4 & tạo chất liệu PBR 360° khớp cơ thể..."}
+                        ? "Đang tải mô hình nhân vật 3D, vui lòng đợi…"
+                        : "Đang mặc thử trang phục lên mẫu 3D, vui lòng đợi…"}
                     </p>
                   </div>
                 </div>

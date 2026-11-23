@@ -21,7 +21,8 @@ public sealed class CatalogProductService(AppDbContext db, string? contentRootPa
     public async Task<IReadOnlyList<CatalogProductResponse>> ListAsync(CancellationToken ct)
     {
         var products = await CatalogProducts.AsNoTracking()
-            .Where(product => product.Status == "active" && product.IsAvailable)
+            .Where(product => product.Status == "active" && product.IsAvailable &&
+                (product.Merchant.Status == "verified" || product.Merchant.Status == "active"))
             .OrderByDescending(product => product.Id)
             .ToListAsync(ct);
         var images = await LoadImagesAsync(products.Select(product => product.Id), ct);
@@ -43,12 +44,13 @@ public sealed class CatalogProductService(AppDbContext db, string? contentRootPa
     public async Task<CatalogProductResponse> GetAsync(int id, CancellationToken ct, int? viewerUserId = null)
     {
         var product = await CatalogProducts.AsNoTracking()
+            .Include(item => item.Merchant)
             .SingleOrDefaultAsync(product => product.Id == id, ct)
             ?? throw new CatalogException(404, "Không tìm thấy sản phẩm.");
-        if (product.Status != "active" || !product.IsAvailable)
+        var isApprovedMerchant = IsApprovedMerchantStatus(product.Merchant?.Status);
+        if (product.Status != "active" || !product.IsAvailable || !isApprovedMerchant)
         {
-            if (!viewerUserId.HasValue ||
-                !await db.Merchants.AsNoTracking().AnyAsync(m => m.Id == product.MerchantId && m.OwnerUserId == viewerUserId.Value, ct))
+            if (!viewerUserId.HasValue || product.Merchant?.OwnerUserId != viewerUserId.Value)
             {
                 throw new CatalogException(404, "Không tìm thấy sản phẩm.");
             }
@@ -59,7 +61,7 @@ public sealed class CatalogProductService(AppDbContext db, string? contentRootPa
 
     public async Task<CatalogProductResponse> SaveAsync(int? id, int userId, SaveCatalogProductRequest request, CancellationToken ct)
     {
-        var merchantId = await GetMerchantIdAsync(userId, ct);
+        var merchantId = await GetApprovedMerchantIdAsync(userId, ct);
         var product = id.HasValue
             ? await CatalogProducts.SingleOrDefaultAsync(item => item.Id == id.Value && item.MerchantId == merchantId, ct)
                 ?? throw new CatalogException(404, "Không tìm thấy sản phẩm thuộc gian hàng của bạn.")
@@ -152,7 +154,7 @@ public sealed class CatalogProductService(AppDbContext db, string? contentRootPa
 
     public async Task DeleteAsync(int id, int userId, CancellationToken ct)
     {
-        var merchantId = await GetMerchantIdAsync(userId, ct);
+        var merchantId = await GetApprovedMerchantIdAsync(userId, ct);
         var product = await db.Products.SingleOrDefaultAsync(
             item => item.Id == id && item.MerchantId == merchantId, ct)
             ?? throw new CatalogException(404, "Không tìm thấy sản phẩm thuộc gian hàng của bạn.");
@@ -166,7 +168,7 @@ public sealed class CatalogProductService(AppDbContext db, string? contentRootPa
     public async Task<CatalogProductResponse> UpdateStockAsync(
         int id, int userId, StockUpdateRequest request, CancellationToken ct)
     {
-        var merchantId = await GetMerchantIdAsync(userId, ct);
+        var merchantId = await GetApprovedMerchantIdAsync(userId, ct);
         var count = await db.Products
             .Where(product => product.Id == id && product.MerchantId == merchantId &&
                 product.Stock == request.ExpectedStock)
@@ -216,12 +218,30 @@ public sealed class CatalogProductService(AppDbContext db, string? contentRootPa
             CatalogSamples.IsSample(slug, storeUrl));
     }
 
+    private static bool IsApprovedMerchantStatus(string? status) =>
+        string.Equals(status, "verified", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(status, "active", StringComparison.OrdinalIgnoreCase);
+
     private async Task<int> GetMerchantIdAsync(int userId, CancellationToken ct) =>
         await db.Merchants.AsNoTracking()
             .Where(merchant => merchant.OwnerUserId == userId)
             .Select(merchant => (int?)merchant.Id)
             .FirstOrDefaultAsync(ct)
         ?? throw new CatalogException(403, "Tài khoản hiện tại chưa được liên kết với gian hàng Merchant.");
+
+    private async Task<int> GetApprovedMerchantIdAsync(int userId, CancellationToken ct)
+    {
+        var merchant = await db.Merchants.AsNoTracking()
+            .Where(item => item.OwnerUserId == userId)
+            .Select(item => new { item.Id, item.Status })
+            .FirstOrDefaultAsync(ct)
+            ?? throw new CatalogException(403, "Tài khoản hiện tại chưa được liên kết với gian hàng Merchant.");
+
+        if (!IsApprovedMerchantStatus(merchant.Status))
+            throw new CatalogException(403, "Hồ sơ nhà bán hàng của bạn đang chờ Admin xét duyệt. Bạn chưa thể thêm, sửa hoặc xóa sản phẩm cho đến khi được phê duyệt.");
+
+        return merchant.Id;
+    }
 
     private async Task<Dictionary<int, string>> LoadImagesAsync(IEnumerable<int> productIds, CancellationToken ct)
     {

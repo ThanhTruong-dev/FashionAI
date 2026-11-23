@@ -39,11 +39,32 @@ export default function CommunityPostPreview({
       </div>
 
       {coverPhoto ? (
-        <img
-          src={coverPhoto.dataUrl}
-          alt="Ảnh bìa xem trước"
-          className="mt-4 aspect-[4/3] w-full rounded-md bg-neutral-soft object-cover"
-        />
+        <div className="mt-4 space-y-2">
+          <div className="relative overflow-hidden rounded-md bg-[#f6f3ee]">
+            <img
+              src={coverPhoto.dataUrl}
+              alt="Ảnh bìa xem trước"
+              className="block max-h-[420px] w-full object-contain"
+            />
+            {photos.length > 1 && (
+              <span className="absolute top-2.5 right-2.5 rounded-full bg-ink/75 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-xs">
+                1 / {photos.length} ảnh
+              </span>
+            )}
+          </div>
+          {photos.length > 1 && (
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {photos.map((photo, index) => (
+                <img
+                  key={photo.id}
+                  src={photo.dataUrl}
+                  alt={photo.name || `Ảnh ${index + 1}`}
+                  className={`size-12 shrink-0 rounded object-cover ${photo.id === coverPhotoId ? "ring-2 ring-primary" : "opacity-80"}`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       ) : (
         <div className="mt-4 grid aspect-[4/3] place-items-center rounded-md bg-neutral-soft text-center text-xs text-muted">
           <span>

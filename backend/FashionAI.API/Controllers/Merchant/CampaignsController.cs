@@ -1,16 +1,25 @@
 using System.Security.Claims;
 using FashionAI.Core.DTOs;
 using FashionAI.Core.DTOs.Campaigns;
+using FashionAI.Core.DTOs.Vip;
 using FashionAI.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FashionAI.API.Controllers.Merchant;
 
+public sealed class CreateCampaignPaymentRequest
+{
+    public Guid RequestId { get; init; }
+}
+
 [ApiController]
 [Route("api/v1/campaigns")]
 [Authorize(Roles = "Merchant")]
-public sealed class CampaignsController(ICampaignService campaignService, ICampaignImageStorage imageStorage) : ControllerBase
+public sealed class CampaignsController(
+    ICampaignService campaignService,
+    ICampaignImageStorage imageStorage,
+    IPaymentService paymentService) : ControllerBase
 {
     [HttpPost("images")]
     [RequestSizeLimit(11 * 1024 * 1024)]
@@ -98,5 +107,37 @@ public sealed class CampaignsController(ICampaignService campaignService, ICampa
         }
 
         return Ok(ApiResponse<CampaignResponse>.Ok(campaign, "Campaign loaded successfully."));
+    }
+
+    [HttpPost("{campaignId:int}/payment")]
+    [ProducesResponseType(typeof(ApiResponse<PaymentOrderDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<PaymentOrderDto>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<PaymentOrderDto>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<PaymentOrderDto>), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ApiResponse<PaymentOrderDto>>> CreatePayment(
+        int campaignId,
+        [FromBody] CreateCampaignPaymentRequest? request,
+        CancellationToken cancellationToken)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+        {
+            return Unauthorized(ApiResponse<PaymentOrderDto>.Fail(
+                "The authenticated token does not contain a valid user ID.",
+                ["Missing or invalid UserId claim."]));
+        }
+
+        var requestId = request is not null && request.RequestId != Guid.Empty
+            ? request.RequestId
+            : Guid.NewGuid();
+
+        try
+        {
+            var order = await paymentService.CreateCampaignPaymentAsync(userId, campaignId, requestId, cancellationToken);
+            return Ok(ApiResponse<PaymentOrderDto>.Ok(order, "Tạo đơn thanh toán chiến dịch thành công."));
+        }
+        catch (PaymentException ex)
+        {
+            return StatusCode(ex.StatusCode, ApiResponse<PaymentOrderDto>.Fail(ex.Message, [ex.Message]));
+        }
     }
 }

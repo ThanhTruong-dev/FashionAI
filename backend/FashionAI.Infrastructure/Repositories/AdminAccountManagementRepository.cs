@@ -10,9 +10,11 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
 {
     public async Task<AdminAccountsResponse> GetAccountsAsync(
         GetAdminAccountsRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        int? actorUserId = null)
     {
-        var usersQuery = dbContext.Users.AsNoTracking().AsQueryable();
+        var usersQuery = dbContext.Users.AsNoTracking()
+            .Where(user => user.Status.ToLower() != "deleted");
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
@@ -25,8 +27,22 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
         if (!string.IsNullOrWhiteSpace(request.Role))
         {
             var roleCode = request.Role.Trim().ToLower();
-            usersQuery = usersQuery.Where(user => dbContext.UserRoles.Any(userRole =>
-                userRole.UserId == user.Id && userRole.Role.Code.ToLower() == roleCode));
+            if (roleCode == "superadmin")
+            {
+                usersQuery = usersQuery.Where(user => dbContext.UserRoles.Any(userRole =>
+                    userRole.UserId == user.Id && userRole.Role.Code.ToLower() == "superadmin"));
+            }
+            else if (roleCode == "admin")
+            {
+                usersQuery = usersQuery.Where(user =>
+                    dbContext.UserRoles.Any(userRole => userRole.UserId == user.Id && userRole.Role.Code.ToLower() == "admin")
+                    && !dbContext.UserRoles.Any(userRole => userRole.UserId == user.Id && userRole.Role.Code.ToLower() == "superadmin"));
+            }
+            else
+            {
+                usersQuery = usersQuery.Where(user => dbContext.UserRoles.Any(userRole =>
+                    userRole.UserId == user.Id && userRole.Role.Code.ToLower() == roleCode));
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(request.UserStatus))
@@ -91,10 +107,15 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
 
         var summary = new AdminAccountSummaryDto
         {
-            TotalAccountsCount = await dbContext.Users.CountAsync(cancellationToken),
+            TotalAccountsCount = await dbContext.Users.CountAsync(user => user.Status.ToLower() != "deleted", cancellationToken),
             ShopperCount = await CountUsersWithRoleAsync("Shopper", cancellationToken),
             MerchantCount = await CountUsersWithRoleAsync("Merchant", cancellationToken),
-            AdminCount = await CountUsersWithRoleAsync("Admin", cancellationToken),
+            AdminCount = await dbContext.UserRoles.AsNoTracking()
+                .Where(userRole => (userRole.Role.Code.ToLower() == "admin" || userRole.Role.Code.ToLower() == "superadmin")
+                    && userRole.User.Status.ToLower() != "deleted")
+                .Select(userRole => userRole.UserId)
+                .Distinct()
+                .CountAsync(cancellationToken),
             PendingMerchantVerificationCount = await dbContext.Merchants.CountAsync(merchant =>
                 merchant.Status.ToLower() == "pending" || merchant.Status.ToLower() == "needs_more_info", cancellationToken),
             LockedAccountsCount = await dbContext.Users.CountAsync(user => user.Status.ToLower() == "locked", cancellationToken),
@@ -104,13 +125,16 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
                 && dbContext.UserRoles.Any(userRole => userRole.UserId == user.Id && userRole.Role.Code.ToLower() == "merchant"), cancellationToken)
         };
 
+        var isCurrentUserSuperAdmin = actorUserId.HasValue && await IsSuperAdminAsync(actorUserId.Value, cancellationToken);
+
         return new AdminAccountsResponse
         {
             Summary = summary,
             Items = items,
             Page = request.Page,
             PageSize = request.PageSize,
-            TotalCount = totalCount
+            TotalCount = totalCount,
+            IsCurrentUserSuperAdmin = isCurrentUserSuperAdmin
         };
     }
 
@@ -234,33 +258,48 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         if (adminUserId == targetUserId)
-            return Failure<AdminModerationActionResponse>("Administrators cannot change their own account status.", AdminManagementError.Forbidden);
+            return Failure<AdminModerationActionResponse>("Không thể tự thay đổi trạng thái tài khoản của chính mình.", AdminManagementError.Forbidden);
 
-        var user = await dbContext.Users.SingleOrDefaultAsync(item => item.Id == targetUserId, cancellationToken);
+        var user = await dbContext.Users.SingleOrDefaultAsync(item => item.Id == targetUserId && item.Status.ToLower() != "deleted", cancellationToken);
         if (user is null)
-            return Failure<AdminModerationActionResponse>("Account not found.", AdminManagementError.NotFound);
+            return Failure<AdminModerationActionResponse>("Không tìm thấy tài khoản.", AdminManagementError.NotFound);
 
-        var isAdmin = await dbContext.UserRoles.AnyAsync(userRole => userRole.UserId == targetUserId
+        var targetIsSuperAdmin = await IsSuperAdminAsync(targetUserId, cancellationToken);
+        if (targetIsSuperAdmin)
+            return Failure<AdminModerationActionResponse>("Không thể khóa hoặc thay đổi trạng thái tài khoản Super Admin.", AdminManagementError.Forbidden);
+
+        var targetIsAdmin = await dbContext.UserRoles.AnyAsync(userRole => userRole.UserId == targetUserId
             && userRole.Role.Code.ToLower() == "admin", cancellationToken);
-        if (isAdmin)
-            return Failure<AdminModerationActionResponse>("Administrator accounts cannot be locked from this screen.", AdminManagementError.Forbidden);
+        if (targetIsAdmin)
+        {
+            var actorIsSuperAdmin = await IsSuperAdminAsync(adminUserId, cancellationToken);
+            if (!actorIsSuperAdmin)
+                return Failure<AdminModerationActionResponse>("Chỉ Super Admin mới có quyền khóa hoặc mở khóa tài khoản Admin khác.", AdminManagementError.Forbidden);
+        }
 
         var actionName = request.Action.ToLowerInvariant();
         var expectedStatus = actionName == "lock" ? "active" : "locked";
         if (!user.Status.Equals(expectedStatus, StringComparison.OrdinalIgnoreCase))
         {
-            var message = actionName == "lock" ? "Account is not active." : "Account is not locked.";
+            var message = actionName == "lock" ? "Tài khoản hiện không ở trạng thái hoạt động." : "Tài khoản hiện không bị khóa.";
             return Failure<AdminModerationActionResponse>(message, AdminManagementError.Conflict);
         }
 
         var previousStatus = user.Status;
         user.Status = actionName == "lock" ? "locked" : "active";
+        var now = DateTime.UtcNow;
+        if (actionName == "lock")
+        {
+            await dbContext.UserSessions
+                .Where(session => session.UserId == targetUserId && session.RevokedAt == null)
+                .ExecuteUpdateAsync(update => update.SetProperty(session => session.RevokedAt, now), cancellationToken);
+        }
+
         var merchant = await dbContext.Merchants.AsNoTracking()
             .Where(item => item.OwnerUserId == targetUserId)
             .OrderBy(item => item.Id)
             .Select(item => new { item.Id })
             .FirstOrDefaultAsync(cancellationToken);
-        var createdAt = DateTime.UtcNow;
         var action = new AdminModerationAction
         {
             AdminUserId = adminUserId,
@@ -268,7 +307,7 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
             MerchantId = merchant?.Id,
             Action = actionName == "lock" ? "lock_account" : "unlock_account",
             Reason = request.Reason.Trim(),
-            CreatedAt = createdAt
+            CreatedAt = now
         };
         dbContext.AdminModerationActions.Add(action);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -287,9 +326,157 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
         });
     }
 
+    public async Task<AdminManagementOperationResult<AdminAccountListItemDto>> CreateAdminAccountAsync(
+        int actorUserId,
+        CreateAdminAccountRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await IsSuperAdminAsync(actorUserId, cancellationToken))
+            return Failure<AdminAccountListItemDto>("Chỉ Super Admin mới có quyền thêm tài khoản Admin mới.", AdminManagementError.Forbidden);
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        var username = request.Username.Trim().ToLowerInvariant();
+        var displayName = request.DisplayName.Trim();
+
+        if (await dbContext.Users.AsNoTracking().AnyAsync(u => u.Email.ToLower() == email, cancellationToken))
+            return Failure<AdminAccountListItemDto>("Email này đã được sử dụng cho một tài khoản khác.", AdminManagementError.Conflict);
+
+        if (await dbContext.Users.AsNoTracking().AnyAsync(u => u.Username.ToLower() == username, cancellationToken))
+            return Failure<AdminAccountListItemDto>("Tên đăng nhập này đã được sử dụng.", AdminManagementError.Conflict);
+
+        var adminRole = await dbContext.Roles.AsNoTracking()
+            .FirstOrDefaultAsync(role => role.Code.ToLower() == "admin", cancellationToken);
+        if (adminRole is null)
+            return Failure<AdminAccountListItemDto>("Hệ thống chưa có vai trò Admin.", AdminManagementError.Validation);
+
+        var now = DateTime.UtcNow;
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var user = new User
+        {
+            PublicId = Guid.NewGuid(),
+            Username = username,
+            Email = email,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
+            Status = "active",
+            IsEmailVerified = true,
+            CreatedAt = now
+        };
+        dbContext.Users.Add(user);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        dbContext.UserProfiles.Add(new UserProfile
+        {
+            UserId = user.Id,
+            DisplayName = displayName
+        });
+        dbContext.UserRoles.Add(new UserRole
+        {
+            UserId = user.Id,
+            RoleId = adminRole.Id
+        });
+        dbContext.AdminModerationActions.Add(new AdminModerationAction
+        {
+            AdminUserId = actorUserId,
+            TargetUserId = user.Id,
+            Action = "create_admin",
+            Reason = $"Tạo tài khoản Admin mới ({email}) bởi Super Admin.",
+            CreatedAt = now
+        });
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return Success(new AdminAccountListItemDto
+        {
+            UserId = user.Id,
+            DisplayName = displayName,
+            Email = email,
+            Roles = ["Admin"],
+            UserStatus = user.Status,
+            CreatedAt = user.CreatedAt
+        });
+    }
+
+    public async Task<AdminManagementOperationResult<AdminModerationActionResponse>> DeleteAdminAccountAsync(
+        int actorUserId,
+        int targetUserId,
+        CancellationToken cancellationToken)
+    {
+        if (!await IsSuperAdminAsync(actorUserId, cancellationToken))
+            return Failure<AdminModerationActionResponse>("Chỉ Super Admin mới có quyền xóa tài khoản Admin.", AdminManagementError.Forbidden);
+
+        if (actorUserId == targetUserId)
+            return Failure<AdminModerationActionResponse>("Bạn không thể tự xóa tài khoản Super Admin của chính mình.", AdminManagementError.Forbidden);
+
+        var user = await dbContext.Users.SingleOrDefaultAsync(item => item.Id == targetUserId && item.Status.ToLower() != "deleted", cancellationToken);
+        if (user is null)
+            return Failure<AdminModerationActionResponse>("Không tìm thấy tài khoản Admin cần xóa.", AdminManagementError.NotFound);
+
+        if (await IsSuperAdminAsync(targetUserId, cancellationToken))
+            return Failure<AdminModerationActionResponse>("Không thể xóa tài khoản Super Admin.", AdminManagementError.Forbidden);
+
+        var targetRoles = await dbContext.UserRoles
+            .Where(ur => ur.UserId == targetUserId)
+            .Include(ur => ur.Role)
+            .ToListAsync(cancellationToken);
+        var isTargetAdmin = targetRoles.Any(ur => ur.Role.Code.Equals("Admin", StringComparison.OrdinalIgnoreCase));
+        if (!isTargetAdmin)
+            return Failure<AdminModerationActionResponse>("Chức năng này chỉ dùng để xóa tài khoản Admin.", AdminManagementError.Validation);
+
+        var previousStatus = user.Status;
+        var originalEmail = user.Email;
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        await dbContext.UserSessions
+            .Where(session => session.UserId == targetUserId && session.RevokedAt == null)
+            .ExecuteUpdateAsync(update => update.SetProperty(session => session.RevokedAt, now), cancellationToken);
+
+        if (targetRoles.Count > 0)
+            dbContext.UserRoles.RemoveRange(targetRoles);
+
+        var archivedPrefix = $"deleted_{targetUserId}_{now:yyyyMMddHHmmss}_";
+        user.Status = "deleted";
+        user.Email = $"{archivedPrefix}{user.Email}" is { Length: > 254 } longEmail ? longEmail[..254] : $"{archivedPrefix}{user.Email}";
+        user.Username = $"{archivedPrefix}{user.Username}" is { Length: > 50 } longUsername ? longUsername[..50] : $"{archivedPrefix}{user.Username}";
+
+        var action = new AdminModerationAction
+        {
+            AdminUserId = actorUserId,
+            TargetUserId = targetUserId,
+            Action = "delete_admin",
+            Reason = $"Xóa tài khoản Admin ({originalEmail}) bởi Super Admin.",
+            CreatedAt = now
+        };
+        dbContext.AdminModerationActions.Add(action);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return Success(new AdminModerationActionResponse
+        {
+            ActionId = action.Id,
+            AdminUserId = actorUserId,
+            TargetUserId = targetUserId,
+            Action = action.Action,
+            Reason = action.Reason,
+            PreviousStatus = previousStatus,
+            CurrentStatus = "deleted",
+            CreatedAt = action.CreatedAt
+        });
+    }
+
+    private Task<bool> IsSuperAdminAsync(int userId, CancellationToken cancellationToken) =>
+        dbContext.UserRoles.AsNoTracking()
+            .AnyAsync(userRole => userRole.UserId == userId
+                && userRole.Role.Code.ToLower() == "superadmin"
+                && userRole.User.Status.ToLower() != "deleted", cancellationToken);
+
     private async Task<int> CountUsersWithRoleAsync(string roleCode, CancellationToken cancellationToken) =>
         await dbContext.UserRoles.AsNoTracking()
-            .Where(userRole => userRole.Role.Code.ToLower() == roleCode.ToLower())
+            .Where(userRole => userRole.Role.Code.ToLower() == roleCode.ToLower()
+                && userRole.User.Status.ToLower() != "deleted")
             .Select(userRole => userRole.UserId)
             .Distinct()
             .CountAsync(cancellationToken);

@@ -28,10 +28,18 @@ public class AiFeedbackService : IAiFeedbackService
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (request.IsLiked.HasValue) request.Rating = request.IsLiked.Value ? 5 : 1;
-        if (request.Rating is < 1 or > 5)
+        if (request.IsLiked.HasValue)
         {
-            throw new ArgumentOutOfRangeException(nameof(request.Rating), "Rating must be between 1 and 5.");
+            request.Rating = request.IsLiked.Value ? 5 : 1;
+        }
+        else
+        {
+            if (request.Rating is < 1 or > 5)
+            {
+                throw new ArgumentOutOfRangeException(nameof(request.Rating), "Rating must be between 1 and 5.");
+            }
+            request.IsLiked = request.Rating >= 4;
+            request.Rating = request.IsLiked.Value ? 5 : 1;
         }
 
         if (request.RunId <= 0)
@@ -166,7 +174,7 @@ public class AiFeedbackService : IAiFeedbackService
                 RunId = f.RunId,
                 ItemId = f.ItemId,
                 Rating = f.Rating,
-                IsLiked = f.IsLiked,
+                IsLiked = f.IsLiked ?? (f.Rating >= 4),
                 Comment = f.Comment,
                 CreatedAt = f.CreatedAt,
                 UpdatedAt = f.UpdatedAt,
@@ -213,13 +221,19 @@ public class AiFeedbackService : IAiFeedbackService
 
         if (feedback == null) return null;
 
-        if (request.Rating.HasValue)
+        if (request.IsLiked.HasValue)
+        {
+            feedback.IsLiked = request.IsLiked.Value;
+            feedback.Rating = request.IsLiked.Value ? 5 : 1;
+        }
+        else if (request.Rating.HasValue)
         {
             if (request.Rating.Value is < 1 or > 5)
             {
                 throw new ArgumentOutOfRangeException(nameof(request.Rating), "Rating must be between 1 and 5.");
             }
-            feedback.Rating = request.Rating.Value;
+            feedback.IsLiked = request.Rating.Value >= 4;
+            feedback.Rating = feedback.IsLiked.Value ? 5 : 1;
         }
 
         if (request.Comment != null)
@@ -440,7 +454,7 @@ public class AiFeedbackService : IAiFeedbackService
             RunId = feedback.RunId,
             ItemId = feedback.ItemId,
             Rating = feedback.Rating,
-            IsLiked = feedback.IsLiked,
+            IsLiked = feedback.IsLiked ?? (feedback.Rating >= 4),
             Comment = feedback.Comment,
             CreatedAt = feedback.CreatedAt,
             UpdatedAt = feedback.UpdatedAt,

@@ -20,3 +20,11 @@ export function reviewMerchantVerification(merchantId, decision, note = null) {
 export function changeAdminAccountStatus(userId, action, reason, confirmed = true) {
   return apiClient.put(`/admin/accounts/${userId}/status`, { action, reason, confirmed }).then((response) => response.data);
 }
+
+export function createAdminAccount({ displayName, username, email, password }) {
+  return apiClient.post("/admin/accounts/admins", { displayName, username, email, password }).then((response) => response.data);
+}
+
+export function deleteAdminAccount(userId) {
+  return apiClient.delete(`/admin/accounts/admins/${userId}`).then((response) => response.data);
+}

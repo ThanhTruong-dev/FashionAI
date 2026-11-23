@@ -102,11 +102,6 @@ builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddSingleton<IGoogleIdentityVerifier, GoogleIdentityVerifier>();
 builder.Services.AddScoped<IIdentityOnboardingService, IdentityOnboardingService>();
 builder.Services.AddScoped<IMerchantSupportService, MerchantSupportService>();
-builder.Services.AddHttpClient<IFacebookIdentityVerifier, FacebookIdentityVerifier>(client =>
-{
-    client.BaseAddress = new Uri("https://graph.facebook.com/v23.0/");
-    client.Timeout = TimeSpan.FromSeconds(10);
-});
 builder.Services.AddScoped<IAccountManagementRepository, AccountManagementRepository>();
 builder.Services.AddScoped<IFashionProfileRepository, FashionProfileRepository>();
 builder.Services.AddScoped<IMasterDataRepository, MasterDataRepository>();
@@ -130,6 +125,9 @@ builder.Services.AddHttpClient<ISePayTransactionReader, SePayTransactionReader>(
 builder.Services.AddScoped<IPaymentReconciliationService, PaymentReconciliationService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IPasswordResetEmailSender, SmtpPasswordResetEmailSender>();
+builder.Services.AddScoped<IRegistrationOtpEmailSender, SmtpPasswordResetEmailSender>();
+builder.Services.AddSingleton<RegistrationEmailOtpStore>();
+builder.Services.AddScoped<IRegistrationEmailOtpService, RegistrationEmailOtpService>();
 builder.Services.AddSingleton<PasswordResetEmailQueue>();
 builder.Services.AddSingleton<IPasswordResetEmailQueue>(services => services.GetRequiredService<PasswordResetEmailQueue>());
 builder.Services.AddHostedService(services => services.GetRequiredService<PasswordResetEmailQueue>());
@@ -151,8 +149,8 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("refresh", context => PerIpWindow(context, 30, TimeSpan.FromMinutes(5)));
     options.AddPolicy("logout", context => PerIpWindow(context, 30, TimeSpan.FromMinutes(5)));
     options.AddPolicy("google-login", context => PerIpWindow(context, 20, TimeSpan.FromMinutes(5)));
-    options.AddPolicy("facebook-login", context => PerIpWindow(context, 20, TimeSpan.FromMinutes(5)));
     options.AddPolicy("forgot-password", context => PerIpWindow(context, 5, TimeSpan.FromMinutes(15)));
+    options.AddPolicy("register-otp", context => PerIpWindow(context, 10, TimeSpan.FromMinutes(15)));
     options.AddPolicy("payment-reconciliation", context => PerIpWindow(context, 3, TimeSpan.FromMinutes(1)));
     options.OnRejected = async (context, cancellationToken) =>
     {
@@ -162,7 +160,8 @@ builder.Services.AddRateLimiter(options =>
         var message = policy switch
         {
             "forgot-password" => "Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau ít phút.",
-            "login" or "google-login" or "facebook-login" => "Thử đăng nhập quá nhiều lần. Vui lòng chờ ít phút rồi thử lại.",
+            "register-otp" => "Bạn đã yêu cầu gửi hoặc xác minh mã OTP quá nhiều lần. Vui lòng thử lại sau ít phút.",
+            "login" or "google-login" => "Thử đăng nhập quá nhiều lần. Vui lòng chờ ít phút rồi thử lại.",
             "refresh" or "logout" => "Thao tác phiên đăng nhập quá nhanh. Vui lòng thử lại sau ít phút.",
             "payment-reconciliation" => "Bạn đối soát thanh toán quá nhanh. Vui lòng thử lại sau một phút.",
             _ => "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút."
@@ -326,21 +325,6 @@ foreach (var publicDirectory in new[] { "posts", "avatars", "products", "campaig
         RequestPath = $"/uploads/{publicDirectory}"
     });
 }
-
-app.Use(async (context, next) =>
-{
-    if (context.Request.Path.StartsWithSegments("/api/v1/recommendations/try-on-2d", StringComparison.OrdinalIgnoreCase))
-    {
-        context.Response.StatusCode = StatusCodes.Status404NotFound;
-        await context.Response.WriteAsJsonAsync(
-            FashionAI.Core.DTOs.ApiResponse<object>.Fail("Tính năng mặc thử 2D đã được tắt."),
-            JsonSerializerOptions.Web,
-            context.RequestAborted);
-        return;
-    }
-
-    await next();
-});
 
 app.UseAuthentication();
 app.UseAuthorization();

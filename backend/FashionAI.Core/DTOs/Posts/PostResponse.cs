@@ -11,6 +11,9 @@ public sealed class PostResponse
     public IReadOnlyList<ProductTagResponse> Tags { get; init; } = [];
     public int LikeCount { get; init; }
     public int CommentCount { get; init; }
+    public bool IsSponsored { get; init; }
+    public int? CampaignId { get; init; }
+    public string? BoostTier { get; init; }
 }
 
 public sealed class PostImageResponse
@@ -26,6 +29,9 @@ public sealed class ProductTagResponse
     public int ProductId { get; init; }
     public string ProductName { get; init; } = string.Empty;
     public string? ProductImageUrl { get; init; }
+    public decimal? ProductPrice { get; init; }
+    public string? ProductUrl { get; init; }
+    public string? ShopName { get; init; }
     public decimal PositionX { get; init; }
     public decimal PositionY { get; init; }
     public int ImageId { get; init; }

@@ -25,22 +25,6 @@ public interface IAiRecommendationService
         CancellationToken cancellationToken = default,
         int topN = 3);
 
-    Task<AiTryOn2DStatusResponse> GetTryOn2DStatusAsync(
-        CancellationToken cancellationToken = default);
-
-    Task<AiTryOn2DResponse> GenerateTryOn2DAsync(
-        Stream personStream,
-        string personFileName,
-        string personContentType,
-        Stream? garmentStream = null,
-        string? garmentFileName = null,
-        string? garmentContentType = null,
-        string? garmentImageUrl = null,
-        string category = "auto",
-        string? garmentName = null,
-        string? hfToken = null,
-        CancellationToken cancellationToken = default);
-
     Task<object?> GetTryOn3DStatusAsync(
         CancellationToken cancellationToken = default);
 
@@ -52,6 +36,21 @@ public interface IAiRecommendationService
         string category = "auto",
         string? garmentName = null,
         string bodyShape = "hourglass",
+        CancellationToken cancellationToken = default);
+
+    Task<object?> GetTryOn2DStatusAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<object?> GenerateTryOn2DAsync(
+        Stream personStream,
+        string? personFileName = null,
+        string? personContentType = null,
+        Stream? garmentStream = null,
+        string? garmentFileName = null,
+        string? garmentContentType = null,
+        string? garmentImageUrl = null,
+        string category = "auto",
+        string? garmentName = null,
         CancellationToken cancellationToken = default);
 }
 

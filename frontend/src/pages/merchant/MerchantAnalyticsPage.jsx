@@ -17,6 +17,29 @@ const tabs = [
   { id: "campaigns", label: "Theo chiến dịch" },
 ];
 
+function ProductStatusPill({ status }) {
+  const key = String(status || "").trim().toLowerCase();
+  const map = {
+    active: { label: "Đang bán", cls: "border-emerald-300 bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
+    published: { label: "Đang bán", cls: "border-emerald-300 bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
+    in_stock: { label: "Còn hàng", cls: "border-emerald-300 bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
+    draft: { label: "Bản nháp", cls: "border-amber-300 bg-amber-50 text-amber-800", dot: "bg-amber-500" },
+    pending: { label: "Chờ duyệt", cls: "border-amber-300 bg-amber-50 text-amber-800", dot: "bg-amber-500" },
+    low_stock: { label: "Sắp hết hàng", cls: "border-amber-300 bg-amber-50 text-amber-800", dot: "bg-amber-500" },
+    out_of_stock: { label: "Hết hàng", cls: "border-rose-300 bg-rose-50 text-rose-800", dot: "bg-rose-500" },
+    inactive: { label: "Tạm ẩn", cls: "border-rose-300 bg-rose-50 text-rose-800", dot: "bg-rose-500" },
+    hidden: { label: "Đã ẩn", cls: "border-rose-300 bg-rose-50 text-rose-800", dot: "bg-rose-500" },
+    archived: { label: "Lưu trữ", cls: "border-slate-300 bg-slate-100 text-slate-700", dot: "bg-slate-400" },
+  };
+  const item = map[key] || { label: status || "—", cls: "border-primary/30 bg-primary-soft text-primary", dot: "bg-primary" };
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${item.cls}`}>
+      <span className={`size-1.5 rounded-full ${item.dot}`} aria-hidden="true" />
+      {item.label}
+    </span>
+  );
+}
+
 function reportingPeriods() {
   const now = new Date();
   const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + 1));
@@ -70,9 +93,9 @@ export default function MerchantAnalyticsPage() {
   const campaigns = (analytics?.campaigns?.items || []).map((campaign) => ({ id: campaign.campaignId, name: campaign.campaignName, impressions: campaign.impressionsCount || 0, clicks: campaign.clicksCount || 0, ctr: `${(campaign.ctrPercent ?? 0).toFixed(2)}%`, status: campaign.status || "—" }));
   const trend = (analytics?.ctrTrend || []).map((point) => ({ date: point.date ? new Date(point.date).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "—", value: point.ctrPercent ?? 0 }));
   const metrics = [
-    { label: "Hiển thị tài trợ", value: new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.sponsoredImpressionsCount || 0), note: "Sponsored impressions" },
-    { label: "Nhấp cửa hàng", value: new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.storeClicksCount || 0), note: "Clicks được ghi nhận" },
-    { label: "CTR", value: `${(analytics?.kpis?.ctrPercent || 0).toFixed(2)}%`, note: "Clicks / impressions" },
+    { label: "Hiển thị tài trợ", value: new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.sponsoredImpressionsCount || 0), note: "Lượt hiển thị bài tài trợ" },
+    { label: "Nhấp cửa hàng", value: new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.storeClicksCount || 0), note: "Lượt nhấp được ghi nhận" },
+    { label: "Tỷ lệ nhấp (CTR)", value: `${(analytics?.kpis?.ctrPercent || 0).toFixed(2)}%`, note: "Lượt nhấp / lượt hiển thị" },
     { label: "Doanh số ước tính", value: `${new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.estimatedRevenueVnd || 0)} ₫`, note: analytics?.kpis?.isRevenueEstimated ? "Ước tính" : "Đã xác minh" },
   ];
 
@@ -128,7 +151,7 @@ export default function MerchantAnalyticsPage() {
       {(activeTab === "overview" || activeTab === "products") && <section className="mt-5 rounded-lg border border-line bg-white p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Sản phẩm trong Studio ({catalogProducts.length})</h2><Link to="/merchant/products" className="text-xs text-primary hover:underline">Quản lý sản phẩm</Link></div>
         <p className="mb-3 text-xs text-muted">Danh mục hiện tại từ Studio. Các sản phẩm này chưa liên kết với dữ liệu đo lường chiến dịch bên dưới và chưa được tính vào báo cáo CSV.</p>
-        <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b border-line"><th className="p-2">Sản phẩm</th><th className="p-2">SKU</th><th className="p-2">Trạng thái</th><th className="p-2">Nền tảng</th></tr></thead><tbody>{catalogProducts.map(product => <tr key={product.id} className="border-b border-line"><td className="p-2">{product.name}</td><td className="p-2">{product.sku}</td><td className="p-2">{product.status}</td><td className="p-2">{product.marketplace}</td></tr>)}{!catalogProducts.length && !catalogError && <tr><td colSpan={4} className="p-4 text-center text-muted">Chưa có sản phẩm trong Studio.</td></tr>}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b border-line"><th className="p-2">Sản phẩm</th><th className="p-2">SKU</th><th className="p-2">Trạng thái</th><th className="p-2">Nền tảng</th></tr></thead><tbody>{catalogProducts.map(product => <tr key={product.id} className="border-b border-line"><td className="p-2 font-medium text-ink">{product.name}</td><td className="p-2 text-muted">{product.sku}</td><td className="p-2"><ProductStatusPill status={product.status} /></td><td className="p-2">{product.marketplace}</td></tr>)}{!catalogProducts.length && !catalogError && <tr><td colSpan={4} className="p-4 text-center text-muted">Chưa có sản phẩm trong Studio.</td></tr>}</tbody></table></div>
       </section>}
       {!loading && !loadError && !(analytics?.campaigns?.totalCount || 0) && <p className="mt-4 text-xs text-muted">Chưa có chiến dịch của tài khoản này để thống kê. <Link to="/merchant/campaigns" className="text-primary underline">Tạo chiến dịch tài trợ</Link></p>}
 

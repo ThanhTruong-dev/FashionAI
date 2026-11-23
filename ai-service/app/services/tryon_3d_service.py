@@ -32,9 +32,95 @@ from PIL import Image
 
 from app.services.analyze_recommend_service import ROOT, UploadInputError
 from app.services.catalog_hybrid import resolve_hm_image_path
-from app.services.tryon_2d_service import _detect_collar_and_shoulders, _smooth_1d
 
 logger = logging.getLogger(__name__)
+
+
+def _smooth_1d(arr: np.ndarray, k: int) -> np.ndarray:
+    k = max(3, int(k) | 1)
+    pad = k // 2
+    padded = np.pad(arr.astype(np.float32), (pad, pad), mode="edge")
+    kernel = np.ones(k, dtype=np.float32) / float(k)
+    return np.convolve(padded, kernel, mode="valid")
+
+
+def _detect_collar_and_shoulders(mask_u8: np.ndarray) -> dict[str, float]:
+    """Detect garment collar peaks and shoulder seam corners from alpha silhouette."""
+    ch, cw = mask_u8.shape[:2]
+    m = mask_u8 > 90
+    y_top = np.full(cw, float(ch), dtype=np.float32)
+    for x in range(cw):
+        ys = np.where(m[:, x])[0]
+        if len(ys):
+            y_top[x] = float(ys[0])
+
+    valid_xs = np.where(y_top < ch)[0]
+    if len(valid_xs) < 16:
+        return {
+            "neck_lx": 0.36 * cw, "neck_ly": 0.02 * ch,
+            "neck_rx": 0.64 * cw, "neck_ry": 0.02 * ch,
+            "sh_lx": 0.18 * cw, "sh_ly": 0.07 * ch,
+            "sh_rx": 0.82 * cw, "sh_ry": 0.07 * ch,
+        }
+
+    y_sm = _smooth_1d(y_top, max(5, cw // 55))
+
+    lx0, lx1 = max(0, int(0.24 * cw)), max(1, int(0.49 * cw))
+    rx0, rx1 = min(cw - 2, int(0.51 * cw)), min(cw, int(0.76 * cw))
+
+    l_scores = y_sm[lx0:lx1] + 0.035 * np.abs(np.arange(lx0, lx1, dtype=np.float32) - 0.38 * cw)
+    r_scores = y_sm[rx0:rx1] + 0.035 * np.abs(np.arange(rx0, rx1, dtype=np.float32) - 0.62 * cw)
+    neck_lx = int(lx0 + int(np.argmin(l_scores)))
+    neck_rx = int(rx0 + int(np.argmin(r_scores)))
+    neck_ly = float(y_sm[neck_lx])
+    neck_ry = float(y_sm[neck_rx])
+
+    # On high mock-neck collars, step slightly outward if collar wall drops vertically to shoulder seam
+    step_c = max(6, int(0.028 * cw))
+    while neck_lx - step_c > int(0.26 * cw):
+        dy = float(y_sm[neck_lx - step_c] - y_sm[neck_lx])
+        if 8.0 < dy < 0.045 * ch and float(y_sm[neck_lx]) < 0.022 * ch:
+            neck_lx -= step_c // 2
+            break
+        break
+    while neck_rx + step_c < int(0.74 * cw):
+        dy = float(y_sm[neck_rx + step_c] - y_sm[neck_rx])
+        if 8.0 < dy < 0.045 * ch and float(y_sm[neck_rx]) < 0.022 * ch:
+            neck_rx += step_c // 2
+            break
+        break
+
+    step = max(8, int(0.032 * cw))
+    sh_lx = max(int(valid_xs.min()), int(0.14 * cw))
+    for x in range(neck_lx, max(step + 2, int(0.06 * cw)), -4):
+        slope = (float(y_sm[x - step]) - float(y_sm[x])) / float(step)
+        drop = float(y_sm[x]) - neck_ly
+        sh_lx = x
+        if slope >= 0.88 or drop > 0.145 * cw:
+            break
+
+    sh_rx = min(int(valid_xs.max()), int(0.86 * cw))
+    for x in range(neck_rx, min(cw - step - 3, int(0.94 * cw)), 4):
+        slope = (float(y_sm[x + step]) - float(y_sm[x])) / float(step)
+        drop = float(y_sm[x]) - neck_ry
+        sh_rx = x
+        if slope >= 0.88 or drop > 0.145 * cw:
+            break
+
+    if sh_rx - sh_lx < 0.28 * cw:
+        sh_lx = int(max(valid_xs.min(), round(0.20 * cw)))
+        sh_rx = int(min(valid_xs.max(), round(0.80 * cw)))
+
+    return {
+        "neck_lx": float(neck_lx),
+        "neck_ly": float(y_sm[neck_lx]),
+        "neck_rx": float(neck_rx),
+        "neck_ry": float(y_sm[neck_rx]),
+        "sh_lx": float(sh_lx),
+        "sh_ly": float(y_sm[sh_lx]),
+        "sh_rx": float(sh_rx),
+        "sh_ry": float(y_sm[sh_rx]),
+    }
 
 ATLAS_SIZE = 1024
 QUAD_SIZE = 512

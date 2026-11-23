@@ -66,6 +66,44 @@ public sealed class PostsController(IPostService postService, IEngagementService
             : Ok(ApiResponse<PostResponse>.Ok(post, "Post retrieved."));
     }
 
+    [HttpPut("{postId:int}")]
+    [Authorize(Roles = "Shopper,Merchant")]
+    public async Task<IActionResult> Update(int postId, [FromBody] UpdatePostRequest request, CancellationToken cancellationToken)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(ApiResponse<PostResponse>.Fail("Invalid user identity.", "Phiên đăng nhập không hợp lệ."));
+        try
+        {
+            var updated = await postService.UpdateAsync(userId, postId, request, cancellationToken);
+            return updated is null
+                ? NotFound(ApiResponse<PostResponse>.Fail("Post not found.", "Bài viết không tồn tại hoặc đã bị xóa."))
+                : Ok(ApiResponse<PostResponse>.Ok(updated, "Post updated."));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<PostResponse>.Fail("Forbidden.", "Chỉ tác giả bài viết mới có thể chỉnh sửa."));
+        }
+        catch (PostValidationException exception)
+        {
+            return BadRequest(ApiResponse<PostResponse>.Fail("Invalid post data.", exception.Message));
+        }
+    }
+
+    [HttpDelete("{postId:int}")]
+    [Authorize]
+    public async Task<IActionResult> Delete(int postId, CancellationToken cancellationToken)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(ApiResponse<object>.Fail("Invalid user identity.", "Phiên đăng nhập không hợp lệ."));
+        var isAdmin = User.IsInRole("Admin");
+        var result = await postService.DeleteAsync(userId, isAdmin, postId, cancellationToken);
+        if (!result.Found)
+            return NotFound(ApiResponse<object>.Fail("Post not found.", "Bài viết không tồn tại hoặc đã bị xóa."));
+        if (result.Forbidden)
+            return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<object>.Fail("Forbidden.", "Bạn không có quyền xóa bài viết này."));
+        return Ok(ApiResponse<object>.Ok(new { postId }, "Post deleted."));
+    }
+
     [HttpPost("{postId:int}/tags")]
     [Authorize(Roles = "Shopper,Merchant")]
     public async Task<IActionResult> AddTag(int postId, [FromBody] AddProductTagRequest request, CancellationToken cancellationToken)

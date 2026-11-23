@@ -1,4 +1,5 @@
 import formatPrice from "../../utils/formatPrice";
+import { formatStyleLabel } from "../../utils/fashionLabels";
 import { useState } from "react";
 import { ImagePlus, Trash2, UploadCloud } from "lucide-react";
 import Badge from "../common/Badge";
@@ -7,7 +8,10 @@ import Card from "../common/Card";
 import Input from "../common/Input";
 import Select from "../common/Select";
 
-const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"];
+const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"].map((value) => ({
+  value,
+  label: formatStyleLabel(value),
+}));
 const marketplaces = ["Shopee", "Lazada", "TikTok Shop", "Khác"];
 
 function toDraft(product) {

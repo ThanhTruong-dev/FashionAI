@@ -1,4 +1,5 @@
 import api from "./api";
+import { resolveUploadUrl } from "./sessionStore";
 export const getAccount = async () => (await api.get("/users/me")).data;
 export const getFashionAccount = async () => {
   try {
@@ -25,7 +26,7 @@ export const requestExport = async (values) => (await api.post("/users/me/data-e
 export const requestDeletion = async (values) => (await api.post("/users/me/deletion-request", values)).data;
 export function accountView(data) {
   if (!data) return {};
-  return { id: data.userId, accountId: data.accountId, name: data.displayName, username: data.username, email: data.email, avatar: data.avatarUrl, bio: data.bio || "", emailVerified: data.isEmailVerified, publicProfile: data.isProfilePublic, weeklyStyleEmail: data.receiveWeeklyStyleEmails };
+  return { id: data.userId, accountId: data.accountId, name: data.displayName, username: data.username, email: data.email, avatar: resolveUploadUrl(data.avatarUrl), bio: data.bio || "", emailVerified: data.isEmailVerified, publicProfile: data.isProfilePublic, weeklyStyleEmail: data.receiveWeeklyStyleEmails };
 }
 export function fashionView(data) {
   if (!data) {

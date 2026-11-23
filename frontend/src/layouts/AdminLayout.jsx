@@ -4,11 +4,12 @@ import { useAuth } from '../hooks/useAuth';
 import MerchantSupportBell from '../components/common/MerchantSupportBell';
 
 const navigation = [
-  ['/admin/merchant-feedback', 'users', 'Phản hồi nhà bán hàng'],
   ['/admin', 'grid', 'Tổng quan'],
   ['/admin/accounts', 'users', 'Người dùng & nhà bán hàng'],
   ['/admin/moderation', 'shield', 'Kiểm duyệt nội dung'],
   ['/admin/financial-analytics', 'chart', 'Phân tích tài chính'],
+  ['/admin/product-trends', 'sparkles', 'Xu hướng sản phẩm AI'],
+  ['/admin/merchant-feedback', 'users', 'Phản hồi nhà bán hàng'],
   ['/admin/master-data', 'database', 'Master Data'],
 ];
 
@@ -24,16 +25,18 @@ export default function AdminLayout() {
   return (
     <div className="min-h-svh bg-[#fbf8f7] font-[Arial,sans-serif] text-[13px] leading-[1.55] text-[#252424] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-[#68182c] [&_a:focus-visible]:outline-offset-3 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-[#68182c] [&_select:focus-visible]:outline-2 [&_select:focus-visible]:outline-[#68182c]">
       <a className="fixed -top-25 left-4 z-30 bg-white p-3 focus:top-2.5" href="#admin-content">Đến nội dung chính</a>
-      <header className="flex min-h-[68px] items-center gap-8 border-b border-[#e8e2df] bg-white px-7 py-4 max-[700px]:flex-wrap max-[700px]:gap-3 max-[700px]:px-[18px] max-[700px]:py-3.5">
-        <Link className="whitespace-nowrap font-[Georgia,serif] text-[22px] font-bold [&_span]:text-[#68182c]" to="/">FashionAI <span>✦</span></Link>
-        <span className="rounded-[5px] bg-[#f5ebed] px-[9px] py-[5px] text-[10px] font-bold text-[#68182c] max-[700px]:text-[8px]">QUẢN TRỊ HỆ THỐNG</span>
+      <header className="sticky top-0 z-40 flex min-h-[68px] items-center gap-8 border-b border-white/12 bg-gradient-to-r from-[#3f0b19] via-[#64172b] to-[#4a0f20] px-7 py-4 text-[#faf7f2] shadow-[0_6px_20px_rgba(38,6,15,0.2)] max-[700px]:flex-wrap max-[700px]:gap-3 max-[700px]:px-[18px] max-[700px]:py-3.5">
+        <Link className="whitespace-nowrap font-[Georgia,serif] text-[22px] font-bold text-[#faf7f2] [&_span]:text-[#e7d2b8]" to="/">FashionAI <span>✦</span></Link>
+        <span className="rounded-full border border-[#e7d2b8]/40 bg-white/10 px-3 py-1 text-[10px] font-bold tracking-wider text-[#f5ebed] max-[700px]:text-[8px]">
+          {session?.isSuperAdmin ? 'SUPER ADMIN' : 'QUẢN TRỊ HỆ THỐNG'}
+        </span>
         <div className="ml-auto flex items-center gap-4 text-xs max-[700px]:gap-2 max-[700px]:[&>span:last-child]:hidden">
-          <MerchantSupportBell />
-          <span className="grid size-[29px] place-items-center rounded-full bg-[#e4e1da] font-[Georgia,serif] text-[#685e50]" aria-hidden="true">
+          <MerchantSupportBell dark />
+          <span className="grid size-[30px] place-items-center rounded-full border border-[#e7d2b8]/50 bg-white/15 font-[Georgia,serif] text-[#faf7f2]" aria-hidden="true">
             {session?.name ? session.name.charAt(0).toUpperCase() : 'A'}
           </span>
-          <span>{session?.name || 'Quản trị viên'}</span>
-          <button type="button" onClick={handleLogout} className="rounded border border-[#e8e2df] px-2 py-1 text-[10px] text-muted hover:border-danger hover:text-danger">
+          <span className="font-medium text-[#faf7f2]">{session?.name || 'Quản trị viên'}</span>
+          <button type="button" onClick={handleLogout} className="rounded-full border border-white/25 px-3 py-1 text-[10px] font-medium text-[#faf7f2] transition hover:border-[#e7d2b8] hover:bg-white/15">
             Đăng xuất
           </button>
         </div>
@@ -46,15 +49,14 @@ export default function AdminLayout() {
           </nav>
           <div className="mt-[18px] border-t border-[#e8e2df] pt-2.5 text-[10px] text-[#827a78] [&_p]:mb-2 [&_details]:mt-3 [&_summary]:cursor-pointer [&_summary]:list-none max-[700px]:hidden">
             <p>Quyền quản trị • Nội bộ</p>
-            <span className="inline-block whitespace-nowrap rounded-[5px] px-2 py-1 text-[10px] font-semibold bg-[#f5f2f1] text-[#696260]">Dữ liệu minh họa</span>
-            <details><summary>Trung tâm trợ giúp ↗</summary><p>Giao diện demo frontend. Các thao tác chưa kết nối API.</p></details>
+            <span className="inline-block whitespace-nowrap rounded-[5px] px-2 py-1 text-[10px] font-semibold bg-[#f5ebed] text-[#68182c]">Hệ thống trực tiếp</span>
           </div>
         </aside>
         <div className="flex min-w-0 flex-col [&_main]:flex-1 [&_main]:px-[26px] [&_main]:py-7 max-[1000px]:[&_main]:px-[18px] max-[1000px]:[&_main]:py-6 min-[1500px]:[&_main]:mx-auto min-[1500px]:[&_main]:w-full min-[1500px]:[&_main]:max-w-[1300px]">
           <main id="admin-content" tabIndex={-1}><Outlet /></main>
           <footer className="flex justify-between gap-5 px-[26px] pt-3.5 pb-[30px] text-[10px] text-[#807977] [&>div]:flex [&>div]:items-start [&>div]:gap-2.5 [&_details]:relative [&_summary]:cursor-pointer [&_summary]:list-none [&_details_p]:absolute [&_details_p]:right-0 [&_details_p]:bottom-6 [&_details_p]:w-50 [&_details_p]:rounded-md [&_details_p]:border [&_details_p]:border-[#e8e2df] [&_details_p]:bg-white [&_details_p]:p-3 max-[700px]:flex-col max-[700px]:px-[18px] min-[1500px]:mx-auto min-[1500px]:w-full min-[1500px]:max-w-[1300px]">
-            <p>© 2026 FashionAI • Thiết kế giao diện minh họa</p>
-            <div><details><summary>Quyền riêng tư</summary><p>Bản minh họa sử dụng dữ liệu mẫu.</p></details><span>·</span><details><summary>Trợ giúp</summary><p>Chọn một mục trong thanh điều hướng để xem dữ liệu mẫu.</p></details><span>·</span><span>Tiếng Việt</span></div>
+            <p>© 2026 FashionAI • Quản trị hệ thống</p>
+            <div><span>Tiếng Việt</span></div>
           </footer>
         </div>
       </div>

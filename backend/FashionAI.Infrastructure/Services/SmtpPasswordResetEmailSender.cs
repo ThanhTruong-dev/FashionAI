@@ -1,18 +1,33 @@
 using System.Net;
 using System.Net.Mail;
+using System.Text;
 using FashionAI.Core.Abstractions;
 using Microsoft.Extensions.Configuration;
 
 namespace FashionAI.Infrastructure.Services;
 
-public sealed class SmtpPasswordResetEmailSender(IConfiguration configuration) : IPasswordResetEmailSender
+public sealed class SmtpPasswordResetEmailSender(IConfiguration configuration) : IPasswordResetEmailSender, IRegistrationOtpEmailSender
 {
-    public async Task SendAsync(string email, string token, DateTime expiresAt, CancellationToken cancellationToken)
+    public Task SendAsync(string email, string token, DateTime expiresAt, CancellationToken cancellationToken) =>
+        SendEmailAsync(
+            email,
+            "[FashionAI] Mã xác thực khôi phục mật khẩu",
+            $"Mã OTP khôi phục mật khẩu FashionAI của bạn là: {token}\n\nMã có hiệu lực trong 5 phút, đến {expiresAt:HH:mm:ss} UTC. Nếu bạn không yêu cầu thao tác này, hãy bỏ qua email.",
+            cancellationToken);
+
+    public Task SendRegistrationOtpAsync(string email, string otp, DateTime expiresAt, CancellationToken cancellationToken) =>
+        SendEmailAsync(
+            email,
+            "[FashionAI] Mã xác minh email đăng ký tài khoản",
+            $"Chào bạn,\n\nMã OTP xác minh email đăng ký tài khoản FashionAI của bạn là: {otp}\n\nMã có hiệu lực trong 5 phút, đến {expiresAt:HH:mm:ss} UTC. Vui lòng không chia sẻ mã này với bất kỳ ai.\n\nNếu bạn không yêu cầu đăng ký tài khoản FashionAI, hãy bỏ qua email này.",
+            cancellationToken);
+
+    private async Task SendEmailAsync(string email, string subject, string body, CancellationToken cancellationToken)
     {
         var host = configuration["Email:Smtp:Host"];
         var fromAddress = configuration["Email:Smtp:SenderEmail"] ?? configuration["Email:Smtp:FromAddress"];
         if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(fromAddress))
-            throw new InvalidOperationException("Password reset email configuration is incomplete.");
+            throw new InvalidOperationException("Email SMTP configuration is incomplete.");
 
         var portSetting = configuration["Email:Smtp:Port"];
         var port = string.IsNullOrWhiteSpace(portSetting) ? 587 : int.TryParse(portSetting, out var parsedPort) ? parsedPort : 0;
@@ -28,9 +43,11 @@ public sealed class SmtpPasswordResetEmailSender(IConfiguration configuration) :
             throw new InvalidOperationException("Email:Smtp:EnableSsl must be true or false.");
         var message = new MailMessage
         {
-            From = new MailAddress(fromAddress, configuration["Email:Smtp:SenderName"] ?? configuration["Email:Smtp:FromName"] ?? "FashionAI"),
-            Subject = "[FashionAI] M? x?c th?c kh?i ph?c m?t kh?u",
-            Body = $"M? OTP kh?i ph?c m?t kh?u FashionAI c?a b?n l?: {token}\n\nM? c? hi?u l?c trong 5 ph?t, ??n {expiresAt:HH:mm:ss} UTC. N?u b?n kh?ng y?u c?u thao t?c n?y, h?y b? qua email.",
+            From = new MailAddress(fromAddress, configuration["Email:Smtp:SenderName"] ?? configuration["Email:Smtp:FromName"] ?? "FashionAI", Encoding.UTF8),
+            Subject = subject,
+            Body = body,
+            SubjectEncoding = Encoding.UTF8,
+            BodyEncoding = Encoding.UTF8,
             IsBodyHtml = false
         };
         message.To.Add(email);

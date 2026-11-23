@@ -20,6 +20,21 @@ from app.services.unified_recommendation import recommend
 router = APIRouter(prefix='/v1', tags=['recommendation-3.5'])
 logger = logging.getLogger(__name__)
 
+IMAGE_REJECTION_MESSAGES_VI = {
+    'no_person': 'Không phát hiện được người trong ảnh. Vui lòng tải ảnh toàn thân rõ nét của 1 người (hoặc xóa ảnh để tạo đề xuất theo hồ sơ).',
+    'ambiguous_people': 'Phát hiện nhiều người trong ảnh; không xác định được chủ thể chính. Vui lòng tải ảnh chỉ có 1 người.',
+    'segmentation_multiple_people_no_main_subject': 'Phát hiện nhiều người trong ảnh; vui lòng tải ảnh chỉ có 1 người chính.',
+    'person_too_small': 'Chủ thể trong ảnh quá nhỏ để phân tích tỷ lệ cơ thể. Vui lòng chọn ảnh chụp rõ toàn thân hơn.',
+    'invalid_person_box': 'Không xác định được khung hình cơ thể hợp lệ trong ảnh. Vui lòng tải ảnh toàn thân rõ nét.',
+    'person_outside_image': 'Chủ thể nằm sát hoặc ngoài rìa khung ảnh. Vui lòng chọn ảnh chụp trọn vẹn cơ thể.',
+    'insufficient_visual_contrast': 'Ảnh quá tối hoặc thiếu độ tương phản để nhận diện đường viền cơ thể.',
+    'severe_blur_or_no_visual_detail': 'Ảnh bị mờ nhòe hoặc không đủ chi tiết hình thể. Vui lòng chọn ảnh rõ nét hơn.',
+    'insufficient_visible_torso_evidence': 'Không nhìn thấy rõ vùng thân người (vai và hông). Vui lòng tải ảnh chụp rõ từ vai đến qua gối.',
+    'insufficient_torso_resolution_or_geometry': 'Vùng thân người quá nhỏ hoặc góc chụp bị biến dạng. Vui lòng tải ảnh đứng thẳng rõ nét.',
+    'insufficient_lower_body_evidence': 'Ảnh bị cắt ngang hông hoặc thiếu phần thân dưới; cần ảnh chụp tối thiểu từ vai đến qua đùi/gối.',
+    'declared_severe_occlusion': 'Cơ thể trong ảnh bị che khuất quá nhiều, không thể phân tích vóc dáng.',
+}
+
 
 @router.get('/hm-images/{article_id}.jpg', summary='Serve verified local H&M product image by article_id')
 def get_hm_product_image(article_id: str):
@@ -133,6 +148,28 @@ def analyze_and_recommend(
                 image_result = service.analyze_shape_only(image.file, image.content_type)
             else:
                 image_result = service.analyze(image.file, image.content_type, '{}')
+
+            if isinstance(image_result, dict):
+                img_proc = image_result.get('image_processing') or {}
+                rejection_reasons = list(
+                    image_result.get('unknown_reasons')
+                    or img_proc.get('reasons')
+                    or []
+                )
+                is_rejected = (
+                    img_proc.get('status') == 'input_rejected'
+                    or any(code in IMAGE_REJECTION_MESSAGES_VI for code in rejection_reasons)
+                )
+                if is_rejected:
+                    primary_code = next(
+                        (code for code in rejection_reasons if code in IMAGE_REJECTION_MESSAGES_VI),
+                        rejection_reasons[0] if rejection_reasons else 'invalid_body_image',
+                    )
+                    msg = IMAGE_REJECTION_MESSAGES_VI.get(
+                        primary_code,
+                        'Ảnh tải lên không phải ảnh dáng người hợp lệ. Vui lòng tải ảnh toàn thân rõ nét của 1 người.',
+                    )
+                    raise UploadInputError(422, primary_code, msg)
 
         meas_result = None
         if has_meas_values:
