@@ -11,6 +11,8 @@ public interface IPostService
     Task<IReadOnlyList<ProductTagResponse>?> GetTagsAsync(int postId, CancellationToken cancellationToken);
     Task<ProductTagResponse?> AddTagAsync(int userId, int postId, AddProductTagRequest request, CancellationToken cancellationToken);
     Task<PostServiceResult> DeleteTagAsync(int userId, int postId, int tagId, CancellationToken cancellationToken);
+    Task<PostResponse?> UpdateAsync(int userId, int postId, UpdatePostRequest request, CancellationToken cancellationToken);
+    Task<PostServiceResult> DeleteAsync(int userId, bool isAdmin, int postId, CancellationToken cancellationToken);
 }
 
 public sealed record PostServiceResult(bool Found, bool Forbidden);

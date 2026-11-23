@@ -20,6 +20,8 @@ public interface IEngagementService
     Task<FollowResponse?> GetFollowStatusAsync(int userId, int targetUserId, CancellationToken cancellationToken);
     Task<IReadOnlyList<UserFollowDto>> GetFollowersAsync(int targetUserId, CancellationToken cancellationToken);
     Task<IReadOnlyList<UserFollowDto>> GetFollowingAsync(int userId, CancellationToken cancellationToken);
+    Task<PublicUserProfileDto?> GetPublicProfileAsync(int targetUserId, CancellationToken cancellationToken);
+    Task<UserNotificationsResponse> GetUserNotificationsAsync(int userId, int limit, CancellationToken cancellationToken);
 }
 
 public sealed record CommunityActionResult(bool Found, bool Forbidden);

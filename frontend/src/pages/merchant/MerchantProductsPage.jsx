@@ -1,6 +1,7 @@
 import formatPrice from "../../utils/formatPrice";
 import MerchantFooter from "../../components/merchant/MerchantFooter";
 import { useCallback, useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus, Search, Trash2 } from "lucide-react";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
@@ -28,6 +29,8 @@ const statusOptions = [
 ];
 
 export default function MerchantProductsPage() {
+  const { isMerchantApproved = true, merchantStatusLoaded = false } = useOutletContext() || {};
+  const isLocked = merchantStatusLoaded && !isMerchantApproved;
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -71,6 +74,10 @@ export default function MerchantProductsPage() {
   const selectedProduct = products.find((product) => product.id === selectedId) || products[0] || null;
 
   const saveProduct = async (product) => {
+    if (isLocked) {
+      setNotice({ type: "error", text: "Hồ sơ nhà bán hàng đang chờ Admin xét duyệt. Bạn chưa thể thêm hoặc chỉnh sửa sản phẩm." });
+      return;
+    }
     const isNew = isAdding;
     try {
       const saved = await persistProduct(product);
@@ -81,6 +88,10 @@ export default function MerchantProductsPage() {
   };
 
   const startAdd = () => {
+    if (isLocked) {
+      setNotice({ type: "error", text: "Hồ sơ nhà bán hàng đang chờ Admin xét duyệt. Bạn chưa thể thêm sản phẩm." });
+      return;
+    }
     setNotice(null);
     setIsAdding(true);
   };
@@ -95,6 +106,10 @@ export default function MerchantProductsPage() {
   };
 
   const deleteProduct = async (product) => {
+    if (isLocked) {
+      setNotice({ type: "error", text: "Hồ sơ nhà bán hàng đang chờ Admin xét duyệt. Bạn chưa thể xóa sản phẩm." });
+      return;
+    }
     if (!window.confirm(`Bạn có chắc muốn xóa sản phẩm “${product.name}” không?`)) return;
     try {
       await removeProduct(product.id);
@@ -127,7 +142,15 @@ export default function MerchantProductsPage() {
           <h1 className="font-serif text-[27px] leading-tight font-bold max-[500px]:text-[23px]">Danh mục sản phẩm</h1>
           <p className="mt-1.5 text-[10px] leading-4 text-muted">Quản lý sản phẩm và thông tin cửa hàng của bạn.</p>
         </div>
-        <Button size="sm" icon={<Plus size={15} />} onClick={startAdd}>Thêm sản phẩm</Button>
+        <Button
+          size="sm"
+          icon={<Plus size={15} />}
+          onClick={startAdd}
+          disabled={isLocked}
+          title={isLocked ? "Cần Admin phê duyệt hồ sơ nhà bán hàng trước khi thêm sản phẩm." : undefined}
+        >
+          Thêm sản phẩm
+        </Button>
       </header>
 
       {notice && <div role={notice.type === "error" ? "alert" : "status"} className={`mb-3 rounded-md px-3 py-2 text-xs ${notice.type === "success" ? "bg-success-soft text-success" : notice.type === "error" ? "bg-danger/10 text-danger" : "bg-neutral-soft text-neutral"}`}>{notice.text}</div>}
@@ -159,7 +182,7 @@ export default function MerchantProductsPage() {
                   <td className="whitespace-nowrap px-3 py-2">{formatPrice(product.price)}</td>
                   <td className="max-w-[170px] px-3 py-2"><a href={product.storeUrl} target="_blank" rel="noreferrer" className="block truncate text-primary hover:underline" title={product.storeUrl}>{product.marketplace} · {safeHostname(product.storeUrl)}</a></td>
                   <td className="px-3 py-2"><Badge variant={product.status === "Đang bán" ? "success" : "neutral"} className="whitespace-nowrap text-[9px]">{product.status}</Badge></td>
-                  <td className="px-3 py-2"><div className="flex flex-col items-start gap-2"><button type="button" onClick={() => refreshTrend(product)} disabled={analyzingId === product.id} className="whitespace-nowrap font-semibold text-primary hover:underline disabled:opacity-50">{analyzingId === product.id ? "Đang phân tích…" : "Phân tích AI"}</button><div className="flex items-center gap-3"><button type="button" onClick={() => { setSelectedId(product.id); setIsAdding(false); setNotice(null); }} className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Sửa</button><button type="button" onClick={() => deleteProduct(product)} className="inline-flex items-center gap-1 font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-danger" aria-label={`Xóa ${product.name}`}><Trash2 size={12} aria-hidden="true" />Xóa</button></div></div></td>
+                  <td className="px-3 py-2"><div className="flex flex-col items-start gap-2"><button type="button" onClick={() => refreshTrend(product)} disabled={analyzingId === product.id} className="whitespace-nowrap font-semibold text-primary hover:underline disabled:opacity-50">{analyzingId === product.id ? "Đang phân tích…" : "Phân tích AI"}</button><div className="flex items-center gap-3"><button type="button" disabled={isLocked} onClick={() => { setSelectedId(product.id); setIsAdding(false); setNotice(null); }} className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40">Sửa</button><button type="button" disabled={isLocked} onClick={() => deleteProduct(product)} className="inline-flex items-center gap-1 font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:opacity-40" aria-label={`Xóa ${product.name}`}><Trash2 size={12} aria-hidden="true" />Xóa</button></div></div></td>
                 </tr>
               ))}
               {loading && <tr><td colSpan="6" className="px-4 py-10 text-center text-xs text-muted">Đang tải sản phẩm…</td></tr>}
@@ -178,7 +201,11 @@ export default function MerchantProductsPage() {
         </div>
       </Card>
 
-      {isAdding ? (
+      {isLocked ? (
+        <Card className="border-amber-200 bg-amber-50/60 text-center text-xs text-amber-900">
+          Chức năng thêm, chỉnh sửa và xóa sản phẩm tạm khóa cho đến khi Admin xét duyệt hồ sơ nhà bán hàng của bạn.
+        </Card>
+      ) : isAdding ? (
         <MerchantProductEditor key="new-product" isAdding products={products} categories={categories} onSave={saveProduct} onCancel={cancelEdit} />
       ) : selectedProduct ? (
         <MerchantProductEditor key={selectedProduct.id} product={selectedProduct} isAdding={false} products={products} categories={categories} onSave={saveProduct} onCancel={cancelEdit} onDelete={deleteProduct} />

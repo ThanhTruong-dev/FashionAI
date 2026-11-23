@@ -1,13 +1,28 @@
 """Versioned C# integration contract; no implicit catalog or training labels."""
 from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, model_validator
 from app.schemas.body_shape import ImageProcessingResponse
+
+_HTTP_URL_ADAPTER = TypeAdapter(HttpUrl)
+
+
+def _validate_image_url(value: str) -> str:
+    cleaned = value.strip()
+    if (
+        (cleaned.startswith('/v1/hm-images/') or cleaned.startswith('/uploads/'))
+        and '..' not in cleaned
+        and not any(ch.isspace() for ch in cleaned)
+    ):
+        return cleaned
+    return str(_HTTP_URL_ADAPTER.validate_python(cleaned))
+
 
 Shape = Literal['apple', 'pear', 'hourglass', 'rectangle', 'inverted_triangle', 'unknown']
 Source = Literal['sql_server', 'external', 'csv']
 Text = Annotated[str, Field(strict=True, min_length=1, max_length=200, pattern=r'\S')]
 Values = Annotated[list[Text], Field(max_length=50)]
 Money = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
+ImageUrl = Annotated[str, AfterValidator(_validate_image_url)]
 
 
 class Contract(BaseModel):
@@ -34,7 +49,7 @@ class Product(Contract):
     attributes: Attributes = Field(default_factory=Attributes)
     price: Money | None = None
     currency: Literal['VND'] = 'VND'
-    image_url: HttpUrl | None = None
+    image_url: ImageUrl | None = None
     product_url: HttpUrl | None = None
     availability: Literal['available', 'unavailable', 'unknown']
     merchant_id: Text | None = None

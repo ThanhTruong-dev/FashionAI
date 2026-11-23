@@ -1,6 +1,6 @@
 import { useState } from "react";
 import RecommendationFeedback from "./RecommendationFeedback";
-import { Bookmark, BookmarkCheck, Box, ExternalLink } from "lucide-react";
+import { Bookmark, BookmarkCheck, Box, ExternalLink, Sparkles } from "lucide-react";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
 import formatPrice from "../../utils/formatPrice";
@@ -8,7 +8,7 @@ import { saveOutfit, deleteSavedOutfit } from "../../services/savedOutfitService
 import { recordRecommendationEvent } from "../../services/feedbackService";
 import { trackCampaignClick } from "../../services/campaignService";
 
-export default function OutfitCard({ outfit, budgetMax, onTryOn3D }) {
+export default function OutfitCard({ outfit, budgetMax, onTryOn2D, onTryOn3D }) {
   const [savedId, setSavedId] = useState(null);
   const [saved, setSaved] = useState(false);
   const [savingOutfit, setSavingOutfit] = useState(false);
@@ -185,6 +185,17 @@ export default function OutfitCard({ outfit, budgetMax, onTryOn3D }) {
       )}
 
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        {onTryOn2D && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-primary bg-primary-soft/50 text-primary hover:bg-primary-soft"
+            icon={<Sparkles size={15} aria-hidden="true" />}
+            onClick={() => onTryOn2D({ ...outfit, image: imageUnavailable ? null : image })}
+          >
+            Mặc thử 2D
+          </Button>
+        )}
         {onTryOn3D && (
           <Button
             variant="outline"

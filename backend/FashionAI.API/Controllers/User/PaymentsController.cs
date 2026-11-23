@@ -27,7 +27,7 @@ public sealed class PaymentsController(IPaymentService payments, IPaymentReconci
     {
         if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
             return Unauthorized(ApiResponse<PaymentOrderDto>.Fail("Invalid user identity."));
-        return Ok(ApiResponse<PaymentOrderDto>.Ok(await payments.GetAsync(userId, id, ct), "Đã tải trạng thái thanh toán."));
+        return Ok(ApiResponse<PaymentOrderDto>.Ok(await reconciliation.TryAutoSyncPendingOrderAsync(userId, id, ct), "Đã tải trạng thái thanh toán."));
     }
 
     [HttpPost("{id:guid}/reconcile")]

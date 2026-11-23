@@ -19,7 +19,12 @@ public sealed class MerchantEnrollmentRequest
 
 public sealed record GoogleIdentity(string Subject, string Email, string Name, string? Picture);
 public sealed record MerchantContractDto(string Version, string Title, string Content);
-public sealed record MerchantEnrollmentStatusDto(bool IsMerchant, string? ShopName, string? ContractVersion, DateTime? AcceptedAt);
+public sealed record MerchantEnrollmentStatusDto(
+    bool IsMerchant,
+    string? ShopName,
+    string? ContractVersion,
+    DateTime? AcceptedAt,
+    string? MerchantStatus = null);
 public sealed class OnboardingException(int statusCode, string message) : Exception(message)
 {
     public int StatusCode { get; } = statusCode;

@@ -1,0 +1,22 @@
+{
+  "contract_tests_exit_code": 0,
+  "contract_tests_output": "test_cross_split_identity_and_subject_leakage_are_blocked (test_preparation.Contracts.test_cross_split_identity_and_subject_leakage_are_blocked) ... ok\ntest_disagreement_not_auto_resolved (test_preparation.Contracts.test_disagreement_not_auto_resolved) ... ok\ntest_letterbox_shape_without_creating_image (test_preparation.Contracts.test_letterbox_shape_without_creating_image) ... ok\ntest_metrics_fixed_five_class_macro (test_preparation.Contracts.test_metrics_fixed_five_class_macro) ... ok\ntest_rule_only_never_approved (test_preparation.Contracts.test_rule_only_never_approved) ... ok\ntest_same_reviewer_cannot_supply_both_votes (test_preparation.Contracts.test_same_reviewer_cannot_supply_both_votes) ... ok\ntest_split_namespace_excludes_official_partition (test_preparation.Contracts.test_split_namespace_excludes_official_partition) ... ok\ntest_split_stays_person_independent_preserves_official_test (test_preparation.Contracts.test_split_stays_person_independent_preserves_official_test) ... ok\ntest_subject_metric_does_not_weight_repeated_captures (test_preparation.Contracts.test_subject_metric_does_not_weight_repeated_captures) ... ok\ntest_unreviewed_record_is_blocked (test_preparation.Contracts.test_unreviewed_record_is_blocked) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.042s\n\nOK\n",
+  "training_performed": false,
+  "gpu_tested": false,
+  "final_source_files_sha256": {
+    "assemble_reviews.py": "2629f6359df16055f0729f828282f28e1ee2e35fdac4783b9ed192d657ab3c53",
+    "audit_data.py": "99bad5095ca0a3173f8b33d8b1bff761fe435351a1b3145bedd20e43d4441b6e",
+    "BAO_CAO_VI.md": "a3422170a735a6149ca554a9f687670c58190a80038ef5aa62228a58fbb2e08f",
+    "common.py": "6d65928c02b3249f1936a05ee0add691405a67c974b8d7c54f289136a2bab17f",
+    "evaluate.py": "29069a8e6455f9193f33b74a2abfb9e063f5fb6e8bc4eb2c7274e2fc5e5034d7",
+    "metrics.py": "49108ff0e15903ed49f5ed42c0524dd8012c1cd7b36d55aad564af1f8afe6adf",
+    "model_data.py": "624d652625b67829c1271087ddd0e7242f970b8a87d19cdbd234356755bb1319",
+    "package_kaggle.py": "0d8839c0afbeb11a78b438d5d1329ed7da6d9e9df466f11e9bc22443c920bc76",
+    "prepare_review_pack.py": "ffc09670c165b03b4a974fd6353f0a154ed484690e57e35382d9643a1571e654",
+    "prepare_splits.py": "f44d691c1f3e3944ab74e8ac44f7589b1e43d7c96f971b95cb5999d817308efc",
+    "README.md": "eadc81bddb0242ed22f0059f93a32269c3eb314fa1c84209fd62989ceb400f4f",
+    "summarize_evidence.py": "2d8ce8b6b60611ada9cbb489a14bccc96bfe82bcec4f010705b872acda137deb",
+    "test_preparation.py": "54641cac32cdfd12bd477e0549b169347cf2ba95600c0f92e0e5969b2666227e",
+    "train_kaggle.py": "16a0f8139544b0bdb6f05dd17a57bca4a0710ee5eae157e09aef8dce5c99515b"
+  }
+}

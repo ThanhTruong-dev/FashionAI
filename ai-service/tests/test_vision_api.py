@@ -44,10 +44,8 @@ class VisionApiTests(unittest.TestCase):
 
     def test_openapi_response_types(self):
         spec=self.client.get('/openapi.json').json()
-        for name in ('FashionNetResponse','PoseResponse','SegResponse','TryOnReadiness'):
+        for name in ('FashionNetResponse','PoseResponse','SegResponse'):
             self.assertIn(name,spec['components']['schemas'])
-        content=spec['paths']['/v1/virtual-try-on']['post']['responses']['200']['content']
-        self.assertEqual(set(content),{'image/png'})
 
 
 @unittest.skipUnless((ROOT/'models/fashionnet.pt').is_file() and (ROOT/'uploads/ao.jpg').is_file(),'Local FashionNet weights/product image required')

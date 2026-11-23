@@ -1,0 +1,11 @@
+{
+  "approved_images": 0,
+  "pending_images": 18478,
+  "training_performed": false,
+  "inputs": {
+    "candidates": "d29a4b1cbc0d68212b9ecf4c57f312aaf5a25f914d68859ed51960ce56c8c206",
+    "reviewer_a": "89a6f37adb12f6ac62fc3ad030a2813a78905430b833168aa70f5208cba7bdec",
+    "reviewer_b": "89a6f37adb12f6ac62fc3ad030a2813a78905430b833168aa70f5208cba7bdec",
+    "qc": "90695e8acb9e5bf9f0c978d32990079c913b58e26c22a3cfbc4daf23e0609130"
+  }
+}

@@ -90,7 +90,14 @@ public sealed class MerchantSupportService(AppDbContext db) : IMerchantSupportSe
             ?? throw new MerchantSupportException(404, "Không tìm thấy phản hồi.");
         if (ticket.Status == "closed") throw new MerchantSupportException(409, "Trao đổi đã đóng. Admin cần mở lại để tiếp tục trả lời.");
         db.MerchantSupportMessages.Add(new MerchantSupportMessage { TicketId = ticket.Id, SenderUserId = actor, SenderRole = isAdmin ? "Admin" : "Merchant", Content = request.Content.Trim() });
-        ticket.Status = isAdmin ? "answered" : "open";
+        if (isAdmin)
+        {
+            if (ticket.Status == "open") ticket.Status = "in_progress";
+        }
+        else if (ticket.Status is "resolved" or "answered")
+        {
+            ticket.Status = "open";
+        }
         ticket.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -112,13 +119,42 @@ public sealed class MerchantSupportService(AppDbContext db) : IMerchantSupportSe
 
     public async Task SetStatusAsync(Guid userId, int ticketId, string status, CancellationToken ct)
     {
-        if (status is not ("open" or "closed")) throw new MerchantSupportException(400, "Trạng thái không hợp lệ.");
+        if (status is not ("open" or "in_progress" or "resolved" or "closed"))
+            throw new MerchantSupportException(400, "Trạng thái không hợp lệ.");
         var actor = await ActorAsync(userId, true, ct);
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var ticket = await Visible(actor, true).SingleOrDefaultAsync(x => x.Id == ticketId, ct)
             ?? throw new MerchantSupportException(404, "Không tìm thấy phản hồi.");
+        if (string.Equals(ticket.Status, status, StringComparison.OrdinalIgnoreCase))
+        {
+            await transaction.CommitAsync(ct);
+            return;
+        }
+
+        var now = DateTime.UtcNow;
         ticket.Status = status;
-        ticket.UpdatedAt = DateTime.UtcNow;
+        ticket.UpdatedAt = now;
+
+        // Notify Merchant via unread support message whenever Admin moves ticket to in_progress or resolved/closed
+        if (status is "in_progress" or "resolved" or "closed")
+        {
+            var statusLabel = status switch
+            {
+                "in_progress" => "Đang xử lý",
+                "resolved" => "Đã xử lý",
+                "closed" => "Đã xử lý (Đóng trao đổi)",
+                _ => status
+            };
+            db.MerchantSupportMessages.Add(new MerchantSupportMessage
+            {
+                TicketId = ticket.Id,
+                SenderUserId = actor,
+                SenderRole = "Admin",
+                Content = $"[Cập nhật trạng thái] Quản trị viên đã chuyển phản hồi của bạn sang trạng thái: {statusLabel}.",
+                CreatedAt = now
+            });
+        }
+
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
     }

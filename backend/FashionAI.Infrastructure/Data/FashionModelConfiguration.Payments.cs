@@ -10,7 +10,7 @@ internal static partial class FashionModelConfiguration
         modelBuilder.Entity<PaymentOrder>(entity =>
         {
             entity.ToTable("payment_orders", table =>
-                table.HasCheckConstraint("CK_payment_orders_values", "[amount] > 0 AND [credits] > 0 AND [duration_days] > 0"));
+                table.HasCheckConstraint("CK_payment_orders_values", "[amount] > 0 AND [credits] >= 0 AND [duration_days] > 0"));
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Code).HasMaxLength(40).IsRequired();
             entity.HasIndex(x => x.Code).IsUnique();

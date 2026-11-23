@@ -12,7 +12,10 @@ namespace FashionAI.API.Controllers.Shared;
 
 [ApiController]
 [Route("api/v1/auth")]
-public sealed class AuthController(IAuthService authService, IPasswordResetService passwordResetService) : ControllerBase
+public sealed class AuthController(
+    IAuthService authService,
+    IPasswordResetService passwordResetService,
+    IRegistrationEmailOtpService registrationEmailOtpService) : ControllerBase
 {
     [HttpPost("login")]
     [AllowAnonymous]
@@ -109,39 +112,6 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
         return StatusCode(result.StatusCode, response);
     }
 
-    [HttpPost("facebook")]
-    [AllowAnonymous]
-    [EnableRateLimiting("facebook-login")]
-    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(ApiResponse<LoginResponse>), StatusCodes.Status503ServiceUnavailable)]
-    public async Task<IActionResult> LoginWithFacebook([FromBody] FacebookLoginRequest? request, CancellationToken cancellationToken)
-    {
-        if (request is null)
-        {
-            return BadRequest(ApiResponse<LoginResponse>.Fail("Dữ liệu đăng nhập Facebook không hợp lệ.",
-                new Dictionary<string, string[]> { ["request"] = ["Vui lòng gửi access token Facebook."] }));
-        }
-
-        var validationResults = new List<ValidationResult>();
-        if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
-        {
-            var errors = validationResults
-                .SelectMany(result => (result.MemberNames.DefaultIfEmpty("request")).Select(member => (member, result.ErrorMessage ?? "Giá trị không hợp lệ.")))
-                .GroupBy(error => error.member)
-                .ToDictionary(group => group.Key, group => group.Select(error => error.Item2).ToArray());
-            return BadRequest(ApiResponse<LoginResponse>.Fail("Vui lòng kiểm tra lại dữ liệu đăng nhập Facebook.", errors));
-        }
-
-        var result = await authService.LoginWithFacebookAsync(request, BuildSessionContext(), cancellationToken);
-        var response = result.Data is null
-            ? ApiResponse<LoginResponse>.Fail(result.Message)
-            : ApiResponse<LoginResponse>.Ok(result.Data, result.Message);
-        return StatusCode(result.StatusCode, response);
-    }
-
     private LoginSessionContext BuildSessionContext()
     {
         var userAgent = Request.Headers["User-Agent"].ToString();
@@ -162,6 +132,77 @@ public sealed class AuthController(IAuthService authService, IPasswordResetServi
         var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
 
         return new LoginSessionContext(deviceName, browser, operatingSystem, "Unknown", ipAddress);
+    }
+
+    [HttpPost("register/send-otp")]
+    [AllowAnonymous]
+    [EnableRateLimiting("register-otp")]
+    [ProducesResponseType(typeof(ApiResponse<SendRegistrationOtpResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<SendRegistrationOtpResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<SendRegistrationOtpResponse>), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApiResponse<SendRegistrationOtpResponse>), StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(ApiResponse<SendRegistrationOtpResponse>), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> SendRegistrationOtp([FromBody] SendRegistrationOtpRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return BadRequest(ApiResponse<SendRegistrationOtpResponse>.Fail("Dữ liệu gửi mã OTP không hợp lệ.",
+                new Dictionary<string, string[]> { ["email"] = ["Vui lòng nhập địa chỉ email."] }));
+        }
+
+        var validationResults = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
+        {
+            var errors = validationResults
+                .SelectMany(result => (result.MemberNames.DefaultIfEmpty("email")).Select(member => (member, result.ErrorMessage ?? "Giá trị không hợp lệ.")))
+                .GroupBy(error => error.member)
+                .ToDictionary(group => group.Key, group => group.Select(error => error.Item2).ToArray());
+            return BadRequest(ApiResponse<SendRegistrationOtpResponse>.Fail("Vui lòng nhập địa chỉ email hợp lệ.", errors));
+        }
+
+        try
+        {
+            var result = await registrationEmailOtpService.SendOtpAsync(request, cancellationToken);
+            var response = result.Data is null
+                ? ApiResponse<SendRegistrationOtpResponse>.Fail(result.Message, result.Errors)
+                : ApiResponse<SendRegistrationOtpResponse>.Ok(result.Data, result.Message);
+            return StatusCode(result.StatusCode, response);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or SmtpException)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                ApiResponse<SendRegistrationOtpResponse>.Fail("Không thể gửi mã OTP qua email lúc này. Vui lòng thử lại sau.", exception.Message));
+        }
+    }
+
+    [HttpPost("register/verify-otp")]
+    [AllowAnonymous]
+    [EnableRateLimiting("register-otp")]
+    [ProducesResponseType(typeof(ApiResponse<VerifyRegistrationOtpResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<VerifyRegistrationOtpResponse>), StatusCodes.Status400BadRequest)]
+    public IActionResult VerifyRegistrationOtp([FromBody] VerifyRegistrationOtpRequest? request)
+    {
+        if (request is null)
+        {
+            return BadRequest(ApiResponse<VerifyRegistrationOtpResponse>.Fail("Dữ liệu xác minh OTP không hợp lệ.",
+                new Dictionary<string, string[]> { ["emailOtp"] = ["Vui lòng nhập email và mã OTP 6 chữ số."] }));
+        }
+
+        var validationResults = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
+        {
+            var errors = validationResults
+                .SelectMany(result => (result.MemberNames.DefaultIfEmpty("emailOtp")).Select(member => (member, result.ErrorMessage ?? "Giá trị không hợp lệ.")))
+                .GroupBy(error => error.member)
+                .ToDictionary(group => group.Key, group => group.Select(error => error.Item2).ToArray());
+            return BadRequest(ApiResponse<VerifyRegistrationOtpResponse>.Fail("Vui lòng kiểm tra lại email và mã OTP.", errors));
+        }
+
+        var result = registrationEmailOtpService.VerifyOtp(request);
+        var response = result.Data is null
+            ? ApiResponse<VerifyRegistrationOtpResponse>.Fail(result.Message, result.Errors)
+            : ApiResponse<VerifyRegistrationOtpResponse>.Ok(result.Data, result.Message);
+        return StatusCode(result.StatusCode, response);
     }
 
     [HttpPost("register")]

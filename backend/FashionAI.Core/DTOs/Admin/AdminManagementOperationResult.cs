@@ -5,7 +5,8 @@ public enum AdminManagementError
     None,
     NotFound,
     Conflict,
-    Forbidden
+    Forbidden,
+    Validation
 }
 
 public sealed record AdminManagementOperationResult<T>(

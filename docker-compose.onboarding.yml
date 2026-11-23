@@ -1,0 +1,103 @@
+# Standalone file: do not combine with docker-compose.yml.
+# Separate project, network, database volume and host ports; no container_name.
+name: fashionai-onboarding
+services:
+  onboarding-sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Run scripts/Start-FashionAI.ps1 first}
+    ports: ["127.0.0.1:11433:1433"]
+    volumes: ["onboarding_sql:/var/opt/mssql"]
+    healthcheck:
+      test: ["CMD-SHELL", '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b -o /dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+  redis:
+    image: redis:alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  database-init:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.database-init
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      FASHIONAI_BOOTSTRAP_NEW: "1"
+      ConnectionStrings__DefaultConnection: "Server=onboarding-sql,1433;Database=fashionai_db;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;"
+    depends_on:
+      onboarding-sql:
+        condition: service_healthy
+  ai-service:
+    build: ./ai-service
+    environment:
+      FEATURE_RECOMMENDATION_ML: "true"
+      RECOMMENDATION_ENGINE: ml
+      BODY_SHAPE_ENGINE: ensemble_v3
+      RECOMMENDATION_SCORER_VERSION: v3
+      AI_PUBLIC_BASE_URL: http://localhost:15000
+    volumes:
+      - type: bind
+        source: ./ai-service/models/products.csv
+        target: /app/models/products.csv
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./ai-service/models/product_emb.npy
+        target: /app/models/product_emb.npy
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./ai-service/datasets/recommendation_body_shape_v1/images
+        target: /app/datasets/recommendation_body_shape_v1/images
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./frontend/public/models
+        target: /frontend/public/models
+        read_only: true
+        bind: { create_host_path: false }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+  backend:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      Auth__JwtSecret: ${JWT_SECRET:?Run scripts/Start-FashionAI.ps1 first}
+      ConnectionStrings__DefaultConnection: "Server=onboarding-sql,1433;Database=fashionai_db;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;"
+      Redis__ConnectionString: redis:6379
+      AiService__BaseUrl: http://ai-service:8000
+      BACKEND_PUBLIC_BASE_URL: http://localhost:15000
+      Frontend__Origin: http://localhost:13000
+    ports: ["127.0.0.1:15000:8080"]
+    volumes: ["onboarding_uploads:/app/uploads"]
+    depends_on:
+      database-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:15000/api/v1
+        VITE_USE_REAL_API: "true"
+        VITE_FLAG_RECOMMENDATION_API: "true"
+    ports: ["127.0.0.1:13000:3000"]
+    depends_on: [backend]
+volumes:
+  onboarding_sql:
+  onboarding_uploads:

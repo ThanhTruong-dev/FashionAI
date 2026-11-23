@@ -20,6 +20,8 @@ def _url(value: Any) -> str | None:
     value = _text(value)
     if not value:
         return None
+    if value.startswith("/v1/hm-images/") or value.startswith("/uploads/"):
+        return value
     parsed = urlparse(value)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         raise ValueError(f"Invalid URL: {value!r}")

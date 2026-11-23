@@ -15,9 +15,13 @@ import {
   getCommentLikeStatus,
   setCommentLike,
   publishPost,
+  updatePost,
+  deletePost,
   postView,
   creatorView,
   normalizeImageUrl,
+  getSessionCreatorId,
+  isCurrentUserId,
 } from "../services/communityService";
 import { errorMessage } from "../services/apiErrors";
 import {
@@ -143,7 +147,9 @@ function LiveCommunityProvider({ children }) {
         ] }));
         people.push(...rawItems.map((comment) => creatorView(comment.userId, comment.userName, comment.userAvatar)));
         const liked = await getLikeStatus(id);
-        const followed = await getFollowStatus(post.authorId);
+        const followed = isCurrentUserId(session, post.authorId)
+          ? { isFollowing: false }
+          : await getFollowStatus(post.authorId);
         let postIsSaved = false;
         try {
           const saveStatus = await getSaveStatus(id);
@@ -175,21 +181,24 @@ function LiveCommunityProvider({ children }) {
     actionError,
     clearActionError: () => setActionError(""),
     creators: [
-      ...data.creators,
-      {
-        id: String(session?.id || session?.userId || "current-user"),
-        name: session?.name || "",
-        avatar: normalizeImageUrl(session?.avatar),
-        handle: session?.username ? `@${session.username}` : "",
-      },
+      ...new Map(
+        [
+          ...data.creators,
+          {
+            id: getSessionCreatorId(session),
+            name: session?.name || "",
+            avatar: normalizeImageUrl(session?.avatar),
+            handle: session?.username ? `@${session.username}` : "",
+          },
+        ].map((person) => [String(person.id), person]),
+      ).values(),
     ],
     loadPost,
     refreshFollowStatus,
     hasMore: data.posts.length < total,
     loadMore: () => perform(async () => { const next = await getPosts(page + 1); merge(next.items.map(postView), next.items.map((post) => creatorView(post.authorId, post.authorName))); setPage(page + 1); setTotal(next.totalCount); }),
     toggleFollow: (id) => perform(async () => {
-      const selfId = String(session?.id || session?.userId || "");
-      if (String(id) === selfId || String(id) === "current-user") {
+      if (isCurrentUserId(session, id)) {
         setActionError("Bạn không thể tự theo dõi chính mình.");
         return;
       }
@@ -200,6 +209,26 @@ function LiveCommunityProvider({ children }) {
     }),
     toggleLike: (id) => perform(async () => { const current = await getLikeStatus(id); const result = await setLike(id, !current.isLiked); setData((state) => ({ ...state, likedIds: result.isLiked ? [...new Set([...state.likedIds, String(id)])] : state.likedIds.filter((key) => key !== String(id)), posts: state.posts.map((post) => post.id === String(id) ? { ...post, likeCount: result.totalLikes } : post) })); }),
     addPost: (input) => perform(async () => { const post = await publishPost(input); merge([postView(post)], [creatorView(post.authorId, post.authorName)]); return String(post.postId); }, true),
+    editPost: (id, payload) => perform(async () => {
+      const updated = await updatePost(id, payload);
+      const mapped = postView(updated);
+      setData((state) => ({
+        ...state,
+        posts: state.posts.map((p) => (p.id === String(id) ? { ...p, ...mapped, comments: p.comments } : p)),
+      }));
+      return mapped;
+    }, true),
+    removePost: (id) => perform(async () => {
+      await deletePost(id);
+      setData((state) => ({
+        ...state,
+        posts: state.posts.filter((p) => p.id !== String(id)),
+        savedIds: state.savedIds.filter((key) => key !== String(id)),
+        likedIds: state.likedIds.filter((key) => key !== String(id)),
+      }));
+      setTotal((count) => Math.max(0, count - 1));
+      return true;
+    }, true),
     addComment: (id, text) => perform(async () => { await postComment(id, text); await loadPost(id); return true; }),
     deleteComment: (postId, id) => perform(async () => { await removeComment(postId, id); await loadPost(postId); }),
     addReply: (postId, commentId, text) => perform(async () => { await postComment(postId, text, Number(commentId)); await loadPost(postId); return true; }),
@@ -456,11 +485,36 @@ function MockCommunityProvider({ children }) {
           ...creator,
           name: session.name || creator.name,
           handle: session.username ? `@${session.username}` : creator.handle,
-          avatar: session.avatar || creator.avatar,
+          avatar: session.avatar ? normalizeImageUrl(session.avatar) : creator.avatar,
           bio: session.bio || creator.bio,
         }
       : creator
   )), [community.creators, session]);
+
+  const editPost = useCallback((id, payload) => {
+    setCommunity((current) => ({
+      ...current,
+      posts: current.posts.map((p) =>
+        p.id === String(id)
+          ? {
+              ...p,
+              caption: payload.caption ?? p.caption,
+              title: (payload.caption ?? p.caption).slice(0, 80),
+              image: payload.imageUrls?.[0] || p.image,
+            }
+          : p,
+      ),
+    }));
+  }, []);
+
+  const removePost = useCallback((id) => {
+    setCommunity((current) => ({
+      ...current,
+      posts: current.posts.filter((p) => p.id !== String(id)),
+      savedIds: current.savedIds.filter((key) => key !== String(id)),
+      likedIds: current.likedIds.filter((key) => key !== String(id)),
+    }));
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -472,6 +526,8 @@ function MockCommunityProvider({ children }) {
       toggleLike,
       toggleSave,
       addPost,
+      editPost,
+      removePost,
       addComment,
       addReply,
       toggleCommentLike,
@@ -487,6 +543,8 @@ function MockCommunityProvider({ children }) {
       toggleLike,
       toggleSave,
       addPost,
+      editPost,
+      removePost,
       addComment,
       addReply,
       toggleCommentLike,

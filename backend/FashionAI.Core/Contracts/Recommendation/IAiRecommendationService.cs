@@ -37,5 +37,20 @@ public interface IAiRecommendationService
         string? garmentName = null,
         string bodyShape = "hourglass",
         CancellationToken cancellationToken = default);
+
+    Task<object?> GetTryOn2DStatusAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<object?> GenerateTryOn2DAsync(
+        Stream personStream,
+        string? personFileName = null,
+        string? personContentType = null,
+        Stream? garmentStream = null,
+        string? garmentFileName = null,
+        string? garmentContentType = null,
+        string? garmentImageUrl = null,
+        string category = "auto",
+        string? garmentName = null,
+        CancellationToken cancellationToken = default);
 }
 

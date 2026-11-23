@@ -1,8 +1,8 @@
 import AdminCard from "../AdminCard";
 
 const segments = [
-  { key: "feed", label: "In-feed Native Ads", color: "#68182c" },
-  { key: "topN", label: "Top-N AI Sponsored Boost", color: "#bd8b59" },
+  { key: "feed", label: "Quảng cáo bảng tin", color: "#68182c" },
+  { key: "topN", label: "Đẩy bài gợi ý AI", color: "#bd8b59" },
   { key: "vip", label: "Gói VIP", color: "#a9b5a4" },
 ];
 const money = new Intl.NumberFormat("vi-VN", { notation: "compact", maximumFractionDigits: 1 });

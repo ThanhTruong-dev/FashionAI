@@ -52,7 +52,7 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
           ))}
         </div>
         <span className="text-[10px] text-muted">
-          {periodDays} ngày qua · {isMock ? "Dữ liệu mẫu" : "Dữ liệu SQL Server"}
+          {periodDays} ngày qua · {isMock ? "Dữ liệu mẫu" : "Cập nhật trực tiếp"}
         </span>
       </div>
 

@@ -18,7 +18,7 @@ public sealed class ReadMerchantSupportRequest
 }
 public sealed class MerchantSupportStatusRequest
 {
-    [Required, RegularExpression("^(open|closed)$")] public string Status { get; init; } = "";
+    [Required, RegularExpression("^(open|in_progress|resolved|closed)$")] public string Status { get; init; } = "";
 }
 public sealed record MerchantSupportRow(int Id, string Subject, string Category, string Status, string ShopName, DateTime UpdatedAt, int UnreadCount);
 public sealed record MerchantSupportPage(IReadOnlyList<MerchantSupportRow> Items, int TotalCount, int Page, int TotalPages);

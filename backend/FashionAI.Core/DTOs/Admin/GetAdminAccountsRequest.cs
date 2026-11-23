@@ -25,8 +25,8 @@ public sealed class GetAdminAccountsRequest : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (!string.IsNullOrWhiteSpace(Role) &&
-            !new[] { "Shopper", "Merchant", "Admin" }.Contains(Role, StringComparer.OrdinalIgnoreCase))
-            yield return new ValidationResult("Role must be Shopper, Merchant, or Admin.", [nameof(Role)]);
+            !new[] { "Shopper", "Merchant", "Admin", "SuperAdmin" }.Contains(Role, StringComparer.OrdinalIgnoreCase))
+            yield return new ValidationResult("Role must be Shopper, Merchant, Admin, or SuperAdmin.", [nameof(Role)]);
 
         if (!string.IsNullOrWhiteSpace(UserStatus) &&
             !new[] { "active", "locked" }.Contains(UserStatus, StringComparer.OrdinalIgnoreCase))

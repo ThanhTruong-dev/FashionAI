@@ -8,16 +8,27 @@ namespace FashionAI.Infrastructure.Services;
 public class RecommendationProductService(AppDbContext db) : IRecommendationProductService
 {
     public async Task<RecommendationProductPage> GetPageAsync(
-        int page, int pageSize, string source, string? marketplace, CancellationToken cancellationToken)
+        int page,
+        int pageSize,
+        string source,
+        string? marketplace,
+        CancellationToken cancellationToken,
+        string? search = null,
+        int? categoryId = null,
+        int? styleId = null,
+        decimal? minPrice = null,
+        decimal? maxPrice = null)
     {
         var normalizedSource = source?.Trim().ToLowerInvariant() ?? "all";
         var normalizedMarketplace = marketplace?.Trim().ToLowerInvariant();
+        var normalizedSearch = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
 
         // 1. IsAvailable is the existing stock signal; the schema has no stock quantity.
         // 2. Reject unsupported currency/status/invalid data instead of inventing data.
         // 3. Exclude Baby/Children items so recommendations only contain adult products.
         var internalQuery = db.Products.AsNoTracking().Where(p =>
             p.Status == "active" && p.IsAvailable &&
+            p.Merchant != null && (p.Merchant.Status == "verified" || p.Merchant.Status == "active") &&
             p.Currency == "VND" && p.Price >= 0 && p.Name.Trim() != "" &&
             (p.Category == null || (
                 !p.Category.Name.Contains("Baby") &&
@@ -66,6 +77,46 @@ public class RecommendationProductService(AppDbContext db) : IRecommendationProd
         if (!string.IsNullOrEmpty(normalizedMarketplace))
         {
             externalQuery = externalQuery.Where(p => p.Source == normalizedMarketplace);
+        }
+
+        // Strict price filtering for all SQL Server Database products (internal & external)
+        if (minPrice.HasValue)
+        {
+            internalQuery = internalQuery.Where(p => p.Price >= minPrice.Value);
+            externalQuery = externalQuery.Where(p => p.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            internalQuery = internalQuery.Where(p => p.Price <= maxPrice.Value);
+            externalQuery = externalQuery.Where(p => p.Price <= maxPrice.Value);
+        }
+
+        if (categoryId.HasValue)
+        {
+            internalQuery = internalQuery.Where(p => p.CategoryId == categoryId.Value);
+            externalQuery = externalQuery.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (styleId.HasValue)
+        {
+            internalQuery = internalQuery.Where(p => p.StyleId == styleId.Value);
+            externalQuery = externalQuery.Where(p => p.StyleId == styleId.Value);
+        }
+
+        if (!string.IsNullOrEmpty(normalizedSearch))
+        {
+            internalQuery = internalQuery.Where(p =>
+                p.Name.Contains(normalizedSearch) ||
+                (p.Description != null && p.Description.Contains(normalizedSearch)) ||
+                (p.GarmentType != null && p.GarmentType.Contains(normalizedSearch)) ||
+                (p.Category != null && p.Category.Name.Contains(normalizedSearch)));
+
+            externalQuery = externalQuery.Where(p =>
+                p.Name.Contains(normalizedSearch) ||
+                (p.Description != null && p.Description.Contains(normalizedSearch)) ||
+                (p.GarmentType != null && p.GarmentType.Contains(normalizedSearch)) ||
+                (p.Category != null && p.Category.Name.Contains(normalizedSearch)));
         }
 
         // Determine candidate keys based on requested source
@@ -151,10 +202,15 @@ public class RecommendationProductService(AppDbContext db) : IRecommendationProd
     }
 
     public async Task<IReadOnlyList<RecommendationProduct>> GetCandidateProductsAsync(
-        int limit = 1000, string source = "all", string? marketplace = null, CancellationToken cancellationToken = default)
+        int limit = 1000,
+        string source = "all",
+        string? marketplace = null,
+        CancellationToken cancellationToken = default,
+        decimal? minPrice = null,
+        decimal? maxPrice = null)
     {
         var clampedLimit = Math.Clamp(limit, 1, RecommendationCatalogLimits.MaxPageSize);
-        var page = await GetPageAsync(1, clampedLimit, source, marketplace, cancellationToken);
+        var page = await GetPageAsync(1, clampedLimit, source, marketplace, cancellationToken, minPrice: minPrice, maxPrice: maxPrice);
         return page.Products.Where(p => !string.IsNullOrWhiteSpace(p.ImageUrl)).ToArray();
     }
 

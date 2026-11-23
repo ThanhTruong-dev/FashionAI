@@ -1,12 +1,11 @@
-import { LayoutDashboard, Megaphone, Menu, ShoppingBag, X, Settings, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Megaphone, Menu, ShoppingBag, X, MessageSquare } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const navigation = [
-  [MessageSquare, "Phản hồi & hỗ trợ", "/merchant/feedback"],
   [LayoutDashboard, "Tổng quan & CTR", "/merchant/analytics"],
   [ShoppingBag, "Danh mục sản phẩm", "/merchant/products"],
-  [Settings, 'Cấu hình dữ liệu', '/merchant/data'],
   [Megaphone, "Chiến dịch tài trợ", "/merchant/campaigns"],
+  [MessageSquare, "Phản hồi & hỗ trợ", "/merchant/feedback"],
 ];
 
 export default function MerchantSidebar({ open, onClose, onToggle }) {

@@ -58,17 +58,3 @@ class SegResponse(BaseModel):
     mask_encoding:str
     instances:list[SegInstance]
     warnings:list[str]
-
-
-class TryOnReadiness(BaseModel):
-    status:Literal['blocked','configured_unverified']
-    model_id:Literal['catvton_sd15']
-    available:bool
-    blockers:list[str]
-    missing_dependencies:list[str]
-    cuda_available:bool
-    gpu_vram_gib:float|None
-    usage_scope:Literal['noncommercial_research']
-    real_inference_verified:Literal[False]
-    garment_mask_required:Literal[True]
-    warnings:list[str]

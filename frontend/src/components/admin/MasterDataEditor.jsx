@@ -43,6 +43,7 @@ export default function MasterDataEditor({ groups, groupKey, item, isNew, onSave
     onSave({
       ...draft,
       id: item?.id || `master-${crypto.randomUUID()}`,
+      serverId: item?.serverId,
       name: draft.name.trim(),
       code: draft.code.trim(),
       description: draft.description.trim(),
@@ -67,8 +68,8 @@ export default function MasterDataEditor({ groups, groupKey, item, isNew, onSave
       <div className="mb-4 inline-flex rounded bg-primary-soft px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-primary">THÊM / CHỈNH SỬA DỮ LIỆU</div>
       <form onSubmit={submit} noValidate>
         <div className="grid gap-3 md:grid-cols-3">
-          <Select label="Nhóm dữ liệu" value={draft.groupKey} onChange={(event) => update("groupKey", event.target.value)} options={groupOptions} />
-          <Input label="Tên hiển thị" value={draft.name} onChange={(event) => update("name", event.target.value)} error={errors.name} placeholder="Ví dụ: Minimalist" />
+          <Select label="Nhóm dữ liệu" value={draft.groupKey} disabled={!isNew} onChange={(event) => update("groupKey", event.target.value)} options={groupOptions} />
+          <Input label="Tên hiển thị" value={draft.name} onChange={(event) => update("name", event.target.value)} error={errors.name} placeholder="Ví dụ: Tối giản" />
           <div>
             <Input label="Mã định danh" value={draft.code} onChange={(event) => update("code", event.target.value)} error={errors.code} placeholder="minimalist" />
             <p className="mt-1 text-[9px] leading-4 text-muted">Mã duy nhất; không đổi khi đã được sử dụng.</p>

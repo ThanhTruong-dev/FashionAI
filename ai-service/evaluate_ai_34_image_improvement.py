@@ -1,5 +1,7 @@
 import sys
 import json
+import argparse
+from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 
@@ -70,7 +72,15 @@ def compute_detailed_metrics(y_true, y_pred):
         "per_class": stats
     }
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Diagnostic crop evaluation; preserves prior reports and checkpoints.')
+    parser.add_argument('--output', required=True, help='New report path under artifacts/local-test')
+    args = parser.parse_args(argv)
+    out_file = Path(args.output).resolve()
+    if not out_file.is_relative_to((ROOT.parent / 'artifacts/local-test').resolve()):
+        raise ValueError('Write diagnostic reports only under artifacts/local-test')
+    if out_file.exists():
+        raise FileExistsError('Refusing to overwrite an existing evaluation report')
     m1 = load_m(ROOT / 'models/body_shape_baseline/resnet18_v1/best.pt')
     user_data = json.load(open(ROOT / 'datasets/body_shape_classification/test40_human_verified_labels.json', encoding='utf-8'))['decisions']
     audit_data = json.load(open(ROOT / 'models/body_shape_baseline/test40_audit_details.json', encoding='utf-8'))['records']
@@ -113,6 +123,7 @@ def main():
     y_true_ext = [x[1] for x in extended_items]
     y_pred_before_ext = []
     y_pred_after_ext = []
+    predictions_by_id = {}
 
     for p, true_idx, item_id, family in extended_items:
         img = Image.open(p).convert('RGB')
@@ -141,10 +152,11 @@ def main():
         with torch.no_grad():
             p_after = m1(t_crop).argmax(1).item()
         y_pred_after_ext.append(p_after)
+        predictions_by_id[item_id] = (p_before, p_after)
 
-    # Slice for clean
-    y_pred_before_clean = y_pred_before_ext[:len(clean_items)]
-    y_pred_after_clean = y_pred_after_ext[:len(clean_items)]
+    # The unreviewed item is in the middle, not at the end. Align by stable ID.
+    y_pred_before_clean = [predictions_by_id[item[2]][0] for item in clean_items]
+    y_pred_after_clean = [predictions_by_id[item[2]][1] for item in clean_items]
 
     metrics_before_clean = compute_detailed_metrics(y_true_clean, y_pred_before_clean)
     metrics_after_clean = compute_detailed_metrics(y_true_clean, y_pred_after_clean)
@@ -153,7 +165,7 @@ def main():
     metrics_after_ext = compute_detailed_metrics(y_true_ext, y_pred_after_ext)
 
     report_data = {
-        "timestamp": "2026-11-05T16:15:00Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "clean_37_samples": {
             "before_crop": metrics_before_clean,
             "after_crop": metrics_after_clean,
@@ -172,8 +184,8 @@ def main():
         }
     }
 
-    out_file = ROOT / "models/body_shape_baseline/ai_34_crop_improvement_evaluation.json"
-    with open(out_file, "w", encoding="utf-8") as f:
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_file, "x", encoding="utf-8") as f:
         json.dump(report_data, f, indent=2)
 
     print("\n" + "=" * 70)

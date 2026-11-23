@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using FashionAI.Core.DTOs.Campaigns;
 using FashionAI.Core.DTOs.Vip;
 using FashionAI.Core.Entities;
 using FashionAI.Core.Interfaces;
@@ -75,6 +76,96 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
         return ToDto(order);
     }
 
+    public async Task<PaymentOrderDto> CreateCampaignPaymentAsync(int userId, int campaignId, Guid requestId, CancellationToken ct)
+    {
+        RequireConfiguration();
+        if (requestId == Guid.Empty)
+            throw new PaymentException(400, "Mã yêu cầu thanh toán không hợp lệ.");
+
+        var packageCode = $"campaign:{campaignId}";
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await AcquireLockAsync("FashionAI:payment-create", ct);
+
+        var existing = await db.PaymentOrders.SingleOrDefaultAsync(x => x.Id == requestId, ct);
+        if (existing is not null)
+        {
+            if (existing.UserId != userId || existing.PackageCode != packageCode || existing.Mode != Settings.Mode)
+                throw new PaymentException(409, "Mã yêu cầu đã được sử dụng. Vui lòng tạo đơn mới.");
+            await transaction.CommitAsync(ct);
+            return ToDto(existing);
+        }
+
+        var merchant = await db.Merchants.AsNoTracking()
+            .Where(m => m.OwnerUserId == userId)
+            .Select(m => new { m.Id, m.Status })
+            .SingleOrDefaultAsync(ct);
+        if (merchant is null)
+            throw new PaymentException(403, "Tài khoản không có hồ sơ nhà bán hàng hợp lệ.");
+        if (!string.Equals(merchant.Status, "verified", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(merchant.Status, "active", StringComparison.OrdinalIgnoreCase))
+            throw new PaymentException(403, "Hồ sơ nhà bán hàng của bạn đang chờ Admin xét duyệt. Bạn chưa thể thanh toán chiến dịch cho đến khi được phê duyệt.");
+        var merchantId = (int?)merchant.Id;
+
+        var campaign = await db.Campaigns.SingleOrDefaultAsync(c => c.Id == campaignId && c.MerchantId == merchantId.Value, ct)
+            ?? throw new PaymentException(404, "Không tìm thấy chiến dịch hoặc bạn không có quyền thanh toán.");
+
+        if (string.Equals(campaign.Status, "active", StringComparison.OrdinalIgnoreCase))
+            throw new PaymentException(409, "Chiến dịch này đã được thanh toán và đang chạy.");
+
+        if (campaign.Status is not ("draft" or "pending_payment" or "pending_review"))
+            throw new PaymentException(409, "Trạng thái chiến dịch hiện không thể thanh toán.");
+
+        if (string.IsNullOrWhiteSpace(campaign.Caption) || string.IsNullOrWhiteSpace(campaign.ImageUrl))
+            throw new PaymentException(400, "Chiến dịch cần có ảnh và chú thích trước khi thanh toán.");
+
+        var pricing = CampaignPricing.Calculate(campaign.StartAt, campaign.EndAt, campaign.BoostTier);
+        campaign.MaxBudget = pricing.TotalAmountVnd;
+        campaign.BoostTier = pricing.NormalizedTier;
+        campaign.Status = "pending_payment";
+
+        const string systemPlanName = "Merchant Campaign Boost";
+        var plan = await db.VipPlans.SingleOrDefaultAsync(x => x.Name == systemPlanName, ct);
+        if (plan is null)
+        {
+            plan = new VipPlan
+            {
+                Name = systemPlanName,
+                CreditsPerPeriod = 0,
+                DurationDays = 1,
+                DemoPrice = CampaignPricing.StandardDailyRateVnd
+            };
+            db.VipPlans.Add(plan);
+            await db.SaveChangesAsync(ct);
+        }
+
+        var now = DateTime.UtcNow;
+        var planLabel = $"Quảng cáo: {campaign.Name} ({pricing.NormalizedTier} · {pricing.Days} ngày)";
+        if (planLabel.Length > 100) planLabel = planLabel[..100];
+
+        var order = new PaymentOrder
+        {
+            Id = requestId,
+            Code = "FA" + requestId.ToString("N").ToUpperInvariant(),
+            UserId = userId,
+            PlanId = plan.Id,
+            PackageCode = packageCode,
+            PlanName = planLabel,
+            Amount = pricing.TotalAmountVnd,
+            Credits = 0,
+            DurationDays = pricing.Days,
+            Mode = Settings.Mode,
+            BankCode = Settings.BankCode,
+            AccountNumber = Settings.AccountNumber,
+            AccountName = Settings.AccountName,
+            CreatedAt = now,
+            ExpiresAt = now.AddMinutes(30)
+        };
+        db.PaymentOrders.Add(order);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return ToDto(order);
+    }
+
     public async Task<PaymentOrderDto> GetAsync(int userId, Guid id, CancellationToken ct)
     {
         var order = await db.PaymentOrders.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.UserId == userId, ct)
@@ -108,20 +199,34 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
         if (receipt.Outcome == "Paid" && order is not null)
         {
             var now = DateTime.UtcNow;
-            var subscription = new VipSubscription
+            if (order.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(order.PackageCode["campaign:".Length..], out var campaignId))
             {
-                UserId = order.UserId, PlanId = order.PlanId,
-                StartsAt = now, EndsAt = now.AddDays(order.DurationDays), Status = "active"
-            };
-            var credit = new AiCreditTransaction
+                var campaign = await db.Campaigns.SingleOrDefaultAsync(c => c.Id == campaignId, ct);
+                if (campaign is not null && campaign.Status is "draft" or "pending_payment" or "pending_review")
+                {
+                    campaign.Status = "active";
+                }
+                order.Status = "Paid";
+                order.PaidAt = now;
+            }
+            else
             {
-                UserId = order.UserId, Subscription = subscription, CreditChange = order.Credits,
-                Reason = $"SePay {order.Mode}: {order.Code} / {request.Id}"
-            };
-            db.AiCreditTransactions.Add(credit);
-            order.CreditTransaction = credit;
-            order.Status = "Paid";
-            order.PaidAt = now;
+                var subscription = new VipSubscription
+                {
+                    UserId = order.UserId, PlanId = order.PlanId,
+                    StartsAt = now, EndsAt = now.AddDays(order.DurationDays), Status = "active"
+                };
+                var credit = new AiCreditTransaction
+                {
+                    UserId = order.UserId, Subscription = subscription, CreditChange = order.Credits,
+                    Reason = $"SePay {order.Mode}: {order.Code} / {request.Id}"
+                };
+                db.AiCreditTransactions.Add(credit);
+                order.CreditTransaction = credit;
+                order.Status = "Paid";
+                order.PaidAt = now;
+            }
         }
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

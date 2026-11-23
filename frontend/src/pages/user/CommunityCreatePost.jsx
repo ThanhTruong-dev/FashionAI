@@ -1,6 +1,7 @@
 import { isRealApi } from "../../config/features";
-import { emptyImage } from "../../services/communityService";
+import { emptyImage, normalizeImageUrl } from "../../services/communityService";
 import { getRecommendationProducts } from "../../services/catalogService";
+import { getMerchantEnrollment } from "../../services/onboardingService";
 import CommunityPostPreview from "../../components/community/CommunityPostPreview";
 import getPostTitle from "../../utils/getPostTitle";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -106,7 +107,7 @@ export default function CommunityCreatePost() {
     ...(isRealApi("COMMUNITY_API") ? { id: "current-user", name: "", avatar: emptyImage, handle: "" } : defaultCurrentCreator),
     name: session?.name || defaultCurrentCreator.name,
     handle: session?.username ? `@${session.username}` : (isRealApi("COMMUNITY_API") ? "" : defaultCurrentCreator.handle),
-    avatar: session?.avatar || (isRealApi("COMMUNITY_API") ? emptyImage : defaultCurrentCreator.avatar),
+    avatar: session?.avatar ? normalizeImageUrl(session.avatar) : (isRealApi("COMMUNITY_API") ? emptyImage : defaultCurrentCreator.avatar),
   }), [session]);
   const [photos, setPhotos] = useState([]);
   const [coverPhotoId, setCoverPhotoId] = useState("");
@@ -148,10 +149,28 @@ export default function CommunityCreatePost() {
   // oxlint-enable react/set-state-in-effect
 
   const [liveProducts, setLiveProducts] = useState([]);
+  const [merchantApproval, setMerchantApproval] = useState({ checked: false, approved: true });
+  const isMerchantSession = String(session?.role || "").trim().toLowerCase() === "merchant";
   useEffect(() => {
     if (!isRealApi("COMMUNITY_API")) return;
     getRecommendationProducts({ source: "sql_server", pageSize: 200 }).then((data) => setLiveProducts(data.products.map((product) => ({ id: String(product.product_id), name: product.name, price: product.price, image: product.image_url, shopName: product.marketplace || "FashionAI", shopUrl: product.product_url })))).catch((failure) => setFormError(failure.message));
   }, []);
+  useEffect(() => {
+    if (!isMerchantSession) return undefined;
+    const controller = new AbortController();
+    getMerchantEnrollment(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const st = String(data?.merchantStatus || "").trim().toLowerCase();
+        setMerchantApproval({
+          checked: true,
+          approved: !(data?.isMerchant && st !== "verified" && st !== "active"),
+        });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isMerchantSession]);
+  const pendingMerchantNotice = isMerchantSession && merchantApproval.checked && !merchantApproval.approved;
   const availableProducts = isRealApi("COMMUNITY_API") ? liveProducts : productCatalog;
   const selectedProducts = useMemo(
     () =>
@@ -183,33 +202,37 @@ export default function CommunityCreatePost() {
     sponsored,
   });
 
-  async function handlePhotoSelection(event) {
-    let selectedFiles = Array.from(event.target.files || []);
-    event.target.value = "";
-    const photoToReplace = replacePhotoId;
-    setReplacePhotoId("");
+  async function processSelectedFiles(rawFiles, photoToReplace = "") {
+    let selectedFiles = Array.from(rawFiles || []);
     if (photoToReplace) selectedFiles = selectedFiles.slice(0, 1);
     setUploadError("");
     setSuccessMessage("");
     if (!selectedFiles.length) return;
 
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     const invalidFile = selectedFiles.find(
-      (file) =>
-        !["image/jpeg", "image/png"].includes(file.type) ||
-        file.size > MAX_FILE_SIZE,
+      (file) => !allowedTypes.includes(file.type) || file.size > MAX_FILE_SIZE,
     );
     if (invalidFile) {
       setUploadError(
-        !["image/jpeg", "image/png"].includes(invalidFile.type)
-          ? `${invalidFile.name}: chỉ hỗ trợ ảnh JPG hoặc PNG.`
+        !allowedTypes.includes(invalidFile.type)
+          ? `${invalidFile.name}: chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.`
           : `${invalidFile.name}: dung lượng tối đa mỗi ảnh là 10 MB.`,
       );
       return;
     }
 
-    if (!photoToReplace && photos.length + selectedFiles.length > MAX_IMAGES) {
-      setUploadError(`Bạn chỉ có thể đăng tối đa ${MAX_IMAGES} ảnh.`);
-      return;
+    let trimmedNotice = "";
+    if (!photoToReplace) {
+      const remainingSlots = MAX_IMAGES - photos.length;
+      if (remainingSlots <= 0) {
+        setUploadError(`Bạn đã tải đủ tối đa ${MAX_IMAGES} ảnh.`);
+        return;
+      }
+      if (selectedFiles.length > remainingSlots) {
+        selectedFiles = selectedFiles.slice(0, remainingSlots);
+        trimmedNotice = `Đã chọn ${remainingSlots} ảnh đầu tiên (tối đa ${MAX_IMAGES} ảnh mỗi bài đăng).`;
+      }
     }
 
     setSavingDraft(true);
@@ -230,6 +253,7 @@ export default function CommunityCreatePost() {
       } else {
         setPhotos((current) => [...current, ...compressedPhotos]);
         setCoverPhotoId((current) => current || compressedPhotos[0]?.id || "");
+        if (trimmedNotice) setSuccessMessage(trimmedNotice);
       }
     } catch (imageError) {
       setUploadError(
@@ -240,6 +264,14 @@ export default function CommunityCreatePost() {
     } finally {
       setSavingDraft(false);
     }
+  }
+
+  async function handlePhotoSelection(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    const photoToReplace = replacePhotoId;
+    setReplacePhotoId("");
+    await processSelectedFiles(files, photoToReplace);
   }
 
   function removePhoto(photoId) {
@@ -431,7 +463,7 @@ export default function CommunityCreatePost() {
                     Ảnh trang phục
                   </h2>
                   <p className="mt-1 text-[11px] text-muted">
-                    JPG, PNG · tối đa 6 ảnh · 10 MB mỗi ảnh
+                    JPG, PNG, WebP · chọn hoặc kéo thả cùng lúc tối đa 6 ảnh · 10 MB mỗi ảnh
                   </p>
                 </div>
                 <span className="text-[11px] text-muted">
@@ -442,14 +474,23 @@ export default function CommunityCreatePost() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png"
+                accept="image/jpeg,image/png,image/webp"
                 multiple
                 className="sr-only"
-                aria-label="Chọn ảnh trang phục từ thiết bị"
+                aria-label="Chọn nhiều ảnh trang phục từ thiết bị"
                 onChange={handlePhotoSelection}
                 disabled={savingDraft || photos.length >= MAX_IMAGES}
               />
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  if (!savingDraft && photos.length < MAX_IMAGES) {
+                    void processSelectedFiles(event.dataTransfer.files);
+                  }
+                }}
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+              >
                 {photos.map((photo) => (
                   <div
                     key={photo.id}
@@ -515,10 +556,10 @@ export default function CommunityCreatePost() {
                       <ImagePlus size={22} className="text-primary" />
                     )}
                     <span className="mt-2 text-xs font-semibold text-ink">
-                      {photos.length ? "Thêm ảnh" : "Thêm ảnh từ thiết bị"}
+                      {photos.length ? `Thêm ảnh (${MAX_IMAGES - photos.length} trống)` : "Chọn tối đa 6 ảnh"}
                     </span>
                     <span className="mt-1 text-[10px] text-muted">
-                      JPG hoặc PNG
+                      JPG, PNG hoặc WebP · hỗ trợ kéo thả
                     </span>
                   </button>
                 )}
@@ -624,9 +665,14 @@ export default function CommunityCreatePost() {
                   Gắn thẻ sản phẩm
                 </h2>
                 <p className="mt-1 text-[11px] text-muted">
-                  Tìm sản phẩm theo tên hoặc cửa hàng.
+                  Tìm sản phẩm theo tên hoặc cửa hàng đã được xác minh.
                 </p>
               </div>
+              {pendingMerchantNotice && (
+                <div role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900">
+                  Hồ sơ nhà bán hàng của bạn đang chờ Admin xét duyệt nên sản phẩm của cửa hàng chưa hiển thị và chưa thể gắn thẻ vào bài viết cho đến khi được phê duyệt.
+                </div>
+              )}
               <Input
                 label="Tìm sản phẩm"
                 placeholder="Tên sản phẩm hoặc cửa hàng"

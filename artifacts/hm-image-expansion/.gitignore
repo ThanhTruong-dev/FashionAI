@@ -1,0 +1,15 @@
+# Local image copies and archives belong in approved external storage, never Git.
+staging/
+restored/
+bundles/
+test-work/
+**/objects/
+**/images/
+*.zip
+*.tar
+*.7z
+*.jpg
+*.jpeg
+*.png
+*.webp
+__pycache__/

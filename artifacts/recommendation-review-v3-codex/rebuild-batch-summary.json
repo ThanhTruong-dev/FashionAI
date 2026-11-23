@@ -1,0 +1,19 @@
+{
+  "built_at_utc": "2026-11-10T09:06:29.961240+00:00",
+  "version": "3.1-batch",
+  "dataset_id": "fcb4cb247db72c81e41d9b79c39c3103b3e7f4eb008704c8237fe72868e71be4",
+  "samples": 395,
+  "articles": 82,
+  "old_index_sha256": "e05d22946b7658db9c86efdc7980e166d2ed4eaae13ccf2e900a4df7ed301f2d",
+  "new_index_sha256": "9b38489cbd5b1fb833164b0bfed03ec740eb01ab1d46d5b06df1871859c6d069",
+  "rule_sha256": "0662b882e8446b7de9ec959523a96c310021c3f529fb8de371d751ff4661b501",
+  "runtime_rule_execution_on_button_click": true,
+  "training_performed": false,
+  "source_datasets_read_or_written": false,
+  "storage_key_dataset_identity_preserved": true,
+  "script_syntax_checked": [
+    "RULE",
+    "CORE",
+    "APP"
+  ]
+}

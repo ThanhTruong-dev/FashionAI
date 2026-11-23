@@ -32,4 +32,10 @@ public sealed class RegisterRequest
 
     [Range(typeof(bool), "true", "true", ErrorMessage = "Bạn cần đồng ý với điều khoản sử dụng và chính sách quyền riêng tư.")]
     public bool AcceptTerms { get; init; }
+
+    [StringLength(128)]
+    public string? VerificationToken { get; init; }
+
+    [StringLength(10)]
+    public string? EmailOtp { get; init; }
 }

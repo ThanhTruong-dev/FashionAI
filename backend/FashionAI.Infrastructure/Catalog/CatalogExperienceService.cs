@@ -104,12 +104,16 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
 
     private IQueryable<CatalogLook> Looks => db.CatalogLooks
         .Include(look => look.Pins).ThenInclude(pin => pin.Product).ThenInclude(product => product.Category)
-        .Include(look => look.Pins).ThenInclude(pin => pin.Product).ThenInclude(product => product.Style);
+        .Include(look => look.Pins).ThenInclude(pin => pin.Product).ThenInclude(product => product.Style)
+        .Include(look => look.Pins).ThenInclude(pin => pin.Product).ThenInclude(product => product.Merchant);
 
     private static LookResponse MapLook(CatalogLook look, string storeName, IReadOnlyDictionary<int, string> images)
     {
         var pins = look.Pins
             .Where(pin => pin.Product.Status == "active" && pin.Product.IsAvailable &&
+                pin.Product.Merchant != null &&
+                (string.Equals(pin.Product.Merchant.Status, "verified", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(pin.Product.Merchant.Status, "active", StringComparison.OrdinalIgnoreCase)) &&
                 !CatalogSamples.IsSample(pin.Product.Slug ?? $"product-{pin.Product.Id}", pin.Product.ExternalUrl))
             .Select(pin => new LookPinResponse(pin.ProductId, pin.X, pin.Y,
                 CatalogProductService.Map(pin.Product, images.GetValueOrDefault(pin.ProductId))))
@@ -139,11 +143,15 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
             throw new CatalogException(400, "Nhập tiêu đề và ghim mỗi sản phẩm một lần.");
 
         var ids = request.Pins.Select(pin => pin.ProductId).ToArray();
-        var validProducts = await db.Products.Include(product => product.Category).Include(product => product.Style)
-            .Where(product => ids.Contains(product.Id) && product.Status == "active" && product.IsAvailable)
+        var validProducts = await db.Products
+            .Include(product => product.Category)
+            .Include(product => product.Style)
+            .Include(product => product.Merchant)
+            .Where(product => ids.Contains(product.Id) && product.Status == "active" && product.IsAvailable &&
+                (product.Merchant.Status == "verified" || product.Merchant.Status == "active"))
             .ToListAsync(ct);
         if (validProducts.Count != ids.Length)
-            throw new CatalogException(400, "Chỉ ghim sản phẩm tồn tại và đang hiển thị.");
+            throw new CatalogException(400, "Chỉ ghim sản phẩm tồn tại, đang hiển thị và thuộc cửa hàng đã được Admin xét duyệt.");
         if (validProducts.Any(product => CatalogSamples.IsSample(
                 product.Slug ?? $"product-{product.Id}", product.ExternalUrl)))
             throw new CatalogException(400, "Sản phẩm đang dùng liên kết mẫu. Hãy cập nhật liên kết mua hàng thật trước khi ghim.");

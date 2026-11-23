@@ -16,7 +16,7 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
         from userRole in userRoles.DefaultIfEmpty()
         join role in dbContext.Roles.AsNoTracking() on userRole.RoleId equals role.Id into roles
         from role in roles.DefaultIfEmpty()
-        orderby role != null && role.Code == "Admin" ? 0 : role != null && role.Code == "Merchant" ? 1 : 2
+        orderby role != null && (role.Code == "Admin" || role.Code == "SuperAdmin") ? 0 : role != null && role.Code == "Merchant" ? 1 : 2
         select new AuthUser(
             user.Id,
             user.PublicId,
@@ -25,7 +25,8 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
             user.Status,
             profile == null || profile.DisplayName == "" ? user.Email : profile.DisplayName,
             profile == null ? null : profile.AvatarUrl,
-            role == null || role.Code == "" ? "Shopper" : role.Code);
+            role == null || role.Code == "" ? "Shopper" : role.Code == "SuperAdmin" ? "Admin" : role.Code,
+            dbContext.UserRoles.Any(ur => ur.UserId == user.Id && ur.Role.Code == "SuperAdmin"));
 
     public Task<AuthUser?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
         AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.Email.ToLower() == email.ToLower()))
@@ -39,10 +40,6 @@ public sealed class AuthRepository(AppDbContext dbContext) : IAuthRepository
         AuthUsers(dbContext.Users.AsNoTracking().Where(user =>
             user.GoogleSubject == googleSubject ||
             dbContext.ExternalLogins.Any(login => login.UserId == user.Id && login.Provider == "Google" && login.Subject == googleSubject)))
-            .FirstOrDefaultAsync(cancellationToken);
-
-    public Task<AuthUser?> FindByFacebookSubjectAsync(string facebookSubject, CancellationToken cancellationToken) =>
-        AuthUsers(dbContext.Users.AsNoTracking().Where(user => user.FacebookSubject == facebookSubject))
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<bool> LinkGoogleSubjectAsync(string email, string googleSubject, CancellationToken cancellationToken)

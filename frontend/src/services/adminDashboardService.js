@@ -50,27 +50,33 @@ export async function getAdminOverviewMetrics() {
 
   const data = response.data;
 
-  // Chuyển đổi dữ liệu 9 nhóm chỉ số từ SQL Server thành các thẻ hiển thị trực quan
+  const activeSellingProducts =
+    data.products?.active_selling_products ??
+    ((data.products?.internal_active_selling || 0) + (data.products?.external_active_selling || 0));
+  const totalAiRequests =
+    (data.ai_service?.total_analysis_requests || 0) + (data.ai_service?.total_recommendation_runs || 0);
+
+  // Chuyển đổi dữ liệu 9 nhóm chỉ số thành các thẻ hiển thị trực quan
   const formattedStats = [
     {
       label: "Tổng người dùng",
-      value: data.users?.total_users?.toLocaleString("vi-VN") || "0",
+      value: (data.users?.total_users || 0).toLocaleString("vi-VN"),
       note: `${data.users?.active_users || 0} đang hoạt động · +${data.users?.new_users_today || 0} hôm nay`,
     },
     {
       label: "Nhà bán hàng (Merchant)",
-      value: data.merchants?.total_merchants?.toLocaleString("vi-VN") || "0",
+      value: (data.merchants?.total_merchants || 0).toLocaleString("vi-VN"),
       note: `${data.merchants?.active_merchants || 0} hoạt động · ${data.merchants?.pending_merchants || 0} chờ duyệt`,
     },
     {
       label: "Sản phẩm đang bán",
-      value: (data.products?.internal_active + data.products?.external_active)?.toLocaleString("vi-VN") || "0",
+      value: activeSellingProducts.toLocaleString("vi-VN"),
       note: `${data.products?.internal_products || 0} nội bộ · ${data.products?.external_products || 0} sàn TMĐT`,
     },
     {
       label: "Lượt AI phân tích & Gợi ý",
-      value: (data.ai_service?.total_analysis_requests + data.ai_service?.total_recommendation_runs)?.toLocaleString("vi-VN") || "0",
-      note: `${data.ai_service?.completed_analysis_requests || 0} hoàn thành · ${data.ai_credits?.total_credits_used || 0} credits đã dùng`,
+      value: totalAiRequests.toLocaleString("vi-VN"),
+      note: `${data.ai_service?.completed_analysis_requests || 0} hoàn thành · ${data.ai_credits?.total_credits_used || 0} lượt đã dùng`,
     },
   ];
 

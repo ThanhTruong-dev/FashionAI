@@ -75,41 +75,95 @@ public sealed class VipService(AppDbContext dbContext) : IVipService
         }).ToList();
     }
 
+    private const string ReservedReason = "Đặt trước lượt AI Stylist";
+    private const string UsedReason = "Sử dụng gợi ý AI Stylist";
+
     public async Task EnsureWelcomeQuotaAsync(int userId, CancellationToken cancellationToken)
     {
-        var hasWelcomeBonus = await dbContext.AiCreditTransactions
-            .AnyAsync(t => t.UserId == userId && (t.Reason.StartsWith("Tặng 2 lượt AI") || t.Reason.Contains("miễn phí")), cancellationToken);
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        await LockUserQuotaAsync(userId, cancellationToken);
+        await EnsureWelcomeQuotaUnderLockAsync(userId, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
 
-        if (!hasWelcomeBonus)
+    public async Task<int?> TryReserveAiQuotaAsync(int userId, CancellationToken cancellationToken)
+    {
+        // The database lock spans the welcome grant, balance read and debit only.
+        // Committing before returning ensures no transaction remains open during AI work.
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        await LockUserQuotaAsync(userId, cancellationToken);
+        await EnsureWelcomeQuotaUnderLockAsync(userId, cancellationToken);
+        var balance = await dbContext.AiCreditTransactions.AsNoTracking()
+            .Where(t => t.UserId == userId)
+            .SumAsync(t => (int?)t.CreditChange, cancellationToken) ?? 0;
+        if (balance <= 0)
         {
-            dbContext.AiCreditTransactions.Add(new AiCreditTransaction
-            {
-                UserId = userId,
-                CreditChange = 2,
-                Reason = "Tặng 2 lượt AI miễn phí khi tạo tài khoản"
-            });
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
+
+        var reservation = new AiCreditTransaction
+        {
+            UserId = userId,
+            CreditChange = -1,
+            Reason = ReservedReason
+        };
+        dbContext.AiCreditTransactions.Add(reservation);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return reservation.Id;
+    }
+
+    public async Task FinalizeAiQuotaAsync(
+        int userId, int reservationId, int? requestId, CancellationToken cancellationToken)
+    {
+        var updated = await dbContext.AiCreditTransactions
+            .Where(t => t.Id == reservationId && t.UserId == userId &&
+                        t.CreditChange == -1 && t.Reason == ReservedReason)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(t => t.RequestId, requestId)
+                .SetProperty(t => t.Reason, UsedReason), cancellationToken);
+        if (updated == 0 && !await dbContext.AiCreditTransactions.AsNoTracking().AnyAsync(
+                t => t.Id == reservationId && t.UserId == userId && t.CreditChange == -1 &&
+                     t.Reason == UsedReason && t.RequestId == requestId, cancellationToken))
+        {
+            throw new InvalidOperationException("AI quota reservation is no longer available.");
         }
     }
 
-    public async Task<bool> HasAvailableQuotaAsync(int userId, CancellationToken cancellationToken)
+    public Task RefundAiQuotaAsync(int userId, int reservationId, CancellationToken cancellationToken) =>
+        // Only the exact pending debit may be undone; repeats cannot create extra credits.
+        dbContext.AiCreditTransactions
+            .Where(t => t.Id == reservationId && t.UserId == userId &&
+                        t.CreditChange == -1 && t.Reason == ReservedReason)
+            .ExecuteDeleteAsync(cancellationToken);
+
+    private Task LockUserQuotaAsync(int userId, CancellationToken cancellationToken)
     {
-        await EnsureWelcomeQuotaAsync(userId, cancellationToken);
-        var creditSum = await dbContext.AiCreditTransactions
-            .AsNoTracking()
-            .Where(t => t.UserId == userId)
-            .SumAsync(t => (int?)t.CreditChange, cancellationToken) ?? 0;
-        return creditSum > 0;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userId);
+        var resource = $"FashionAI:AiQuota:{userId}";
+        return dbContext.Database.ExecuteSqlInterpolatedAsync($"""
+            DECLARE @result int;
+            EXEC @result = sys.sp_getapplock
+                @Resource = {resource}, @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction', @LockTimeout = 10000;
+            IF @result < 0
+                THROW 51000, 'Unable to acquire AI quota lock.', 1;
+            """, cancellationToken);
     }
 
-    public async Task DeductAiQuotaAsync(int userId, int? requestId, CancellationToken cancellationToken)
+    private async Task EnsureWelcomeQuotaUnderLockAsync(int userId, CancellationToken cancellationToken)
     {
+        var hasWelcomeBonus = await dbContext.AiCreditTransactions.AsNoTracking()
+            .AnyAsync(t => t.UserId == userId &&
+                (t.Reason.StartsWith("Tặng 2 lượt AI") || t.Reason.Contains("miễn phí")), cancellationToken);
+        if (hasWelcomeBonus) return;
+
         dbContext.AiCreditTransactions.Add(new AiCreditTransaction
         {
             UserId = userId,
-            RequestId = requestId,
-            CreditChange = -1,
-            Reason = "Sử dụng gợi ý AI Stylist"
+            CreditChange = 2,
+            Reason = "Tặng 2 lượt AI miễn phí khi tạo tài khoản"
         });
         await dbContext.SaveChangesAsync(cancellationToken);
     }

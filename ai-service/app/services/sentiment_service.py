@@ -41,9 +41,12 @@ class FashionSentimentService:
     def _predict(self, texts: list[str]) -> list[int]:
         if not texts or not self._available:
             return []
-        from underthesea import word_tokenize
-
-        cleaned = [word_tokenize(text.lower(), format="text") for text in texts]
+        try:
+            from underthesea import word_tokenize
+            cleaned = [word_tokenize(text.lower(), format="text") for text in texts]
+        except Exception as exc:
+            logger.warning("underthesea word_tokenize unavailable (%s); falling back to raw text.", exc)
+            cleaned = [text.lower().strip() for text in texts]
         predictions: list[int] = []
         with self._torch.inference_mode():
             for start in range(0, len(cleaned), 64):

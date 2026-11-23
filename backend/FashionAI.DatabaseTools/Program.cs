@@ -5,8 +5,13 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 var command = args.FirstOrDefault() ?? "inspect";
+if (command is "bootstrap-new" or "installation-test" or "migration-audit")
+{
+    await InstallationDatabase.RunAsync(command);
+    return;
+}
 if (!new[] { "inspect", "migrate", "verify", "model", "test-crud", "create-demo-admin" }.Contains(command))
-    throw new ArgumentException("Usage: dotnet run --project FashionAI.DatabaseTools -- [inspect|migrate|verify|model|test-crud]");
+    throw new ArgumentException("Usage: dotnet run --project FashionAI.DatabaseTools -- [inspect|migrate|verify|model|test-crud|create-demo-admin]");
 
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
 if (command == "model")

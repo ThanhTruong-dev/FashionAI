@@ -1,0 +1,13 @@
+{
+  "embedding_shape": [
+    105100,
+    256
+  ],
+  "embedding_dtype": "float32",
+  "rows_match": true,
+  "csv_sha256": "731f50dcc905f677afcc913ed0230df09186e7b37b6d2ea2a75b99c0fbd28136",
+  "embedding_sha256": "eb5e4f478cf689ee9509903276dbdae4113eba2cba8821bdad396c72a1c5ef2b",
+  "ordered_ids_sha256": "1a4feb7a42e88a3ccc9b4f1ae14a13bc0ecec8ea22a891b5fa29ad6248c4dbc6",
+  "lock_ordered_ids_match": true,
+  "lock_identity_match": true
+}

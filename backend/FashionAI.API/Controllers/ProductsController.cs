@@ -33,7 +33,10 @@ public class ProductsController(ICatalogProductService service) : ControllerBase
     [HttpGet("{id:int:min(1)}")]
     [AllowAnonymous]
     public async Task<IActionResult> Get(int id, CancellationToken ct) =>
-        Ok(new ApiResponse<CatalogProductResponse>(true, "Thông tin sản phẩm.", await service.GetAsync(id, ct)));
+        Ok(new ApiResponse<CatalogProductResponse>(
+            true,
+            "Thông tin sản phẩm.",
+            await service.GetAsync(id, ct, AuthenticatedUserResolver.TryGetUserId(User, out var userId) ? userId : null)));
 
     [HttpPost]
     public async Task<IActionResult> Create(SaveCatalogProductRequest request, CancellationToken ct)
@@ -58,6 +61,6 @@ public class ProductsController(ICatalogProductService service) : ControllerBase
         if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
             return Unauthorized(new ApiResponse<object>(false, "Không xác định được tài khoản.", null, ["Invalid user identity."]));
         await service.DeleteAsync(id, userId, ct);
-        return Ok(new ApiResponse<object>(true, "Đã xóa sản phẩm.", null));
+        return Ok(new ApiResponse<object>(true, "Đã ngừng bán sản phẩm.", null));
     }
 }

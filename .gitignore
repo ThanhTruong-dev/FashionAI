@@ -97,3 +97,12 @@ backend/FashionAI.DatabaseTools/TestDatabaseSetup.cs
 *.mdf
 *.ldf
 *.bak
+
+# Isolated optional model runtimes and downloaded dependencies
+ai-service/runtime/
+
+# Scratch browser profiles and local caches
+scratch/*-profile*/
+scratch/node-compile-cache/
+.codex/
+

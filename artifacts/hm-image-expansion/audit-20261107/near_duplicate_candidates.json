@@ -1,0 +1,8 @@
+[
+  {
+    "article_id_a": "0769755002",
+    "article_id_b": "0798969001",
+    "hamming_distance": 2,
+    "status": "review_candidate_not_identity_proof"
+  }
+]

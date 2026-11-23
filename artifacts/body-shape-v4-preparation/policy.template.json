@@ -1,0 +1,9 @@
+{
+  "status": "draft_not_approved",
+  "protocol_version": "body-shape-v4-proposed-1",
+  "approved_by": "",
+  "approved_at": "",
+  "train_domain": "silhouette",
+  "minimum_subjects_per_class": {"train": 50, "validation": 20, "test": 20},
+  "note": "Project planning targets, not scientific constants. Human protocol approval required. Domain and thresholds must be fixed before test evaluation. No labels are approved by this file."
+}

@@ -11,5 +11,6 @@ public sealed class LoginResponse
     public string Email { get; init; } = string.Empty;
     public string? AvatarUrl { get; init; }
     public string Role { get; init; } = string.Empty;
+    public bool IsSuperAdmin { get; init; }
     public string Message { get; init; } = string.Empty;
 }

@@ -8,25 +8,18 @@ namespace FashionAI.Infrastructure.Repositories;
 
 public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignRepository
 {
-    private const decimal ClickCostVnd = 1000m;
-
     public async Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var updated = await dbContext.Campaigns
+        var campaignState = await dbContext.Campaigns.AsNoTracking()
             .Where(campaign => campaign.Id == request.CampaignId && campaign.Status == "active" &&
-                campaign.StartAt <= now && campaign.EndAt > now && campaign.SpentBudget < campaign.MaxBudget &&
+                campaign.StartAt <= now && campaign.EndAt >= now &&
                 dbContext.CampaignProducts.Any(link => link.CampaignId == campaign.Id && link.ProductId == request.ProductId))
-            .ExecuteUpdateAsync(update => update
-                .SetProperty(campaign => campaign.SpentBudget, campaign => campaign.SpentBudget + ClickCostVnd)
-                .SetProperty(campaign => campaign.Status, campaign => campaign.SpentBudget + ClickCostVnd >= campaign.MaxBudget ? "completed" : campaign.Status), cancellationToken);
+            .Select(campaign => new { campaign.SpentBudget, campaign.MaxBudget, campaign.Status })
+            .SingleOrDefaultAsync(cancellationToken);
 
-        if (updated == 0)
-        {
-            await transaction.RollbackAsync(cancellationToken);
+        if (campaignState is null)
             return null;
-        }
 
         dbContext.CampaignClicks.Add(new CampaignClick
         {
@@ -36,19 +29,21 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             OccurredAt = now
         });
         await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
 
-        var campaignState = await dbContext.Campaigns.AsNoTracking()
-            .Where(campaign => campaign.Id == request.CampaignId)
-            .Select(campaign => new { campaign.SpentBudget, campaign.MaxBudget, campaign.Status })
-            .SingleAsync(cancellationToken);
-        return new TrackCampaignClickResponse(request.CampaignId, request.ProductId, ClickCostVnd,
+        return new TrackCampaignClickResponse(request.CampaignId, request.ProductId, 0m,
             campaignState.SpentBudget, campaignState.MaxBudget, campaignState.Status);
     }
 
     public Task<int?> FindMerchantIdByOwnerAsync(int userId, CancellationToken cancellationToken) =>
         dbContext.Merchants
             .Where(merchant => merchant.OwnerUserId == userId)
+            .Select(merchant => (int?)merchant.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<int?> FindApprovedMerchantIdByOwnerAsync(int userId, CancellationToken cancellationToken) =>
+        dbContext.Merchants
+            .Where(merchant => merchant.OwnerUserId == userId &&
+                (merchant.Status == "verified" || merchant.Status == "active"))
             .Select(merchant => (int?)merchant.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -80,19 +75,19 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
         int merchantId,
         CancellationToken cancellationToken)
     {
+        var pricing = CampaignPricing.Calculate(request.StartAt, request.EndAt, request.BoostTier);
         var campaign = new Campaign
         {
             MerchantId = merchantId,
             Name = request.CampaignName.Trim(),
             StartAt = request.StartAt,
             EndAt = request.EndAt,
-            Status = request.IsDraft ? "draft" : "pending_review",
+            Status = request.IsDraft ? "draft" : "pending_payment",
             PlacementLocation = request.PlacementLocation.Trim(),
-            MaxBudget = request.MaxBudget,
-            BoostTier = string.Equals(request.BoostTier, "Pro", StringComparison.OrdinalIgnoreCase) ? "Pro"
-                : string.Equals(request.BoostTier, "Premium", StringComparison.OrdinalIgnoreCase) ? "Premium" : "Standard",
-            ImageUrl = request.ImageUrl.Trim(),
-            Caption = request.Caption.Trim(),
+            MaxBudget = pricing.TotalAmountVnd,
+            BoostTier = pricing.NormalizedTier,
+            ImageUrl = (request.ImageUrl ?? string.Empty).Trim(),
+            Caption = (request.Caption ?? string.Empty).Trim(),
             CreatedAt = DateTime.UtcNow
         };
 

@@ -105,8 +105,7 @@ public sealed class ProductTrendService(AppDbContext db, HttpClient httpClient, 
             Analysis = db.ProductTrendAnalyses.Where(x => x.ProductId == product.Id)
                 .Select(x => new { x.HotnessScore, x.NegativePercentage, x.SentimentModifier, x.IsHotProduct, x.SentimentStatus }).FirstOrDefault(),
             ActiveCampaign = db.CampaignProducts.Where(cp => cp.ProductId == product.Id &&
-                cp.Campaign.Status == "active" && cp.Campaign.StartAt <= now && cp.Campaign.EndAt > now &&
-                cp.Campaign.SpentBudget < cp.Campaign.MaxBudget)
+                cp.Campaign.Status == "active" && cp.Campaign.StartAt <= now && cp.Campaign.EndAt >= now)
                 .Select(cp => new { cp.Campaign.Id, cp.Campaign.BoostTier })
                 .OrderByDescending(campaign => campaign.BoostTier == "Premium" ? 3 : campaign.BoostTier == "Pro" ? 2 : campaign.BoostTier == "Standard" ? 1 : 0)
                 .FirstOrDefault()

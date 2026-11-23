@@ -1,0 +1,194 @@
+{
+  "at": "2026-11-07T16:43:06.095Z",
+  "url": "http://127.0.0.1:8793/index.html?qa=1",
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Trang tải xong, không lỗi khởi động",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Hiển thị 12 thẻ trang đầu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Trước khi chạy AI: nút nhãn bị khóa có chủ đích",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ảnh sản phẩm thật được nhúng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nút \"AI đánh giá tất cả 395 mẫu\" phản hồi",
+      "ok": true,
+      "detail": "118 ms"
+    },
+    {
+      "name": "Chưa đánh giá = 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Thẻ hiện nhãn AI + lý do",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nhãn AI đánh dấu ai_suggested (nhãn yếu)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nút chạy được bật lại sau khi xong",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sửa 1 nhãn → \"Tôi đã sửa\" = 1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nhãn sửa có nguồn human_corrected_after_ai",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ô lý do sửa được mở",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Lưu ghi chú tùy chọn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Hộp thoại loại sản phẩm mở",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Loại sản phẩm → \"Sản phẩm đã loại\" = 1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Thẻ bị loại được đánh dấu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nút hoàn tác loại gần nhất được bật",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Hoàn tác loại → 0, nhãn sửa còn nguyên",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nút Hủy đóng hộp thoại loại",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nút \"Hoàn tác loại\" trên thẻ phản hồi",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Trang tiếp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Trang trước",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Lọc \"Tôi đã sửa\" = 1 thẻ",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Xem ảnh gốc mở hộp thoại",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Phóng 100% pixel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Đóng ảnh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Xuất JSON: hộp cảnh báo nhãn AI chưa xác minh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tải file JSON",
+      "ok": true,
+      "detail": "fashionai_review_v3_batch_QA_2026-11-07T16-43-04.349Z.json"
+    },
+    {
+      "name": "Xuất CSV: hộp cảnh báo nhãn AI chưa xác minh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tải file CSV",
+      "ok": true,
+      "detail": "fashionai_review_v3_batch_QA_2026-11-07T16-43-04.549Z.csv"
+    },
+    {
+      "name": "JSON có 395 dòng, 0 human_verified",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "JSON: 394 ai_suggested + 1 human_corrected_after_ai",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tự lưu: tải lại vẫn còn 395 AI + 1 nhãn sửa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Trạng thái QA rỗng sau khi xóa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nhập CSV khôi phục 395 AI + 1 nhãn sửa",
+      "ok": true,
+      "detail": "Đã nhập 1 quyết định; 0 xung đột giữ riêng, không ghi đè nhãn đang có. Nhãn AI nhập lại vẫn là nhãn yếu."
+    },
+    {
+      "name": "Nhập JSON khôi phục 395 AI + 1 nhãn sửa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Không có lỗi JavaScript/console trong phiên",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

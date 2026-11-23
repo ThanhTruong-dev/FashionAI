@@ -2,38 +2,58 @@ import apiClient from "./api";
 import { isRealApi } from "../config/features";
 
 /**
- * Gửi đánh giá sao (1-5) và nhận xét cho kết quả gợi ý AI.
+ * Gửi đánh giá Hợp gu / Chưa ưng (isLiked: true -> 5, false -> 1) và góp ý cho kết quả gợi ý AI.
  * @param {object} payload
  * @param {number} payload.runId
  * @param {number} [payload.itemId]
- * @param {number} payload.rating - 1 đến 5 sao
+ * @param {boolean} [payload.isLiked] - true: Hợp gu, false: Chưa ưng
+ * @param {number} [payload.rating]
  * @param {string} [payload.comment]
  */
 export async function submitAiFeedback(payload) {
+  const isLiked =
+    typeof payload.isLiked === "boolean"
+      ? payload.isLiked
+      : Number(payload.rating) >= 4;
+  const rating = isLiked ? 5 : 1;
+  const runId = Number(payload.runId);
+  const itemId = payload.itemId ? Number(payload.itemId) : null;
+  const comment = payload.comment?.trim() || "";
+
   if (!isRealApi("FEEDBACK_API")) {
     await new Promise((resolve) => setTimeout(resolve, 300));
+    const existing = mockFeedbacks.find(
+      (item) => Number(item.run_id) === runId && Number(item.item_id) === Number(itemId),
+    );
+    if (existing) {
+      existing.isLiked = isLiked;
+      existing.rating = rating;
+      existing.comment = comment;
+      return { ...existing, isMock: true };
+    }
     const item = {
       id: Date.now(),
-      run_id: payload.runId,
-      item_id: payload.itemId || null,
-      rating: payload.rating,
-      comment: payload.comment || "",
+      run_id: runId,
+      item_id: itemId,
+      isLiked,
+      rating,
+      comment,
       isMock: true,
     };
     mockFeedbacks.push(item);
     return item;
   }
 
-  // GỌI API THẬT
+  // GỌI API THẬT — Đồng bộ với GET/PATCH/DELETE /recommendations/feedback
   const body = {
-    run_id: Number(payload.runId),
-    item_id: payload.itemId ? Number(payload.itemId) : null,
-    rating: Number(payload.rating ?? (payload.isLiked ? 5 : 1)),
-    comment: payload.comment || null,
-    ...(typeof payload.isLiked === "boolean" ? { isLiked: payload.isLiked } : {}),
+    run_id: runId,
+    item_id: itemId,
+    isLiked,
+    rating,
+    comment: comment || null,
   };
 
-  const response = await apiClient.post("/ai/recommendations/feedback", body);
+  const response = await apiClient.post("/recommendations/feedback", body);
   return { ...response.data, isMock: false };
 }
 

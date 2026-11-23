@@ -7,7 +7,12 @@ public sealed class MerchantProductDto
     public string Sku { get; init; } = string.Empty;
     public decimal Price { get; init; }
     public string Category { get; init; } = string.Empty;
+    public string GarmentType { get; init; } = string.Empty;
+    public string Color { get; init; } = string.Empty;
+    public string Pattern { get; init; } = string.Empty;
     public string Style { get; init; } = string.Empty;
+    public string Occasion { get; init; } = string.Empty;
+    public IReadOnlyList<string> Occasions { get; init; } = [];
     public string Marketplace { get; init; } = "FashionAI";
     public string StoreUrl { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
@@ -24,7 +29,12 @@ public sealed class CreateMerchantProductRequest
     public string? Sku { get; init; }
     public decimal Price { get; init; }
     public string? Category { get; init; }
+    public string? GarmentType { get; init; }
+    public string? Color { get; init; }
+    public string? Pattern { get; init; }
     public string? Style { get; init; }
+    public string? Occasion { get; init; }
+    public IReadOnlyList<string>? Occasions { get; init; }
     public string? Marketplace { get; init; }
     public string? StoreUrl { get; init; }
     public string? Description { get; init; }
@@ -38,7 +48,12 @@ public sealed class UpdateMerchantProductRequest
     public string? Sku { get; init; }
     public decimal Price { get; init; }
     public string? Category { get; init; }
+    public string? GarmentType { get; init; }
+    public string? Color { get; init; }
+    public string? Pattern { get; init; }
     public string? Style { get; init; }
+    public string? Occasion { get; init; }
+    public IReadOnlyList<string>? Occasions { get; init; }
     public string? Marketplace { get; init; }
     public string? StoreUrl { get; init; }
     public string? Description { get; init; }

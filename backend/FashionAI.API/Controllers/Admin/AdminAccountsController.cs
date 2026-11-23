@@ -19,7 +19,8 @@ public sealed class AdminAccountsController(IAdminAccountManagementService admin
         [FromQuery] GetAdminAccountsRequest request,
         CancellationToken cancellationToken)
     {
-        var response = await adminService.GetAccountsAsync(request, cancellationToken);
+        int? actorUserId = AuthenticatedUserResolver.TryGetUserId(User, out var resolvedId) ? resolvedId : null;
+        var response = await adminService.GetAccountsAsync(request, cancellationToken, actorUserId);
         return Ok(ApiResponse<AdminAccountsResponse>.Ok(response, "Accounts loaded."));
     }
 
@@ -79,12 +80,51 @@ public sealed class AdminAccountsController(IAdminAccountManagementService admin
         return Ok(ApiResponse<AdminModerationActionResponse>.Ok(result.Data!, "Account status updated."));
     }
 
-
-    private ActionResult<ApiResponse<AdminModerationActionResponse>> MapFailure(
-        AdminManagementOperationResult<AdminModerationActionResponse> result)
+    [HttpPost("accounts/admins")]
+    [ProducesResponseType(typeof(ApiResponse<AdminAccountListItemDto>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse<AdminAccountListItemDto>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<AdminAccountListItemDto>), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse<AdminAccountListItemDto>), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ApiResponse<AdminAccountListItemDto>>> CreateAdminAccount(
+        [FromBody] CreateAdminAccountRequest request,
+        CancellationToken cancellationToken)
     {
-        var message = result.Error ?? "The moderation action could not be completed.";
-        var response = ApiResponse<AdminModerationActionResponse>.Fail(message, [message]);
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var actorUserId))
+            return Unauthorized(ApiResponse<AdminAccountListItemDto>.Fail(
+                "Phiên đăng nhập không hợp lệ.", ["Missing or invalid UserId claim."]));
+
+        var result = await adminService.CreateAdminAccountAsync(actorUserId, request, cancellationToken);
+        if (!result.IsSuccess) return MapFailure(result);
+
+        return StatusCode(StatusCodes.Status201Created,
+            ApiResponse<AdminAccountListItemDto>.Ok(result.Data!, "Đã tạo tài khoản Admin mới."));
+    }
+
+    [HttpDelete("accounts/admins/{userId:int}")]
+    [ProducesResponseType(typeof(ApiResponse<AdminModerationActionResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<AdminModerationActionResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<AdminModerationActionResponse>), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse<AdminModerationActionResponse>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<AdminModerationActionResponse>>> DeleteAdminAccount(
+        int userId,
+        CancellationToken cancellationToken)
+    {
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var actorUserId))
+            return Unauthorized(ApiResponse<AdminModerationActionResponse>.Fail(
+                "Phiên đăng nhập không hợp lệ.", ["Missing or invalid UserId claim."]));
+
+        var result = await adminService.DeleteAdminAccountAsync(actorUserId, userId, cancellationToken);
+        if (!result.IsSuccess) return MapFailure(result);
+
+        return Ok(ApiResponse<AdminModerationActionResponse>.Ok(result.Data!, "Đã xóa tài khoản Admin."));
+    }
+
+
+    private ActionResult<ApiResponse<T>> MapFailure<T>(
+        AdminManagementOperationResult<T> result)
+    {
+        var message = result.Error ?? "Thao tác quản trị không thể thực hiện.";
+        var response = ApiResponse<T>.Fail(message, [message]);
         return result.ErrorType switch
         {
             AdminManagementError.NotFound => NotFound(response),

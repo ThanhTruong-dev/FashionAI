@@ -269,22 +269,29 @@ def _has_valid_image_url(product: UnifiedProduct, strict_no_example: bool = Fals
         return False
     from urllib.parse import urlparse
     parsed = urlparse(url)
-    if parsed.scheme not in ('http', 'https') or not parsed.hostname:
-        return False
-    host = parsed.hostname.lower()
-    if (
-        host.endswith('.invalid')
-        or host.endswith('.test')
-        or host in _FAKE_IMAGE_HOSTS
-        or any(host.endswith('.' + fh) for fh in _FAKE_IMAGE_HOSTS)
-    ):
-        return False
-    if strict_no_example and (
-        host in _EXAMPLE_IMAGE_HOSTS
-        or host.endswith('.example')
-        or any(host.endswith('.' + eh) for eh in _EXAMPLE_IMAGE_HOSTS)
-    ):
-        return False
+    is_allowed_relative = (
+        not parsed.scheme
+        and not parsed.netloc
+        and '..' not in parsed.path
+        and (parsed.path.startswith('/v1/hm-images/') or parsed.path.startswith('/uploads/'))
+    )
+    if not is_allowed_relative:
+        if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+            return False
+        host = parsed.hostname.lower()
+        if (
+            host.endswith('.invalid')
+            or host.endswith('.test')
+            or host in _FAKE_IMAGE_HOSTS
+            or any(host.endswith('.' + fh) for fh in _FAKE_IMAGE_HOSTS)
+        ):
+            return False
+        if strict_no_example and (
+            host in _EXAMPLE_IMAGE_HOSTS
+            or host.endswith('.example')
+            or any(host.endswith('.' + eh) for eh in _EXAMPLE_IMAGE_HOSTS)
+        ):
+            return False
     if product.source == 'csv' or '/v1/hm-images/' in url:
         from app.services.catalog_hybrid import resolve_hm_image_path
         article_id = product.product_id

@@ -1,0 +1,132 @@
+{
+  "total_files": 18,
+  "total_size_mb": 488.02,
+  "files": [
+    {
+      "relative_path": "ai-service/weights/yolov8n-pose.pt",
+      "size_bytes": 6832633,
+      "size_mb": 6.52,
+      "sha256": "c6fa93dd1ee4a2c18c900a45c1d864a1c6f7aba75d84f91648a30b7fb641d212",
+      "destination_in_repo": "ai-service/weights/yolov8n-pose.pt"
+    },
+    {
+      "relative_path": "ai-service/weights/yolov8n-seg.pt",
+      "size_bytes": 7071756,
+      "size_mb": 6.74,
+      "sha256": "a7cd8f929e1903d78a12a48efecab430209f18dc46cb96c3599a5980c63c423c",
+      "destination_in_repo": "ai-service/weights/yolov8n-seg.pt"
+    },
+    {
+      "relative_path": "ai-service/weights/resnet18-f37072fd.pth",
+      "size_bytes": 46830571,
+      "size_mb": 44.66,
+      "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+      "destination_in_repo": "ai-service/weights/resnet18-f37072fd.pth"
+    },
+    {
+      "relative_path": "ai-service/models/fashionnet.pt",
+      "size_bytes": 31503708,
+      "size_mb": 30.04,
+      "sha256": "5ec1dc4c19a93973a0aa41970e1a380827773c90ba87a561a3ab547e6783547d",
+      "destination_in_repo": "ai-service/models/fashionnet.pt"
+    },
+    {
+      "relative_path": "ai-service/models/products.csv",
+      "size_bytes": 37295560,
+      "size_mb": 35.57,
+      "sha256": "731f50dcc905f677afcc913ed0230df09186e7b37b6d2ea2a75b99c0fbd28136",
+      "destination_in_repo": "ai-service/models/products.csv"
+    },
+    {
+      "relative_path": "ai-service/models/product_emb.npy",
+      "size_bytes": 107622528,
+      "size_mb": 102.64,
+      "sha256": "eb5e4f478cf689ee9509903276dbdae4113eba2cba8821bdad396c72a1c5ef2b",
+      "destination_in_repo": "ai-service/models/product_emb.npy"
+    },
+    {
+      "relative_path": "ai-service/models/body_shape_baseline/resnet18_v1/best.pt",
+      "size_bytes": 44798603,
+      "size_mb": 42.72,
+      "sha256": "6805bc3c9b6fbfda822b537258f80369e8e6b119a510e6296691224b0ff9f6fa",
+      "destination_in_repo": "ai-service/models/body_shape_baseline/resnet18_v1/best.pt"
+    },
+    {
+      "relative_path": "ai-service/models/body_shape_baseline/resnet18_v2/best.pt",
+      "size_bytes": 44789259,
+      "size_mb": 42.71,
+      "sha256": "a2bc43d25024c7bc9528c8a1e342388c7c71e2c0c80e891bd0f23ec931b310c8",
+      "destination_in_repo": "ai-service/models/body_shape_baseline/resnet18_v2/best.pt"
+    },
+    {
+      "relative_path": "ai-service/models/bodym_ratio_baseline/mobilenetv3_small_v1/best.pt",
+      "size_bytes": 4127465,
+      "size_mb": 3.94,
+      "sha256": "be194dcfccca2cbb23fac05477372a0a07f18b4ffffbf1d0c5454a2463e648bf",
+      "destination_in_repo": "ai-service/models/bodym_ratio_baseline/mobilenetv3_small_v1/best.pt"
+    },
+    {
+      "relative_path": "ai-service/models/bodym_ratio_baseline/mobilenetv3_small_v1/best_head.pt",
+      "size_bytes": 4138699,
+      "size_mb": 3.95,
+      "sha256": "2af5d2568425623c5f914674670a354e2292019696023868d3ffaf3b325998c5",
+      "destination_in_repo": "ai-service/models/bodym_ratio_baseline/mobilenetv3_small_v1/best_head.pt"
+    },
+    {
+      "relative_path": "ai-service/models/recommendation_scorer_v1/model.joblib",
+      "size_bytes": 397921,
+      "size_mb": 0.38,
+      "sha256": "f4c8a027d031a447d1e0b27c47d106799d02eb9460ae9e854723e4056bfc52b6",
+      "destination_in_repo": "ai-service/models/recommendation_scorer_v1/model.joblib"
+    },
+    {
+      "relative_path": "ai-service/models/recommendation_scorer_v1/preprocessor.joblib",
+      "size_bytes": 10284,
+      "size_mb": 0.01,
+      "sha256": "b26958af000c73d0ef8a44dd4921f3ad0dc43890c06bcee750d0efa0e56f168b",
+      "destination_in_repo": "ai-service/models/recommendation_scorer_v1/preprocessor.joblib"
+    },
+    {
+      "relative_path": "ai-service/training/bodym_ratio_baseline_v1/assets/mobilenet_v3_small-047dcff4.pth",
+      "size_bytes": 10306551,
+      "size_mb": 9.83,
+      "sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+      "destination_in_repo": "ai-service/training/bodym_ratio_baseline_v1/assets/mobilenet_v3_small-047dcff4.pth"
+    },
+    {
+      "relative_path": "ai-service/models/recommendation_scorer_v3/model.joblib",
+      "destination_in_repo": "ai-service/models/recommendation_scorer_v3/model.joblib",
+      "size_bytes": 5541952,
+      "sha256": "9b929c357102931de323b1ca26677ca52d4a075dcc693992545c1f449c5a3c54",
+      "size_mb": 5.29
+    },
+    {
+      "relative_path": "ai-service/models/recommendation_scorer_v3/preprocessor.joblib",
+      "destination_in_repo": "ai-service/models/recommendation_scorer_v3/preprocessor.joblib",
+      "size_bytes": 33850,
+      "sha256": "bf8cad9f9cdb48f9d0302f05d3a8e0178835f05129ed2039a700d748c73e099a",
+      "size_mb": 0.03
+    },
+    {
+      "relative_path": "ai-service/models/body_shape_ensemble_v3/model.joblib",
+      "destination_in_repo": "ai-service/models/body_shape_ensemble_v3/model.joblib",
+      "size_bytes": 5979753,
+      "sha256": "854e6eb52b1a1ac4aafe2c4b9b6d9e10d63b5b58abf5d24ee4af9a8b04bcb9a6",
+      "size_mb": 5.7
+    },
+    {
+      "relative_path": "ai-service/weights/rmbg_1_4.onnx",
+      "destination_in_repo": "ai-service/weights/rmbg_1_4.onnx",
+      "size_bytes": 44403226,
+      "sha256": "a6648479275dfd0ede0f3a8abc20aa5c437b394681b05e5af6d268250aaf40f3",
+      "size_mb": 42.35
+    },
+    {
+      "relative_path": "ai-service/weights/segformer_b2_clothes.onnx",
+      "destination_in_repo": "ai-service/weights/segformer_b2_clothes.onnx",
+      "size_bytes": 110039290,
+      "sha256": "a93a8dac171b5c1fcc53632a8bfc180bfd9759ea69a3e207451bb07f76add54f",
+      "size_mb": 104.94
+    }
+  ]
+}

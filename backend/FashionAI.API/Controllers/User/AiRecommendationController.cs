@@ -29,27 +29,14 @@ public sealed class AiRecommendationController(
         [FromBody] RecommendationQuery query,
         CancellationToken cancellationToken)
     {
-        var hasUserId = AuthenticatedUserResolver.TryGetUserId(User, out var userId);
-        if (hasUserId)
-        {
-            if (!await vipService.HasAvailableQuotaAsync(userId, cancellationToken))
-            {
-                return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
-                    "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
-                    "Hết lượt sử dụng AI. Vui lòng nạp thêm gói VIP."));
-            }
-        }
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(ApiResponse<object?>.Failure("Vui lòng đăng nhập.", "unauthorized"));
 
-        try
+        return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
-            var effectiveFilters = hasUserId
-                ? await MergeDislikedExclusionsSafeAsync(userId, query.Filters, cancellationToken)
-                : query.Filters;
-            var (rotationFilters, recentProductKeys) = hasUserId
-                ? await MergeRecentRecommendationExclusionsSafeAsync(
-                    userId, query.Preferences, effectiveFilters, query.BodyShape, cancellationToken)
-                : (effectiveFilters, Array.Empty<string>());
-
+            var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, query.Filters, cancellationToken);
+            var (rotationFilters, recentProductKeys) = await MergeRecentRecommendationExclusionsSafeAsync(
+                userId, query.Preferences, effectiveFilters, query.BodyShape, cancellationToken);
             AiRecommendationResponse response;
             var hasMeasurements = query.Measurements is { } measurements &&
                                   (measurements.Bust.HasValue || measurements.Waist.HasValue || measurements.Hip.HasValue);
@@ -104,9 +91,12 @@ public sealed class AiRecommendationController(
                         topN: query.TopN);
             }
 
-            if (hasUserId)
-                response = await ApplyFeedbackRankingSafeAsync(userId, response, cancellationToken);
-            await PersistHistoryAsync(
+            if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
+            {
+                response = await ApplyFeedbackRankingSafeAsync(rankingUserId, response, cancellationToken);
+            }
+
+            var requestId = await PersistHistoryAsync(
                 imagePath: null,
                 preferences: query.Preferences,
                 filters: effectiveFilters,
@@ -114,22 +104,8 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
 
-            if (hasUserId)
-            {
-                await vipService.DeductAiQuotaAsync(userId, null, cancellationToken);
-            }
-
-            return Ok(ApiResponse<object?>.Ok(response));
-        }
-        catch (AiServiceException exception)
-        {
-            return AiFailure(exception);
-        }
-        catch (Exception exception) when (exception is SqlException or TimeoutException or DbException)
-        {
-            logger.LogError(exception, "Database catalog read failure during recommendation.");
-            return CatalogUnavailable();
-        }
+            return (response, requestId);
+        }, cancellationToken);
     }
 
     [HttpPost("analyze", Name = "AnalyzeImageAndRecommend")]
@@ -157,27 +133,14 @@ public sealed class AiRecommendationController(
         var parsedFiltersResult = TryParse<ProductFilters>(form.Filters, "filters");
         if (!parsedFiltersResult.IsSuccess) return parsedFiltersResult.Error!;
 
-        var hasUserId = AuthenticatedUserResolver.TryGetUserId(User, out var userId);
-        if (hasUserId)
-        {
-            if (!await vipService.HasAvailableQuotaAsync(userId, cancellationToken))
-            {
-                return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
-                    "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
-                    "Hết lượt sử dụng AI. Vui lòng nạp thêm gói VIP."));
-            }
-        }
+        if (!AuthenticatedUserResolver.TryGetUserId(User, out var userId))
+            return Unauthorized(ApiResponse<object?>.Failure("Vui lòng đăng nhập.", "unauthorized"));
 
-        try
+        return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
-            var effectiveFilters = hasUserId
-                ? await MergeDislikedExclusionsSafeAsync(userId, parsedFiltersResult.Value, cancellationToken)
-                : parsedFiltersResult.Value;
-            var (rotationFilters, recentProductKeys) = hasUserId
-                ? await MergeRecentRecommendationExclusionsSafeAsync(
-                    userId, parsedPreferencesResult.Value, effectiveFilters, null, cancellationToken)
-                : (effectiveFilters, Array.Empty<string>());
-
+            var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, parsedFiltersResult.Value, cancellationToken);
+            var (rotationFilters, recentProductKeys) = await MergeRecentRecommendationExclusionsSafeAsync(
+                userId, parsedPreferencesResult.Value, effectiveFilters, null, cancellationToken);
             byte[]? imageBytes = null;
             if (hasImage)
             {
@@ -220,9 +183,12 @@ public sealed class AiRecommendationController(
                     topN: form.TopN);
             }
 
-            if (hasUserId)
-                response = await ApplyFeedbackRankingSafeAsync(userId, response, cancellationToken);
-            await PersistAnalysisHistoryAsync(
+            if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
+            {
+                response = await ApplyFeedbackRankingSafeAsync(rankingUserId, response, cancellationToken);
+            }
+
+            var requestId = await PersistAnalysisHistoryAsync(
                 imageBytes,
                 form.Image,
                 parsedPreferencesResult.Value,
@@ -230,23 +196,334 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
 
-            if (hasUserId)
-            {
-                await vipService.DeductAiQuotaAsync(userId, null, cancellationToken);
-            }
+            return (response, requestId);
+        }, cancellationToken);
+    }
 
-            return Ok(ApiResponse<object?>.Ok(response));
+    [HttpGet("try-on-2d/status", Name = "GetTryOn2DStatus")]
+    public async Task<IActionResult> GetTryOn2DStatus(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var status = await aiService.GetTryOn2DStatusAsync(cancellationToken);
+            return Ok(ApiResponse<object?>.Ok(status));
         }
         catch (AiServiceException exception)
         {
             return AiFailure(exception);
         }
-        catch (Exception exception) when (exception is SqlException or TimeoutException or DbException)
+    }
+
+    [HttpPost("try-on-2d", Name = "GenerateTryOn2D")]
+    [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
+    public async Task<IActionResult> GenerateTryOn2D(
+        [FromForm] TryOn2DForm form,
+        CancellationToken cancellationToken = default)
+    {
+        if (form.PersonImage is not { Length: > 0 })
         {
-            logger.LogError(exception, "Database catalog read failure during image recommendation.");
-            return CatalogUnavailable();
+            return InvalidInput("missing_person_image", "Vui lòng tải ảnh dáng người của bạn lên để mặc thử 2D.");
+        }
+
+        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
+        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
+        if (!hasGarmentFile && !hasGarmentUrl)
+        {
+            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 2D.");
+        }
+
+        Stream? localGarmentStream = null;
+        try
+        {
+            await using var personStream = form.PersonImage.OpenReadStream();
+            Stream? garmentStream = null;
+            string? garmentFileName = null;
+            string? garmentContentType = null;
+            string? remoteGarmentUrl = null;
+
+            if (hasGarmentFile)
+            {
+                garmentStream = form.GarmentImage!.OpenReadStream();
+                garmentFileName = form.GarmentImage.FileName;
+                garmentContentType = form.GarmentImage.ContentType;
+            }
+            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
+            {
+                localGarmentStream = System.IO.File.OpenRead(localPath);
+                garmentStream = localGarmentStream;
+                garmentFileName = Path.GetFileName(localPath);
+                garmentContentType = localMime;
+            }
+            else
+            {
+                remoteGarmentUrl = form.GarmentImageUrl;
+            }
+
+            try
+            {
+                var response = await aiService.GenerateTryOn2DAsync(
+                    personStream: personStream,
+                    personFileName: form.PersonImage.FileName,
+                    personContentType: form.PersonImage.ContentType,
+                    garmentStream: garmentStream,
+                    garmentFileName: garmentFileName,
+                    garmentContentType: garmentContentType,
+                    garmentImageUrl: remoteGarmentUrl,
+                    category: form.Category,
+                    garmentName: form.GarmentName,
+                    cancellationToken: cancellationToken);
+
+                return Ok(ApiResponse<object?>.Ok(response));
+            }
+            finally
+            {
+                if (hasGarmentFile && garmentStream is not null)
+                {
+                    await garmentStream.DisposeAsync();
+                }
+            }
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+        finally
+        {
+            if (localGarmentStream is not null)
+            {
+                await localGarmentStream.DisposeAsync();
+            }
         }
     }
+
+    [HttpGet("try-on-3d/status", Name = "GetTryOn3DStatus")]
+    public async Task<IActionResult> GetTryOn3DStatus(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var status = await aiService.GetTryOn3DStatusAsync(cancellationToken);
+            return Ok(ApiResponse<object?>.Ok(status));
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+    }
+
+    [HttpPost("try-on-3d", Name = "GenerateTryOn3D")]
+    [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
+    public async Task<IActionResult> GenerateTryOn3D(
+        [FromForm] TryOn3DForm form,
+        CancellationToken cancellationToken = default)
+    {
+        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
+        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
+        if (!hasGarmentFile && !hasGarmentUrl)
+        {
+            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 3D.");
+        }
+
+        Stream? localGarmentStream = null;
+        try
+        {
+            Stream? garmentStream = null;
+            string? garmentFileName = null;
+            string? garmentContentType = null;
+            string? remoteGarmentUrl = null;
+
+            if (hasGarmentFile)
+            {
+                garmentStream = form.GarmentImage!.OpenReadStream();
+                garmentFileName = form.GarmentImage.FileName;
+                garmentContentType = form.GarmentImage.ContentType;
+            }
+            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
+            {
+                localGarmentStream = System.IO.File.OpenRead(localPath);
+                garmentStream = localGarmentStream;
+                garmentFileName = Path.GetFileName(localPath);
+                garmentContentType = localMime;
+            }
+            else
+            {
+                remoteGarmentUrl = form.GarmentImageUrl;
+            }
+
+            try
+            {
+                var response = await aiService.GenerateTryOn3DAsync(
+                    garmentStream: garmentStream,
+                    garmentFileName: garmentFileName,
+                    garmentContentType: garmentContentType,
+                    garmentImageUrl: remoteGarmentUrl,
+                    category: form.Category,
+                    garmentName: form.GarmentName,
+                    bodyShape: form.BodyShape,
+                    cancellationToken: cancellationToken);
+
+                return Ok(ApiResponse<object?>.Ok(response));
+            }
+            finally
+            {
+                if (hasGarmentFile && garmentStream is not null)
+                {
+                    await garmentStream.DisposeAsync();
+                }
+            }
+        }
+        catch (AiServiceException exception)
+        {
+            return AiFailure(exception);
+        }
+        finally
+        {
+            if (localGarmentStream is not null)
+            {
+                await localGarmentStream.DisposeAsync();
+            }
+        }
+    }
+
+    private bool TryResolveLocalUploadsFile(string rawUrl, out string fullPath, out string contentType)
+    {
+        fullPath = string.Empty;
+        contentType = "image/jpeg";
+
+        var pathPart = rawUrl.Trim();
+        if (Uri.TryCreate(pathPart, UriKind.Absolute, out var uri))
+        {
+            var reqHost = Request.Host.Host;
+            if (!string.Equals(uri.Host, reqHost, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uri.Host, "127.0.0.1", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            pathPart = uri.AbsolutePath;
+        }
+
+        if (!pathPart.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var pathSegments = pathPart["/uploads/".Length..].Split('/');
+        if (pathSegments.Length < 2 ||
+            !new[] { "posts", "avatars", "products", "campaigns" }.Contains(pathSegments[0], StringComparer.OrdinalIgnoreCase) ||
+            pathSegments.Any(segment => string.IsNullOrWhiteSpace(segment) || segment is "." or ".." ||
+                segment.IndexOfAny(['\\', ':', '%', '?', '#']) >= 0) ||
+            Path.GetExtension(pathSegments[^1]).ToLowerInvariant() is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+        {
+            return false;
+        }
+
+        // Only public upload directories can be used as catalog garment sources.
+        var uploadsRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "uploads"));
+        var relativeSubPath = pathPart["/uploads/".Length..].Replace('/', Path.DirectorySeparatorChar);
+        var candidate = Path.GetFullPath(Path.Combine(uploadsRoot, relativeSubPath));
+
+        if (!candidate.StartsWith(uploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+            !System.IO.File.Exists(candidate))
+        {
+            return false;
+        }
+
+        contentType = Path.GetExtension(candidate).ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => "image/jpeg"
+        };
+        fullPath = candidate;
+        return true;
+    }
+
+    private static bool IsSuccessfulRecommendation(AiRecommendationResponse response) =>
+        string.Equals(response.Status, "ok", StringComparison.OrdinalIgnoreCase) &&
+        response.Items is { Count: > 0 };
+
+    private async Task<IActionResult> ExecuteWithReservedQuotaAsync(
+        int userId,
+        Func<Task<(AiRecommendationResponse Response, int? RequestId)>> recommend,
+        CancellationToken cancellationToken)
+    {
+        int? reservationId = null;
+        var finalized = false;
+        IActionResult result;
+        try
+        {
+            try
+            {
+                reservationId = await vipService.TryReserveAiQuotaAsync(userId, cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                throw new QuotaUnavailableException(exception);
+            }
+
+            if (!reservationId.HasValue)
+                return StatusCode(StatusCodes.Status402PaymentRequired, ApiResponse<object?>.Failure(
+                    "Bạn đã sử dụng hết lượt AI miễn phí. Vui lòng nâng cấp gói VIP để tiếp tục.",
+                    "Hết lượt sử dụng AI. Vui lòng nạp thêm gói VIP."));
+
+            var (response, requestId) = await recommend();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsSuccessfulRecommendation(response))
+            {
+                try
+                {
+                    await vipService.FinalizeAiQuotaAsync(userId, reservationId.Value, requestId, cancellationToken);
+                    finalized = true;
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    throw new QuotaUnavailableException(exception);
+                }
+            }
+            result = Ok(ApiResponse<object?>.Ok(response));
+        }
+        catch (QuotaUnavailableException exception)
+        {
+            logger.LogError(exception.InnerException, "AI quota persistence failed for user {UserId}", userId);
+            result = QuotaUnavailable();
+        }
+        catch (AiServiceException exception)
+        {
+            result = AiFailure(exception);
+        }
+        catch (Exception exception) when (exception is DbException or TimeoutException or DbUpdateException)
+        {
+            logger.LogError(exception, "Database failure during recommendation for user {UserId}", userId);
+            result = CatalogUnavailable();
+        }
+        finally
+        {
+            if (reservationId.HasValue && !finalized)
+            {
+                // Request cancellation must not cancel the credit refund.
+                using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                try
+                {
+                    await vipService.RefundAiQuotaAsync(userId, reservationId.Value, cleanup.Token);
+                }
+                catch (Exception exception)
+                {
+                    logger.LogError(exception, "Failed to refund AI reservation {ReservationId} for user {UserId}",
+                        reservationId.Value, userId);
+                    result = QuotaUnavailable();
+                }
+            }
+        }
+        return result;
+    }
+
+    private static IActionResult QuotaUnavailable() =>
+        new ObjectResult(ApiResponse<object?>.Failure(
+            "Không thể cập nhật lượt AI. Vui lòng thử lại sau.", "quota_unavailable"))
+        { StatusCode = StatusCodes.Status503ServiceUnavailable };
+
+    private sealed class QuotaUnavailableException(Exception innerException)
+        : Exception("AI quota persistence failed.", innerException);
 
     private async Task<ProductFilters?> MergeDislikedExclusionsSafeAsync(
         int userId, ProductFilters? filters, CancellationToken cancellationToken)
@@ -482,149 +759,7 @@ public sealed class AiRecommendationController(
         }
     }
 
-    [HttpGet("try-on-3d/status", Name = "GetTryOn3DStatus")]
-    public async Task<IActionResult> GetTryOn3DStatus(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            var status = await aiService.GetTryOn3DStatusAsync(cancellationToken);
-            return Ok(ApiResponse<object?>.Ok(status));
-        }
-        catch (AiServiceException exception)
-        {
-            return AiFailure(exception);
-        }
-    }
-
-    [HttpPost("try-on-3d", Name = "GenerateTryOn3D")]
-    [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
-    public async Task<IActionResult> GenerateTryOn3D(
-        [FromForm] TryOn3DForm form,
-        CancellationToken cancellationToken = default)
-    {
-        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
-        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
-        if (!hasGarmentFile && !hasGarmentUrl)
-        {
-            return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 3D.");
-        }
-
-        Stream? localGarmentStream = null;
-        try
-        {
-            Stream? garmentStream = null;
-            string? garmentFileName = null;
-            string? garmentContentType = null;
-            string? remoteGarmentUrl = null;
-
-            if (hasGarmentFile)
-            {
-                garmentStream = form.GarmentImage!.OpenReadStream();
-                garmentFileName = form.GarmentImage.FileName;
-                garmentContentType = form.GarmentImage.ContentType;
-            }
-            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
-            {
-                localGarmentStream = System.IO.File.OpenRead(localPath);
-                garmentStream = localGarmentStream;
-                garmentFileName = Path.GetFileName(localPath);
-                garmentContentType = localMime;
-            }
-            else
-            {
-                remoteGarmentUrl = form.GarmentImageUrl;
-            }
-
-            try
-            {
-                var response = await aiService.GenerateTryOn3DAsync(
-                    garmentStream: garmentStream,
-                    garmentFileName: garmentFileName,
-                    garmentContentType: garmentContentType,
-                    garmentImageUrl: remoteGarmentUrl,
-                    category: form.Category,
-                    garmentName: form.GarmentName,
-                    bodyShape: form.BodyShape,
-                    cancellationToken: cancellationToken);
-
-                return Ok(ApiResponse<object?>.Ok(response));
-            }
-            finally
-            {
-                if (hasGarmentFile && garmentStream is not null)
-                {
-                    await garmentStream.DisposeAsync();
-                }
-            }
-        }
-        catch (AiServiceException exception)
-        {
-            return AiFailure(exception);
-        }
-        finally
-        {
-            if (localGarmentStream is not null)
-            {
-                await localGarmentStream.DisposeAsync();
-            }
-        }
-    }
-
-    private bool TryResolveLocalUploadsFile(string rawUrl, out string fullPath, out string contentType)
-    {
-        fullPath = string.Empty;
-        contentType = "image/jpeg";
-
-        var pathPart = rawUrl.Trim();
-        if (Uri.TryCreate(pathPart, UriKind.Absolute, out var uri))
-        {
-            var reqHost = Request.Host.Host;
-            if (!string.Equals(uri.Host, reqHost, StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(uri.Host, "127.0.0.1", StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-            pathPart = uri.AbsolutePath;
-        }
-
-        if (!pathPart.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        var pathSegments = pathPart["/uploads/".Length..].Split('/');
-        if (pathSegments.Length < 2 ||
-            !new[] { "posts", "avatars", "products", "campaigns" }.Contains(pathSegments[0], StringComparer.OrdinalIgnoreCase) ||
-            pathSegments.Any(segment => string.IsNullOrWhiteSpace(segment) || segment is "." or ".." ||
-                segment.IndexOfAny(['\\', ':', '%', '?', '#']) >= 0) ||
-            Path.GetExtension(pathSegments[^1]).ToLowerInvariant() is not (".jpg" or ".jpeg" or ".png" or ".webp"))
-        {
-            return false;
-        }
-
-        // Only public upload directories can be used as catalog garment sources.
-        var uploadsRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "uploads"));
-        var relativeSubPath = pathPart["/uploads/".Length..].Replace('/', Path.DirectorySeparatorChar);
-        var candidate = Path.GetFullPath(Path.Combine(uploadsRoot, relativeSubPath));
-
-        if (!candidate.StartsWith(uploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
-            !System.IO.File.Exists(candidate))
-        {
-            return false;
-        }
-
-        contentType = Path.GetExtension(candidate).ToLowerInvariant() switch
-        {
-            ".png" => "image/png",
-            ".webp" => "image/webp",
-            _ => "image/jpeg"
-        };
-        fullPath = candidate;
-        return true;
-    }
-
-    private async Task PersistAnalysisHistoryAsync(
+    private async Task<int?> PersistAnalysisHistoryAsync(
         byte[]? imageBytes,
         IFormFile? image,
         UserPreferences? preferences,
@@ -633,7 +768,7 @@ public sealed class AiRecommendationController(
         CancellationToken cancellationToken)
     {
         var userId = AuthenticatedUserResolver.GetUserId(HttpContext);
-        if (!userId.HasValue) return;
+        if (!userId.HasValue) return null;
 
         try
         {
@@ -658,14 +793,16 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
             Response.Headers["X-Analysis-Request-Id"] = requestId.ToString();
+            return requestId;
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Failed to persist analysis history for user {UserId}", userId.Value);
+            return null;
         }
     }
 
-    private async Task PersistHistoryAsync(
+    private async Task<int?> PersistHistoryAsync(
         string? imagePath,
         UserPreferences? preferences,
         ProductFilters? filters,
@@ -674,7 +811,7 @@ public sealed class AiRecommendationController(
         CancellationToken cancellationToken)
     {
         var userId = AuthenticatedUserResolver.GetUserId(HttpContext);
-        if (!userId.HasValue) return;
+        if (!userId.HasValue) return null;
 
         try
         {
@@ -687,10 +824,12 @@ public sealed class AiRecommendationController(
                 response,
                 cancellationToken);
             Response.Headers["X-Analysis-Request-Id"] = requestId.ToString();
+            return requestId;
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Failed to persist recommendation history for user {UserId}", userId.Value);
+            return null;
         }
     }
 
@@ -767,6 +906,24 @@ public sealed class AnalyzeRecommendationForm
 
     [FromForm(Name = "top_n")]
     public int TopN { get; init; } = 3;
+}
+
+public sealed class TryOn2DForm
+{
+    [FromForm(Name = "personImage")]
+    public IFormFile? PersonImage { get; init; }
+
+    [FromForm(Name = "garmentImage")]
+    public IFormFile? GarmentImage { get; init; }
+
+    [FromForm(Name = "garmentImageUrl")]
+    public string? GarmentImageUrl { get; init; }
+
+    [FromForm(Name = "category")]
+    public string Category { get; init; } = "auto";
+
+    [FromForm(Name = "garmentName")]
+    public string? GarmentName { get; init; }
 }
 
 public sealed class TryOn3DForm

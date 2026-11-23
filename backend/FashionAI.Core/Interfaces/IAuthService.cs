@@ -8,7 +8,6 @@ public interface IAuthService
     Task<LoginResult> RefreshAsync(RefreshRequest request, CancellationToken cancellationToken);
     Task<bool> LogoutAsync(RefreshRequest request, CancellationToken cancellationToken);
     Task<LoginResult> LoginWithGoogleAsync(GoogleLoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken);
-    Task<LoginResult> LoginWithFacebookAsync(FacebookLoginRequest request, LoginSessionContext sessionContext, CancellationToken cancellationToken);
     Task<RegisterResult> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
     Task<LoginResult> CreateSessionAsync(Guid userId, LoginSessionContext sessionContext, CancellationToken cancellationToken);
 }

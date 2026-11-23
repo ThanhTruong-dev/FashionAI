@@ -5,8 +5,8 @@ namespace FashionAI.Infrastructure.Services;
 
 public sealed class AdminAccountManagementService(IAdminAccountManagementRepository repository) : IAdminAccountManagementService
 {
-    public Task<AdminAccountsResponse> GetAccountsAsync(GetAdminAccountsRequest request, CancellationToken cancellationToken) =>
-        repository.GetAccountsAsync(request, cancellationToken);
+    public Task<AdminAccountsResponse> GetAccountsAsync(GetAdminAccountsRequest request, CancellationToken cancellationToken, int? actorUserId = null) =>
+        repository.GetAccountsAsync(request, cancellationToken, actorUserId);
 
     public Task<AdminAccountDetailsResponse?> GetAccountDetailsAsync(int userId, CancellationToken cancellationToken) =>
         repository.GetAccountDetailsAsync(userId, cancellationToken);
@@ -30,4 +30,16 @@ public sealed class AdminAccountManagementService(IAdminAccountManagementReposit
 
         return await repository.ChangeAccountStatusAsync(adminUserId, targetUserId, request, cancellationToken);
     }
+
+    public Task<AdminManagementOperationResult<AdminAccountListItemDto>> CreateAdminAccountAsync(
+        int actorUserId,
+        CreateAdminAccountRequest request,
+        CancellationToken cancellationToken) =>
+        repository.CreateAdminAccountAsync(actorUserId, request, cancellationToken);
+
+    public Task<AdminManagementOperationResult<AdminModerationActionResponse>> DeleteAdminAccountAsync(
+        int actorUserId,
+        int targetUserId,
+        CancellationToken cancellationToken) =>
+        repository.DeleteAdminAccountAsync(actorUserId, targetUserId, cancellationToken);
 }

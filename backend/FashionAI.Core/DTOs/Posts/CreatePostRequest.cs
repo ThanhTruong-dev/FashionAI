@@ -39,3 +39,12 @@ public sealed class AddProductTagRequest
     [Range(typeof(decimal), "0", "1")]
     public decimal PositionY { get; init; }
 }
+
+public sealed class UpdatePostRequest
+{
+    [Required, StringLength(2000, MinimumLength = 1)]
+    public string Caption { get; init; } = string.Empty;
+
+    [MaxLength(6)]
+    public List<string>? ImageUrls { get; init; }
+}

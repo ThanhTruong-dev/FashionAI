@@ -169,6 +169,31 @@ class UnifiedApiTests(unittest.TestCase):
             self.assertFalse(body['shape_verified'])
             self.assertLessEqual(body['items'][0]['score_breakdown']['shape_points'], .05 * .6 * .8)
 
+    def test_rejected_non_person_image_returns_422_without_recommending(self):
+        service = Mock()
+        service.analyze.return_value = dict(
+            predicted_shape='unknown',
+            confidence=None,
+            reliability_level='low',
+            prediction_kind='unknown',
+            shape_verified=False,
+            confidence_is_accuracy=False,
+            image_processing={'status': 'input_rejected', 'rgb_invoked': False, 'reasons': ['no_person']},
+            warnings=['Không phát hiện được người trong ảnh.'],
+            warning_codes=['no_person'],
+            unknown_reasons=['no_person'],
+        )
+        app.dependency_overrides[get_analyze_recommend_service] = lambda: service
+        response = self.client.post(
+            '/v1/analyze-and-recommend',
+            files=self.files,
+            data={'products': json.dumps(mock_request()['products'])},
+        )
+        self.assertEqual(response.status_code, 422, response.text)
+        detail = response.json()['detail']
+        self.assertEqual(detail['code'], 'no_person')
+        self.assertIn('Không phát hiện được người trong ảnh', detail['message'])
+
     def test_model_errors(self):
         for exception, status in [(ModelUnavailableError('test'), 503), (RuntimeError('private-path'), 500)]:
             service = Mock()

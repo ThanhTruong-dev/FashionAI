@@ -1,0 +1,37 @@
+{
+  "verified_at_utc": "2026-11-07T15:27:56.430964+00:00",
+  "syntax_passed": [
+    "audit_inventory.py",
+    "check_integration.py",
+    "drive_bundle.py",
+    "hm_common.py",
+    "import_batch.py",
+    "inventory_source.py",
+    "plan_batches.py",
+    "test_tools.py",
+    "verify.py"
+  ],
+  "tests_exit_code": 0,
+  "tests_output": "test_bundle_checksum_round_trip_in_memory_without_import (test_tools.Tools.test_bundle_checksum_round_trip_in_memory_without_import) ... ok\ntest_catalog_ids_and_leading_zero_integrity (test_tools.Tools.test_catalog_ids_and_leading_zero_integrity) ... ok\ntest_children_and_non_garments_are_not_selected (test_tools.Tools.test_children_and_non_garments_are_not_selected) ... ok\ntest_digest_mismatch_rejected_before_import (test_tools.Tools.test_digest_mismatch_rejected_before_import) ... ok\ntest_exact_article_filename_and_official_prefix_required (test_tools.Tools.test_exact_article_filename_and_official_prefix_required) ... ok\ntest_exact_duplicate_skip_and_cross_article_quarantine (test_tools.Tools.test_exact_duplicate_skip_and_cross_article_quarantine) ... ok\ntest_html_payload_is_not_an_image (test_tools.Tools.test_html_payload_is_not_an_image) ... ok\ntest_missing_photo_qa_cannot_be_packaged (test_tools.Tools.test_missing_photo_qa_cannot_be_packaged) ... ok\ntest_near_duplicate_is_review_candidate_not_automatic_identity (test_tools.Tools.test_near_duplicate_is_review_candidate_not_automatic_identity) ... ok\ntest_no_missing_provenance_or_mirror_shortcut (test_tools.Tools.test_no_missing_provenance_or_mirror_shortcut) ... ok\ntest_output_cannot_escape_artifact_workspace (test_tools.Tools.test_output_cannot_escape_artifact_workspace) ... ok\ntest_path_traversal_windows_drive_and_unsafe_absolute_paths (test_tools.Tools.test_path_traversal_windows_drive_and_unsafe_absolute_paths) ... ok\ntest_plan_is_adult_diverse_deterministic_and_excludes_existing_ids (test_tools.Tools.test_plan_is_adult_diverse_deterministic_and_excludes_existing_ids) ... ok\ntest_real_image_decode_hash_and_staged_not_runtime_approved (test_tools.Tools.test_real_image_decode_hash_and_staged_not_runtime_approved) ... ok\ntest_restore_rejects_unknown_or_child_article_even_if_archive_is_self_consistent (test_tools.Tools.test_restore_rejects_unknown_or_child_article_even_if_archive_is_self_consistent) ... ok\ntest_source_folder_cannot_escape_read_root (test_tools.Tools.test_source_folder_cannot_escape_read_root) ... ok\ntest_zip_slip_is_blocked_in_memory_no_files_extracted (test_tools.Tools.test_zip_slip_is_blocked_in_memory_no_files_extracted) ... ok\ntest_zip_symlink_blocked (test_tools.Tools.test_zip_symlink_blocked) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 11.923s\n\nOK\n",
+  "protected_files_checked": 306,
+  "changed_source_inputs": [],
+  "downloads_performed": 0,
+  "images_imported": 0,
+  "tests_use_existing_image_bytes_in_memory_only": true,
+  "model_inference_or_training_performed": false,
+  "sql_or_live_api_access": false,
+  "artifact_source_sha256": {
+    "audit_inventory.py": "ea695e7352db144156e8562779e04a816ea8f0cc35df5b8e9712390655e15a24",
+    "BAO_CAO_VI.md": "11806fb02587e65d754c761bd020e5385a6906c737912bc2cd39fca6153c3b08",
+    "check_integration.py": "cf5e5cefa4631aa2397c7aa65b23b35f8cc03b5429fa3f029ca91e3d29e1b8fc",
+    "drive_bundle.py": "ba0aad6b0d8e8916e01b0ba70b6d4cccd0c87e755756e3b63a3a8fc8bb052a73",
+    "hm_common.py": "2a5b0c2e4b28aa68f0d7ed69338502fa8a842231468539893f690310b8166624",
+    "import-manifest.template.csv": "3cb3997f353f8ca340796a3d66555d245b56c05e7396284f351373799b066b0e",
+    "import_batch.py": "9fc007e18ef1874dfdad5bb313f5ae6fcdf549a29e20973b9dfe947e630a2721",
+    "inventory_source.py": "956ab4815e9fd42206c2aea905f59a37d04b3132dd57de7847d2a6e0ba7dc672",
+    "plan_batches.py": "7784ce32e2e05bf8930e1729348c101231df56c2c68d9635f0ba4b600c9bb5c7",
+    "README.md": "b67e231175b347a56963ef95bac1bf5335e83210b97bfc5e6ccb23376dd7b7dc",
+    "test_tools.py": "e53fe7acab6cc9af4ac0dadfa677df5d789429c934fcde954b8d015da3011556",
+    "verify.py": "91a8d6442c6de289364bf1c000e85e5c42394feb00d7c4d80773520ff30cdb71"
+  }
+}

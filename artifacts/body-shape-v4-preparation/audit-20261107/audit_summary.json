@@ -1,0 +1,133 @@
+{
+  "audited_at_utc": "2026-11-07T14:36:28.136104+00:00",
+  "image_files": 21208,
+  "decode_errors": 0,
+  "changed_since_catalog": [],
+  "reconciliation_errors": 0,
+  "exact_duplicate_groups_all_branches": 1879,
+  "near_duplicate_candidate_pairs": 2493089,
+  "near_pairs_written": 20000,
+  "near_pairs_truncated": true,
+  "near_method": "64bit_dhash_hamming_le_2_unique_decoded_images; not identity proof",
+  "bodym": {
+    "images": 17956,
+    "raw_splits": {
+      "train": {
+        "subjects": 2018,
+        "metadata": 2018,
+        "mapping_rows": 6134,
+        "gender": {
+          "female": 800,
+          "male": 1218
+        },
+        "columns": [
+          "subject_id",
+          "ankle",
+          "arm-length",
+          "bicep",
+          "calf",
+          "chest",
+          "forearm",
+          "height",
+          "hip",
+          "leg-length",
+          "shoulder-breadth",
+          "shoulder-to-crotch",
+          "thigh",
+          "waist",
+          "wrist"
+        ],
+        "invalid_or_missing_positive_measurements": {}
+      },
+      "testA": {
+        "subjects": 87,
+        "metadata": 87,
+        "mapping_rows": 1684,
+        "gender": {
+          "male": 46,
+          "female": 41
+        },
+        "columns": [
+          "subject_id",
+          "ankle",
+          "arm-length",
+          "bicep",
+          "calf",
+          "chest",
+          "forearm",
+          "height",
+          "hip",
+          "leg-length",
+          "shoulder-breadth",
+          "shoulder-to-crotch",
+          "thigh",
+          "waist",
+          "wrist"
+        ],
+        "invalid_or_missing_positive_measurements": {}
+      },
+      "testB": {
+        "subjects": 400,
+        "metadata": 400,
+        "mapping_rows": 1160,
+        "gender": {
+          "female": 243,
+          "male": 157
+        },
+        "columns": [
+          "subject_id",
+          "ankle",
+          "arm-length",
+          "bicep",
+          "calf",
+          "chest",
+          "forearm",
+          "height",
+          "hip",
+          "leg-length",
+          "shoulder-breadth",
+          "shoulder-to-crotch",
+          "thigh",
+          "waist",
+          "wrist"
+        ],
+        "invalid_or_missing_positive_measurements": {}
+      }
+    },
+    "subject_records": 2505,
+    "unique_ids": 2504,
+    "cross_split_subject_ids": {
+      "TlIG_3sXZLuH7T9nQMivDNnzJn4fFYQy1P0KqC3ldUQ": [
+        "testA",
+        "testB"
+      ]
+    },
+    "exact_duplicate_groups": 1298,
+    "unique_decoded_images": 15981,
+    "hard_hold_records": 36,
+    "hard_hold_reasons": {
+      "metadata_mesh_height_discrepancy": 34,
+      "cross_split_subject_id_unresolved": 2
+    },
+    "existing_approved_labels": 0
+  },
+  "v3_522": {
+    "items": 522,
+    "reference_labels_not_verified": {
+      "rectangle": 104,
+      "apple": 101,
+      "hourglass": 109,
+      "inverted_triangle": 103,
+      "pear": 105
+    },
+    "geometry_status": {
+      "blocked_source_already_stretched_640x640": 522
+    },
+    "subject_id_missing": 522,
+    "historical_review_present": 39,
+    "approved": 0
+  },
+  "v4_approved": 0,
+  "training_performed": false,
+  "ready_for_training": false
+}

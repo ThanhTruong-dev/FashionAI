@@ -230,6 +230,253 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
                       }).ToListAsync(cancellationToken);
     }
 
+    public async Task<PublicUserProfileDto?> GetPublicProfileAsync(int targetUserId, CancellationToken cancellationToken)
+    {
+        if (targetUserId <= 0) return null;
+
+        var user = await dbContext.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == targetUserId && u.Status == "active", cancellationToken);
+        if (user is null) return null;
+
+        var profile = await dbContext.UserProfiles.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.UserId == targetUserId, cancellationToken);
+
+        var hasMerchantRole = await (
+            from ur in dbContext.UserRoles.AsNoTracking()
+            join r in dbContext.Roles.AsNoTracking() on ur.RoleId equals r.Id
+            where ur.UserId == targetUserId && r.Name == "Merchant"
+            select ur.RoleId
+        ).AnyAsync(cancellationToken);
+
+        var merchant = await dbContext.Merchants.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.OwnerUserId == targetUserId, cancellationToken);
+
+        var isMerchant = hasMerchantRole || (merchant is not null && string.Equals(merchant.Status, "approved", StringComparison.OrdinalIgnoreCase));
+
+        var postsCount = await dbContext.Posts.AsNoTracking()
+            .CountAsync(p => p.UserId == targetUserId && p.Status == "active" && p.Visibility == "public", cancellationToken);
+        var followersCount = await dbContext.Follows.AsNoTracking()
+            .CountAsync(f => f.FollowingId == targetUserId, cancellationToken);
+        var followingCount = await dbContext.Follows.AsNoTracking()
+            .CountAsync(f => f.FollowerId == targetUserId, cancellationToken);
+
+        IReadOnlyList<PublicMerchantProductDto> publicProducts = [];
+        if (isMerchant && merchant is not null)
+        {
+            var rawProducts = await dbContext.Products.AsNoTracking()
+                .Include(p => p.Category)
+                .Where(p => p.MerchantId == merchant.Id && p.IsAvailable && p.Status == "active")
+                .OrderByDescending(p => p.UpdatedAt)
+                .ThenByDescending(p => p.Id)
+                .Take(100)
+                .ToListAsync(cancellationToken);
+
+            var productIds = rawProducts.Select(p => p.Id).ToList();
+            var imagesByProductId = (await dbContext.ProductImages.AsNoTracking()
+                .Where(img => productIds.Contains(img.ProductId))
+                .OrderBy(img => img.SortOrder)
+                .ToListAsync(cancellationToken))
+                .GroupBy(img => img.ProductId)
+                .ToDictionary(g => g.Key, g => g.First().ImageUrl);
+
+            publicProducts = rawProducts.Select(p => new PublicMerchantProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Price = p.Price,
+                Currency = string.IsNullOrWhiteSpace(p.Currency) ? "VND" : p.Currency,
+                ImageUrl = imagesByProductId.GetValueOrDefault(p.Id),
+                ExternalUrl = p.ExternalUrl,
+                Marketplace = p.Marketplace,
+                CategoryName = p.Category?.Name,
+                Status = p.Status,
+            }).ToList();
+        }
+
+        return new PublicUserProfileDto
+        {
+            UserId = user.Id,
+            DisplayName = !string.IsNullOrWhiteSpace(profile?.DisplayName) ? profile.DisplayName : user.Username,
+            Username = user.Username,
+            AvatarUrl = profile?.AvatarUrl,
+            Bio = profile?.Bio,
+            EmailVerified = user.IsEmailVerified,
+            IsMerchant = isMerchant,
+            ShopName = isMerchant ? merchant?.ShopName : null,
+            PostsCount = postsCount,
+            FollowersCount = followersCount,
+            FollowingCount = followingCount,
+            Products = publicProducts,
+        };
+    }
+
+    public async Task<UserNotificationsResponse> GetUserNotificationsAsync(int userId, int limit, CancellationToken cancellationToken)
+    {
+        if (userId <= 0) return new UserNotificationsResponse();
+        var take = Math.Clamp(limit, 1, 50);
+
+        var likes = await (
+            from like in dbContext.PostLikes.AsNoTracking()
+            join post in dbContext.Posts.AsNoTracking() on like.PostId equals post.Id
+            where post.UserId == userId && like.UserId != userId && post.Status == "active"
+            orderby like.CreatedAt descending
+            select new { like.PostId, ActorId = like.UserId, post.Caption, like.CreatedAt }
+        ).Take(15).ToListAsync(cancellationToken);
+
+        var comments = await (
+            from c in dbContext.Comments.AsNoTracking()
+            join post in dbContext.Posts.AsNoTracking() on c.PostId equals post.Id
+            join parent in dbContext.Comments.AsNoTracking() on c.ParentId equals parent.Id into parentJoin
+            from parent in parentJoin.DefaultIfEmpty()
+            where !c.IsDeleted
+                && c.UserId != userId
+                && post.Status == "active"
+                && (post.UserId == userId || (parent != null && parent.UserId == userId))
+            orderby c.CreatedAt descending
+            select new
+            {
+                c.Id,
+                c.PostId,
+                ActorId = c.UserId,
+                c.Content,
+                IsReplyToMe = parent != null && parent.UserId == userId,
+                c.CreatedAt,
+            }
+        ).Take(15).ToListAsync(cancellationToken);
+
+        var follows = await dbContext.Follows.AsNoTracking()
+            .Where(f => f.FollowingId == userId && f.FollowerId != userId)
+            .OrderByDescending(f => f.CreatedAt)
+            .Select(f => new { ActorId = f.FollowerId, f.CreatedAt })
+            .Take(15)
+            .ToListAsync(cancellationToken);
+
+        var payments = await dbContext.PaymentOrders.AsNoTracking()
+            .Where(o => o.UserId == userId && o.Status == "Paid")
+            .OrderByDescending(o => o.PaidAt ?? o.CreatedAt)
+            .Select(o => new
+            {
+                o.Id,
+                o.PackageCode,
+                o.PlanName,
+                o.Amount,
+                o.Credits,
+                OccurredAt = o.PaidAt ?? o.CreatedAt,
+            })
+            .Take(10)
+            .ToListAsync(cancellationToken);
+
+        var actorIds = likes.Select(x => x.ActorId)
+            .Concat(comments.Select(x => x.ActorId))
+            .Concat(follows.Select(x => x.ActorId))
+            .Distinct()
+            .ToList();
+
+        var actorMap = actorIds.Count == 0
+            ? new Dictionary<int, (string Name, string? Avatar)>()
+            : await (
+                from u in dbContext.Users.AsNoTracking()
+                join p in dbContext.UserProfiles.AsNoTracking() on u.Id equals p.UserId into pJoin
+                from p in pJoin.DefaultIfEmpty()
+                where actorIds.Contains(u.Id)
+                select new
+                {
+                    u.Id,
+                    Name = p != null && !string.IsNullOrWhiteSpace(p.DisplayName) ? p.DisplayName : u.Username,
+                    Avatar = p != null ? p.AvatarUrl : (string?)null,
+                }
+            ).ToDictionaryAsync(x => x.Id, x => (x.Name, (string?)x.Avatar), cancellationToken);
+
+        static DateTime AsUtc(DateTime dt) =>
+            dt.Kind == DateTimeKind.Utc ? dt : DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+
+        static string Clip(string? text, int max = 72)
+        {
+            var s = (text ?? string.Empty).Trim();
+            if (s.Length <= max) return s;
+            return s[..max].TrimEnd() + "…";
+        }
+
+        var items = new List<UserNotificationItemDto>();
+
+        foreach (var like in likes)
+        {
+            var actor = actorMap.TryGetValue(like.ActorId, out var a) ? a : ("Người dùng FashionAI", (string?)null);
+            var snippet = Clip(like.Caption);
+            items.Add(new UserNotificationItemDto
+            {
+                Id = $"like:{like.PostId}:{like.ActorId}",
+                Type = "like",
+                Title = $"{actor.Item1} đã thích bài viết của bạn",
+                Message = string.IsNullOrEmpty(snippet) ? "Nhấn để xem bài viết" : $"“{snippet}”",
+                ActorName = actor.Item1,
+                ActorAvatarUrl = actor.Item2,
+                TargetUrl = $"/community/{like.PostId}",
+                CreatedAt = AsUtc(like.CreatedAt),
+            });
+        }
+
+        foreach (var c in comments)
+        {
+            var actor = actorMap.TryGetValue(c.ActorId, out var a) ? a : ("Người dùng FashionAI", (string?)null);
+            var snippet = Clip(c.Content);
+            items.Add(new UserNotificationItemDto
+            {
+                Id = $"comment:{c.Id}",
+                Type = c.IsReplyToMe ? "reply" : "comment",
+                Title = c.IsReplyToMe
+                    ? $"{actor.Item1} đã trả lời bình luận của bạn"
+                    : $"{actor.Item1} đã bình luận bài viết của bạn",
+                Message = string.IsNullOrEmpty(snippet) ? "Nhấn để xem bình luận" : $"“{snippet}”",
+                ActorName = actor.Item1,
+                ActorAvatarUrl = actor.Item2,
+                TargetUrl = $"/community/{c.PostId}",
+                CreatedAt = AsUtc(c.CreatedAt),
+            });
+        }
+
+        foreach (var f in follows)
+        {
+            var actor = actorMap.TryGetValue(f.ActorId, out var a) ? a : ("Người dùng FashionAI", (string?)null);
+            items.Add(new UserNotificationItemDto
+            {
+                Id = $"follow:{f.ActorId}",
+                Type = "follow",
+                Title = $"{actor.Item1} đã bắt đầu theo dõi bạn",
+                Message = "Nhấn để xem trang cá nhân",
+                ActorName = actor.Item1,
+                ActorAvatarUrl = actor.Item2,
+                TargetUrl = $"/profile/{f.ActorId}",
+                CreatedAt = AsUtc(f.CreatedAt),
+            });
+        }
+
+        foreach (var p in payments)
+        {
+            var isCampaign = p.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase);
+            items.Add(new UserNotificationItemDto
+            {
+                Id = $"payment:{p.Id:N}",
+                Type = "payment",
+                Title = isCampaign
+                    ? "Thanh toán chiến dịch tài trợ thành công"
+                    : $"Nạp thành công +{p.Credits} lượt AI",
+                Message = $"{p.PlanName} · {p.Amount:N0} ₫",
+                ActorName = "FashionAI",
+                ActorAvatarUrl = null,
+                TargetUrl = isCampaign ? "/merchant/campaigns" : "/vip",
+                CreatedAt = AsUtc(p.OccurredAt),
+            });
+        }
+
+        var ordered = items
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(take)
+            .ToList();
+
+        return new UserNotificationsResponse { Items = ordered };
+    }
+
     private async Task<FollowResponse> ChangeFollowAsync(int userId, int targetUserId, bool follow, CancellationToken cancellationToken)
     {
         if (targetUserId <= 0) throw new CommunityValidationException("Mã người dùng không hợp lệ.");

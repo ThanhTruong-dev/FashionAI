@@ -1,4 +1,5 @@
 import formatPrice from "../../utils/formatPrice";
+import { formatStyleLabel } from "../../utils/fashionLabels";
 import { useState } from "react";
 import { ImagePlus, Trash2, UploadCloud } from "lucide-react";
 import Badge from "../common/Badge";
@@ -7,6 +8,10 @@ import Card from "../common/Card";
 import Input from "../common/Input";
 import Select from "../common/Select";
 
+const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"].map((value) => ({
+  value,
+  label: formatStyleLabel(value),
+}));
 const marketplaces = ["Shopee", "Lazada", "TikTok Shop", "Khác"];
 
 function toDraft(product) {
@@ -16,15 +21,15 @@ function toDraft(product) {
     price: product?.price ?? "",
     categoryId: product?.categoryId || "",
     stock: product?.stock ?? 0,
-    color: product?.color || "#e9e4de",
+    color: product?.color?.startsWith("#") ? product.color : "#e9e4de",
     tags: product?.tags || [],
-    status: product?.status || "Đang bán",
     style: product?.style || "",
+    status: product?.status || "Đang bán",
     marketplace: product?.marketplace || "Shopee",
     storeUrl: product?.storeUrl || "",
     description: product?.description || "",
     imageUrl: product?.imageUrl || "",
-    imageUsageConfirmed: Boolean(product?.imageUsageConfirmed),
+    imageUsageConfirmed: Boolean(product?.imageUsageConfirmed || product?.imageUrl),
   };
 }
 
@@ -48,8 +53,8 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
     event.target.value = "";
     setImageError("");
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setImageError("Vui lòng chọn tệp hình ảnh hợp lệ.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setImageError("Vui lòng chọn ảnh PNG, JPEG hoặc WebP.");
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
@@ -105,8 +110,9 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
       name: draft.name.trim(),
       description: draft.description.trim(),
       storeUrl: draft.storeUrl.trim(),
-      status: draft.status,
-      color: draft.color,
+      status: draft.status || "Đang bán",
+      color: draft.color || "#e9e4de",
+      style: draft.style || "",
     });
   };
 
@@ -137,9 +143,20 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
             <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-white px-3 py-2.5 text-xs font-medium text-ink transition hover:border-primary hover:bg-primary-soft focus-within:outline-2 focus-within:outline-primary">
               <UploadCloud size={15} aria-hidden="true" />
               {readingImage ? "Đang đọc ảnh…" : "Chọn ảnh từ máy"}
-              <input className="sr-only" type="file" accept="image/*" onChange={chooseImage} disabled={readingImage} />
+              <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage} disabled={readingImage} />
             </label>
-            <p className="mt-1.5 text-[10px] leading-4 text-muted">Định dạng ảnh phổ biến · Tối đa 2 MB</p>
+            <Input
+              className="mt-2"
+              label="Hoặc nhập URL ảnh (http/https)"
+              type="url"
+              value={draft.imageUrl.startsWith("data:") ? "" : draft.imageUrl}
+              onChange={(event) => {
+                setImageError("");
+                updateField("imageUrl", event.target.value);
+              }}
+              placeholder="https://..."
+            />
+            <p className="mt-1.5 text-[10px] leading-4 text-muted">Định dạng ảnh phổ biến · Tối đa 2 MB hoặc URL ảnh trực tiếp</p>
             {(imageError || errors.imageUrl) && <p className="mt-1 text-xs text-danger" role="alert">{imageError || errors.imageUrl}</p>}
           </div>
 
@@ -148,8 +165,9 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
             <Input label="Mã sản phẩm (SKU) *" value={draft.sku} onChange={(event) => updateField("sku", event.target.value)} error={errors.sku} placeholder="LIN-SM-001" />
             <Input label="Giá bán (VND) *" type="number" min="1" step="1000" value={draft.price} onChange={(event) => updateField("price", event.target.value)} error={errors.price} placeholder="329000" />
             <Select label="Danh mục *" value={draft.categoryId} onChange={(event) => updateField("categoryId", event.target.value)} options={makeOptions(categories.map(c => ({ value: c.id, label: c.name })), "Chọn danh mục")} error={errors.categoryId} />
+            <Select label="Thẻ phong cách" value={draft.style} onChange={(event) => updateField("style", event.target.value)} options={makeOptions(styles, "Chọn phong cách")} error={errors.style} />
             <Select label="Nền tảng cửa hàng *" value={draft.marketplace} onChange={(event) => updateField("marketplace", event.target.value)} options={marketplaces} error={errors.marketplace} />
-            <Select label="Trạng thái hiển thị" value={draft.status} onChange={(event) => updateField("status", event.target.value)} options={["Đang bán", "Tạm ẩn"]} />
+            <Select label="Trạng thái hiển thị *" value={draft.status} onChange={(event) => updateField("status", event.target.value)} options={["Đang bán", "Tạm ẩn"]} />
             <Input className="sm:col-span-2" label="URL sản phẩm *" type="url" value={draft.storeUrl} onChange={(event) => updateField("storeUrl", event.target.value)} error={errors.storeUrl} placeholder="https://shopee.vn/ten-san-pham" />
             <div className="sm:col-span-2">
               <label htmlFor="merchant-product-description" className="mb-2 block text-xs font-semibold text-ink">Mô tả ngắn *</label>
