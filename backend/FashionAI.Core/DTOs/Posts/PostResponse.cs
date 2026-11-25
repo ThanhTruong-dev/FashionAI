@@ -7,6 +7,8 @@ public sealed class PostResponse
     public IReadOnlyList<PostImageResponse> Images { get; init; } = [];
     public int AuthorId { get; init; }
     public string AuthorName { get; init; } = string.Empty;
+    public string AuthorUsername { get; init; } = string.Empty;
+    public string? AuthorAvatar { get; init; }
     public DateTime CreatedAt { get; init; }
     public IReadOnlyList<ProductTagResponse> Tags { get; init; } = [];
     public int LikeCount { get; init; }

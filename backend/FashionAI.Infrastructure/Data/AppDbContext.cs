@@ -17,13 +17,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FashionProfileStyle> FashionProfileStyles => Set<FashionProfileStyle>();
     public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<Post> Posts => Set<Post>();
-    public DbSet<PostProduct> PostProducts => Set<PostProduct>();
     public DbSet<PostSave> PostSaves => Set<PostSave>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<PostImage> PostImages => Set<PostImage>();
-    public DbSet<Hashtag> Hashtags => Set<Hashtag>();
-    public DbSet<PostHashtag> PostHashtags => Set<PostHashtag>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<VipPlan> VipPlans => Set<VipPlan>();
     public DbSet<VipSubscription> VipSubscriptions => Set<VipSubscription>();

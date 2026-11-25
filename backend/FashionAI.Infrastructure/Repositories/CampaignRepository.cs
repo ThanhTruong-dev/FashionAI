@@ -11,27 +11,71 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
     public async Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
-        var campaignState = await dbContext.Campaigns.AsNoTracking()
-            .Where(campaign => campaign.Id == request.CampaignId && campaign.Status == "active" &&
-                campaign.StartAt <= now && campaign.EndAt >= now &&
-                dbContext.CampaignProducts.Any(link => link.CampaignId == campaign.Id && link.ProductId == request.ProductId))
-            .Select(campaign => new { campaign.SpentBudget, campaign.MaxBudget, campaign.Status })
-            .SingleOrDefaultAsync(cancellationToken);
-
+        var campaignState = await ResolveActiveCampaignAsync(request.CampaignId, request.ProductId, now, cancellationToken);
         if (campaignState is null)
             return null;
 
         dbContext.CampaignClicks.Add(new CampaignClick
         {
-            CampaignId = request.CampaignId,
+            CampaignId = campaignState.Id,
             ProductId = request.ProductId,
             UserId = userId,
             OccurredAt = now
         });
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new TrackCampaignClickResponse(request.CampaignId, request.ProductId, 0m,
+        return new TrackCampaignClickResponse(campaignState.Id, request.ProductId, 0m,
             campaignState.SpentBudget, campaignState.MaxBudget, campaignState.Status);
+    }
+
+    public async Task<TrackCampaignImpressionResponse?> TrackImpressionAsync(int? userId, TrackCampaignImpressionRequest request, CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        var campaignState = await ResolveActiveCampaignAsync(request.CampaignId, request.ProductId, now, cancellationToken);
+        if (campaignState is null)
+            return null;
+
+        dbContext.CampaignImpressions.Add(new CampaignImpression
+        {
+            CampaignId = campaignState.Id,
+            ProductId = request.ProductId,
+            UserId = userId,
+            OccurredAt = now
+        });
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return new TrackCampaignImpressionResponse(campaignState.Id, request.ProductId);
+    }
+
+    private sealed record ActiveCampaignState(int Id, decimal SpentBudget, decimal MaxBudget, string Status, string? BoostTier);
+
+    private async Task<ActiveCampaignState?> ResolveActiveCampaignAsync(
+        int? requestedCampaignId,
+        int productId,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.Campaigns.AsNoTracking()
+            .Where(campaign => campaign.Status == "active" &&
+                campaign.StartAt <= now && campaign.EndAt >= now &&
+                dbContext.CampaignProducts.Any(link => link.CampaignId == campaign.Id && link.ProductId == productId));
+
+        if (requestedCampaignId is > 0)
+        {
+            query = query.Where(campaign => campaign.Id == requestedCampaignId.Value);
+        }
+
+        var candidates = await query
+            .Select(campaign => new ActiveCampaignState(campaign.Id, campaign.SpentBudget, campaign.MaxBudget, campaign.Status, campaign.BoostTier))
+            .ToListAsync(cancellationToken);
+
+        if (candidates.Count == 0)
+            return null;
+
+        return candidates
+            .OrderByDescending(c => CampaignPricing.GetBoostRank(CampaignPricing.NormalizeBoostTier(c.BoostTier)))
+            .ThenByDescending(c => c.Id)
+            .First();
     }
 
     public Task<int?> FindMerchantIdByOwnerAsync(int userId, CancellationToken cancellationToken) =>

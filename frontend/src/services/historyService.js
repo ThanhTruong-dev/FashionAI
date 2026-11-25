@@ -1,5 +1,6 @@
 import apiClient from "./api";
 import { isRealApi } from "../config/features";
+import { normalizeAppAssetUrl } from "./communityService";
 
 /**
  * Dữ liệu Mock Lịch sử gợi ý AI (dùng khi tắt Feature Flag)
@@ -97,6 +98,12 @@ export async function getRecommendationHistoryDetail(id) {
   return {
     ...data,
     id: data.request_id || data.run_id || data.id,
+    items: Array.isArray(data?.items)
+      ? data.items.map((item) => ({
+          ...item,
+          image_url: normalizeAppAssetUrl(item.image_url || item.imageUrl || null),
+        }))
+      : data?.items,
     isMock: false,
   };
 }

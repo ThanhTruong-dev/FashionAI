@@ -41,16 +41,6 @@ internal static partial class FashionModelConfiguration
             entity.HasIndex(x => new { x.Status, x.Visibility, x.CreatedAt });
         });
 
-        modelBuilder.Entity<PostProduct>(entity =>
-        {
-            entity.ToTable("post_products", table =>
-            {
-            });
-            entity.HasOne(x => x.Post).WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.NoAction);
-            entity.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.NoAction);
-            entity.HasKey(x => new { x.PostId, x.ProductId });
-        });
-
         modelBuilder.Entity<PostSave>(entity =>
         {
             entity.ToTable("post_saves", table =>
@@ -125,26 +115,6 @@ internal static partial class FashionModelConfiguration
             entity.HasOne<PostImage>().WithMany().HasForeignKey(x => x.PostImageId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.NoAction);
             entity.HasIndex(x => new { x.PostId, x.Id });
-        });
-
-        modelBuilder.Entity<Hashtag>(entity =>
-        {
-            entity.ToTable("hashtags", table =>
-            {
-            });
-            entity.Property(x => x.Name).HasMaxLength(100);
-            entity.HasKey(x => x.Id);
-            entity.HasIndex(x => x.Name).IsUnique();
-        });
-
-        modelBuilder.Entity<PostHashtag>(entity =>
-        {
-            entity.ToTable("post_hashtags", table =>
-            {
-            });
-            entity.HasOne(x => x.Post).WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.NoAction);
-            entity.HasOne(x => x.Hashtag).WithMany().HasForeignKey(x => x.HashtagId).OnDelete(DeleteBehavior.NoAction);
-            entity.HasKey(x => new { x.PostId, x.HashtagId });
         });
 
         modelBuilder.Entity<Report>(entity =>

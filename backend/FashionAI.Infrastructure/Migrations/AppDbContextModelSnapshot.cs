@@ -66,11 +66,6 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AiModerationFlags")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
-                        .HasColumnName("ai_moderation_flags");
-
                     b.Property<string>("Action")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -151,18 +146,6 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasDefaultValue("pending")
                         .HasColumnName("status");
-
-                    b.Property<decimal>("NsfwScore")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("decimal(5,4)")
-                        .HasDefaultValue(0m)
-                        .HasColumnName("nsfw_score");
-
-                    b.Property<decimal>("ToxicScore")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("decimal(5,4)")
-                        .HasDefaultValue(0m)
-                        .HasColumnName("toxic_score");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int")
@@ -1259,29 +1242,6 @@ namespace FashionAI.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("FashionAI.Core.Entities.Hashtag", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("id");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("hashtags", "dbo");
-                });
-
             modelBuilder.Entity("FashionAI.Core.Entities.Merchant", b =>
                 {
                     b.Property<int>("Id")
@@ -1754,7 +1714,7 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.ToTable("payment_orders", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_payment_orders_values", "[amount] > 0 AND [credits] > 0 AND [duration_days] > 0");
+                            t.HasCheckConstraint("CK_payment_orders_values", "[amount] > 0 AND [credits] >= 0 AND [duration_days] > 0");
                         });
                 });
 
@@ -1767,6 +1727,11 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AiModerationFlags")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("ai_moderation_flags");
+
                     b.Property<string>("Caption")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
@@ -1778,6 +1743,13 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
 
+                    b.Property<decimal>("NsfwScore")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("nsfw_score");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -1785,6 +1757,13 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasDefaultValue("active")
                         .HasColumnName("status");
+
+                    b.Property<decimal>("ToxicScore")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("toxic_score");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int")
@@ -1807,25 +1786,9 @@ namespace FashionAI.Infrastructure.Migrations
                     b.ToTable("posts", "dbo", t =>
                         {
                             t.HasCheckConstraint("CK_posts_nsfw_score_range", "[nsfw_score] >= 0 AND [nsfw_score] <= 1");
+
                             t.HasCheckConstraint("CK_posts_toxic_score_range", "[toxic_score] >= 0 AND [toxic_score] <= 1");
                         });
-                });
-
-            modelBuilder.Entity("FashionAI.Core.Entities.PostHashtag", b =>
-                {
-                    b.Property<int>("PostId")
-                        .HasColumnType("int")
-                        .HasColumnName("post_id");
-
-                    b.Property<int>("HashtagId")
-                        .HasColumnType("int")
-                        .HasColumnName("hashtag_id");
-
-                    b.HasKey("PostId", "HashtagId");
-
-                    b.HasIndex("HashtagId");
-
-                    b.ToTable("post_hashtags", "dbo");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.PostImage", b =>
@@ -1882,23 +1845,6 @@ namespace FashionAI.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("post_likes", "dbo");
-                });
-
-            modelBuilder.Entity("FashionAI.Core.Entities.PostProduct", b =>
-                {
-                    b.Property<int>("PostId")
-                        .HasColumnType("int")
-                        .HasColumnName("post_id");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("int")
-                        .HasColumnName("product_id");
-
-                    b.HasKey("PostId", "ProductId");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("post_products", "dbo");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.PostProductTag", b =>
@@ -2691,11 +2637,6 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(254)")
                         .HasColumnName("email");
 
-                    b.Property<string>("FacebookSubject")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("facebook_subject");
-
                     b.Property<string>("GoogleSubject")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
@@ -2741,10 +2682,6 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
-
-                    b.HasIndex("FacebookSubject")
-                        .IsUnique()
-                        .HasFilter("[facebook_subject] IS NOT NULL");
 
                     b.HasIndex("GoogleSubject")
                         .IsUnique()
@@ -3526,25 +3463,6 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("FashionAI.Core.Entities.PostHashtag", b =>
-                {
-                    b.HasOne("FashionAI.Core.Entities.Hashtag", "Hashtag")
-                        .WithMany()
-                        .HasForeignKey("HashtagId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("FashionAI.Core.Entities.Post", "Post")
-                        .WithMany()
-                        .HasForeignKey("PostId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Hashtag");
-
-                    b.Navigation("Post");
-                });
-
             modelBuilder.Entity("FashionAI.Core.Entities.PostImage", b =>
                 {
                     b.HasOne("FashionAI.Core.Entities.Post", "Post")
@@ -3573,25 +3491,6 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Post");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("FashionAI.Core.Entities.PostProduct", b =>
-                {
-                    b.HasOne("FashionAI.Core.Entities.Post", "Post")
-                        .WithMany()
-                        .HasForeignKey("PostId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("FashionAI.Core.Entities.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Post");
-
-                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.PostProductTag", b =>

@@ -290,7 +290,7 @@ public sealed class PostsController(IPostService postService, IEngagementService
         }
         catch (CommunityValidationException exception)
         {
-            return BadRequest(ApiResponse<CommentResponse>.Fail("Invalid comment.", exception.Message));
+            return BadRequest(ApiResponse<CommentResponse>.Fail(exception.Message, exception.Message));
         }
     }
 

@@ -4,12 +4,8 @@ using FashionAI.API.Authorization;
 using FashionAI.Core.Common;
 using FashionAI.Core.Contracts.Recommendation;
 using FashionAI.Core.Interfaces;
-using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace FashionAI.API.Controllers.User;
 
@@ -21,6 +17,7 @@ public sealed class AiRecommendationController(
     IAiHistoryService historyService,
     IVipService vipService,
     IRecommendationFeedbackRanking feedbackRanking,
+    IRecommendationExclusionService exclusionService,
     IWebHostEnvironment env,
     ILogger<AiRecommendationController> logger) : ControllerBase
 {
@@ -34,75 +31,53 @@ public sealed class AiRecommendationController(
 
         return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
-            var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, query.Filters, cancellationToken);
-            var (rotationFilters, recentProductKeys) = await MergeRecentRecommendationExclusionsSafeAsync(
+            var effectiveFilters = await exclusionService.MergeDislikedExclusionsAsync(userId, query.Filters, cancellationToken);
+            var (rotationFilters, recentProductKeys) = await exclusionService.MergeRecentRecommendationExclusionsAsync(
                 userId, query.Preferences, effectiveFilters, query.BodyShape, cancellationToken);
-            AiRecommendationResponse response;
+
             var hasMeasurements = query.Measurements is { } measurements &&
                                   (measurements.Bust.HasValue || measurements.Waist.HasValue || measurements.Hip.HasValue);
+            var useAnalyzeFlow = hasMeasurements && (string.IsNullOrWhiteSpace(query.BodyShape) || query.BodyShape == "unknown");
 
-            if (hasMeasurements && (string.IsNullOrWhiteSpace(query.BodyShape) || query.BodyShape == "unknown"))
-            {
-                response = await aiService.AnalyzeAndRecommendAsync(
-                    measurements: query.Measurements,
-                    preferences: query.Preferences,
-                    filters: rotationFilters,
-                    source: query.Source,
-                    marketplace: query.Marketplace,
-                    limit: query.Limit,
-                    cancellationToken: cancellationToken,
-                    topN: query.TopN);
-            }
-            else
-            {
-                response = await aiService.GetRecommendationsAsync(
-                    preferences: query.Preferences,
-                    filters: rotationFilters,
-                    bodyShape: query.BodyShape,
-                    source: query.Source,
-                    marketplace: query.Marketplace,
-                    limit: query.Limit,
-                    cancellationToken: cancellationToken,
-                    topN: query.TopN);
-            }
-
-            if (response.Items.Count < response.RequestedCount && recentProductKeys.Count > 0)
-            {
-                logger.LogInformation("Retrying recommendation without recent-product rotation for user {UserId}; only {ReturnedCount} of {RequestedCount} items matched.",
-                    userId, response.Items.Count, response.RequestedCount);
-                response = hasMeasurements && (string.IsNullOrWhiteSpace(query.BodyShape) || query.BodyShape == "unknown")
-                    ? await aiService.AnalyzeAndRecommendAsync(
+            Task<AiRecommendationResponse> InvokeAsync(ProductFilters? filters) =>
+                useAnalyzeFlow
+                    ? aiService.AnalyzeAndRecommendAsync(
                         measurements: query.Measurements,
                         preferences: query.Preferences,
-                        filters: effectiveFilters,
+                        filters: filters,
                         source: query.Source,
                         marketplace: query.Marketplace,
                         limit: query.Limit,
                         cancellationToken: cancellationToken,
                         topN: query.TopN)
-                    : await aiService.GetRecommendationsAsync(
+                    : aiService.GetRecommendationsAsync(
                         preferences: query.Preferences,
-                        filters: effectiveFilters,
+                        filters: filters,
                         bodyShape: query.BodyShape,
                         source: query.Source,
                         marketplace: query.Marketplace,
                         limit: query.Limit,
                         cancellationToken: cancellationToken,
                         topN: query.TopN);
-            }
 
-            if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
+            var response = await InvokeAsync(rotationFilters);
+            if (response.Items.Count < response.RequestedCount && recentProductKeys.Count > 0)
             {
-                response = await ApplyFeedbackRankingSafeAsync(rankingUserId, response, cancellationToken);
+                logger.LogInformation(
+                    "Retrying recommendation without recent-product rotation for user {UserId}; only {ReturnedCount} of {RequestedCount} items matched.",
+                    userId, response.Items.Count, response.RequestedCount);
+                response = await InvokeAsync(effectiveFilters);
             }
 
+            response = await ApplyFeedbackRankingSafeAsync(userId, response, cancellationToken);
             var requestId = await PersistHistoryAsync(
+                userId: userId,
                 imagePath: null,
                 preferences: query.Preferences,
                 filters: effectiveFilters,
                 bodyShape: query.BodyShape,
-                response,
-                cancellationToken);
+                response: response,
+                cancellationToken: cancellationToken);
 
             return (response, requestId);
         }, cancellationToken);
@@ -138,9 +113,10 @@ public sealed class AiRecommendationController(
 
         return await ExecuteWithReservedQuotaAsync(userId, async () =>
         {
-            var effectiveFilters = await MergeDislikedExclusionsSafeAsync(userId, parsedFiltersResult.Value, cancellationToken);
-            var (rotationFilters, recentProductKeys) = await MergeRecentRecommendationExclusionsSafeAsync(
+            var effectiveFilters = await exclusionService.MergeDislikedExclusionsAsync(userId, parsedFiltersResult.Value, cancellationToken);
+            var (rotationFilters, recentProductKeys) = await exclusionService.MergeRecentRecommendationExclusionsAsync(
                 userId, parsedPreferencesResult.Value, effectiveFilters, null, cancellationToken);
+
             byte[]? imageBytes = null;
             if (hasImage)
             {
@@ -150,32 +126,16 @@ public sealed class AiRecommendationController(
                 imageBytes = memoryStream.ToArray();
             }
 
-            using var aiImageStream = imageBytes is null ? null : new MemoryStream(imageBytes);
-            var response = await aiService.AnalyzeAndRecommendAsync(
-                imageStream: aiImageStream,
-                fileName: form.Image?.FileName,
-                contentType: form.Image?.ContentType,
-                measurements: parsedMeasurements,
-                preferences: parsedPreferencesResult.Value,
-                filters: rotationFilters,
-                source: form.Source,
-                marketplace: form.Marketplace,
-                limit: form.Limit,
-                cancellationToken: cancellationToken,
-                topN: form.TopN);
-
-            if (response.Items.Count < response.RequestedCount && recentProductKeys.Count > 0)
+            async Task<AiRecommendationResponse> InvokeAnalyzeAsync(ProductFilters? filters)
             {
-                logger.LogInformation("Retrying analyzed recommendation without recent-product rotation for user {UserId}; only {ReturnedCount} of {RequestedCount} items matched.",
-                    userId, response.Items.Count, response.RequestedCount);
-                using var retryImageStream = imageBytes is null ? null : new MemoryStream(imageBytes);
-                response = await aiService.AnalyzeAndRecommendAsync(
-                    imageStream: retryImageStream,
+                using var stream = imageBytes is null ? null : new MemoryStream(imageBytes);
+                return await aiService.AnalyzeAndRecommendAsync(
+                    imageStream: stream,
                     fileName: form.Image?.FileName,
                     contentType: form.Image?.ContentType,
                     measurements: parsedMeasurements,
                     preferences: parsedPreferencesResult.Value,
-                    filters: effectiveFilters,
+                    filters: filters,
                     source: form.Source,
                     marketplace: form.Marketplace,
                     limit: form.Limit,
@@ -183,12 +143,18 @@ public sealed class AiRecommendationController(
                     topN: form.TopN);
             }
 
-            if (AuthenticatedUserResolver.TryGetUserId(User, out var rankingUserId))
+            var response = await InvokeAnalyzeAsync(rotationFilters);
+            if (response.Items.Count < response.RequestedCount && recentProductKeys.Count > 0)
             {
-                response = await ApplyFeedbackRankingSafeAsync(rankingUserId, response, cancellationToken);
+                logger.LogInformation(
+                    "Retrying analyzed recommendation without recent-product rotation for user {UserId}; only {ReturnedCount} of {RequestedCount} items matched.",
+                    userId, response.Items.Count, response.RequestedCount);
+                response = await InvokeAnalyzeAsync(effectiveFilters);
             }
 
+            response = await ApplyFeedbackRankingSafeAsync(userId, response, cancellationToken);
             var requestId = await PersistAnalysisHistoryAsync(
+                userId,
                 imageBytes,
                 form.Image,
                 parsedPreferencesResult.Value,
@@ -225,74 +191,33 @@ public sealed class AiRecommendationController(
             return InvalidInput("missing_person_image", "Vui lòng tải ảnh dáng người của bạn lên để mặc thử 2D.");
         }
 
-        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
-        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
-        if (!hasGarmentFile && !hasGarmentUrl)
+        if (form.GarmentImage is not { Length: > 0 } && string.IsNullOrWhiteSpace(form.GarmentImageUrl))
         {
             return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 2D.");
         }
 
-        Stream? localGarmentStream = null;
         try
         {
             await using var personStream = form.PersonImage.OpenReadStream();
-            Stream? garmentStream = null;
-            string? garmentFileName = null;
-            string? garmentContentType = null;
-            string? remoteGarmentUrl = null;
+            await using var garment = ResolveGarmentSource(form.GarmentImage, form.GarmentImageUrl);
 
-            if (hasGarmentFile)
-            {
-                garmentStream = form.GarmentImage!.OpenReadStream();
-                garmentFileName = form.GarmentImage.FileName;
-                garmentContentType = form.GarmentImage.ContentType;
-            }
-            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
-            {
-                localGarmentStream = System.IO.File.OpenRead(localPath);
-                garmentStream = localGarmentStream;
-                garmentFileName = Path.GetFileName(localPath);
-                garmentContentType = localMime;
-            }
-            else
-            {
-                remoteGarmentUrl = form.GarmentImageUrl;
-            }
+            var response = await aiService.GenerateTryOn2DAsync(
+                personStream: personStream,
+                personFileName: form.PersonImage.FileName,
+                personContentType: form.PersonImage.ContentType,
+                garmentStream: garment.Stream,
+                garmentFileName: garment.FileName,
+                garmentContentType: garment.ContentType,
+                garmentImageUrl: garment.RemoteUrl,
+                category: form.Category,
+                garmentName: form.GarmentName,
+                cancellationToken: cancellationToken);
 
-            try
-            {
-                var response = await aiService.GenerateTryOn2DAsync(
-                    personStream: personStream,
-                    personFileName: form.PersonImage.FileName,
-                    personContentType: form.PersonImage.ContentType,
-                    garmentStream: garmentStream,
-                    garmentFileName: garmentFileName,
-                    garmentContentType: garmentContentType,
-                    garmentImageUrl: remoteGarmentUrl,
-                    category: form.Category,
-                    garmentName: form.GarmentName,
-                    cancellationToken: cancellationToken);
-
-                return Ok(ApiResponse<object?>.Ok(response));
-            }
-            finally
-            {
-                if (hasGarmentFile && garmentStream is not null)
-                {
-                    await garmentStream.DisposeAsync();
-                }
-            }
+            return Ok(ApiResponse<object?>.Ok(response));
         }
         catch (AiServiceException exception)
         {
             return AiFailure(exception);
-        }
-        finally
-        {
-            if (localGarmentStream is not null)
-            {
-                await localGarmentStream.DisposeAsync();
-            }
         }
     }
 
@@ -316,72 +241,55 @@ public sealed class AiRecommendationController(
         [FromForm] TryOn3DForm form,
         CancellationToken cancellationToken = default)
     {
-        var hasGarmentFile = form.GarmentImage is { Length: > 0 };
-        var hasGarmentUrl = !string.IsNullOrWhiteSpace(form.GarmentImageUrl);
-        if (!hasGarmentFile && !hasGarmentUrl)
+        if (form.GarmentImage is not { Length: > 0 } && string.IsNullOrWhiteSpace(form.GarmentImageUrl))
         {
             return InvalidInput("missing_garment_image", "Vui lòng chọn sản phẩm có ảnh hoặc tải ảnh trang phục lên để mặc thử 3D.");
         }
 
-        Stream? localGarmentStream = null;
         try
         {
-            Stream? garmentStream = null;
-            string? garmentFileName = null;
-            string? garmentContentType = null;
-            string? remoteGarmentUrl = null;
+            await using var garment = ResolveGarmentSource(form.GarmentImage, form.GarmentImageUrl);
 
-            if (hasGarmentFile)
-            {
-                garmentStream = form.GarmentImage!.OpenReadStream();
-                garmentFileName = form.GarmentImage.FileName;
-                garmentContentType = form.GarmentImage.ContentType;
-            }
-            else if (TryResolveLocalUploadsFile(form.GarmentImageUrl!, out var localPath, out var localMime))
-            {
-                localGarmentStream = System.IO.File.OpenRead(localPath);
-                garmentStream = localGarmentStream;
-                garmentFileName = Path.GetFileName(localPath);
-                garmentContentType = localMime;
-            }
-            else
-            {
-                remoteGarmentUrl = form.GarmentImageUrl;
-            }
+            var response = await aiService.GenerateTryOn3DAsync(
+                garmentStream: garment.Stream,
+                garmentFileName: garment.FileName,
+                garmentContentType: garment.ContentType,
+                garmentImageUrl: garment.RemoteUrl,
+                category: form.Category,
+                garmentName: form.GarmentName,
+                bodyShape: form.BodyShape,
+                cancellationToken: cancellationToken);
 
-            try
-            {
-                var response = await aiService.GenerateTryOn3DAsync(
-                    garmentStream: garmentStream,
-                    garmentFileName: garmentFileName,
-                    garmentContentType: garmentContentType,
-                    garmentImageUrl: remoteGarmentUrl,
-                    category: form.Category,
-                    garmentName: form.GarmentName,
-                    bodyShape: form.BodyShape,
-                    cancellationToken: cancellationToken);
-
-                return Ok(ApiResponse<object?>.Ok(response));
-            }
-            finally
-            {
-                if (hasGarmentFile && garmentStream is not null)
-                {
-                    await garmentStream.DisposeAsync();
-                }
-            }
+            return Ok(ApiResponse<object?>.Ok(response));
         }
         catch (AiServiceException exception)
         {
             return AiFailure(exception);
         }
-        finally
+    }
+
+    private ResolvedGarmentSource ResolveGarmentSource(IFormFile? garmentImage, string? garmentImageUrl)
+    {
+        if (garmentImage is { Length: > 0 })
         {
-            if (localGarmentStream is not null)
-            {
-                await localGarmentStream.DisposeAsync();
-            }
+            return new ResolvedGarmentSource(
+                garmentImage.OpenReadStream(),
+                garmentImage.FileName,
+                garmentImage.ContentType,
+                null);
         }
+
+        if (!string.IsNullOrWhiteSpace(garmentImageUrl) &&
+            TryResolveLocalUploadsFile(garmentImageUrl, out var localPath, out var localMime))
+        {
+            return new ResolvedGarmentSource(
+                System.IO.File.OpenRead(localPath),
+                Path.GetFileName(localPath),
+                localMime,
+                null);
+        }
+
+        return new ResolvedGarmentSource(null, null, null, garmentImageUrl);
     }
 
     private bool TryResolveLocalUploadsFile(string rawUrl, out string fullPath, out string contentType)
@@ -417,7 +325,6 @@ public sealed class AiRecommendationController(
             return false;
         }
 
-        // Only public upload directories can be used as catalog garment sources.
         var uploadsRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "uploads"));
         var relativeSubPath = pathPart["/uploads/".Length..].Replace('/', Path.DirectorySeparatorChar);
         var candidate = Path.GetFullPath(Path.Combine(uploadsRoot, relativeSubPath));
@@ -491,7 +398,7 @@ public sealed class AiRecommendationController(
         {
             result = AiFailure(exception);
         }
-        catch (Exception exception) when (exception is DbException or TimeoutException or DbUpdateException)
+        catch (Exception exception) when (exception is DbException or TimeoutException)
         {
             logger.LogError(exception, "Database failure during recommendation for user {UserId}", userId);
             result = CatalogUnavailable();
@@ -500,7 +407,6 @@ public sealed class AiRecommendationController(
         {
             if (reservationId.HasValue && !finalized)
             {
-                // Request cancellation must not cancel the credit refund.
                 using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                 try
                 {
@@ -517,242 +423,16 @@ public sealed class AiRecommendationController(
         return result;
     }
 
-    private static IActionResult QuotaUnavailable() =>
-        new ObjectResult(ApiResponse<object?>.Failure(
-            "Không thể cập nhật lượt AI. Vui lòng thử lại sau.", "quota_unavailable"))
-        { StatusCode = StatusCodes.Status503ServiceUnavailable };
-
-    private sealed class QuotaUnavailableException(Exception innerException)
-        : Exception("AI quota persistence failed.", innerException);
-
-    private async Task<ProductFilters?> MergeDislikedExclusionsSafeAsync(
-        int userId, ProductFilters? filters, CancellationToken cancellationToken)
-    {
-        var db = HttpContext?.RequestServices?.GetService<AppDbContext>();
-        if (db is null)
-        {
-            return filters;
-        }
-
-        try
-        {
-            var ratings = await db.AiFeedback
-                .AsNoTracking()
-                .Where(f => f.UserId == userId && f.ItemId != null)
-                .OrderByDescending(f => f.UpdatedAt)
-                .ThenByDescending(f => f.Id)
-                .Select(f => new
-                {
-                    f.Rating,
-                    f.Item!.ProductId,
-                    f.Item.ExternalProductCode,
-                    f.Item.ProductSnapshotJson,
-                    Marketplace = f.Item.ExternalProduct == null ? null : f.Item.ExternalProduct.Source
-                })
-                .ToListAsync(cancellationToken);
-
-            var dislikedKeys = ratings
-                .GroupBy(f => f.ProductId.HasValue
-                    ? $"sql_server:{f.ProductId}"
-                    : f.ProductSnapshotJson != null
-                        ? $"csv:{f.ExternalProductCode}"
-                        : $"external:{f.Marketplace}:{f.ExternalProductCode}")
-                .Where(g => !string.IsNullOrWhiteSpace(g.Key) && g.First().Rating <= 2)
-                .Select(g => g.Key)
-                .ToList();
-
-            if (dislikedKeys.Count == 0)
-            {
-                return filters;
-            }
-
-            var merged = new List<string>();
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            if (filters?.ExcludeProductKeys is { Count: > 0 })
-            {
-                foreach (var existing in filters.ExcludeProductKeys)
-                {
-                    if (!string.IsNullOrWhiteSpace(existing) && seen.Add(existing))
-                    {
-                        merged.Add(existing);
-                    }
-                }
-            }
-
-            foreach (var key in dislikedKeys)
-            {
-                if (seen.Add(key))
-                {
-                    merged.Add(key);
-                }
-            }
-
-            return (filters ?? new ProductFilters()) with { ExcludeProductKeys = merged };
-        }
-        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException or InvalidOperationException)
-        {
-            logger.LogWarning(ex, "Skipping disliked-product pre-filtering due to SQL Server error for user {UserId}: {Message}", userId, ex.Message);
-            return filters;
-        }
-    }
-
-    private async Task<(ProductFilters? Filters, IReadOnlyList<string> ProductKeys)> MergeRecentRecommendationExclusionsSafeAsync(
-        int userId, UserPreferences? preferences, ProductFilters? filters, string? bodyShape, CancellationToken cancellationToken)
-    {
-        var db = HttpContext?.RequestServices?.GetService<AppDbContext>();
-        if (db is null)
-        {
-            return (filters, Array.Empty<string>());
-        }
-
-        try
-        {
-            const int recentRunSearchWindow = 12;
-            const int matchingRunsToRotate = 2;
-            var recentRuns = await db.AiRecommendationRuns
-                .AsNoTracking()
-                .Where(run => run.Request.UserId == userId && run.Request.Status == "completed")
-                .OrderByDescending(run => run.CreatedAt)
-                .ThenByDescending(run => run.Id)
-                .Select(run => new { run.Id, run.PreferencesJson })
-                .Take(recentRunSearchWindow)
-                .ToListAsync(cancellationToken);
-
-            var recentRunIds = recentRuns
-                .Where(run => HasSameRecommendationCriteria(run.PreferencesJson, preferences, filters, bodyShape))
-                .Take(matchingRunsToRotate)
-                .Select(run => run.Id)
-                .ToArray();
-
-            if (recentRunIds.Length == 0)
-            {
-                return (filters, Array.Empty<string>());
-            }
-
-            var items = await db.AiRecommendationItems
-                .AsNoTracking()
-                .Where(item => recentRunIds.Contains(item.RunId))
-                .Select(item => new
-                {
-                    item.ProductId,
-                    item.ExternalProductCode,
-                    IsCsv = item.ProductSnapshotJson != null,
-                    Marketplace = item.ExternalProduct == null ? null : item.ExternalProduct.Source
-                })
-                .ToListAsync(cancellationToken);
-
-            var recentKeys = items
-                .Select(item => item.ProductId.HasValue
-                    ? $"sql_server:{item.ProductId.Value}"
-                    : string.IsNullOrWhiteSpace(item.ExternalProductCode)
-                        ? null
-                        : item.IsCsv
-                            ? $"csv:{item.ExternalProductCode}"
-                            : string.IsNullOrWhiteSpace(item.Marketplace)
-                                ? null
-                                : $"external:{item.Marketplace.Trim().ToLowerInvariant()}:{item.ExternalProductCode}")
-                .Where(key => !string.IsNullOrWhiteSpace(key))
-                .Cast<string>()
-                .Distinct(StringComparer.Ordinal)
-                .ToArray();
-
-            if (recentKeys.Length == 0)
-            {
-                return (filters, Array.Empty<string>());
-            }
-
-            var merged = new List<string>();
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            if (filters?.ExcludeProductKeys is { Count: > 0 })
-            {
-                foreach (var existing in filters.ExcludeProductKeys)
-                {
-                    if (!string.IsNullOrWhiteSpace(existing) && seen.Add(existing))
-                    {
-                        merged.Add(existing);
-                    }
-                }
-            }
-
-            foreach (var key in recentKeys)
-            {
-                if (seen.Add(key))
-                {
-                    merged.Add(key);
-                }
-            }
-
-            return ((filters ?? new ProductFilters()) with { ExcludeProductKeys = merged }, recentKeys);
-        }
-        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException or InvalidOperationException)
-        {
-            logger.LogWarning(ex, "Skipping recent-product rotation due to SQL Server error for user {UserId}: {Message}", userId, ex.Message);
-            return (filters, Array.Empty<string>());
-        }
-    }
-
-    private static bool HasSameRecommendationCriteria(
-        string preferencesJson, UserPreferences? preferences, ProductFilters? filters, string? bodyShape)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(preferencesJson);
-            if (!document.RootElement.TryGetProperty("preferences", out var savedPreferencesElement) ||
-                !document.RootElement.TryGetProperty("filters", out var savedFiltersElement))
-            {
-                return false;
-            }
-
-            var savedPreferences = JsonSerializer.Deserialize<UserPreferences>(savedPreferencesElement.GetRawText()) ?? new UserPreferences();
-            var savedFilters = JsonSerializer.Deserialize<ProductFilters>(savedFiltersElement.GetRawText()) ?? new ProductFilters();
-            var currentPreferences = preferences ?? new UserPreferences();
-            var currentFilters = filters ?? new ProductFilters();
-            var savedBodyShape = document.RootElement.TryGetProperty("body_shape", out var savedBodyShapeElement)
-                ? savedBodyShapeElement.GetString()
-                : null;
-
-            return SameValues(savedPreferences.ProductTypes, currentPreferences.ProductTypes) &&
-                   SameValues(savedPreferences.Colours, currentPreferences.Colours) &&
-                   SameValues(savedPreferences.Patterns, currentPreferences.Patterns) &&
-                   SameValues(savedPreferences.Keywords, currentPreferences.Keywords) &&
-                   SameValues(savedPreferences.Styles, currentPreferences.Styles) &&
-                   SameValues(savedPreferences.Occasions, currentPreferences.Occasions) &&
-                   savedFilters.MinPrice == currentFilters.MinPrice &&
-                   savedFilters.MaxPrice == currentFilters.MaxPrice &&
-                   SameValues(savedFilters.Categories, currentFilters.Categories) &&
-                   SameValues(savedFilters.Sources, currentFilters.Sources) &&
-                   (string.IsNullOrWhiteSpace(bodyShape) || bodyShape == "unknown" ||
-                    string.Equals(savedBodyShape, bodyShape, StringComparison.OrdinalIgnoreCase));
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
-    }
-
-    private static bool SameValues(IReadOnlyList<string>? left, IReadOnlyList<string>? right)
-    {
-        var normalizedLeft = (left ?? Array.Empty<string>())
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Select(value => value.Trim())
-            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        var normalizedRight = (right ?? Array.Empty<string>())
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Select(value => value.Trim())
-            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        return normalizedLeft.SequenceEqual(normalizedRight, StringComparer.OrdinalIgnoreCase);
-    }
-
     private async Task<AiRecommendationResponse> ApplyFeedbackRankingSafeAsync(
-        int userId, AiRecommendationResponse response, CancellationToken cancellationToken)
+        int userId,
+        AiRecommendationResponse response,
+        CancellationToken cancellationToken)
     {
         try
         {
             return await feedbackRanking.ApplyAsync(userId, response, cancellationToken);
         }
-        catch (Exception ex) when (ex is SqlException or TimeoutException or DbException)
+        catch (Exception ex) when (ex is DbException or TimeoutException)
         {
             logger.LogWarning(ex, "Skipping feedback ranking due to SQL Server error for user {UserId}: {Message}", userId, ex.Message);
             return response;
@@ -760,6 +440,7 @@ public sealed class AiRecommendationController(
     }
 
     private async Task<int?> PersistAnalysisHistoryAsync(
+        int userId,
         byte[]? imageBytes,
         IFormFile? image,
         UserPreferences? preferences,
@@ -767,9 +448,6 @@ public sealed class AiRecommendationController(
         AiRecommendationResponse response,
         CancellationToken cancellationToken)
     {
-        var userId = AuthenticatedUserResolver.GetUserId(HttpContext);
-        if (!userId.HasValue) return null;
-
         try
         {
             string? imagePath = null;
@@ -777,32 +455,24 @@ public sealed class AiRecommendationController(
             {
                 using var imageSaveStream = new MemoryStream(imageBytes);
                 imagePath = await historyService.SaveAnalysisImageAsync(
-                    userId.Value,
+                    userId,
                     imageSaveStream,
                     image.FileName,
                     image.ContentType,
                     cancellationToken);
             }
 
-            var requestId = await historyService.SaveRecommendationRunAsync(
-                userId.Value,
-                imagePath,
-                preferences,
-                filters,
-                bodyShape: null,
-                response,
-                cancellationToken);
-            Response.Headers["X-Analysis-Request-Id"] = requestId.ToString();
-            return requestId;
+            return await PersistHistoryAsync(userId, imagePath, preferences, filters, bodyShape: null, response, cancellationToken);
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Failed to persist analysis history for user {UserId}", userId.Value);
+            logger.LogError(exception, "Failed to persist analysis history for user {UserId}", userId);
             return null;
         }
     }
 
     private async Task<int?> PersistHistoryAsync(
+        int userId,
         string? imagePath,
         UserPreferences? preferences,
         ProductFilters? filters,
@@ -810,13 +480,10 @@ public sealed class AiRecommendationController(
         AiRecommendationResponse response,
         CancellationToken cancellationToken)
     {
-        var userId = AuthenticatedUserResolver.GetUserId(HttpContext);
-        if (!userId.HasValue) return null;
-
         try
         {
             var requestId = await historyService.SaveRecommendationRunAsync(
-                userId.Value,
+                userId,
                 imagePath,
                 preferences,
                 filters,
@@ -828,7 +495,7 @@ public sealed class AiRecommendationController(
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Failed to persist recommendation history for user {UserId}", userId.Value);
+            logger.LogError(exception, "Failed to persist recommendation history for user {UserId}", userId);
             return null;
         }
     }
@@ -855,6 +522,11 @@ public sealed class AiRecommendationController(
         return new ObjectResult(ApiResponse<object?>.Failure(exception.Message, exception.ErrorCode)) { StatusCode = (int)exception.StatusCode };
     }
 
+    private static IActionResult QuotaUnavailable() =>
+        new ObjectResult(ApiResponse<object?>.Failure(
+            "Không thể cập nhật lượt AI. Vui lòng thử lại sau.", "quota_unavailable"))
+        { StatusCode = StatusCodes.Status503ServiceUnavailable };
+
     private static IActionResult InvalidInput(string title, string detail) =>
         new ObjectResult(ProblemDetailsFor(title, detail)) { StatusCode = StatusCodes.Status422UnprocessableEntity };
 
@@ -866,80 +538,64 @@ public sealed class AiRecommendationController(
 
     private static ProblemDetails ProblemDetailsFor(string title, string detail) => new() { Title = title, Detail = detail };
 
+    private sealed class QuotaUnavailableException(Exception innerException)
+        : Exception("AI quota persistence failed.", innerException);
+
     private sealed record ParseResult<T>(T? Value, IActionResult? Error)
     {
         public bool IsSuccess => Error is null;
+    }
+
+    private sealed class ResolvedGarmentSource(
+        Stream? stream,
+        string? fileName,
+        string? contentType,
+        string? remoteUrl) : IAsyncDisposable
+    {
+        public Stream? Stream { get; } = stream;
+        public string? FileName { get; } = fileName;
+        public string? ContentType { get; } = contentType;
+        public string? RemoteUrl { get; } = remoteUrl;
+
+        public async ValueTask DisposeAsync()
+        {
+            if (Stream is not null)
+            {
+                await Stream.DisposeAsync();
+            }
+        }
     }
 }
 
 public sealed class AnalyzeRecommendationForm
 {
-    [FromForm(Name = "image")]
-    public IFormFile? Image { get; init; }
-
-    [FromForm(Name = "bust")]
-    public double? Bust { get; init; }
-
-    [FromForm(Name = "waist")]
-    public double? Waist { get; init; }
-
-    [FromForm(Name = "hip")]
-    public double? Hip { get; init; }
-
-    [FromForm(Name = "measurements")]
-    public string? Measurements { get; init; }
-
-    [FromForm(Name = "preferences")]
-    public string? Preferences { get; init; }
-
-    [FromForm(Name = "filters")]
-    public string? Filters { get; init; }
-
-    [FromForm(Name = "source")]
-    public string Source { get; init; } = "all";
-
-    [FromForm(Name = "marketplace")]
-    public string? Marketplace { get; init; }
-
-    [FromForm(Name = "limit")]
-    public int Limit { get; init; } = 1000;
-
-    [FromForm(Name = "top_n")]
-    public int TopN { get; init; } = 3;
+    [FromForm(Name = "image")] public IFormFile? Image { get; init; }
+    [FromForm(Name = "bust")] public double? Bust { get; init; }
+    [FromForm(Name = "waist")] public double? Waist { get; init; }
+    [FromForm(Name = "hip")] public double? Hip { get; init; }
+    [FromForm(Name = "measurements")] public string? Measurements { get; init; }
+    [FromForm(Name = "preferences")] public string? Preferences { get; init; }
+    [FromForm(Name = "filters")] public string? Filters { get; init; }
+    [FromForm(Name = "source")] public string Source { get; init; } = "all";
+    [FromForm(Name = "marketplace")] public string? Marketplace { get; init; }
+    [FromForm(Name = "limit")] public int Limit { get; init; } = 1000;
+    [FromForm(Name = "top_n")] public int TopN { get; init; } = 3;
 }
 
 public sealed class TryOn2DForm
 {
-    [FromForm(Name = "personImage")]
-    public IFormFile? PersonImage { get; init; }
-
-    [FromForm(Name = "garmentImage")]
-    public IFormFile? GarmentImage { get; init; }
-
-    [FromForm(Name = "garmentImageUrl")]
-    public string? GarmentImageUrl { get; init; }
-
-    [FromForm(Name = "category")]
-    public string Category { get; init; } = "auto";
-
-    [FromForm(Name = "garmentName")]
-    public string? GarmentName { get; init; }
+    [FromForm(Name = "personImage")] public IFormFile? PersonImage { get; init; }
+    [FromForm(Name = "garmentImage")] public IFormFile? GarmentImage { get; init; }
+    [FromForm(Name = "garmentImageUrl")] public string? GarmentImageUrl { get; init; }
+    [FromForm(Name = "category")] public string Category { get; init; } = "auto";
+    [FromForm(Name = "garmentName")] public string? GarmentName { get; init; }
 }
 
 public sealed class TryOn3DForm
 {
-    [FromForm(Name = "garmentImage")]
-    public IFormFile? GarmentImage { get; init; }
-
-    [FromForm(Name = "garmentImageUrl")]
-    public string? GarmentImageUrl { get; init; }
-
-    [FromForm(Name = "category")]
-    public string Category { get; init; } = "auto";
-
-    [FromForm(Name = "garmentName")]
-    public string? GarmentName { get; init; }
-
-    [FromForm(Name = "bodyShape")]
-    public string BodyShape { get; init; } = "hourglass";
+    [FromForm(Name = "garmentImage")] public IFormFile? GarmentImage { get; init; }
+    [FromForm(Name = "garmentImageUrl")] public string? GarmentImageUrl { get; init; }
+    [FromForm(Name = "category")] public string Category { get; init; } = "auto";
+    [FromForm(Name = "garmentName")] public string? GarmentName { get; init; }
+    [FromForm(Name = "bodyShape")] public string BodyShape { get; init; } = "hourglass";
 }

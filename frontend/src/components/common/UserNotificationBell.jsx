@@ -8,6 +8,7 @@ import {
   normalizeImageUrl,
 } from "../../services/communityService";
 import getCommentTime from "../../utils/getCommentTime";
+import { readJsonStorage, writeJsonStorage } from "../../utils/storage";
 
 const focusClass =
   "focus-visible:outline-2 focus-visible:outline-[#e7d2b8] focus-visible:outline-offset-4";
@@ -18,28 +19,19 @@ function readStorageKey(session) {
 }
 
 function loadReadState(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return { readBeforeMs: 0, readIds: [] };
-    const parsed = JSON.parse(raw);
-    return {
-      readBeforeMs: Number(parsed?.readBeforeMs) || 0,
-      readIds: Array.isArray(parsed?.readIds) ? parsed.readIds.slice(-100) : [],
-    };
-  } catch {
-    return { readBeforeMs: 0, readIds: [] };
-  }
+  const parsed = readJsonStorage(key);
+  if (!parsed) return { readBeforeMs: 0, readIds: [] };
+  return {
+    readBeforeMs: Number(parsed?.readBeforeMs) || 0,
+    readIds: Array.isArray(parsed?.readIds) ? parsed.readIds.slice(-100) : [],
+  };
 }
 
 function saveReadState(key, state) {
-  try {
-    localStorage.setItem(key, JSON.stringify({
-      readBeforeMs: state.readBeforeMs || 0,
-      readIds: (state.readIds || []).slice(-100),
-    }));
-  } catch {
-    // Ignore storage quota errors
-  }
+  writeJsonStorage(key, {
+    readBeforeMs: state.readBeforeMs || 0,
+    readIds: (state.readIds || []).slice(-100),
+  });
 }
 
 function TypeBadge({ type }) {
@@ -81,11 +73,21 @@ export default function UserNotificationBell() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [readState, setReadState] = useState(() => loadReadState(storageKey));
-
-  useEffect(() => {
-    setReadState(loadReadState(storageKey));
-  }, [storageKey]);
+  const [readStateByKey, setReadStateByKey] = useState(() => ({
+    key: storageKey,
+    value: loadReadState(storageKey),
+  }));
+  const readState = readStateByKey.key === storageKey ? readStateByKey.value : loadReadState(storageKey);
+  const setReadState = useCallback(
+    (updater) => {
+      setReadStateByKey((prev) => {
+        const current = prev.key === storageKey ? prev.value : loadReadState(storageKey);
+        const next = typeof updater === "function" ? updater(current) : updater;
+        return { key: storageKey, value: next };
+      });
+    },
+    [storageKey],
+  );
 
   const fetchNotifications = useCallback(
     async (signal) => {
@@ -110,8 +112,8 @@ export default function UserNotificationBell() {
 
   useEffect(() => {
     if (!session?.accessToken) {
-      setItems([]);
-      return undefined;
+      const clearTimer = window.setTimeout(() => setItems([]), 0);
+      return () => window.clearTimeout(clearTimer);
     }
     const controller = new AbortController();
     let inFlight = false;

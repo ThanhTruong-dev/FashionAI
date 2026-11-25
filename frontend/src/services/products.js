@@ -1,4 +1,14 @@
 import api from './api';
+import { normalizeAppAssetUrl } from './communityService';
+
+function normalizeProduct(item) {
+  if (!item || typeof item !== 'object') return item;
+  const rawImageUrl = item.imageUrl;
+  const imageUrl = rawImageUrl && !String(rawImageUrl).startsWith('data:')
+    ? (normalizeAppAssetUrl(rawImageUrl) || rawImageUrl)
+    : rawImageUrl;
+  return { ...item, imageUrl };
+}
 
 export function apiError(error) {
   if (error.response?.status === 401) {
@@ -19,7 +29,8 @@ export function apiError(error) {
   return 'Không nhận được phản hồi từ backend. Vui lòng kiểm tra API đang chạy và địa chỉ API.';
 }
 export async function listProducts(signal) {
-  return (await api.get('/products/mine', { signal })).data;
+  const data = (await api.get('/products/mine', { signal })).data;
+  return Array.isArray(data) ? data.map(normalizeProduct) : data;
 }
 export async function listCategories(signal) {
   const items = [];
@@ -35,6 +46,6 @@ export async function listCategories(signal) {
 export async function saveProduct(product) {
   const { id, ...request } = product;
   const response = id ? await api.put(`/products/${id}`, request) : await api.post('/products', request);
-  return response.data;
+  return normalizeProduct(response.data);
 }
 export async function deleteProduct(id) { await api.delete(`/products/${id}`); }

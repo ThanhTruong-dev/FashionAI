@@ -1,5 +1,6 @@
 import apiClient from "./api";
 import { isRealApi } from "../config/features";
+import { normalizeAppAssetUrl } from "./communityService";
 
 /**
  * Mock Saved Outfits (giữ nguyên để không xóa mock)
@@ -34,6 +35,24 @@ let mockSavedOutfits = [
   },
 ];
 
+function normalizeSavedOutfit(outfit) {
+  if (!outfit) return outfit;
+  const normalizedPreviewImages = Array.isArray(outfit.preview_images)
+    ? outfit.preview_images.map(normalizeAppAssetUrl).filter(Boolean)
+    : undefined;
+  const normalizedItems = Array.isArray(outfit.items)
+    ? outfit.items.map((item) => ({
+        ...item,
+        image_url: normalizeAppAssetUrl(item.image_url || item.imageUrl || null),
+      }))
+    : undefined;
+  return {
+    ...outfit,
+    ...(normalizedPreviewImages ? { preview_images: normalizedPreviewImages } : {}),
+    ...(normalizedItems ? { items: normalizedItems } : {}),
+  };
+}
+
 /**
  * Lấy danh sách outfits đã lưu của người dùng.
  * @param {object} params
@@ -59,6 +78,9 @@ export async function getSavedOutfits(params = {}) {
   const response = await apiClient.get(`/saved-outfits?page=${page}&page_size=${pageSize}`);
   return {
     ...response.data,
+    items: Array.isArray(response.data?.items)
+      ? response.data.items.map(normalizeSavedOutfit)
+      : response.data?.items,
     isMock: false,
   };
 }
@@ -76,7 +98,7 @@ export async function getSavedOutfitDetail(id) {
   }
 
   const response = await apiClient.get(`/saved-outfits/${id}`);
-  return { ...response.data, isMock: false };
+  return { ...normalizeSavedOutfit(response.data), isMock: false };
 }
 
 /**
@@ -121,7 +143,7 @@ export async function saveOutfit(payload) {
         marketplace: item.marketplace || null,
         name: item.name,
         price: item.price ? Number(item.price) : null,
-        image_url: item.imageUrl || item.image || item.image_url || null,
+        image_url: normalizeAppAssetUrl(item.imageUrl || item.image || item.image_url || null),
         product_url: item.shopUrl || item.productUrl || item.product_url || null,
         category: item.category || null,
       };
@@ -129,7 +151,7 @@ export async function saveOutfit(payload) {
   };
 
   const response = await apiClient.post("/saved-outfits", body);
-  return { ...response.data, isMock: false };
+  return { ...normalizeSavedOutfit(response.data), isMock: false };
 }
 
 /**
@@ -154,7 +176,7 @@ export async function updateSavedOutfit(id, payload) {
     name: payload.name,
     notes: payload.notes,
   });
-  return { ...response.data, isMock: false };
+  return { ...normalizeSavedOutfit(response.data), isMock: false };
 }
 
 /**

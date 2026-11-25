@@ -1,3 +1,5 @@
+import { getStorageItem } from "../utils/storage";
+
 /**
  * Configuration & Feature Flags
  * Điều khiển việc chuyển đổi giữa Mock Data và Real Backend API cho từng phân hệ.
@@ -36,16 +38,12 @@ export const FEATURES = {
  */
 export function isRealApi(featureKey) {
   // Cho phép ghi đè nhanh qua localStorage nếu cần test trực tiếp trên trình duyệt
-  try {
-    const override = localStorage.getItem(`FEATURE_OVERRIDE_${featureKey}`);
-    if (override !== null) {
-      return override === 'true';
-    }
-    const masterOverride = localStorage.getItem('FEATURE_OVERRIDE_USE_REAL_API');
-    if (masterOverride !== null) return masterOverride === 'true' && (FEATURES[featureKey] ?? true);
-  } catch {
-    // Ignore storage issues
+  const override = getStorageItem(`FEATURE_OVERRIDE_${featureKey}`);
+  if (override !== null) {
+    return override === 'true';
   }
+  const masterOverride = getStorageItem('FEATURE_OVERRIDE_USE_REAL_API');
+  if (masterOverride !== null) return masterOverride === 'true' && (FEATURES[featureKey] ?? true);
 
   if (!FEATURES.USE_REAL_API) {
     return false;

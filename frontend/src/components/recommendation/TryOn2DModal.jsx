@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, ImagePlus, LoaderCircle, Sparkles, X } from "lucide-react";
 import Button from "../common/Button";
 import { generateTryOn2D } from "../../services/tryOnService";
+import { normalizeAppAssetUrl } from "../../services/communityService";
 
 const CATEGORY_OPTIONS = [
   { value: "auto", label: "Tự động nhận diện theo sản phẩm" },
@@ -17,42 +18,45 @@ export default function TryOn2DModal({
   initialPersonImage = null,
 }) {
   const fileInputRef = useRef(null);
-  const [personFile, setPersonFile] = useState(null);
-  const [personPreviewUrl, setPersonPreviewUrl] = useState("");
+  const [personFile, setPersonFile] = useState(
+    () => (initialPersonImage instanceof File || initialPersonImage instanceof Blob ? initialPersonImage : null),
+  );
   const [category, setCategory] = useState("auto");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [resultData, setResultData] = useState(null);
+  const [prevModalKey, setPrevModalKey] = useState("");
 
-  const garmentUrl =
-    outfit?.image ||
-    outfit?.image_url ||
-    outfit?.items?.[0]?.imageUrl ||
-    outfit?.items?.[0]?.image_url ||
-    "";
-  const garmentName = outfit?.title || outfit?.items?.[0]?.name || "Trang phục gợi ý";
-
-  useEffect(() => {
-    if (!isOpen) return;
+  const currentModalKey = isOpen ? `${outfit?.id ?? ""}` : "";
+  if (isOpen && currentModalKey !== prevModalKey) {
+    setPrevModalKey(currentModalKey);
     setError("");
     setResultData(null);
     setCategory("auto");
-    if (initialPersonImage instanceof File || initialPersonImage instanceof Blob) {
-      setPersonFile(initialPersonImage);
-    } else {
-      setPersonFile(null);
-    }
-  }, [isOpen, outfit?.id, initialPersonImage]);
+    setPersonFile(initialPersonImage instanceof File || initialPersonImage instanceof Blob ? initialPersonImage : null);
+  } else if (!isOpen && prevModalKey !== "") {
+    setPrevModalKey("");
+  }
+
+  const personPreviewUrl = useMemo(() => {
+    if (!(personFile instanceof File || personFile instanceof Blob)) return "";
+    return URL.createObjectURL(personFile);
+  }, [personFile]);
+
+  const garmentUrl =
+    normalizeAppAssetUrl(
+      outfit?.image ||
+        outfit?.image_url ||
+        outfit?.items?.[0]?.imageUrl ||
+        outfit?.items?.[0]?.image_url ||
+        null,
+    ) || "";
+  const garmentName = outfit?.title || outfit?.items?.[0]?.name || "Trang phục gợi ý";
 
   useEffect(() => {
-    if (!(personFile instanceof File || personFile instanceof Blob)) {
-      setPersonPreviewUrl("");
-      return undefined;
-    }
-    const objectUrl = URL.createObjectURL(personFile);
-    setPersonPreviewUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [personFile]);
+    if (!personPreviewUrl) return undefined;
+    return () => URL.revokeObjectURL(personPreviewUrl);
+  }, [personPreviewUrl]);
 
   useEffect(() => {
     if (!isOpen) return undefined;

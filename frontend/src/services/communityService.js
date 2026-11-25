@@ -1,4 +1,4 @@
-import { mockCommunityPosts, communityCreators } from "../mocks/communityData";
+import { communityStyles, mockCommunityPosts, communityCreators } from "../mocks/communityData";
 import api from "./api";
 import { isRealApi } from "../config/features";
 
@@ -36,18 +36,55 @@ export function isCurrentUserId(session, candidateId) {
   return false;
 }
 
-export function normalizeImageUrl(url) {
-  if (!url || typeof url !== "string") return emptyImage;
-  if (url.includes(".invalid")) return emptyImage;
-  if (url.startsWith("/uploads/")) {
+const LOCAL_ASSET_URL_RE = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/(?:v1\/hm-images|uploads)\/.+)$/i;
+
+export function normalizeAppAssetUrl(url) {
+  if (!url || typeof url !== "string") return null;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.includes(".invalid")) return null;
+
+  const localMatch = trimmed.match(LOCAL_ASSET_URL_RE);
+  const candidate = localMatch ? localMatch[1] : trimmed;
+
+  if (candidate.startsWith("/uploads/") || candidate.startsWith("/v1/hm-images/")) {
     try {
       const base = new URL(api.defaults.baseURL);
-      return `${base.origin}${url}`;
+      return `${base.origin}${candidate}`;
     } catch {
-      return url;
+      return candidate;
     }
   }
-  return url;
+  return candidate;
+}
+
+export function normalizeImageUrl(url) {
+  return normalizeAppAssetUrl(url) || emptyImage;
+}
+
+const HASHTAG_RE = /(?:^|\s)#([\p{L}\p{N}_]+)/gu;
+
+export function extractHashtags(caption) {
+  if (!caption || typeof caption !== "string") return [];
+  const seen = new Map();
+  for (const match of caption.matchAll(HASHTAG_RE)) {
+    const tag = match[1];
+    const key = tag.toLowerCase();
+    if (!seen.has(key)) seen.set(key, tag);
+  }
+  return [...seen.values()];
+}
+
+function normalizeStyleToken(value) {
+  return String(value || "").toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+export function inferStyles(caption, hashtags = []) {
+  const tagKeys = new Set(hashtags.map(normalizeStyleToken));
+  const captionKey = normalizeStyleToken(caption);
+  return communityStyles.filter((style) => {
+    const token = normalizeStyleToken(style);
+    return tagKeys.has(token) || (token && captionKey.includes(token));
+  });
 }
 
 export function postView(post) {
@@ -56,9 +93,14 @@ export function postView(post) {
     dataUrl: normalizeImageUrl(image.imageUrl)
   }));
   const firstImage = images[0]?.dataUrl || emptyImage;
+  const hashtags = extractHashtags(post.caption);
+  const styles = inferStyles(post.caption, hashtags);
   return {
     id: String(post.postId),
     authorId: String(post.authorId),
+    authorName: post.authorName || "",
+    authorUsername: post.authorUsername || "",
+    authorAvatar: post.authorAvatar ? normalizeImageUrl(post.authorAvatar) : "",
     title: post.caption?.slice(0, 80) || "",
     caption: post.caption || "",
     createdAt: post.createdAt,
@@ -67,8 +109,8 @@ export function postView(post) {
     coverPhotoId: String(post.images?.[0]?.imageId || ""),
     likeCount: post.likeCount ?? 0,
     commentCount: post.commentCount ?? 0,
-    styles: [],
-    hashtags: [],
+    styles,
+    hashtags,
     comments: [],
     type: post.isSponsored ? "sponsored" : "featured",
     isSponsored: Boolean(post.isSponsored),
@@ -92,11 +134,11 @@ export function postView(post) {
   };
 }
 
-export const creatorView = (id, name, avatar = null) => ({
+export const creatorView = (id, name, avatar = null, username = null) => ({
   id: String(id),
   name: name || `Người dùng #${id}`,
-  handle: `@user${id}`,
-  avatar: normalizeImageUrl(avatar),
+  handle: username ? `@${username}` : `@user${id}`,
+  avatar: avatar ? normalizeImageUrl(avatar) : "",
   bio: ""
 });
 
@@ -112,6 +154,26 @@ export const getSavedPosts = async (page = 1) => (await api.get("/posts/saved", 
 export const getFollowStatus = async (id) => (await api.get(`/users/${id}/follow/status`)).data;
 export const getFollowers = async (id) => (await api.get(`/users/${id}/followers`)).data;
 export const getFollowing = async (id) => (await api.get(`/users/${id}/following`)).data;
+export async function getMyFollowingIds(accountIdOrSession = null) {
+  let accountId =
+    typeof accountIdOrSession === "number" || typeof accountIdOrSession === "string"
+      ? getNumericAccountId({ accountId: accountIdOrSession })
+      : getNumericAccountId(accountIdOrSession);
+  if (accountId === null) {
+    try {
+      const me = (await api.get("/users/me")).data;
+      accountId = getNumericAccountId(me);
+    } catch {
+      return [];
+    }
+  }
+  if (accountId === null) return [];
+  const following = await getFollowing(accountId);
+  return (Array.isArray(following) ? following : [])
+    .map((user) => user?.userId ?? user?.id)
+    .filter((id) => id !== undefined && id !== null && id !== "")
+    .map(String);
+}
 export const getPublicProfile = async (id) => (await api.get(`/users/${id}/public-profile`)).data;
 export const getMyNotifications = async (limit = 25, signal) => (await api.get("/users/me/notifications", { params: { limit }, signal })).data;
 export const setFollow = async (id, following) => (await api[following ? "post" : "delete"](`/users/${id}/follow`)).data;

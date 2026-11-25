@@ -1,1 +1,0 @@
-# TODO: Classify body shape using validated measurements and thresholds.

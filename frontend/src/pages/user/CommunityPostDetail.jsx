@@ -1,7 +1,11 @@
 import getCommentTime from "../../utils/getCommentTime";
 import formatPrice from "../../utils/formatPrice";
 import CommentItem from "../../components/community/CommentItem";
-import { useState, useEffect, useRef } from "react";
+import ImageLightbox from "../../components/community/ImageLightbox";
+import ReportDialog from "../../components/community/ReportDialog";
+import EditPostDialog from "../../components/community/EditPostDialog";
+import { errorMessage } from "../../services/apiErrors";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -13,435 +17,25 @@ import {
   Edit2,
   Flag,
   Heart,
-  ImagePlus,
   Images,
+  Maximize2,
   MessageCircle,
   Send,
   Sparkles,
   Store,
   Trash2,
   UserRoundPlus,
-  X,
 } from "lucide-react";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import Input from "../../components/common/Input";
 import Select from "../../components/common/Select";
+import UserAvatar from "../../components/common/UserAvatar";
 import { ProductTile } from "../../components/community/CommunityPostCard";
 import { useCommunity } from "../../contexts/CommunityContext";
 import { emptyImage, isCurrentUserId } from "../../services/communityService";
-import { submitModerationReport } from "../../services/moderationService";
 import { useAuth } from "../../hooks/useAuth";
-
-const reportReasons = [
-  "Spam hoặc nội dung gây hiểu lầm",
-  "Ngôn từ xúc phạm hoặc quấy rối",
-  "Nội dung không phù hợp",
-  "Vi phạm quyền sở hữu hình ảnh",
-  "Khác",
-];
-
-
-function ReportDialog({ reportTarget, onClose, onSubmitted }) {
-  const { session } = useAuth();
-  const [reason, setReason] = useState(reportReasons[0]);
-  const [details, setDetails] = useState("");
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  async function submitReport(event) {
-    event.preventDefault();
-    setSaving(true);
-    setError("");
-    try {
-      await submitModerationReport({
-        reporterId: session?.id || null,
-        reporterName: session?.name?.trim() || (session ? "Tài khoản demo chưa có tên" : "Khách (chưa đăng nhập)"),
-        targetType: reportTarget.targetType,
-        targetId: reportTarget.targetId,
-        targetText: reportTarget.targetText,
-        postId: reportTarget.post.id,
-        postTitle: reportTarget.post.title,
-        postImage: reportTarget.post.image,
-        authorName: reportTarget.targetAuthorName,
-        postAuthorName: reportTarget.creator.name,
-        reason,
-        details: details.trim(),
-      });
-      onSubmitted();
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Không thể gửi báo cáo. Hãy thử lại.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="report-dialog-title"
-        className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2
-              id="report-dialog-title"
-              className="font-serif text-xl font-bold"
-            >
-              Báo cáo{" "}
-              {reportTarget.targetType === "comment" ? "bình luận" : "bài đăng"}
-            </h2>
-            <p className="mt-1 text-xs text-muted">
-              Báo cáo sẽ được gửi tới khu vực kiểm duyệt cộng đồng.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            aria-label="Đóng biểu mẫu báo cáo"
-            className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-muted hover:text-ink"
-          >
-            <X size={16} />
-          </button>
-        </div>
-        <form onSubmit={submitReport} className="mt-5 space-y-4">
-          <Select
-            label="Lý do báo cáo"
-            options={reportReasons}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-          <div>
-            <label
-              htmlFor="report-details"
-              className="mb-2 block text-xs font-semibold text-ink"
-            >
-              Thông tin bổ sung (không bắt buộc)
-            </label>
-            <textarea
-              id="report-details"
-              value={details}
-              onChange={(event) => setDetails(event.target.value)}
-              maxLength={500}
-              className="min-h-24 w-full rounded-md border border-line px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
-            />
-          </div>
-          {error && (
-            <p
-              role="alert"
-              className="flex items-start gap-2 text-xs text-danger"
-            >
-              <AlertCircle size={15} className="mt-0.5 shrink-0" />
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={saving}
-            >
-              Hủy
-            </Button>
-            <Button type="submit" loading={saving}>
-              Gửi báo cáo
-            </Button>
-          </div>
-        </form>
-      </section>
-    </div>
-  );
-}
-
-const MAX_EDIT_IMAGES = 6;
-const MAX_EDIT_IMAGE_BYTES = 260 * 1024;
-
-async function compressEditImage(file) {
-  const bitmap = await createImageBitmap(file);
-  try {
-    let scale = Math.min(1, 1440 / Math.max(bitmap.width, bitmap.height));
-    for (let attempt = 0; attempt < 4; attempt += 1) {
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Trình duyệt không thể xử lý ảnh này.");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      for (const quality of [0.84, 0.74, 0.64, 0.54]) {
-        const blob = await new Promise((resolve, reject) => {
-          canvas.toBlob(
-            (res) => (res ? resolve(res) : reject(new Error("Không thể tối ưu ảnh đã chọn."))),
-            "image/jpeg",
-            quality,
-          );
-        });
-        if (blob.size <= MAX_EDIT_IMAGE_BYTES) {
-          return await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ""));
-            reader.onerror = () => reject(new Error("Không thể đọc ảnh đã chọn."));
-            reader.readAsDataURL(blob);
-          });
-        }
-      }
-      scale *= 0.76;
-    }
-    throw new Error("Ảnh quá lớn sau khi tối ưu. Hãy chọn ảnh nhẹ hơn.");
-  } finally {
-    bitmap.close();
-  }
-}
-
-function EditPostDialog({ post, currentImage, onClose, onSaved }) {
-  const fileRef = useRef(null);
-  const [caption, setCaption] = useState(post.caption || post.title || "");
-  const [photos, setPhotos] = useState(() => {
-    const existing = (post.images || []).filter((img) => img?.dataUrl && img.dataUrl !== emptyImage);
-    if (existing.length > 0) {
-      return existing.map((img, idx) => ({ id: img.id || `existing-${idx}`, dataUrl: img.dataUrl }));
-    }
-    return currentImage && currentImage !== emptyImage
-      ? [{ id: "cover-0", dataUrl: currentImage }]
-      : [];
-  });
-  const [photosDirty, setPhotosDirty] = useState(false);
-  const [processingPhotos, setProcessingPhotos] = useState(false);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  async function handleSelectImages(event) {
-    let files = Array.from(event.target.files || []);
-    event.target.value = "";
-    if (!files.length) return;
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    const invalid = files.find((file) => !allowed.includes(file.type) || file.size > 10 * 1024 * 1024);
-    if (invalid) {
-      setError(!allowed.includes(invalid.type) ? "Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP." : "Mỗi ảnh tối đa 10 MB.");
-      return;
-    }
-    const remaining = MAX_EDIT_IMAGES - photos.length;
-    if (remaining <= 0) {
-      setError(`Mỗi bài đăng tối đa ${MAX_EDIT_IMAGES} ảnh.`);
-      return;
-    }
-    if (files.length > remaining) files = files.slice(0, remaining);
-
-    setProcessingPhotos(true);
-    setError("");
-    try {
-      const added = await Promise.all(
-        files.map(async (file) => ({
-          id: `new-${crypto.randomUUID()}`,
-          dataUrl: await compressEditImage(file),
-        })),
-      );
-      setPhotos((current) => [...current, ...added]);
-      setPhotosDirty(true);
-    } catch (err) {
-      setError(err?.message || "Không xử lý được ảnh đã chọn.");
-    } finally {
-      setProcessingPhotos(false);
-    }
-  }
-
-  function removePhotoAt(index) {
-    if (photos.length <= 1) {
-      setError("Bài đăng cần giữ lại ít nhất 1 ảnh.");
-      return;
-    }
-    setPhotos((current) => current.filter((_, idx) => idx !== index));
-    setPhotosDirty(true);
-    setError("");
-  }
-
-  function makeCoverAt(index) {
-    if (index === 0) return;
-    setPhotos((current) => {
-      const next = [...current];
-      const [picked] = next.splice(index, 1);
-      return [picked, ...next];
-    });
-    setPhotosDirty(true);
-  }
-
-  async function submitEdit(event) {
-    event.preventDefault();
-    const trimmed = caption.trim();
-    if (!trimmed) {
-      setError("Nội dung bài đăng không được để trống.");
-      return;
-    }
-    if (photosDirty && photos.length === 0) {
-      setError("Bài đăng cần ít nhất 1 ảnh.");
-      return;
-    }
-    setSaving(true);
-    setError("");
-    try {
-      await onSaved({
-        caption: trimmed,
-        ...(photosDirty ? { imageUrls: photos.map((p) => p.dataUrl) } : {}),
-      });
-      onClose();
-    } catch (err) {
-      setError(err?.response?.data?.message || err?.message || "Không thể cập nhật bài đăng.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="edit-post-dialog-title"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-white p-5 shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
-          <div>
-            <h2 id="edit-post-dialog-title" className="font-serif text-xl font-bold text-ink">
-              Chỉnh sửa bài đăng
-            </h2>
-            <p className="mt-1 text-xs text-muted">
-              Cập nhật nội dung mô tả và quản lý danh sách ảnh (tối đa {MAX_EDIT_IMAGES} ảnh).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            aria-label="Đóng chỉnh sửa bài đăng"
-            className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-muted hover:text-ink"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <form onSubmit={submitEdit} className="mt-4 space-y-4">
-          <div>
-            <label htmlFor="edit-post-caption" className="mb-1.5 block text-xs font-semibold text-ink">
-              Nội dung bài đăng
-            </label>
-            <textarea
-              id="edit-post-caption"
-              value={caption}
-              onChange={(event) => setCaption(event.target.value)}
-              maxLength={2000}
-              rows={4}
-              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
-              placeholder="Chia sẻ câu chuyện phối đồ của bạn…"
-            />
-          </div>
-
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold text-ink">
-                Ảnh bài đăng ({photos.length}/{MAX_EDIT_IMAGES})
-              </span>
-              {photos.length < MAX_EDIT_IMAGES && (
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={saving || processingPhotos}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
-                >
-                  <ImagePlus size={14} aria-hidden="true" />
-                  {processingPhotos ? "Đang tối ưu ảnh…" : `Thêm ảnh (còn ${MAX_EDIT_IMAGES - photos.length})`}
-                </button>
-              )}
-            </div>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              onChange={handleSelectImages}
-              className="sr-only"
-            />
-            <div className="grid grid-cols-3 gap-2.5">
-              {photos.map((photo, index) => (
-                <div
-                  key={photo.id}
-                  className={`relative overflow-hidden rounded-lg border bg-[#f6f3ee] ${index === 0 ? "border-primary ring-1 ring-primary" : "border-line"}`}
-                >
-                  <img
-                    src={photo.dataUrl}
-                    alt={`Ảnh ${index + 1}`}
-                    className="aspect-[4/5] w-full object-contain"
-                    onError={(e) => { e.currentTarget.src = emptyImage; }}
-                  />
-                  {index === 0 ? (
-                    <span className="absolute top-1.5 left-1.5 rounded bg-primary px-1.5 py-0.5 text-[9px] font-semibold text-white">
-                      Ảnh bìa
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => makeCoverAt(index)}
-                      className="absolute top-1.5 left-1.5 rounded bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold text-ink shadow hover:text-primary"
-                    >
-                      Đặt bìa
-                    </button>
-                  )}
-                  {photos.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removePhotoAt(index)}
-                      aria-label={`Xóa ảnh ${index + 1}`}
-                      className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-white/95 text-ink shadow hover:text-danger"
-                    >
-                      <X size={12} />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {error && (
-            <p role="alert" className="flex items-start gap-2 text-xs text-danger">
-              <AlertCircle size={15} className="mt-0.5 shrink-0" />
-              {error}
-            </p>
-          )}
-
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
-              Hủy
-            </Button>
-            <Button type="submit" loading={saving || processingPhotos}>
-              Lưu thay đổi
-            </Button>
-          </div>
-        </form>
-      </section>
-    </div>
-  );
-}
 
 export default function CommunityPostDetail() {
   const { session } = useAuth();
@@ -477,6 +71,8 @@ export default function CommunityPostDetail() {
   const [editingPost, setEditingPost] = useState(false);
   const [deletingPost, setDeletingPost] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
 
   useEffect(() => { if (loadPost) loadPost(postId); }, [loadPost, postId]);
   const post = posts.find((item) => String(item.id) === String(postId));
@@ -485,8 +81,8 @@ export default function CommunityPostDetail() {
   const creator = creators.find((item) => String(item.id) === String(post?.authorId)) || (post ? {
     id: String(post.authorId),
     name: post.authorName || `Người dùng #${post.authorId}`,
-    handle: `@user${post.authorId}`,
-    avatar: emptyImage
+    handle: post.authorUsername ? `@${post.authorUsername}` : `@user${post.authorId}`,
+    avatar: post.authorAvatar || ""
   } : null);
   const comments = post?.comments || [];
   const sortedComments = [...comments].sort((a, b) =>
@@ -559,20 +155,28 @@ export default function CommunityPostDetail() {
 
   async function submitComment(event) {
     event.preventDefault();
+    if (commentSubmitting) return;
     const text = comment.trim();
     if (!text) {
       setCommentError("Nhập nội dung bình luận trước khi gửi.");
       return;
     }
-    const accepted = await addComment(post.id, text);
-    if (loadPost && !accepted) return;
-    setComment("");
     setCommentError("");
-    setVisibleComments((current) => Math.max(current, comments.length + 1));
+    setCommentSubmitting(true);
+    try {
+      const accepted = await addComment(post.id, text);
+      if (loadPost && !accepted) return;
+      setComment("");
+      setVisibleComments((current) => Math.max(current, comments.length + 1));
+    } catch (failure) {
+      setCommentError(errorMessage(failure));
+    } finally {
+      setCommentSubmitting(false);
+    }
   }
 
   function submitReply(commentId, text) {
-    addReply(post.id, commentId, text);
+    return addReply(post.id, commentId, text);
   }
 
   function showReportDialog(targetType, target = null) {
@@ -713,9 +317,19 @@ export default function CommunityPostDetail() {
               <img
                 src={postImage || emptyImage}
                 alt={post.title}
+                onClick={() => setLightboxOpen(true)}
                 onError={(e) => { e.currentTarget.src = emptyImage; }}
-                className="max-h-[78vh] min-h-80 w-full object-contain sm:min-h-[520px]"
+                className="max-h-[78vh] min-h-80 w-full cursor-zoom-in object-contain sm:min-h-[520px]"
               />
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Xem ảnh toàn màn hình"
+                className="absolute top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-xs transition hover:bg-ink"
+              >
+                <Maximize2 size={12} aria-hidden="true" />
+                Xem ảnh
+              </button>
               {gallery.length > 1 && (
                 <>
                   <span className="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-xs">
@@ -766,7 +380,7 @@ export default function CommunityPostDetail() {
                       </button>
                       {active && (
                         <div className="absolute top-full left-0 z-20 mt-2 w-64 rounded-lg border border-line bg-white p-2 shadow-xl">
-                          <ProductTile product={product} />
+                          <ProductTile product={product} campaignId={post.campaignId} />
                         </div>
                       )}
                     </div>
@@ -840,6 +454,8 @@ export default function CommunityPostDetail() {
               <Button
                 type="submit"
                 size="sm"
+                loading={commentSubmitting}
+                disabled={commentSubmitting}
                 className="mt-6 shrink-0"
                 icon={<Send size={14} aria-hidden="true" />}
                 aria-label="Gửi bình luận"
@@ -847,6 +463,9 @@ export default function CommunityPostDetail() {
                 Gửi bình luận
               </Button>
             </form>
+            <p className="mt-1.5 text-[11px] text-muted">
+              Bình luận được AI tự động kiểm duyệt trước khi hiển thị.
+            </p>
             {comments.length > 0 ? (
               <div className="mt-3 divide-y divide-line">
                 {visibleCommentItems.map((item) => (
@@ -894,11 +513,10 @@ export default function CommunityPostDetail() {
                 to={isCurrentUserId(session, creator.id) ? "/profile" : `/profile/${creator.id}`}
                 className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <img
-                  src={creator.avatar || emptyImage}
-                  alt={creator.name}
-                  onError={(e) => { e.currentTarget.src = emptyImage; }}
-                  className="size-10 shrink-0 rounded-full object-cover ring-1 ring-transparent transition group-hover:ring-primary/40"
+                <UserAvatar
+                  src={creator.avatar || post.authorAvatar}
+                  name={creator.name}
+                  className="size-10 shrink-0 ring-1 ring-transparent transition group-hover:ring-primary/40"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold text-ink transition group-hover:text-primary group-hover:underline">
@@ -998,7 +616,7 @@ export default function CommunityPostDetail() {
                     key={product.id}
                     className="rounded-md border border-line p-2"
                   >
-                    <ProductTile product={product} />
+                    <ProductTile product={product} campaignId={post.campaignId} />
                   </div>
                 ))}
               </div>
@@ -1057,6 +675,16 @@ export default function CommunityPostDetail() {
           currentImage={postImage}
           onClose={() => setEditingPost(false)}
           onSaved={handleSavePostEdit}
+        />
+      )}
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={gallery}
+          initialIndex={safeImageIndex}
+          title={post.title}
+          onIndexChange={setActiveImageIndex}
+          onClose={() => setLightboxOpen(false)}
         />
       )}
     </div>

@@ -16,7 +16,7 @@ public sealed class FashionProfileService(IFashionProfileRepository repository) 
 
         var profile = await repository.FindByUserIdAsync(user.Id, cancellationToken);
         return profile is null
-            ? Failure<FashionProfileDto>(404, "Bạn chưa thiết lập hồ sơ thời trang.")
+            ? new FashionProfileResult<FashionProfileDto>(200, null, "Bạn chưa thiết lập hồ sơ thời trang.")
             : Success(ToDto(profile, user.PublicId), "Đã tải hồ sơ thời trang.");
     }
 

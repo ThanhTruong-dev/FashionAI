@@ -49,10 +49,10 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/12 bg-gradient-to-r from-[#3f0b19] via-[#64172b] to-[#4a0f20] text-[#faf7f2] shadow-[0_6px_24px_rgba(38,6,15,0.22)] backdrop-blur-md">
-      <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:min-h-18 sm:px-8 sm:py-3.5 md:flex-nowrap md:gap-9">
+      <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:min-h-18 sm:px-6 sm:py-3.5 lg:flex-nowrap lg:gap-8 lg:px-8">
         <Link
           to="/"
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap font-serif text-xl font-bold tracking-tight text-[#faf7f2] transition hover:opacity-90 sm:text-2xl ${focus}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-serif text-xl font-bold tracking-tight text-[#faf7f2] transition hover:opacity-90 sm:text-2xl ${focus}`}
           aria-label="FashionAI — Trang chủ"
         >
           FashionAI
@@ -61,7 +61,7 @@ export default function Header() {
           </span>
         </Link>
         <nav
-          className="order-3 flex w-full items-center gap-4 overflow-x-auto text-xs sm:gap-6 sm:text-sm md:order-none md:w-auto md:gap-7"
+          className="order-3 flex w-full items-center gap-4 overflow-x-auto text-xs sm:gap-6 sm:text-sm lg:order-none lg:w-auto lg:gap-7"
           aria-label="Điều hướng chính"
         >
           {[
@@ -125,7 +125,7 @@ export default function Header() {
                     {(session.name || "M").charAt(0).toLocaleUpperCase("vi")}
                   </span>
                 )}
-                <span className="hidden text-sm font-medium text-[#faf7f2] md:inline">{session.name || "Tài khoản"}</span>
+                <span className="hidden max-w-[130px] truncate text-sm font-medium text-[#faf7f2] lg:inline">{session.name || "Tài khoản"}</span>
                 <ChevronDown
                   size={14}
                   className={`text-[#e7d2b8] transition ${accountMenuOpen ? "rotate-180" : ""}`}

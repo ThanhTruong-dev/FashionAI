@@ -16,7 +16,7 @@ class FashionNetService:
 
     def _load(self):
         import torch
-        from test_fashionnet import FashionNet
+        from app.services.fashionnet_model import FashionNet
         checkpoint=ROOT/'models/fashionnet.pt'
         ck=torch.load(checkpoint,map_location='cpu',weights_only=True)
         if set(ck['tasks']) != {'type','colour','pattern'} or ck['emb_dim'] != 256 or ck['img_size'] != 128:
@@ -41,7 +41,7 @@ class FashionNetService:
 
     def analyze(self,image,include_embedding=False):
         import torch
-        from test_fashionnet import prepare_image
+        from app.services.fashionnet_model import prepare_image
         with self.lock:
             if self.model is None:
                 try:

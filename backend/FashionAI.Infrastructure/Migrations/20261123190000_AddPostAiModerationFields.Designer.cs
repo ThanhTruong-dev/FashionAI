@@ -68,11 +68,6 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AiModerationFlags")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
-                        .HasColumnName("ai_moderation_flags");
-
                     b.Property<string>("Action")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -153,18 +148,6 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasDefaultValue("pending")
                         .HasColumnName("status");
-
-                    b.Property<decimal>("NsfwScore")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("decimal(5,4)")
-                        .HasDefaultValue(0m)
-                        .HasColumnName("nsfw_score");
-
-                    b.Property<decimal>("ToxicScore")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("decimal(5,4)")
-                        .HasDefaultValue(0m)
-                        .HasColumnName("toxic_score");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int")
@@ -1756,7 +1739,7 @@ namespace FashionAI.Infrastructure.Migrations
 
                     b.ToTable("payment_orders", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_payment_orders_values", "[amount] > 0 AND [credits] > 0 AND [duration_days] > 0");
+                            t.HasCheckConstraint("CK_payment_orders_values", "[amount] > 0 AND [credits] >= 0 AND [duration_days] > 0");
                         });
                 });
 
@@ -1769,6 +1752,11 @@ namespace FashionAI.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AiModerationFlags")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("ai_moderation_flags");
+
                     b.Property<string>("Caption")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
@@ -1780,6 +1768,13 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
 
+                    b.Property<decimal>("NsfwScore")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("nsfw_score");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -1787,6 +1782,13 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasDefaultValue("active")
                         .HasColumnName("status");
+
+                    b.Property<decimal>("ToxicScore")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("toxic_score");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int")

@@ -25,7 +25,7 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
   );
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Bộ lọc loại chỉ số */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-divider pb-3">
         <div className="flex flex-wrap gap-2 text-xs">
@@ -64,14 +64,15 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
           const recHeight = Math.max(4, Math.round(((item.recommendation_runs || 0) / maxVal) * 160));
           const userHeight = Math.max(4, Math.round(((item.new_users || 0) / maxVal) * 160));
           const postHeight = Math.max(4, Math.round(((item.new_posts || 0) / maxVal) * 160));
+          const tooltipAlign = idx < 3 ? "left-0" : idx >= series.length - 3 ? "right-0" : "left-1/2 -translate-x-1/2";
 
           return (
             <div
               key={item.date || idx}
-              className="group flex flex-1 min-w-[32px] flex-col items-center justify-end h-full gap-1"
+              className="group relative flex h-full min-w-[32px] flex-1 flex-col items-center justify-end gap-1"
             >
               {/* Tooltip khi hover */}
-              <div className="opacity-0 group-hover:opacity-100 transition pointer-events-none absolute -translate-y-24 z-10 rounded bg-slate-900 px-2 py-1.5 text-[10px] text-white shadow-lg whitespace-nowrap">
+              <div className={`pointer-events-none absolute top-0 ${tooltipAlign} z-10 hidden whitespace-nowrap rounded bg-slate-900 px-2 py-1.5 text-[10px] text-white shadow-lg group-hover:block`}>
                 <p className="font-bold border-b border-slate-700 pb-0.5">{item.date}</p>
                 <p className="text-primary-soft">AI: {item.ai_analyses || 0} lượt</p>
                 <p className="text-emerald-300">Gợi ý: {item.recommendation_runs || 0}</p>

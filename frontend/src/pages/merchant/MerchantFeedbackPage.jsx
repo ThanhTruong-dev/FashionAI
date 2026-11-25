@@ -6,6 +6,7 @@ import Card from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import { createSupport, getSupport, listSupport, readSupport, replySupport, setSupportStatus, supportChanged } from '../../services/merchantSupportService';
 import { errorMessage } from '../../services/apiErrors';
+import { formatDateTime } from '../../utils/formatPrice';
 
 const categories = {
   products: 'Sản phẩm',
@@ -39,7 +40,7 @@ function SupportStatusBadge({ status }) {
   );
 }
 
-const dateText = (value) => new Date(value).toLocaleString('vi-VN');
+const dateText = (value) => formatDateTime(value);
 
 export default function MerchantFeedbackPage({ admin = false }) {
   const [params, setParams] = useSearchParams();

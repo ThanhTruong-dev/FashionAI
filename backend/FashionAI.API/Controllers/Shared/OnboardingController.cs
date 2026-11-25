@@ -1,3 +1,5 @@
+using FashionAI.API.Authorization;
+using FashionAI.API.Services;
 using FashionAI.Core.DTOs;
 using FashionAI.Core.DTOs.Auth;
 using FashionAI.Core.Interfaces;
@@ -27,7 +29,26 @@ public sealed class OnboardingController(IIdentityOnboardingService service, ILo
     });
 
     [HttpGet("users/me/merchant-registration/contract"), Authorize]
-    public IActionResult Contract() => Ok(ApiResponse<MerchantContractDto>.Ok(service.GetContract(), "Đã tải hợp đồng."));
+    public IActionResult Contract() => Ok(ApiResponse<MerchantContractDto>.Ok(service.GetContract(), "Đã tải thỏa thuận hợp tác."));
+
+    [HttpGet("users/me/merchant-registration/contract/pdf"), AllowAnonymous]
+    public IActionResult ContractPdf(
+        [FromQuery] string? shopName = null,
+        [FromQuery] string? legalName = null,
+        [FromQuery] string? contactPhone = null,
+        [FromQuery] bool download = false)
+    {
+        var contract = service.GetContract();
+        var pdfBytes = MerchantContractPdfGenerator.Generate(contract, shopName, legalName, contactPhone);
+        var fileName = $"thoa-thuan-hop-tac-nha-ban-hang-{contract.Version}.pdf";
+        if (download)
+        {
+            return File(pdfBytes, "application/pdf", fileName);
+        }
+
+        Response.Headers.ContentDisposition = $"inline; filename=\"{fileName}\"";
+        return File(pdfBytes, "application/pdf");
+    }
 
     [HttpGet("users/me/merchant-registration"), Authorize]
     public Task<IActionResult> Status(CancellationToken cancellationToken) => ExecuteAsync(async () =>
@@ -43,7 +64,7 @@ public sealed class OnboardingController(IIdentityOnboardingService service, ILo
         return ToSession(await service.EnrollMerchantAsync(userId, request, SessionContext(), cancellationToken));
     });
 
-    private bool TryUser(out Guid userId) => Guid.TryParse(User.FindFirst("UserId")?.Value, out userId);
+    private bool TryUser(out Guid userId) => AuthenticatedUserResolver.TryGetPublicId(User, out userId);
     private LoginSessionContext SessionContext() => new("Web browser", "Web", "Unknown", "Unknown",
         HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown");
     private IActionResult ToSession(LoginResult result) => StatusCode(result.StatusCode, result.Data is null

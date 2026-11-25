@@ -43,7 +43,10 @@ export default function AdminMasterDataPage() {
     }
   };
 
-  useEffect(() => { loadMasterData(); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { loadMasterData(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const openNew = (groupKey = groups[0]?.key) => {
     setEditor({ kind: "new", groupKey });

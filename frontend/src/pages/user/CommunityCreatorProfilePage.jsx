@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -30,6 +30,7 @@ import {
   postView,
 } from "../../services/communityService";
 import formatPrice from "../../utils/formatPrice";
+import { trackCampaignClick, trackCampaignImpression } from "../../services/campaignService";
 
 export default function CommunityCreatorProfilePage() {
   const { creatorId } = useParams();
@@ -59,6 +60,10 @@ export default function CommunityCreatorProfilePage() {
     () => creators.find((item) => String(item.id) === String(creatorId)) || null,
     [creators, creatorId],
   );
+  const hasFallbackCreatorRef = useRef(Boolean(fallbackCreator));
+  useEffect(() => {
+    hasFallbackCreatorRef.current = Boolean(fallbackCreator);
+  }, [fallbackCreator]);
   const fallbackPosts = useMemo(
     () => contextPosts.filter((post) => String(post.authorId) === String(creatorId)),
     [contextPosts, creatorId],
@@ -77,44 +82,46 @@ export default function CommunityCreatorProfilePage() {
     if (isSelf) return undefined;
     let active = true;
 
-    setActiveTab("posts");
-    setFollowModal(null);
-    setAvatarPreviewOpen(false);
-    setNotFound(false);
+    const timer = window.setTimeout(() => {
+      if (!active) return;
+      setActiveTab("posts");
+      setFollowModal(null);
+      setAvatarPreviewOpen(false);
+      setNotFound(false);
 
-    if (!communityIsLive() || numericCreatorId === null) {
-      setPublicProfile(null);
-      setProfilePosts([]);
-      setFollowers([]);
-      setFollowing([]);
+      if (!communityIsLive() || numericCreatorId === null) {
+        setPublicProfile(null);
+        setProfilePosts([]);
+        setFollowers([]);
+        setFollowing([]);
+        setFollowersLoaded(false);
+        setFollowingLoaded(false);
+        setIsFollowingState(null);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
       setFollowersLoaded(false);
       setFollowingLoaded(false);
-      setIsFollowingState(null);
-      setLoading(false);
-      return undefined;
-    }
+      Promise.allSettled([
+        getPublicProfile(numericCreatorId),
+        getPosts(1, numericCreatorId),
+        getFollowers(numericCreatorId),
+        getFollowing(numericCreatorId),
+        getFollowStatus(numericCreatorId),
+      ]).then(([profileRes, postsRes, followersRes, followingRes, statusRes]) => {
+        if (!active) return;
 
-    setLoading(true);
-    setFollowersLoaded(false);
-    setFollowingLoaded(false);
-    Promise.allSettled([
-      getPublicProfile(numericCreatorId),
-      getPosts(1, numericCreatorId),
-      getFollowers(numericCreatorId),
-      getFollowing(numericCreatorId),
-      getFollowStatus(numericCreatorId),
-    ]).then(([profileRes, postsRes, followersRes, followingRes, statusRes]) => {
-      if (!active) return;
-
-      if (profileRes.status === "fulfilled" && profileRes.value) {
-        setPublicProfile(profileRes.value);
-        setNotFound(false);
-      } else {
-        setPublicProfile(null);
-        const statusCode = profileRes.reason?.response?.status;
-        if (statusCode === 404 && !fallbackCreator) {
-          setNotFound(true);
-        }
+        if (profileRes.status === "fulfilled" && profileRes.value) {
+          setPublicProfile(profileRes.value);
+          setNotFound(false);
+        } else {
+          setPublicProfile(null);
+          const statusCode = profileRes.reason?.response?.status;
+          if (statusCode === 404 && !hasFallbackCreatorRef.current) {
+            setNotFound(true);
+          }
       }
 
       if (postsRes.status === "fulfilled" && Array.isArray(postsRes.value?.items)) {
@@ -148,9 +155,22 @@ export default function CommunityCreatorProfilePage() {
 
       setLoading(false);
     });
+    }, 0);
 
-    return () => { active = false; };
-  }, [creatorId, numericCreatorId, isSelf, fallbackCreator]);
+      return () => {
+        active = false;
+        window.clearTimeout(timer);
+      };
+    }, [creatorId, numericCreatorId, isSelf, session?.id]);
+
+  useEffect(() => {
+    if (isSelf || activeTab !== "shop-products" || !Array.isArray(publicProfile?.products)) return;
+    publicProfile.products.forEach((product) => {
+      if (product?.isSponsored && product?.activeCampaignId && Number(product?.id) > 0) {
+        trackCampaignImpression(product.activeCampaignId, product.id).catch(() => {});
+      }
+    });
+  }, [isSelf, activeTab, publicProfile?.products]);
 
   if (isSelf) return <Navigate to="/profile" replace />;
 
@@ -280,8 +300,6 @@ export default function CommunityCreatorProfilePage() {
                     className="size-full object-cover"
                     onError={(e) => { e.currentTarget.src = emptyImage; }}
                   />
-                  {post.status === "pending_review" && <span className="absolute left-2 top-2 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-900">Chờ duyệt</span>}
-                  {post.status === "rejected" && <span className="absolute left-2 top-2 rounded-full bg-red-100 px-2 py-1 text-[10px] font-semibold text-red-800">Bị từ chối</span>}
                 </button>
               ) : (
                 <div className="grid size-full place-items-center bg-primary-soft font-serif text-3xl font-bold text-primary">
@@ -465,6 +483,8 @@ export default function CommunityCreatorProfilePage() {
                     className="size-full object-cover transition duration-300 group-hover:scale-105"
                     onError={(e) => { e.currentTarget.src = emptyImage; }}
                   />
+                  {post.status === "pending_review" && <span className="absolute left-2 top-2 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-900">Chờ duyệt</span>}
+                  {post.status === "rejected" && <span className="absolute left-2 top-2 rounded-full bg-red-100 px-2 py-1 text-[10px] font-semibold text-red-800">Bị từ chối</span>}
                   <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/60 via-transparent to-transparent p-3 text-white opacity-0 transition group-hover:opacity-100">
                     <p className="truncate text-xs font-semibold">{post.title || post.caption || "Bài đăng cộng đồng"}</p>
                     <div className="mt-1 flex items-center gap-3 text-[11px]">
@@ -520,6 +540,11 @@ export default function CommunityCreatorProfilePage() {
                         loading="lazy"
                         onError={(e) => { e.currentTarget.src = emptyImage; }}
                       />
+                      {product.isSponsored && (
+                        <span className="absolute top-2 left-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-white shadow-xs">
+                          Tài trợ
+                        </span>
+                      )}
                     </div>
                     <div className="flex flex-1 flex-col p-3">
                       <h3 className="line-clamp-2 text-xs font-semibold text-ink">{product.name}</h3>
@@ -535,6 +560,7 @@ export default function CommunityCreatorProfilePage() {
                             href={buyUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => trackCampaignClick(product.activeCampaignId || null, product.id).catch(() => {})}
                             className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
                           >
                             Xem <ExternalLink size={11} />

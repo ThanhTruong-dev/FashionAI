@@ -76,11 +76,7 @@ FashionAI_Archive/
 .env
 .env.*
 !.env.example
-artifacts/local-test/
-artifacts/catalog-build/
-artifacts/catalog-cors-build/
-artifacts/catalog-direct-build/
-artifacts/community-store-browser/
+artifacts/
 node_modules/
 
 # Local acceptance-test helpers (not part of the release)
@@ -101,8 +97,8 @@ backend/FashionAI.DatabaseTools/TestDatabaseSetup.cs
 # Isolated optional model runtimes and downloaded dependencies
 ai-service/runtime/
 
-# Scratch browser profiles and local caches
-scratch/*-profile*/
-scratch/node-compile-cache/
+# Scratch scripts, browser profiles, and local caches
+scratch/
 .codex/
+.test-reports/
 

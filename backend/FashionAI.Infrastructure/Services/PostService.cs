@@ -261,7 +261,20 @@ public sealed class PostService(AppDbContext dbContext, IPostModerationClient mo
     {
         if (postIds.Count == 0) return [];
         var posts = await dbContext.Posts.AsNoTracking().Where(post => postIds.Contains(post.Id))
-            .Select(post => new { post.Id, post.Caption, post.UserId, post.CreatedAt, post.Status, post.NsfwScore, post.ToxicScore, post.AiModerationFlags, AuthorName = dbContext.UserProfiles.Where(profile => profile.UserId == post.UserId).Select(profile => profile.DisplayName).FirstOrDefault() })
+            .Select(post => new
+            {
+                post.Id,
+                post.Caption,
+                post.UserId,
+                post.CreatedAt,
+                post.Status,
+                post.NsfwScore,
+                post.ToxicScore,
+                post.AiModerationFlags,
+                AuthorName = dbContext.UserProfiles.Where(profile => profile.UserId == post.UserId).Select(profile => profile.DisplayName).FirstOrDefault(),
+                AuthorUsername = dbContext.Users.Where(user => user.Id == post.UserId).Select(user => user.Username).FirstOrDefault(),
+                AuthorAvatar = dbContext.UserProfiles.Where(profile => profile.UserId == post.UserId).Select(profile => profile.AvatarUrl).FirstOrDefault()
+            })
             .ToListAsync(cancellationToken);
         var images = await dbContext.PostImages.AsNoTracking().Where(image => postIds.Contains(image.PostId)).OrderBy(image => image.SortOrder)
             .Select(image => new { image.Id, image.PostId, image.ImageUrl, image.SortOrder }).ToListAsync(cancellationToken);
@@ -285,7 +298,7 @@ public sealed class PostService(AppDbContext dbContext, IPostModerationClient mo
             }
             return new PostResponse
             {
-                PostId = post.Id, Caption = post.Caption, AuthorId = post.UserId, AuthorName = post.AuthorName ?? "FashionAI user", CreatedAt = post.CreatedAt,
+                PostId = post.Id, Caption = post.Caption, AuthorId = post.UserId, AuthorName = post.AuthorName ?? "FashionAI user", AuthorUsername = post.AuthorUsername ?? string.Empty, AuthorAvatar = post.AuthorAvatar, CreatedAt = post.CreatedAt,
                 Images = images.Where(image => image.PostId == post.Id).Select(image => new PostImageResponse { ImageId = image.Id, ImageUrl = image.ImageUrl, ImageIndex = image.SortOrder }).ToList(),
                 Tags = tags, LikeCount = likes.GetValueOrDefault(post.Id), CommentCount = comments.GetValueOrDefault(post.Id),
                 IsSponsored = bestSponsor is not null,

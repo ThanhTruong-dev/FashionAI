@@ -31,10 +31,20 @@ export default function AiQuotaProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (session) {
-      refreshQuota().catch(() => {});
-    }
-  }, [session, refreshQuota]);
+    if (!session || !isRealApi("RECOMMENDATION_API")) return undefined;
+    let active = true;
+    getMyAiQuota()
+      .then((data) => {
+        if (!active) return;
+        const value = typeof data?.quotaBalance === "number" ? data.quotaBalance : 2;
+        remaining.current = value;
+        setQuota(value);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [session]);
 
   const addQuota = useCallback((amount) => {
     const value = Number(amount);

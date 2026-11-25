@@ -1,12 +1,17 @@
 using FashionAI.Core.Abstractions;
+using FashionAI.Core.DTOs.Campaigns;
 using FashionAI.Core.DTOs.Community;
 using FashionAI.Core.Entities;
 using FashionAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace FashionAI.Infrastructure.Services;
 
-public sealed class EngagementService(AppDbContext dbContext) : IEngagementService
+public sealed class EngagementService(
+    AppDbContext dbContext,
+    IPostModerationClient? moderationClient = null,
+    ILogger<EngagementService>? logger = null) : IEngagementService
 {
     public async Task<CommentLikeResponse?> SetCommentLikeAsync(int userId, int postId, int commentId, bool? liked, CancellationToken cancellationToken)
     {
@@ -144,6 +149,28 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
             }
         }
 
+        if (moderationClient is not null)
+        {
+            Core.DTOs.Posts.CommentModerationResult moderation;
+            try
+            {
+                moderation = await moderationClient.ModerateCommentAsync(normalizedContent, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            {
+                logger?.LogWarning(ex, "AI comment moderation failed for post {PostId}.", postId);
+                throw new CommunityValidationException("Hệ thống AI kiểm duyệt bình luận tạm thời đang bận. Vui lòng thử lại sau giây lát.");
+            }
+
+            if (!string.Equals(moderation.Decision, "active", StringComparison.OrdinalIgnoreCase))
+            {
+                var reason = moderation.Flags.Count > 0
+                    ? $"Bình luận không được đăng do vi phạm tiêu chuẩn cộng đồng: {string.Join("; ", moderation.Flags)}."
+                    : "Bình luận chứa nội dung không phù hợp với tiêu chuẩn cộng đồng.";
+                throw new CommunityValidationException(reason);
+            }
+        }
+
         var comment = new Comment
         {
             PostId = postId,
@@ -251,7 +278,10 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
         var merchant = await dbContext.Merchants.AsNoTracking()
             .FirstOrDefaultAsync(m => m.OwnerUserId == targetUserId, cancellationToken);
 
-        var isMerchant = hasMerchantRole || (merchant is not null && string.Equals(merchant.Status, "approved", StringComparison.OrdinalIgnoreCase));
+        var isMerchant = hasMerchantRole || (merchant is not null &&
+            (string.Equals(merchant.Status, "approved", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(merchant.Status, "verified", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(merchant.Status, "active", StringComparison.OrdinalIgnoreCase)));
 
         var postsCount = await dbContext.Posts.AsNoTracking()
             .CountAsync(p => p.UserId == targetUserId && p.Status == "active" && p.Visibility == "public", cancellationToken);
@@ -279,17 +309,49 @@ public sealed class EngagementService(AppDbContext dbContext) : IEngagementServi
                 .GroupBy(img => img.ProductId)
                 .ToDictionary(g => g.Key, g => g.First().ImageUrl);
 
-            publicProducts = rawProducts.Select(p => new PublicMerchantProductDto
+            var now = DateTime.UtcNow;
+            var activeCampaignLinks = productIds.Count == 0
+                ? []
+                : await (from cp in dbContext.CampaignProducts.AsNoTracking()
+                         join c in dbContext.Campaigns.AsNoTracking() on cp.CampaignId equals c.Id
+                         where productIds.Contains(cp.ProductId)
+                               && c.Status == "active"
+                               && c.StartAt <= now
+                               && c.EndAt >= now
+                         select new { cp.ProductId, CampaignId = c.Id, c.BoostTier })
+                    .ToListAsync(cancellationToken);
+
+            var activeCampaignByProduct = new Dictionary<int, int>();
+            var activeRankByProduct = new Dictionary<int, int>();
+            foreach (var link in activeCampaignLinks)
             {
-                Id = p.Id,
-                Name = p.Name,
-                Price = p.Price,
-                Currency = string.IsNullOrWhiteSpace(p.Currency) ? "VND" : p.Currency,
-                ImageUrl = imagesByProductId.GetValueOrDefault(p.Id),
-                ExternalUrl = p.ExternalUrl,
-                Marketplace = p.Marketplace,
-                CategoryName = p.Category?.Name,
-                Status = p.Status,
+                var rank = CampaignPricing.GetBoostRank(CampaignPricing.NormalizeBoostTier(link.BoostTier));
+                if (!activeRankByProduct.TryGetValue(link.ProductId, out var bestRank) ||
+                    rank > bestRank ||
+                    (rank == bestRank && link.CampaignId > activeCampaignByProduct[link.ProductId]))
+                {
+                    activeRankByProduct[link.ProductId] = rank;
+                    activeCampaignByProduct[link.ProductId] = link.CampaignId;
+                }
+            }
+
+            publicProducts = rawProducts.Select(p =>
+            {
+                var hasCampaign = activeCampaignByProduct.TryGetValue(p.Id, out var campaignId);
+                return new PublicMerchantProductDto
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    Price = p.Price,
+                    Currency = string.IsNullOrWhiteSpace(p.Currency) ? "VND" : p.Currency,
+                    ImageUrl = imagesByProductId.GetValueOrDefault(p.Id),
+                    ExternalUrl = p.ExternalUrl,
+                    Marketplace = p.Marketplace,
+                    CategoryName = p.Category?.Name,
+                    Status = p.Status,
+                    ActiveCampaignId = hasCampaign ? campaignId : null,
+                    IsSponsored = hasCampaign,
+                };
             }).ToList();
         }
 

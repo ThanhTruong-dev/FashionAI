@@ -47,7 +47,10 @@ export default function MerchantCampaignsPage() {
     catch (error) { setMessage(errorMessage(error)); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { loadCampaigns(); }, [loadCampaigns]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { loadCampaigns(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadCampaigns]);
 
   const startCampaign = () => {
     if (isLocked) {

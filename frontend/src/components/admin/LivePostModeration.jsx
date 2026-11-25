@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../../services/api";
 import Button from "../common/Button";
 import Input from "../common/Input";
@@ -14,7 +14,7 @@ export default function LivePostModeration() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const statusOptions = ["pending_review", "rejected", "active", "hidden", "deleted"];
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
       const { data } = await api.get("/admin/moderation/posts", { params: { page, pageSize: 20, status: status || undefined } });
@@ -23,8 +23,11 @@ export default function LivePostModeration() {
     }
     catch (failure) { setError(failure.message); }
     finally { setLoading(false); }
-  }
-  useEffect(() => { load(); }, [page, status]);
+  }, [page, status]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
   async function moderate(post, action) {
     if (["delete", "reject", "hide"].includes(action) && !reason.trim()) { setError("Nhập lý do xử lý trước khi tiếp tục."); return; }
     if (action === "delete" && !window.confirm("Xác nhận gỡ bài đăng này?")) return;

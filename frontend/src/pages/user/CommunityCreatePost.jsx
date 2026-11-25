@@ -4,6 +4,7 @@ import { getRecommendationProducts } from "../../services/catalogService";
 import { getMerchantEnrollment } from "../../services/onboardingService";
 import CommunityPostPreview from "../../components/community/CommunityPostPreview";
 import getPostTitle from "../../utils/getPostTitle";
+import { formatNumber } from "../../utils/formatPrice";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -21,7 +22,15 @@ import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import Input from "../../components/common/Input";
-import { ProductTile } from "../../components/community/CommunityPostCard";
+import {
+  CommunityFullPreviewModal,
+  ProductTagPickerCard,
+} from "../../components/community/ProductTagPickerCard";
+import {
+  MAX_IMAGE_FILE_BYTES,
+  MAX_POST_IMAGES,
+  compressPostImage,
+} from "../../utils/compressImage";
 import { useCommunity } from "../../contexts/CommunityContext";
 import { useAuth } from "../../hooks/useAuth";
 import {
@@ -30,9 +39,8 @@ import {
   mockCommunityPosts,
 } from "../../mocks/communityData";
 
-const MAX_IMAGES = 6;
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const MAX_STORED_IMAGE_SIZE = 260 * 1024;
+const MAX_IMAGES = MAX_POST_IMAGES;
+const MAX_FILE_SIZE = MAX_IMAGE_FILE_BYTES;
 const MAX_CAPTION_LENGTH = 2000;
 
 const productCatalog = [
@@ -46,56 +54,7 @@ const hashtagSuggestions = [
   ...new Set(mockCommunityPosts.flatMap((post) => post.hashtags)),
 ];
 const defaultCurrentCreator = communityCreators.find((creator) => creator.id === "current-user");
-
-async function compressImage(file) {
-  const bitmap = await createImageBitmap(file);
-  try {
-    if (bitmap.width * bitmap.height > 50_000_000) {
-      throw new Error("Ảnh có độ phân giải quá lớn. Hãy chọn ảnh nhỏ hơn.");
-    }
-
-    let scale = Math.min(1, 1440 / Math.max(bitmap.width, bitmap.height));
-    for (let resizeAttempt = 0; resizeAttempt < 4; resizeAttempt += 1) {
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Trình duyệt không thể xử lý ảnh này.");
-      context.fillStyle = "#ffffff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-
-      for (const quality of [0.84, 0.74, 0.64, 0.54]) {
-        const blob = await new Promise((resolve, reject) => {
-          canvas.toBlob(
-            (result) =>
-              result
-                ? resolve(result)
-                : reject(new Error("Không thể xử lý ảnh đã chọn.")),
-            "image/jpeg",
-            quality,
-          );
-        });
-        if (blob.size <= MAX_STORED_IMAGE_SIZE) {
-          const dataUrl = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () =>
-              reject(new Error("Không thể đọc ảnh đã chọn."));
-            reader.readAsDataURL(blob);
-          });
-          return dataUrl;
-        }
-      }
-      scale *= 0.76;
-    }
-    throw new Error(
-      "Ảnh vẫn quá lớn sau khi tối ưu. Hãy chọn ảnh có độ phân giải thấp hơn.",
-    );
-  } finally {
-    bitmap.close();
-  }
-}
+const compressImage = compressPostImage;
 
 export default function CommunityCreatePost() {
   const navigate = useNavigate();
@@ -578,7 +537,7 @@ export default function CommunityCreatePost() {
                   <span
                     className={`text-[11px] ${caption.length >= MAX_CAPTION_LENGTH ? "text-danger" : "text-muted"}`}
                   >
-                    {caption.length.toLocaleString("vi-VN")} / 2.000 ký tự
+                    {formatNumber(caption.length)} / 2.000 ký tự
                   </span>
                 </div>
                 <textarea
@@ -659,78 +618,15 @@ export default function CommunityCreatePost() {
               </div>
             </Card>
 
-            <Card className="space-y-3 p-4 sm:p-5">
-              <div>
-                <h2 className="text-sm font-semibold text-ink">
-                  Gắn thẻ sản phẩm
-                </h2>
-                <p className="mt-1 text-[11px] text-muted">
-                  Tìm sản phẩm theo tên hoặc cửa hàng đã được xác minh.
-                </p>
-              </div>
-              {pendingMerchantNotice && (
-                <div role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900">
-                  Hồ sơ nhà bán hàng của bạn đang chờ Admin xét duyệt nên sản phẩm của cửa hàng chưa hiển thị và chưa thể gắn thẻ vào bài viết cho đến khi được phê duyệt.
-                </div>
-              )}
-              <Input
-                label="Tìm sản phẩm"
-                placeholder="Tên sản phẩm hoặc cửa hàng"
-                value={productQuery}
-                onChange={(event) => setProductQuery(event.target.value)}
-              />
-              <div className="max-h-64 space-y-2 overflow-y-auto">
-                {filteredProducts.map((product) => {
-                  const checked = selectedProductIds.includes(product.id);
-                  return (
-                    <div
-                      key={product.id}
-                      className="flex items-center gap-2 rounded-md border border-line p-2"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleProduct(product.id)}
-                        aria-label={`${checked ? "Bỏ gắn" : "Gắn"} ${product.name}`}
-                        className="size-4 shrink-0 accent-primary"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <ProductTile product={product} />
-                      </div>
-                    </div>
-                  );
-                })}
-                {!filteredProducts.length && (
-                  <p className="py-4 text-center text-xs text-muted">
-                    Không tìm thấy sản phẩm phù hợp.
-                  </p>
-                )}
-              </div>
-              {selectedProducts.length > 0 && (
-                <div className="border-t border-line pt-3">
-                  <p className="mb-2 text-xs font-semibold text-ink">
-                    Đã gắn {selectedProducts.length} sản phẩm
-                  </p>
-                  <div className="space-y-2">
-                    {selectedProducts.map((product) => (
-                      <div key={product.id} className="flex items-center gap-2">
-                        <div className="min-w-0 flex-1">
-                          <ProductTile product={product} />
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleProduct(product.id)}
-                          aria-label={`Bỏ gắn ${product.name}`}
-                          className="grid size-8 shrink-0 place-items-center rounded border border-line text-muted hover:text-danger"
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </Card>
+            <ProductTagPickerCard
+              pendingMerchantNotice={pendingMerchantNotice}
+              productQuery={productQuery}
+              setProductQuery={setProductQuery}
+              filteredProducts={filteredProducts}
+              selectedProductIds={selectedProductIds}
+              selectedProducts={selectedProducts}
+              toggleProduct={toggleProduct}
+            />
 
             <Card className="space-y-3 p-4 sm:p-5">
               <label className="flex items-start gap-2.5 text-xs leading-5 text-ink">
@@ -820,47 +716,11 @@ export default function CommunityCreatePost() {
         </div>
       </form>
 
-      {showFullPreview && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/50 p-4"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowFullPreview(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="community-preview-heading"
-            className="my-auto w-full max-w-lg rounded-lg bg-white p-5 shadow-xl"
-          >
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
-                  Bản xem trước
-                </p>
-                <h2
-                  id="community-preview-heading"
-                  className="mt-1 font-serif text-lg font-bold"
-                >
-                  Một outfit, một câu chuyện
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowFullPreview(false)}
-                className="grid size-9 place-items-center rounded-full border border-line text-muted hover:text-ink"
-                aria-label="Đóng xem trước"
-              >
-                <X size={17} />
-              </button>
-            </div>
-            <div className="max-h-[75vh] overflow-y-auto">
-              <CommunityPostPreview {...previewProps} />
-            </div>
-          </section>
-        </div>
-      )}
+      <CommunityFullPreviewModal
+        open={showFullPreview}
+        onClose={() => setShowFullPreview(false)}
+        previewProps={previewProps}
+      />
     </div>
   );
 }

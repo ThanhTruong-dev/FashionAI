@@ -12,6 +12,14 @@ public sealed class AdminReportDto
     public string Status { get; init; } = "pending";
     public string Subject { get; init; } = string.Empty;
     public string? TargetContent { get; init; }
+    public int? PostId { get; init; }
+    public int? AuthorId { get; init; }
+    public string? AuthorName { get; init; }
+    public string? AuthorAvatar { get; init; }
+    public string? PostCaption { get; init; }
+    public string? PostStatus { get; init; }
+    public DateTime? PostCreatedAt { get; init; }
+    public IReadOnlyList<string> PostImageUrls { get; init; } = [];
     public DateTime? CreatedAt { get; init; }
 }
 

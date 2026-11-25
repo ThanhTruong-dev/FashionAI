@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using FashionAI.API.Authorization;
 using FashionAI.Core.Catalog;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -33,17 +34,29 @@ public class CatalogController(ICatalogExperienceService service) : ControllerBa
     [HttpPost("looks"), Authorize(Roles = "Merchant,Admin")]
     public async Task<IActionResult> CreateLook(SaveLookRequest request, CancellationToken ct)
     {
-        var look = await service.SaveLookAsync(null, User.FindFirst("UserId")!.Value, request, ct);
+        if (!AuthenticatedUserResolver.TryGetPublicId(User, out var userId))
+            return Unauthorized(new ApiResponse<object?>(false, "Phiên đăng nhập không hợp lệ.", null));
+
+        var look = await service.SaveLookAsync(null, userId.ToString(), request, ct);
         return StatusCode(201, new ApiResponse<LookResponse>(true, "Đã đăng ảnh phối đồ.", look));
     }
+
     [HttpPut("looks/{id:int:min(1)}"), Authorize(Roles = "Merchant,Admin")]
-    public async Task<IActionResult> UpdateLook(int id, SaveLookRequest request, CancellationToken ct) =>
-        Success(await service.SaveLookAsync(id, User.FindFirst("UserId")!.Value, request, ct));
+    public async Task<IActionResult> UpdateLook(int id, SaveLookRequest request, CancellationToken ct)
+    {
+        if (!AuthenticatedUserResolver.TryGetPublicId(User, out var userId))
+            return Unauthorized(new ApiResponse<object?>(false, "Phiên đăng nhập không hợp lệ.", null));
+
+        return Success(await service.SaveLookAsync(id, userId.ToString(), request, ct));
+    }
 
     [HttpDelete("looks/{id:int:min(1)}"), Authorize(Roles = "Merchant,Admin")]
     public async Task<IActionResult> DeleteLook(int id, CancellationToken ct)
     {
-        await service.DeleteLookAsync(id, User.FindFirst("UserId")!.Value, ct);
+        if (!AuthenticatedUserResolver.TryGetPublicId(User, out var userId))
+            return Unauthorized(new ApiResponse<object?>(false, "Phiên đăng nhập không hợp lệ.", null));
+
+        await service.DeleteLookAsync(id, userId.ToString(), ct);
         return Success<object?>(null, "Đã xóa ảnh phối đồ.");
     }
 }

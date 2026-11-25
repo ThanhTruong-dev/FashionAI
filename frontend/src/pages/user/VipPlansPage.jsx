@@ -6,8 +6,7 @@ import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import { getVipPlans } from "../../services/vipService";
 import { errorMessage } from "../../services/apiErrors";
-
-const formatMoney = (amount) => `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
+import formatPrice from "../../utils/formatPrice";
 
 export default function VipPlansPage() {
   const { quota } = useAiQuota();
@@ -46,7 +45,7 @@ export default function VipPlansPage() {
             {item.isPopular && <Badge variant="primary" className="absolute top-4 right-4">Đề xuất</Badge>}
             <h2 className="text-xs font-bold text-ink">{item.name}</h2>
             <p className="mt-3 text-2xl font-bold text-ink">{item.credits} lượt AI</p>
-            <p className="mt-3 text-base font-semibold text-ink">{formatMoney(item.price)}</p>
+            <p className="mt-3 text-base font-semibold text-ink">{formatPrice(item.price)}</p>
             <p className="mt-2 text-[10px] text-muted">{item.perCreditNote}</p>
             <ul className="my-4 space-y-2 border-t border-line pt-3 text-[10px] text-muted">
               {[item.detail, "Gợi ý Top-1 đến Top-5 mỗi lần tạo", "Giải thích và lựa chọn thay thế", "Không tự động gia hạn"].map((text) => <li key={text} className="flex gap-1.5"><Check size={12} className="shrink-0 text-success" aria-hidden="true" />{text}</li>)}
@@ -70,7 +69,7 @@ export default function VipPlansPage() {
           {error && <p role="alert" className="text-[10px] text-danger">{error}</p>}
           {chosen && <><div className="mt-3 flex justify-between text-[10px] text-muted"><span>Gói {chosen.name}</span><span>{chosen.credits} lượt</span></div>
           <div className="mt-2 flex justify-between text-[10px] text-muted"><span>Hiện có / Sau khi xác nhận</span><span>{quota ?? "—"} / {quota == null ? "—" : quota + chosen.credits} lượt</span></div>
-          <div className="my-3 flex justify-between border-t border-line pt-3 text-xs font-bold text-ink"><span>Tổng thanh toán</span><span>{formatMoney(chosen.price)}</span></div>
+          <div className="my-3 flex justify-between border-t border-line pt-3 text-xs font-bold text-ink"><span>Tổng thanh toán</span><span>{formatPrice(chosen.price)}</span></div>
           <Button to="/vip/checkout" disabled={!accepted} state={{ packageId: chosen.code, package: chosen }} fullWidth size="sm" icon={<Sparkles size={14} aria-hidden="true" />}>Tiếp tục thanh toán QR</Button></>}
           <p className="mt-2 text-[9px] leading-relaxed text-muted">Không phát sinh phí ẩn. Lượt AI sẽ được cộng sau khi xác nhận thanh toán.</p>
         </Card>

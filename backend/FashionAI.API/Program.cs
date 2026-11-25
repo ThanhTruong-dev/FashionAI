@@ -7,6 +7,7 @@ using System.IdentityModel.Tokens.Jwt;
 using AccountResponse = FashionAI.Core.DTOs.ApiResponse<object>;
 using FashionAI.API.Authorization;
 using FashionAI.API.Filters;
+using FashionAI.API.Json;
 using FashionAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics;
 using FashionAI.Core.DTOs;
@@ -40,7 +41,16 @@ if (builder.Environment.IsDevelopment())
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
-builder.Services.AddControllers(options => options.Filters.Add<ApiResponseActionFilter>());
+builder.Services
+    .AddControllers(options => options.Filters.Add<ApiResponseActionFilter>())
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
+    });
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
+});
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
@@ -68,21 +78,25 @@ builder.Services.AddScoped<ICatalogProductService>(sp =>
         sp.GetRequiredService<AppDbContext>(),
         sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath));
 builder.Services.AddScoped<ICatalogExperienceService, CatalogExperienceService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IRecommendationExclusionService, RecommendationExclusionService>();
 builder.Services.AddScoped<RecommendationProductService>();
 builder.Services.AddScoped<IRecommendationProductService>(sp => sp.GetRequiredService<RecommendationProductService>());
 builder.Services.AddScoped<IAiHistoryService, AiHistoryService>();
 builder.Services.AddScoped<ISavedOutfitService, SavedOutfitService>();
 builder.Services.AddScoped<IAiFeedbackService, AiFeedbackService>();
+// Compose supplies ai-service DNS. The localhost default remains useful only
+// when the API itself is deliberately run outside Docker.
+var aiBaseUri = new Uri((builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000").TrimEnd('/') + "/");
+
 builder.Services.AddHttpClient<IProductTrendService, ProductTrendService>(client =>
 {
-    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
-    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.BaseAddress = aiBaseUri;
     client.Timeout = TimeSpan.FromSeconds(60);
 });
 builder.Services.AddHttpClient<IPostModerationClient, PostModerationClient>(client =>
 {
-    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
-    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.BaseAddress = aiBaseUri;
     client.Timeout = TimeSpan.FromSeconds(45);
 });
 builder.Services.AddScoped<IRecommendationFeedbackRanking, RecommendationFeedbackRanking>();
@@ -91,16 +105,12 @@ builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 // Register AI Recommendation Service with typed HttpClient
 builder.Services.AddHttpClient<IAiRecommendationService, AiRecommendationService>(client =>
 {
-    // Compose supplies ai-service DNS. The localhost default remains useful only
-    // when the API itself is deliberately run outside Docker.
-    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
-    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.BaseAddress = aiBaseUri;
     client.Timeout = TimeSpan.FromSeconds(150);
 });
 builder.Services.AddHttpClient<FashionAI.Core.Contracts.Catalog.IHmCatalogImageService, HmCatalogImageService>(client =>
 {
-    var aiBaseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://ai-service:8000";
-    client.BaseAddress = new Uri(aiBaseUrl.TrimEnd('/') + "/");
+    client.BaseAddress = aiBaseUri;
     client.Timeout = TimeSpan.FromSeconds(15);
 }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
@@ -267,22 +277,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 builder.Services.AddCors(options =>
 {
-    var origins = new List<string> { builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000" };
+    var configuredOrigin = builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000";
+    var origins = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { configuredOrigin };
     if (builder.Environment.IsDevelopment())
-        origins.AddRange(["http://localhost:3000", "http://localhost:3001"]);
-    options.AddPolicy("Frontend", policy => policy
-        .WithOrigins(
-            builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://localhost:3001",
-            "http://127.0.0.1:3001",
-            "http://localhost:3002",
-            "http://127.0.0.1:3002",
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
+    {
+        foreach (var devOrigin in new[]
+        {
+            "http://localhost:3000", "http://127.0.0.1:3000",
+            "http://localhost:3001", "http://127.0.0.1:3001",
+            "http://localhost:3002", "http://127.0.0.1:3002",
+            "http://localhost:5173", "http://127.0.0.1:5173",
             // Dedicated local Vite test server used with the rehearsal database.
-            "http://localhost:5174",
-            "http://127.0.0.1:5174")
+            "http://localhost:5174", "http://127.0.0.1:5174"
+        })
+        {
+            origins.Add(devOrigin);
+        }
+    }
+
+    options.AddPolicy("Frontend", policy => policy
+        .WithOrigins(origins.ToArray())
         .AllowAnyHeader()
         .AllowAnyMethod()
         .WithExposedHeaders("X-Analysis-Request-Id"));

@@ -8,7 +8,7 @@ public sealed class ApiResponse<T>
     // Preserve account field-validation dictionaries and campaign error lists on the wire.
     public object? Errors { get; init; }
 
-    public static ApiResponse<T> Ok(T data, string message) => new()
+    public static ApiResponse<T> Ok(T? data, string message) => new()
     {
         Success = true,
         Message = message,

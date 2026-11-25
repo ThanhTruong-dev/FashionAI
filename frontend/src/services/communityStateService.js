@@ -1,7 +1,9 @@
+import { getStorageItem, setStorageItemStrict } from "../utils/storage";
+
 export const COMMUNITY_STORAGE_KEY = "fashionai-community-state";
 
 export function readCommunityState() {
-  const storedState = window.localStorage.getItem(COMMUNITY_STORAGE_KEY);
+  const storedState = getStorageItem(COMMUNITY_STORAGE_KEY);
   if (!storedState) return null;
 
   const parsed = JSON.parse(storedState);
@@ -18,7 +20,7 @@ export function readCommunityState() {
 }
 
 export function writeCommunityState(state) {
-  window.localStorage.setItem(
+  setStorageItemStrict(
     COMMUNITY_STORAGE_KEY,
     JSON.stringify({
       posts: state.posts,

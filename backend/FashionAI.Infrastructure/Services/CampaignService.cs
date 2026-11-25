@@ -8,6 +8,9 @@ public sealed class CampaignService(ICampaignRepository campaignRepository) : IC
     public Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken) =>
         campaignRepository.TrackClickAsync(userId, request, cancellationToken);
 
+    public Task<TrackCampaignImpressionResponse?> TrackImpressionAsync(int? userId, TrackCampaignImpressionRequest request, CancellationToken cancellationToken) =>
+        campaignRepository.TrackImpressionAsync(userId, request, cancellationToken);
+
     public async Task<CampaignCreationResult> CreateAsync(
         int userId,
         CreateCampaignRequest request,

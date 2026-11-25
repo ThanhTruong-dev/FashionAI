@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import RecommendationFeedback from "./RecommendationFeedback";
 import { Bookmark, BookmarkCheck, Box, ExternalLink, Sparkles } from "lucide-react";
 import Badge from "../common/Badge";
@@ -6,7 +6,8 @@ import Button from "../common/Button";
 import formatPrice from "../../utils/formatPrice";
 import { saveOutfit, deleteSavedOutfit } from "../../services/savedOutfitService";
 import { recordRecommendationEvent } from "../../services/feedbackService";
-import { trackCampaignClick } from "../../services/campaignService";
+import { trackCampaignClick, trackCampaignImpression } from "../../services/campaignService";
+import { normalizeAppAssetUrl } from "../../services/communityService";
 
 export default function OutfitCard({ outfit, budgetMax, onTryOn2D, onTryOn3D }) {
   const [savedId, setSavedId] = useState(null);
@@ -15,6 +16,16 @@ export default function OutfitCard({ outfit, budgetMax, onTryOn2D, onTryOn3D }) 
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
+  const primaryProduct = outfit.items?.[0];
+  const primaryProductId = Number(primaryProduct?.productId);
+  const effectiveCampaignId = primaryProduct?.campaignId || outfit.campaignId || null;
+
+  useEffect(() => {
+    if (outfit.isSponsored && effectiveCampaignId && Number.isInteger(primaryProductId) && primaryProductId > 0) {
+      trackCampaignImpression(effectiveCampaignId, primaryProductId).catch(() => {});
+    }
+  }, [effectiveCampaignId, outfit.isSponsored, primaryProductId]);
+
   const [failedImageSrc, setFailedImageSrc] = useState(null);
 
   const total = (outfit.items || []).reduce((sum, item) => sum + (Number(item.price) || 0), 0);
@@ -22,7 +33,9 @@ export default function OutfitCard({ outfit, budgetMax, onTryOn2D, onTryOn3D }) 
     ? Math.max(0, outfit.alternative.newTotal - budgetMax)
     : 0;
 
-  const image = outfit.image || outfit.image_url || outfit.items?.[0]?.imageUrl || outfit.items?.[0]?.image_url || null;
+  const image = normalizeAppAssetUrl(
+    outfit.image || outfit.image_url || outfit.items?.[0]?.imageUrl || outfit.items?.[0]?.image_url || null,
+  );
   const imageUnavailable = Boolean(image && failedImageSrc === image);
 
   // Xử lý Lưu Outfit vào SQL Server qua Backend API
@@ -69,12 +82,16 @@ export default function OutfitCard({ outfit, budgetMax, onTryOn2D, onTryOn3D }) 
 
   function handleProductClick() {
     const product = outfit.items?.[0];
-    if (product?.campaignId && product?.productId) {
-      trackCampaignClick(product.campaignId, product.productId).catch((error) => console.error("Campaign click tracking failed.", error));
-    } else if (outfit.runId) {
+    const numericProductId = Number(product?.productId);
+    if (Number.isInteger(numericProductId) && numericProductId > 0) {
+      trackCampaignClick(product.campaignId || outfit.campaignId || null, numericProductId).catch((error) =>
+        console.error("Campaign click tracking failed.", error),
+      );
+    }
+    if (outfit.runId && !product?.campaignId) {
       recordRecommendationEvent({
         runId: outfit.runId,
-        itemId: outfit.items?.[0]?.recommendationItemId,
+        itemId: product?.recommendationItemId,
         eventType: "click",
       });
     }

@@ -7,6 +7,7 @@ import {
   getSaveStatus,
   getSavedPostIds,
   getFollowStatus,
+  getMyFollowingIds,
   setFollow,
   setLike,
   setSave,
@@ -20,6 +21,7 @@ import {
   postView,
   creatorView,
   normalizeImageUrl,
+  getNumericAccountId,
   getSessionCreatorId,
   isCurrentUserId,
 } from "../services/communityService";
@@ -68,48 +70,98 @@ function LiveCommunityProvider({ children }) {
   const [data, setData] = useState({ posts: [], creators: [], likedIds: [], followingIds: [], savedIds: [], likedCommentIds: [], draft: null });
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
-  const [actionError, setActionError] = useState("");
+  const [actionErrorState, setActionErrorState] = useState({ path: "", message: "" });
+  const actionError = actionErrorState.path === location.pathname ? actionErrorState.message : "";
+  const setActionError = useCallback(
+    (message) => setActionErrorState({ path: location.pathname, message }),
+    [location.pathname],
+  );
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const inFlight = useRef(false);
 
-  useEffect(() => {
-    setActionError("");
-  }, [location.pathname]);
-
-  const merge = useCallback((posts, creators = []) => setData((current) => ({ ...current, posts: [...new Map([...current.posts, ...posts].map((post) => [post.id, post])).values()], creators: [...new Map([...current.creators, ...creators].map((person) => [person.id, person])).values()] })), []);
+  const hasSession = Boolean(session);
+  const sessionAccountId = getNumericAccountId(session);
+  const sessionKey = session ? `${sessionAccountId ?? ""}:${session.id ?? ""}` : "";
+  const loadedSessionKeyRef = useRef(sessionKey);
+  const merge = useCallback((posts, creators = []) => setData((current) => {
+    const creatorMap = new Map();
+    [...current.creators, ...creators].forEach((person) => {
+      const key = String(person.id);
+      const prev = creatorMap.get(key);
+      const nextHandle = person.handle && !/^@user\d+$/.test(person.handle)
+        ? person.handle
+        : (prev?.handle || person.handle || "");
+      creatorMap.set(key, prev ? { ...prev, ...person, handle: nextHandle, avatar: person.avatar || prev.avatar || "" } : person);
+    });
+    return {
+      ...current,
+      posts: [...new Map([...current.posts, ...posts].map((post) => [post.id, post])).values()],
+      creators: [...creatorMap.values()],
+    };
+  }), []);
   useEffect(() => {
     let active = true;
-    getPosts().then(async (result) => {
+    const isSameSession = loadedSessionKeyRef.current === sessionKey;
+    loadedSessionKeyRef.current = sessionKey;
+    Promise.all([
+      getPosts(),
+      hasSession ? getSavedPostIds().catch(() => []) : Promise.resolve([]),
+      hasSession ? getMyFollowingIds(sessionAccountId).catch(() => []) : Promise.resolve([]),
+    ]).then(([result, ids, following]) => {
       if (!active) return;
-      let userSavedIds = [];
-      if (session) {
-        try {
-          const ids = await getSavedPostIds();
-          userSavedIds = (ids || []).map(String);
-        } catch {
-          userSavedIds = [];
+      const userSavedIds = (ids || []).map(String);
+      const userFollowingIds = (following || []).map(String);
+      const mappedPosts = result.items.map(postView);
+      const mappedCreators = [...new Map(result.items.map((post) => [String(post.authorId), creatorView(post.authorId, post.authorName, post.authorAvatar, post.authorUsername)])).values()];
+      setData((current) => {
+        const mergedPostsMap = new Map(mappedPosts.map((post) => [post.id, post]));
+        if (isSameSession) {
+          current.posts.forEach((existing) => {
+            const incoming = mergedPostsMap.get(existing.id);
+            mergedPostsMap.set(
+              existing.id,
+              incoming ? { ...incoming, comments: existing.comments ?? incoming.comments } : existing,
+            );
+          });
         }
-      }
-      if (!active) return;
-      setData({ posts: result.items.map(postView), creators: [...new Map(result.items.map((post) => [String(post.authorId), creatorView(post.authorId, post.authorName)])).values()], likedIds: [], followingIds: [], savedIds: userSavedIds, likedCommentIds: [], draft: null });
+        const mergedCreatorsMap = new Map(mappedCreators.map((person) => [person.id, person]));
+        if (isSameSession) {
+          current.creators.forEach((existing) => {
+            if (!mergedCreatorsMap.has(existing.id)) mergedCreatorsMap.set(existing.id, existing);
+          });
+        }
+        return {
+          posts: [...mergedPostsMap.values()],
+          creators: [...mergedCreatorsMap.values()],
+          likedIds: hasSession && isSameSession ? current.likedIds : [],
+          followingIds: hasSession
+            ? (isSameSession ? [...new Set([...current.followingIds, ...userFollowingIds])] : userFollowingIds)
+            : [],
+          savedIds: hasSession
+            ? (isSameSession ? [...new Set([...current.savedIds, ...userSavedIds])] : userSavedIds)
+            : [],
+          likedCommentIds: hasSession && isSameSession ? current.likedCommentIds : [],
+          draft: null,
+        };
+      });
       setPage(1); setTotal(result.totalCount); setStatus("ready");
     }).catch((failure) => { if (active) { setError(errorMessage(failure)); setStatus("error"); } });
     return () => { active = false; };
-  }, [session?.id]);
-  const perform = useCallback(async (task, rethrow = false) => {
+  }, [hasSession, sessionAccountId, sessionKey]);
+  const perform = useCallback(async (task, rethrow = false, showGlobalError = true) => {
     if (inFlight.current) return null;
     inFlight.current = true; setBusy(true); setActionError("");
     try { return await task(); }
-    catch (failure) { setActionError(errorMessage(failure)); if (rethrow) throw failure; return null; }
+    catch (failure) { if (showGlobalError) setActionError(errorMessage(failure)); if (rethrow) throw failure; return null; }
     finally { inFlight.current = false; setBusy(false); }
-  }, []);
+  }, [setActionError]);
   const loadPost = useCallback(async (id) => {
     try {
       const post = await getPost(id);
       const mapped = postView(post);
-      const people = [creatorView(post.authorId, post.authorName)];
+      const people = [creatorView(post.authorId, post.authorName, post.authorAvatar, post.authorUsername)];
       if (session) {
         // Comment reads are authenticated; never substitute demo comments.
         const comments = await getComments(id);
@@ -122,7 +174,7 @@ function LiveCommunityProvider({ children }) {
             id: String(c.commentId),
             authorId: String(c.userId),
             authorName: c.userName,
-            authorAvatar: normalizeImageUrl(c.userAvatar),
+            authorAvatar: c.userAvatar ? normalizeImageUrl(c.userAvatar) : "",
             text: c.content,
             createdAt: c.createdAt,
             likeCount: c.totalLikes || 0,
@@ -166,7 +218,7 @@ function LiveCommunityProvider({ children }) {
       }
       merge([mapped], people);
     } catch (failure) { setActionError(errorMessage(failure)); }
-  }, [session, merge]);
+  }, [session, merge, setActionError]);
   const refreshFollowStatus = useCallback(async (id) => {
     const result = await getFollowStatus(id);
     setData((current) => ({
@@ -187,7 +239,7 @@ function LiveCommunityProvider({ children }) {
           {
             id: getSessionCreatorId(session),
             name: session?.name || "",
-            avatar: normalizeImageUrl(session?.avatar),
+            avatar: session?.avatar ? normalizeImageUrl(session.avatar) : "",
             handle: session?.username ? `@${session.username}` : "",
           },
         ].map((person) => [String(person.id), person]),
@@ -196,7 +248,7 @@ function LiveCommunityProvider({ children }) {
     loadPost,
     refreshFollowStatus,
     hasMore: data.posts.length < total,
-    loadMore: () => perform(async () => { const next = await getPosts(page + 1); merge(next.items.map(postView), next.items.map((post) => creatorView(post.authorId, post.authorName))); setPage(page + 1); setTotal(next.totalCount); }),
+    loadMore: () => perform(async () => { const next = await getPosts(page + 1); merge(next.items.map(postView), next.items.map((post) => creatorView(post.authorId, post.authorName, post.authorAvatar, post.authorUsername))); setPage(page + 1); setTotal(next.totalCount); }),
     toggleFollow: (id) => perform(async () => {
       if (isCurrentUserId(session, id)) {
         setActionError("Bạn không thể tự theo dõi chính mình.");
@@ -208,7 +260,7 @@ function LiveCommunityProvider({ children }) {
       return result;
     }),
     toggleLike: (id) => perform(async () => { const current = await getLikeStatus(id); const result = await setLike(id, !current.isLiked); setData((state) => ({ ...state, likedIds: result.isLiked ? [...new Set([...state.likedIds, String(id)])] : state.likedIds.filter((key) => key !== String(id)), posts: state.posts.map((post) => post.id === String(id) ? { ...post, likeCount: result.totalLikes } : post) })); }),
-    addPost: (input) => perform(async () => { const post = await publishPost(input); merge([postView(post)], [creatorView(post.authorId, post.authorName)]); return post; }, true),
+    addPost: (input) => perform(async () => { const post = await publishPost(input); merge([postView(post)], [creatorView(post.authorId, post.authorName, post.authorAvatar, post.authorUsername)]); return post; }, true),
     editPost: (id, payload) => perform(async () => {
       const updated = await updatePost(id, payload);
       const mapped = postView(updated);
@@ -229,9 +281,9 @@ function LiveCommunityProvider({ children }) {
       setTotal((count) => Math.max(0, count - 1));
       return true;
     }, true),
-    addComment: (id, text) => perform(async () => { await postComment(id, text); await loadPost(id); return true; }),
+    addComment: (id, text) => perform(async () => { await postComment(id, text); await loadPost(id); return true; }, true, false),
     deleteComment: (postId, id) => perform(async () => { await removeComment(postId, id); await loadPost(postId); }),
-    addReply: (postId, commentId, text) => perform(async () => { await postComment(postId, text, Number(commentId)); await loadPost(postId); return true; }),
+    addReply: (postId, commentId, text) => perform(async () => { await postComment(postId, text, Number(commentId)); await loadPost(postId); return true; }, true, false),
     toggleCommentLike: (commentId) => perform(async () => {
       const containsComment = (comments) => comments.some((c) => c.id === String(commentId) || containsComment(c.replies || []));
       const post = data.posts.find((p) => containsComment(p.comments || []));
@@ -432,6 +484,7 @@ function MockCommunityProvider({ children }) {
           : post,
       ),
     }));
+    return true;
   }, []);
 
   const addReply = useCallback((postId, commentId, text) => {
@@ -461,6 +514,7 @@ function MockCommunityProvider({ children }) {
           : post,
       ),
     }));
+    return true;
   }, []);
 
   const toggleCommentLike = useCallback((commentId) => {

@@ -1,15 +1,13 @@
 import CampaignStatusBadge from "./CampaignStatusBadge";
-import formatPrice from "../../utils/formatPrice";
+import formatPrice, { formatDate as formatDateVi } from "../../utils/formatPrice";
 
 const formatDate = (val) => {
   if (!val) return "—";
-  try {
-    const raw = String(val);
-    const d = raw.includes("T") ? new Date(raw.endsWith("Z") || /[+-]\d\d:\d\d$/.test(raw) ? raw : `${raw}Z`) : new Date(`${raw}T00:00:00`);
-    return isNaN(d.getTime()) ? val : d.toLocaleDateString("vi-VN");
-  } catch {
-    return val;
-  }
+  const raw = String(val);
+  const normalized = raw.includes("T")
+    ? (raw.endsWith("Z") || /[+-]\d\d:\d\d$/.test(raw) ? raw : `${raw}Z`)
+    : `${raw}T00:00:00`;
+  return formatDateVi(normalized, undefined, val);
 };
 
 export default function CampaignTable({ campaigns = [], onPayCampaign }) {

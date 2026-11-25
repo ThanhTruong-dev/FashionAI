@@ -1,6 +1,12 @@
 import { isRealApi } from "../config/features";
 import api from "./api";
 import {
+  getStorageItem,
+  removeStorageItem,
+  setStorageItem,
+  setStorageItemStrict,
+} from "../utils/storage";
+import {
   COMMUNITY_STORAGE_KEY,
   readCommunityState,
   writeCommunityState,
@@ -54,7 +60,7 @@ function removeCommentTree(comments, commentId) {
 }
 
 export function getModerationReports() {
-  const storedReports = window.localStorage.getItem(STORAGE_KEY);
+  const storedReports = getStorageItem(STORAGE_KEY);
   if (!storedReports) return [];
 
   const parsedReports = JSON.parse(storedReports);
@@ -82,7 +88,7 @@ export async function submitModerationReport(reportInput) {
     status: "Chờ xử lý",
     createdAt: new Date().toISOString(),
   };
-  window.localStorage.setItem(
+  setStorageItemStrict(
     STORAGE_KEY,
     JSON.stringify([report, ...reports]),
   );
@@ -103,7 +109,7 @@ export function updateModerationReport(reportId, updates) {
   if (index < 0) throw new Error("Không tìm thấy báo cáo cần cập nhật.");
   const nextReports = [...reports];
   nextReports[index] = { ...reports[index], ...updates };
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextReports));
+  setStorageItemStrict(STORAGE_KEY, JSON.stringify(nextReports));
   window.dispatchEvent(new Event("fashionai-moderation-reports-updated"));
   return nextReports[index];
 }
@@ -178,19 +184,19 @@ export function resolveModerationReport(reportId, decision, notes) {
     }
   }
 
-  const previousCommunity = window.localStorage.getItem(COMMUNITY_STORAGE_KEY);
-  const previousReports = window.localStorage.getItem(STORAGE_KEY);
+  const previousCommunity = getStorageItem(COMMUNITY_STORAGE_KEY);
+  const previousReports = getStorageItem(STORAGE_KEY);
   try {
     if (community) writeCommunityState(community);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedReports));
+    setStorageItemStrict(STORAGE_KEY, JSON.stringify(updatedReports));
   } catch (saveError) {
     if (community && previousCommunity !== null) {
-      window.localStorage.setItem(COMMUNITY_STORAGE_KEY, previousCommunity);
+      setStorageItem(COMMUNITY_STORAGE_KEY, previousCommunity);
     }
     if (previousReports === null) {
-      window.localStorage.removeItem(STORAGE_KEY);
+      removeStorageItem(STORAGE_KEY);
     } else {
-      window.localStorage.setItem(STORAGE_KEY, previousReports);
+      setStorageItem(STORAGE_KEY, previousReports);
     }
     throw saveError;
   }

@@ -3,6 +3,7 @@ import apiClient from "./api";
 import { isRealApi } from "../config/features";
 import { mockFashionProfile, mockOutfits } from "../mocks/recommend";
 import { getDemoSession } from "../mocks/auth";
+import { normalizeAppAssetUrl } from "./communityService";
 
 const delay = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -27,8 +28,11 @@ function getNextMockOutfits(topN) {
 
 export async function getFashionProfile() {
   if (isRealApi("RECOMMENDATION_API")) {
-    try { return fashionView(await getFashionAccount()); }
-    catch (failure) { if (failure.response?.status === 404) return { styles: [], occasions: [], style: "" }; throw failure; }
+    try {
+      const account = await getFashionAccount();
+      return { ...fashionView(account), hasProfile: Boolean(account) };
+    }
+    catch (failure) { if (failure.response?.status === 404) return { styles: [], occasions: [], style: "", hasProfile: false }; throw failure; }
   }
   await delay(300);
   const storedProfile = isRealApi('RECOMMENDATION_API') ? null : getDemoSession()?.fashionProfile;
@@ -38,6 +42,7 @@ export async function getFashionProfile() {
   return {
     ...(!isRealApi('RECOMMENDATION_API') ? mockFashionProfile : {}),
     ...profile,
+    hasProfile: Boolean(profile && (profile.height || profile.weight || profile.style || profile.styles?.length || profile.budgetMax > 0)),
     styles: profile.styles || (profile.style ? [profile.style] : []),
     occasions: profile.occasions || [],
     style: profile.styles?.[0] || profile.style || '',
@@ -193,7 +198,7 @@ export async function getRecommendations(input) {
   const outfits = rawItems.map((item, index) => {
     const itemPrice = Number(item.price) || 0;
     const sourceLabel = item.source === "sql_server" ? "FASHIONAI CỬA HÀNG" : (item.marketplace || item.source || "SÀN TMĐT").toUpperCase();
-    const resolvedImageUrl = item.image_url || item.imageUrl || null;
+    const resolvedImageUrl = normalizeAppAssetUrl(item.image_url || item.imageUrl || null);
     const resolvedCategory = item.category || item.attributes?.garment_type || item.attributes?.product_type_name || null;
 
     return {
