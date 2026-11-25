@@ -2,7 +2,7 @@ export default function CtrTrendChart({ points = [] }) {
   const max = Math.max(1, ...points.map((point) => point.value));
   const chartPoints = points.map((point, index) => `${34 + (points.length < 2 ? 281 : index * 562 / (points.length - 1))},${166 - point.value / max * 126}`).join(" ");
   return (
-    <section className="rounded-lg border border-line bg-white p-4" aria-labelledby="ctr-trend-title">
+    <section className="min-w-0 rounded-lg border border-line bg-white p-4" aria-labelledby="ctr-trend-title">
       <div className="flex items-center justify-between gap-3">
         <h2 id="ctr-trend-title" className="text-sm font-semibold">Xu hướng tỷ lệ nhấp</h2>
         <span className="rounded bg-primary-soft px-2 py-1 text-[9px] font-semibold text-primary">CTR theo ngày</span>

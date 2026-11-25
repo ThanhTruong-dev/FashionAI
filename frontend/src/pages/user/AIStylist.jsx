@@ -39,6 +39,7 @@ export default function AIStylist() {
     getFashionProfile()
       .then((data) => {
         if (active) {
+          const hasProfileBudget = Number(data.budgetMax) > 0;
           setProfile(data);
           setValues((current) => ({
             ...current,
@@ -50,10 +51,10 @@ export default function AIStylist() {
               : criteria?.style || data.styles?.[0] || data.style || current.style,
             budgetMin: editedFieldsRef.current.has("budgetMin")
               ? current.budgetMin
-              : criteria?.budgetMin ?? data.budgetMin ?? current.budgetMin,
+              : criteria?.budgetMin ?? (hasProfileBudget && Number.isFinite(Number(data.budgetMin)) ? Number(data.budgetMin) : current.budgetMin),
             budgetMax: editedFieldsRef.current.has("budgetMax")
               ? current.budgetMax
-              : criteria?.budgetMax ?? data.budgetMax ?? current.budgetMax,
+              : criteria?.budgetMax ?? (hasProfileBudget ? Number(data.budgetMax) : current.budgetMax),
           }));
         }
       })

@@ -1,9 +1,8 @@
 import AdminCard from "../AdminCard";
-
-const number = new Intl.NumberFormat("vi-VN", { notation: "compact", maximumFractionDigits: 1 });
+import { formatCompactNumber } from "../../../utils/formatPrice";
 
 function moneyTick(value) {
-  return value >= 1000000 ? `${number.format(value)} ₫` : `${Math.round(value / 1000)}k ₫`;
+  return value >= 1000000 ? `${formatCompactNumber(value)} ₫` : `${Math.round(value / 1000)}k ₫`;
 }
 
 export default function RevenueTrendChart({ points }) {

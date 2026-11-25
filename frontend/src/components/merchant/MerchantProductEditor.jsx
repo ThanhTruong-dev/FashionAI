@@ -7,6 +7,7 @@ import Button from "../common/Button";
 import Card from "../common/Card";
 import Input from "../common/Input";
 import Select from "../common/Select";
+import { normalizeAppAssetUrl } from "../../services/communityService";
 
 const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"].map((value) => ({
   value,
@@ -28,7 +29,7 @@ function toDraft(product) {
     marketplace: product?.marketplace || "Shopee",
     storeUrl: product?.storeUrl || "",
     description: product?.description || "",
-    imageUrl: product?.imageUrl || "",
+    imageUrl: normalizeAppAssetUrl(product?.imageUrl) || product?.imageUrl || "",
     imageUsageConfirmed: Boolean(product?.imageUsageConfirmed || product?.imageUrl),
   };
 }
@@ -123,6 +124,11 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
     onCancel();
   };
 
+  const isUploadedImage = draft.imageUrl.startsWith("data:") || draft.imageUrl.startsWith("/uploads/");
+  const previewImageUrl = draft.imageUrl.startsWith("data:")
+    ? draft.imageUrl
+    : (normalizeAppAssetUrl(draft.imageUrl) || draft.imageUrl);
+
   return (
     <Card className="p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-3">
@@ -138,18 +144,23 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
           <div className="min-w-0">
             <label className="mb-2 block text-xs font-semibold text-ink">Hình ảnh sản phẩm <span className="text-danger">*</span></label>
             <div className="grid aspect-[4/4.2] max-h-[310px] place-items-center overflow-hidden rounded-md border border-line bg-cream">
-              {draft.imageUrl ? <img src={draft.imageUrl} alt={`Ảnh ${draft.name || "sản phẩm"}`} className="h-full w-full object-cover" /> : <div className="text-center text-muted"><ImagePlus className="mx-auto mb-2" size={28} /><span className="text-xs">Chưa có ảnh sản phẩm</span></div>}
+              {previewImageUrl ? <img src={previewImageUrl} alt={`Ảnh ${draft.name || "sản phẩm"}`} className="h-full w-full object-cover" /> : <div className="text-center text-muted"><ImagePlus className="mx-auto mb-2" size={28} /><span className="text-xs">Chưa có ảnh sản phẩm</span></div>}
             </div>
             <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-white px-3 py-2.5 text-xs font-medium text-ink transition hover:border-primary hover:bg-primary-soft focus-within:outline-2 focus-within:outline-primary">
               <UploadCloud size={15} aria-hidden="true" />
               {readingImage ? "Đang đọc ảnh…" : "Chọn ảnh từ máy"}
               <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage} disabled={readingImage} />
             </label>
+            {draft.imageUrl.startsWith("/uploads/") && (
+              <p className="mt-1.5 text-[11px] font-medium text-success">
+                ✓ Đang dùng ảnh đã tải lên · Chọn ảnh mới hoặc nhập URL bên dưới để thay thế
+              </p>
+            )}
             <Input
               className="mt-2"
               label="Hoặc nhập URL ảnh (http/https)"
               type="url"
-              value={draft.imageUrl.startsWith("data:") ? "" : draft.imageUrl}
+              value={isUploadedImage ? "" : draft.imageUrl}
               onChange={(event) => {
                 setImageError("");
                 updateField("imageUrl", event.target.value);

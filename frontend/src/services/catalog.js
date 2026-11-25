@@ -1,3 +1,4 @@
+import axios from 'axios';
 import api from './api';
 const data = response => response.data;
 export const discoverProducts = (params = {}, signal) => api.get('/catalog/products', { params, signal }).then(data);
@@ -17,7 +18,8 @@ export function shopUrl(value) {
 }
 
 export async function imageColor(imageUrl) {
-  const bitmap = await createImageBitmap(await (await fetch(imageUrl)).blob());
+  const { data: blob } = await axios.get(imageUrl, { responseType: 'blob' });
+  const bitmap = await createImageBitmap(blob);
   try {
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = 32;
     const context = canvas.getContext('2d');

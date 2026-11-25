@@ -13,3 +13,15 @@ public sealed class PostModerationResult
     public decimal ToxicScore { get; init; }
     public IReadOnlyList<string> Flags { get; init; } = [];
 }
+
+public sealed class CommentModerationRequest
+{
+    public string Content { get; init; } = string.Empty;
+}
+
+public sealed class CommentModerationResult
+{
+    public string Decision { get; init; } = "rejected";
+    public decimal ToxicScore { get; init; }
+    public IReadOnlyList<string> Flags { get; init; } = [];
+}

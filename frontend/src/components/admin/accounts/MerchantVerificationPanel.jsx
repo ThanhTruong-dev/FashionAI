@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AdminCard from "../AdminCard";
+import { formatDateTime } from "../../../utils/formatPrice";
 
 export default function MerchantVerificationPanel({ account, onApprove, onRequestMore }) {
   const [brandChecked, setBrandChecked] = useState(true);
@@ -60,7 +61,7 @@ export default function MerchantVerificationPanel({ account, onApprove, onReques
       <dl className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2.5 border-y border-divider py-3 text-[10px]">
         <dt className="text-muted">Tên cửa hàng đăng ký</dt><dd className="text-right font-semibold">{account.businessName}</dd>
         <dt className="text-muted">Email tài khoản</dt><dd className="text-right">{account.email}</dd>
-        <dt className="text-muted">Ngày tạo tài khoản</dt><dd className="text-right">{account.submittedAt ? new Date(account.submittedAt).toLocaleString("vi-VN") : "—"}</dd>
+        <dt className="text-muted">Ngày tạo tài khoản</dt><dd className="text-right">{formatDateTime(account.submittedAt)}</dd>
       </dl>
       <div className="mb-3 grid gap-2 text-[10px]">
         <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5 accent-[#68182c]" checked={brandChecked} onChange={(event) => setBrandChecked(event.target.checked)} /><span>Đã kiểm tra thông tin cửa hàng và chủ sở hữu tài khoản</span></label>

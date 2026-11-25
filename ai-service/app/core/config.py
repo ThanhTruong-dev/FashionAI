@@ -1,1 +1,0 @@
-# TODO: Read environment settings, model paths and confidence thresholds.

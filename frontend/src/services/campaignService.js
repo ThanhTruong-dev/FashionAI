@@ -1,4 +1,38 @@
 import api from "./api";
+import { readSession } from "./sessionStore";
+
+const trackedImpressions = new Set();
+
+async function sendCampaignTrackingEvent(endpoint, campaignId, productId) {
+  const numericProductId = Number(productId);
+  if (!Number.isInteger(numericProductId) || numericProductId <= 0) return null;
+
+  const numericCampaignId = Number(campaignId);
+  const hasCampaignId = Number.isInteger(numericCampaignId) && numericCampaignId > 0;
+  const payload = {
+    productId: numericProductId,
+    ...(hasCampaignId ? { campaignId: numericCampaignId } : {}),
+  };
+
+  const baseUrl = String(api.defaults.baseURL || "/api/v1").replace(/\/+$/, "");
+  const token = readSession()?.accessToken;
+  const response = await fetch(`${baseUrl}/campaigns/${endpoint}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
+    keepalive: true,
+  });
+
+  if (response.status === 204 || !response.ok) return null;
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
 export async function uploadCampaignImage(file) {
   const form = new FormData();
   form.append("file", file);
@@ -22,5 +56,15 @@ export async function getMerchantCampaigns() {
 }
 
 export async function trackCampaignClick(campaignId, productId) {
-  return (await api.post("/campaigns/track-click", { campaignId: Number(campaignId), productId: Number(productId) })).data;
+  return sendCampaignTrackingEvent("track-click", campaignId, productId);
+}
+
+export async function trackCampaignImpression(campaignId, productId) {
+  const numericProductId = Number(productId);
+  if (!Number.isInteger(numericProductId) || numericProductId <= 0) return null;
+  const numericCampaignId = Number(campaignId);
+  const key = `${Number.isInteger(numericCampaignId) && numericCampaignId > 0 ? numericCampaignId : "auto"}:${numericProductId}`;
+  if (trackedImpressions.has(key)) return null;
+  trackedImpressions.add(key);
+  return sendCampaignTrackingEvent("track-impression", campaignId, numericProductId);
 }

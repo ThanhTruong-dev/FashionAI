@@ -15,7 +15,7 @@ internal static class SchemaVerification
         user_sessions data_export_requests account_deletion_requests
         ExternalLogins MerchantAgreements
         MerchantSupportTickets MerchantSupportMessages MerchantSupportReads
-        follows posts post_products post_saves post_likes comments CommentLikes post_images post_product_tags hashtags post_hashtags reports
+        follows posts post_saves post_likes comments CommentLikes post_images post_product_tags reports
         vip_plans vip_subscriptions ai_credit_transactions payment_orders sepay_transactions
         merchants product_categories products product_images campaigns campaign_products campaign_style_tags campaign_impressions campaign_clicks
         catalog_looks catalog_look_pins catalog_store_settings

@@ -10,6 +10,7 @@ import Input from "../../components/common/Input";
 import Select from "../../components/common/Select";
 import MerchantProductEditor from "../../components/merchant/MerchantProductEditor";
 import { errorMessage } from "../../services/apiErrors";
+import { normalizeAppAssetUrl } from "../../services/communityService";
 import { analyzeProductTrend, listMerchantProductTrends } from "../../services/productTrendService";
 import { listProducts, listCategories, saveProduct as persistProduct, deleteProduct as removeProduct } from "../../services/products";
 
@@ -177,7 +178,7 @@ export default function MerchantProductsPage() {
             <tbody>
               {!loading && visibleProducts.map((product) => (
                 <tr key={product.id} className={`border-t border-divider transition hover:bg-cream ${selectedId === product.id && !isAdding ? "bg-primary-soft/30" : "bg-white"}`}>
-                  <td className="px-3 py-2"><img src={product.imageUrl} alt="" className="size-9 rounded border border-line object-cover" /></td>
+                  <td className="px-3 py-2"><img src={normalizeAppAssetUrl(product.imageUrl) || product.imageUrl} alt="" className="size-9 rounded border border-line object-cover" /></td>
                   <th scope="row" className="max-w-[230px] px-3 py-2 font-medium text-ink"><span className="block truncate">{product.name}</span><span className="mt-0.5 block text-[9px] font-normal text-muted">SKU: {product.sku}</span>{trendByProductId[product.id] && <span className={`mt-1 inline-block rounded px-1.5 py-1 text-[9px] font-semibold ${trendByProductId[product.id].sentiment_status === "Negative" ? "bg-red-50 text-red-700" : trendByProductId[product.id].is_hot_product || trendByProductId[product.id].sentiment_status === "Positive" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>{trendByProductId[product.id].action_recommendation}</span>}</th>
                   <td className="whitespace-nowrap px-3 py-2">{formatPrice(product.price)}</td>
                   <td className="max-w-[170px] px-3 py-2"><a href={product.storeUrl} target="_blank" rel="noreferrer" className="block truncate text-primary hover:underline" title={product.storeUrl}>{product.marketplace} · {safeHostname(product.storeUrl)}</a></td>

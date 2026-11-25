@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Bookmark,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Flag,
   Heart,
   Images,
+  Maximize2,
   MessageCircle,
   Store,
   UserRoundPlus,
@@ -13,19 +16,31 @@ import {
 import Badge from "../common/Badge";
 import Button from "../common/Button";
 import Card from "../common/Card";
+import UserAvatar from "../common/UserAvatar";
+import ImageLightbox from "./ImageLightbox";
+import ReportDialog from "./ReportDialog";
 import { useCommunity } from "../../contexts/CommunityContext";
 import { useAuth } from "../../hooks/useAuth";
 import { emptyImage, isCurrentUserId } from "../../services/communityService";
-import { trackCampaignClick } from "../../services/campaignService";
+import { trackCampaignClick, trackCampaignImpression } from "../../services/campaignService";
 
 import formatPrice from "../../utils/formatPrice";
 
 export function ProductTile({ product, campaignId = null }) {
   const rawUrl = (product.shopUrl || product.product_url || product.externalUrl || "").trim();
   const hasShopUrl = Boolean(rawUrl);
+
+  useEffect(() => {
+    const numericProductId = Number(product?.id);
+    if (campaignId && Number.isInteger(numericProductId) && numericProductId > 0) {
+      trackCampaignImpression(campaignId, numericProductId).catch(() => {});
+    }
+  }, [campaignId, product?.id]);
+
   const handleProductClick = () => {
-    if (campaignId && product.id) {
-      trackCampaignClick(campaignId, product.id).catch(() => {});
+    const numericProductId = Number(product?.id);
+    if (Number.isInteger(numericProductId) && numericProductId > 0) {
+      trackCampaignClick(campaignId, numericProductId).catch(() => {});
     }
   };
   const content = (
@@ -34,6 +49,7 @@ export function ProductTile({ product, campaignId = null }) {
         src={product.image || emptyImage}
         alt=""
         className="size-14 shrink-0 rounded-md object-cover"
+        decoding="async"
         loading="lazy"
         onError={(e) => { e.currentTarget.src = emptyImage; }}
       />
@@ -96,6 +112,9 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
     ? post.images
     : [{ id: "cover", dataUrl: post.image || emptyImage }];
   const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportNotice, setReportNotice] = useState("");
   const safeIndex = activeIndex < gallery.length ? activeIndex : 0;
   const activeImage = gallery[safeIndex]?.dataUrl || post.image || emptyImage;
   const hasMultiple = gallery.length > 1;
@@ -109,12 +128,10 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
           aria-label={`Xem trang cá nhân của ${creator.name}`}
           title={`Xem trang cá nhân của ${creator.name}`}
         >
-          <img
-            src={creator.avatar || emptyImage}
-            alt={creator.name}
-            className="size-10 rounded-full object-cover transition hover:opacity-80"
-            loading="lazy"
-            onError={(e) => { e.currentTarget.src = emptyImage; }}
+          <UserAvatar
+            src={creator.avatar || post.authorAvatar}
+            name={creator.name}
+            className="size-10 transition hover:opacity-80"
           />
         </Link>
         <div className="min-w-0 flex-1">
@@ -152,20 +169,28 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
         )}
       </div>
 
-      <div className="relative mt-4 bg-[#f6f3ee]">
-        <Link
-          to={`/community/${post.id}`}
-          className="block"
-          aria-label={`Mở bài viết: ${post.title}`}
+      <div className="relative mt-3 bg-[#f6f3ee]">
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(true)}
+          className="group relative block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-primary"
+          aria-label={`Xem ảnh rõ hơn: ${post.title}`}
         >
           <img
             src={activeImage}
             alt={post.title}
-            className={`block h-auto w-full object-contain ${compact ? "max-h-[70vh]" : "max-h-[85vh]"}`}
+            className={`block h-auto w-full object-contain ${
+              compact ? "max-h-[46vh] sm:max-h-[420px]" : "max-h-[54vh] sm:max-h-[480px]"
+            }`}
+            decoding="async"
             loading="lazy"
             onError={(e) => { e.currentTarget.src = emptyImage; }}
           />
-        </Link>
+          <span className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white opacity-90 shadow-xs backdrop-blur-xs transition sm:opacity-0 sm:group-hover:opacity-100">
+            <Maximize2 size={12} aria-hidden="true" />
+            Xem ảnh
+          </span>
+        </button>
 
         {hasMultiple && (
           <>
@@ -219,15 +244,17 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
         )}
       </div>
 
-      <div className="space-y-3 px-5 py-4">
+      <div className="space-y-2.5 px-5 py-3.5">
         <div>
           <Link
             to={`/community/${post.id}`}
-            className="font-serif text-lg font-bold text-ink hover:text-primary"
+            className="font-serif text-base font-bold text-ink hover:text-primary sm:text-lg"
           >
             {post.title}
           </Link>
-          <p className="mt-1.5 text-sm leading-6 text-muted">{post.caption}</p>
+          {post.caption && post.caption.trim() !== post.title.trim() && (
+            <p className="mt-1 text-sm leading-6 text-muted">{post.caption}</p>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -271,20 +298,72 @@ export default function CommunityPostCard({ post, creator, compact = false }) {
               {post.commentCount}
             </Button>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={
-              <Bookmark size={16} fill={isSaved ? "currentColor" : "none"} />
-            }
-            onClick={() => toggleSave(post.id)}
-            aria-pressed={isSaved}
-            className={isSaved ? "text-primary" : ""}
-          >
-            {isSaved ? "Đã lưu" : "Lưu bài viết"}
-          </Button>
+          <div className="flex items-center gap-1">
+            {!isSelf && (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<Flag size={15} aria-hidden="true" />}
+                onClick={() => setReportOpen(true)}
+                aria-label="Báo cáo bài viết"
+                className="text-muted hover:bg-danger/5 hover:text-danger"
+              >
+                Báo cáo
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={
+                <Bookmark size={16} fill={isSaved ? "currentColor" : "none"} />
+              }
+              onClick={() => toggleSave(post.id)}
+              aria-pressed={isSaved}
+              className={isSaved ? "text-primary" : ""}
+            >
+              {isSaved ? "Đã lưu" : "Lưu bài viết"}
+            </Button>
+          </div>
         </div>
+        {reportNotice && (
+          <p
+            role="status"
+            className="flex items-center gap-1.5 rounded-md border border-success/20 bg-success-soft px-3 py-2 text-xs text-success"
+          >
+            <CheckCircle2 size={14} className="shrink-0" aria-hidden="true" />
+            {reportNotice}
+          </p>
+        )}
       </div>
+
+      {reportOpen && (
+        <ReportDialog
+          reportTarget={{
+            targetType: "post",
+            targetId: post.id,
+            targetText: post.caption,
+            targetAuthorName: creator.name,
+            post,
+            creator,
+          }}
+          onClose={() => setReportOpen(false)}
+          onSubmitted={() => {
+            setReportOpen(false);
+            setReportNotice("Báo cáo đã được gửi tới bộ phận kiểm duyệt.");
+          }}
+        />
+      )}
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={gallery}
+          initialIndex={safeIndex}
+          title={post.title}
+          postLink={`/community/${post.id}`}
+          onIndexChange={setActiveIndex}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </Card>
   );
 }

@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import AnalyticsMetricCard from "../../components/merchant/analytics/AnalyticsMetricCard";
 import CampaignAttributionTable from "../../components/merchant/analytics/CampaignAttributionTable";
 import CtrTrendChart from "../../components/merchant/analytics/CtrTrendChart";
+import formatPrice, { formatDate, formatNumber } from "../../utils/formatPrice";
 import EstimatedSalesCard from "../../components/merchant/analytics/EstimatedSalesCard";
 import ProductPerformanceTable from "../../components/merchant/analytics/ProductPerformanceTable";
 import { errorMessage } from "../../services/apiErrors";
@@ -91,12 +92,12 @@ export default function MerchantAnalyticsPage() {
 
   const products = (analytics?.products?.items || []).map((product) => ({ id: product.productId, name: product.productName, impressions: product.impressionsCount || 0, clicks: product.clicksCount || 0, ctr: `${(product.ctrPercent ?? 0).toFixed(2)}%`, source: product.storePlatform || "Store" }));
   const campaigns = (analytics?.campaigns?.items || []).map((campaign) => ({ id: campaign.campaignId, name: campaign.campaignName, impressions: campaign.impressionsCount || 0, clicks: campaign.clicksCount || 0, ctr: `${(campaign.ctrPercent ?? 0).toFixed(2)}%`, status: campaign.status || "—" }));
-  const trend = (analytics?.ctrTrend || []).map((point) => ({ date: point.date ? new Date(point.date).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "—", value: point.ctrPercent ?? 0 }));
+  const trend = (analytics?.ctrTrend || []).map((point) => ({ date: formatDate(point.date, { day: "2-digit", month: "2-digit" }), value: point.ctrPercent ?? 0 }));
   const metrics = [
-    { label: "Hiển thị tài trợ", value: new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.sponsoredImpressionsCount || 0), note: "Lượt hiển thị bài tài trợ" },
-    { label: "Nhấp cửa hàng", value: new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.storeClicksCount || 0), note: "Lượt nhấp được ghi nhận" },
+    { label: "Hiển thị tài trợ", value: formatNumber(analytics?.kpis?.sponsoredImpressionsCount || 0), note: "Lượt hiển thị bài tài trợ" },
+    { label: "Nhấp cửa hàng", value: formatNumber(analytics?.kpis?.storeClicksCount || 0), note: "Lượt nhấp được ghi nhận" },
     { label: "Tỷ lệ nhấp (CTR)", value: `${(analytics?.kpis?.ctrPercent || 0).toFixed(2)}%`, note: "Lượt nhấp / lượt hiển thị" },
-    { label: "Doanh số ước tính", value: `${new Intl.NumberFormat("vi-VN").format(analytics?.kpis?.estimatedRevenueVnd || 0)} ₫`, note: analytics?.kpis?.isRevenueEstimated ? "Ước tính" : "Đã xác minh" },
+    { label: "Doanh số ước tính", value: formatPrice(analytics?.kpis?.estimatedRevenueVnd || 0), note: analytics?.kpis?.isRevenueEstimated ? "Ước tính" : "Đã xác minh" },
   ];
 
   const handleTabKeyDown = (event, currentIndex) => {
@@ -126,7 +127,7 @@ export default function MerchantAnalyticsPage() {
   };
 
   return (
-    <div className="merchant-analytics-page">
+    <div className="merchant-analytics-page min-w-0">
       <header className="mb-4 flex items-end justify-between gap-5 max-[620px]:items-start">
         <div>
           <p className="mb-1.5 text-[9px] font-bold tracking-wide text-primary">LINEN STUDIO / ANALYTICS</p>
@@ -148,20 +149,30 @@ export default function MerchantAnalyticsPage() {
       {catalogError && <p role="alert" className="mt-3 rounded-md bg-danger/10 px-3 py-2 text-[10px] text-danger">Không tải được danh mục Studio: {catalogError}</p>}
       {downloadMessage && <p role="status" className="sr-only">{downloadMessage}</p>}
 
-      {(activeTab === "overview" || activeTab === "products") && <section className="mt-5 rounded-lg border border-line bg-white p-4">
+      {(activeTab === "overview" || activeTab === "products") && <section className="mt-5 min-w-0 rounded-lg border border-line bg-white p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Sản phẩm trong Studio ({catalogProducts.length})</h2><Link to="/merchant/products" className="text-xs text-primary hover:underline">Quản lý sản phẩm</Link></div>
         <p className="mb-3 text-xs text-muted">Danh mục hiện tại từ Studio. Các sản phẩm này chưa liên kết với dữ liệu đo lường chiến dịch bên dưới và chưa được tính vào báo cáo CSV.</p>
         <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b border-line"><th className="p-2">Sản phẩm</th><th className="p-2">SKU</th><th className="p-2">Trạng thái</th><th className="p-2">Nền tảng</th></tr></thead><tbody>{catalogProducts.map(product => <tr key={product.id} className="border-b border-line"><td className="p-2 font-medium text-ink">{product.name}</td><td className="p-2 text-muted">{product.sku}</td><td className="p-2"><ProductStatusPill status={product.status} /></td><td className="p-2">{product.marketplace}</td></tr>)}{!catalogProducts.length && !catalogError && <tr><td colSpan={4} className="p-4 text-center text-muted">Chưa có sản phẩm trong Studio.</td></tr>}</tbody></table></div>
       </section>}
       {!loading && !loadError && !(analytics?.campaigns?.totalCount || 0) && <p className="mt-4 text-xs text-muted">Chưa có chiến dịch của tài khoản này để thống kê. <Link to="/merchant/campaigns" className="text-primary underline">Tạo chiến dịch tài trợ</Link></p>}
+      {!loading && !loadError && campaigns.length > 0 && !campaigns.some((c) => c.status === "active") && campaigns.some((c) => c.status === "pending_payment") && (
+        <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+          <span>
+            Bạn có chiến dịch đang ở trạng thái <strong>Chờ thanh toán</strong>. Lượt hiển thị và lượt nhấp cửa hàng chỉ bắt đầu được ghi nhận sau khi thanh toán VietQR thành công và chiến dịch chuyển sang <strong>Đang chạy</strong>.
+          </span>
+          <Link to="/merchant/campaigns" className="shrink-0 font-semibold text-primary hover:underline">
+            Đi đến thanh toán →
+          </Link>
+        </div>
+      )}
 
       <div className="mt-4 grid grid-cols-4 gap-3 merchant-analytics-metrics max-[900px]:grid-cols-2 max-[480px]:grid-cols-1">
         {metrics.map((metric) => <AnalyticsMetricCard key={metric.label} {...metric} />)}
       </div>
 
-      <section id="analytics-panel-overview" role="tabpanel" tabIndex={0} aria-labelledby="analytics-tab-overview" className={`${activeTab === "overview" ? "" : "hidden"} merchant-analytics-overview mt-5`}>
+      <section id="analytics-panel-overview" role="tabpanel" tabIndex={0} aria-labelledby="analytics-tab-overview" className={`${activeTab === "overview" ? "" : "hidden"} merchant-analytics-overview mt-5 min-w-0`}>
         <div className="merchant-analytics-insights"><CtrTrendChart points={trend} /><EstimatedSalesCard formula={analytics?.formulaExplanation} /></div>
-        <div className="mt-5 grid gap-5"><ProductPerformanceTable products={products} totalCount={analytics?.products?.totalCount || 0} /><CampaignAttributionTable campaigns={campaigns} /></div>
+        <div className="mt-5 grid grid-cols-1 gap-5"><ProductPerformanceTable products={products} totalCount={analytics?.products?.totalCount || 0} /><CampaignAttributionTable campaigns={campaigns} /></div>
       </section>
       <section id="analytics-panel-products" role="tabpanel" tabIndex={0} aria-labelledby="analytics-tab-products" className={`${activeTab === "products" ? "" : "hidden"} mt-5`}><ProductPerformanceTable products={products} totalCount={analytics?.products?.totalCount || 0} /></section>
       <section id="analytics-panel-campaigns" role="tabpanel" tabIndex={0} aria-labelledby="analytics-tab-campaigns" className={`${activeTab === "campaigns" ? "" : "hidden"} mt-5`}><CampaignAttributionTable campaigns={campaigns} /></section>

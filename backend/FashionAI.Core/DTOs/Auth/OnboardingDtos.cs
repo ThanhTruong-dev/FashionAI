@@ -10,7 +10,7 @@ public sealed class GoogleSignInRequest
 
 public sealed class MerchantEnrollmentRequest
 {
-    [Required, StringLength(200, MinimumLength = 2)] public string ShopName { get; init; } = "";
+    [StringLength(200)] public string? ShopName { get; init; }
     [Required, StringLength(150, MinimumLength = 2)] public string LegalName { get; init; } = "";
     [Required, Phone, StringLength(30)] public string ContactPhone { get; init; } = "";
     [Required, StringLength(40)] public string ContractVersion { get; init; } = "";

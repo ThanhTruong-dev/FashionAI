@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import StatusBadge from "../StatusBadge";
-
-const currency = new Intl.NumberFormat("vi-VN");
+import formatPrice from "../../../utils/formatPrice";
 const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
 
 export default function TransactionDetailModal({ transaction, onClose }) {
@@ -19,7 +18,7 @@ export default function TransactionDetailModal({ transaction, onClose }) {
     ["Loại doanh thu", transaction.revenueType],
     ["Nguồn thu", transaction.source],
     ["Người thanh toán", `${transaction.payerName} · ${transaction.payerRole}`],
-    ["Số tiền", `${currency.format(transaction.amount)} ₫`],
+    ["Số tiền", formatPrice(transaction.amount)],
     ["Phương thức", transaction.method],
     ["Trạng thái", <StatusBadge key="status" tone={transaction.status === "Thành công" ? "primary" : "warning"}>{transaction.status}</StatusBadge>],
     ["Thời gian", dateTime.format(new Date(transaction.createdAt))],

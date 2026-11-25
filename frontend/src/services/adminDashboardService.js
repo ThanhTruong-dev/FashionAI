@@ -1,6 +1,7 @@
 import apiClient from "./api";
 import { isRealApi } from "../config/features";
 import { stats as mockStats, reports as mockReports, merchants as mockMerchants } from "../mocks/admin";
+import { formatNumber } from "../utils/formatPrice";
 
 /**
  * Mock chuỗi thống kê theo ngày (dùng khi tắt Feature Flag)
@@ -60,22 +61,22 @@ export async function getAdminOverviewMetrics() {
   const formattedStats = [
     {
       label: "Tổng người dùng",
-      value: (data.users?.total_users || 0).toLocaleString("vi-VN"),
+      value: formatNumber(data.users?.total_users || 0),
       note: `${data.users?.active_users || 0} đang hoạt động · +${data.users?.new_users_today || 0} hôm nay`,
     },
     {
       label: "Nhà bán hàng (Merchant)",
-      value: (data.merchants?.total_merchants || 0).toLocaleString("vi-VN"),
+      value: formatNumber(data.merchants?.total_merchants || 0),
       note: `${data.merchants?.active_merchants || 0} hoạt động · ${data.merchants?.pending_merchants || 0} chờ duyệt`,
     },
     {
       label: "Sản phẩm đang bán",
-      value: activeSellingProducts.toLocaleString("vi-VN"),
+      value: formatNumber(activeSellingProducts),
       note: `${data.products?.internal_products || 0} nội bộ · ${data.products?.external_products || 0} sàn TMĐT`,
     },
     {
       label: "Lượt AI phân tích & Gợi ý",
-      value: totalAiRequests.toLocaleString("vi-VN"),
+      value: formatNumber(totalAiRequests),
       note: `${data.ai_service?.completed_analysis_requests || 0} hoàn thành · ${data.ai_credits?.total_credits_used || 0} lượt đã dùng`,
     },
   ];

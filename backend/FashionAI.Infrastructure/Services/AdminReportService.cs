@@ -52,7 +52,7 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        var items = reports.Select(r => ToDto(r, r.Post?.Caption ?? r.Comment?.Content)).ToList();
+        var items = await MapDtosAsync(reports, cancellationToken);
 
         return new PagedAdminReportsResponse
         {
@@ -76,8 +76,8 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
 
         if (report is null) return null;
 
-        var targetContent = report.Post?.Caption ?? report.Comment?.Content;
-        return ToDto(report, targetContent);
+        var mapped = await MapDtosAsync([report], cancellationToken);
+        return mapped[0];
     }
 
     public async Task<AdminReportDto?> ResolveReportAsync(
@@ -101,7 +101,11 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
         if (request.Status == "dismissed" && request.Action is not (null or "none")) throw new ArgumentException("Dismissed reports cannot moderate content.");
         if (request.Action == "delete_comment" && report.CommentId is null || request.Action is "hide_post" or "delete_post" && report.PostId is null)
             throw new ArgumentException("Moderation action does not match the report target.");
-        if (report.Status != "pending") return ToDto(report, report.Post?.Caption ?? report.Comment?.Content);
+        if (report.Status != "pending")
+        {
+            var existingMapped = await MapDtosAsync([report], cancellationToken);
+            return existingMapped[0];
+        }
 
         var resolutionStatus = request.Status?.Trim().ToLowerInvariant() == "dismissed" ? "dismissed" : "resolved";
         report.Status = resolutionStatus;
@@ -147,7 +151,8 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return ToDto(report, report.Post?.Caption ?? report.Comment?.Content);
+        var resolvedMapped = await MapDtosAsync([report], cancellationToken);
+        return resolvedMapped[0];
     }
 
     public async Task<AdminReportDto> CreateReportAsync(
@@ -197,6 +202,108 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
         return ToDto(created);
     }
 
+    private async Task<List<AdminReportDto>> MapDtosAsync(IReadOnlyList<Report> reports, CancellationToken cancellationToken)
+    {
+        if (reports.Count == 0) return [];
+
+        var postIds = reports
+            .Select(r => r.PostId ?? r.Comment?.PostId)
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToList();
+
+        var postsById = postIds.Count == 0
+            ? new Dictionary<int, Post>()
+            : await dbContext.Posts.AsNoTracking()
+                .Where(p => postIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id, cancellationToken);
+
+        var imagesByPostId = postIds.Count == 0
+            ? new Dictionary<int, IReadOnlyList<string>>()
+            : (await dbContext.PostImages.AsNoTracking()
+                .Where(img => postIds.Contains(img.PostId))
+                .OrderBy(img => img.SortOrder)
+                .Select(img => new { img.PostId, img.ImageUrl })
+                .ToListAsync(cancellationToken))
+                .GroupBy(x => x.PostId)
+                .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(x => x.ImageUrl).ToList());
+
+        var userIds = reports
+            .SelectMany(r => new int?[]
+            {
+                r.ReporterId,
+                r.Comment?.UserId,
+                r.Post?.UserId,
+                (r.PostId ?? r.Comment?.PostId) is int pid && postsById.TryGetValue(pid, out var parentPost) ? parentPost.UserId : null
+            })
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToList();
+
+        var profilesByUserId = userIds.Count == 0
+            ? new Dictionary<int, (string? DisplayName, string? AvatarUrl)>()
+            : await dbContext.UserProfiles.AsNoTracking()
+                .Where(p => userIds.Contains(p.UserId))
+                .ToDictionaryAsync(p => p.UserId, p => (p.DisplayName, p.AvatarUrl), cancellationToken);
+
+        return reports.Select(r =>
+        {
+            var resolvedPostId = r.PostId ?? r.Comment?.PostId;
+            Post? post = r.Post;
+            if (post is null && resolvedPostId.HasValue)
+            {
+                postsById.TryGetValue(resolvedPostId.Value, out post);
+            }
+
+            var authorId = r.CommentId.HasValue ? r.Comment?.UserId : post?.UserId;
+            string? authorName = null;
+            string? authorAvatar = null;
+            if (authorId.HasValue && profilesByUserId.TryGetValue(authorId.Value, out var authorProfile))
+            {
+                authorName = authorProfile.DisplayName;
+                authorAvatar = authorProfile.AvatarUrl;
+            }
+
+            var reporterName = profilesByUserId.TryGetValue(r.ReporterId, out var reporterProfile) && !string.IsNullOrWhiteSpace(reporterProfile.DisplayName)
+                ? reporterProfile.DisplayName!
+                : r.Reporter?.Username ?? $"User #{r.ReporterId}";
+
+            var postImages = resolvedPostId.HasValue && imagesByPostId.TryGetValue(resolvedPostId.Value, out var imgs)
+                ? imgs
+                : [];
+
+            var targetType = r.PostId.HasValue ? "post" : "comment";
+            var targetId = r.PostId ?? r.CommentId ?? 0;
+            var subject = r.PostId.HasValue ? $"Bài viết #{r.PostId.Value}" : $"Bình luận #{r.CommentId ?? 0}";
+            var targetContent = r.PostId.HasValue ? post?.Caption : r.Comment?.Content;
+
+            return new AdminReportDto
+            {
+                Id = r.Id,
+                ReporterId = r.ReporterId,
+                ReporterName = reporterName,
+                ReporterEmail = r.Reporter?.Email ?? string.Empty,
+                TargetType = targetType,
+                TargetId = targetId,
+                Reason = r.Reason,
+                Status = r.Status,
+                Subject = subject,
+                TargetContent = targetContent,
+                PostId = resolvedPostId,
+                AuthorId = authorId,
+                AuthorName = authorName ?? (authorId.HasValue ? $"Người dùng #{authorId.Value}" : null),
+                AuthorAvatar = authorAvatar,
+                PostCaption = post?.Caption,
+                PostStatus = post?.Status,
+                PostCreatedAt = post?.CreatedAt,
+                PostImageUrls = postImages,
+                CreatedAt = null
+            };
+        }).ToList();
+    }
+
     private static AdminReportDto ToDto(Report r, string? targetContent = null)
     {
         var targetType = r.PostId.HasValue ? "post" : "comment";
@@ -215,7 +322,8 @@ public sealed class AdminReportService(AppDbContext dbContext) : IAdminReportSer
             Status = r.Status,
             Subject = subject,
             TargetContent = targetContent,
-            CreatedAt = null // Legacy reports have no persisted timestamp; do not invent one on every read.
+            PostId = r.PostId ?? r.Comment?.PostId,
+            CreatedAt = null
         };
     }
 }

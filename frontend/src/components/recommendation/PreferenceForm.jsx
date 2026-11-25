@@ -31,17 +31,21 @@ export default function PreferenceForm({
     <>
       <h2 className="mb-4 text-base font-semibold">02. Cá nhân hóa đề xuất</h2>
       {profile ? (
-        <>
-          <Badge variant="success">✓ Đã dùng hồ sơ thời trang</Badge>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {profile.height && profile.weight ? (
-              <Badge>{formatHeight(profile.height)} / {profile.weight}kg</Badge>
-            ) : (
-              <Badge>Chưa có chiều cao/cân nặng trong hồ sơ</Badge>
-            )}
-            {profile.style && <Badge variant="primary">{formatStyleLabel(profile.style)}</Badge>}
-          </div>
-        </>
+        profile.hasProfile !== false ? (
+          <>
+            <Badge variant="success">✓ Đã dùng hồ sơ thời trang</Badge>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {profile.height && profile.weight ? (
+                <Badge>{formatHeight(profile.height)} / {profile.weight}kg</Badge>
+              ) : (
+                <Badge>Chưa có chiều cao/cân nặng trong hồ sơ</Badge>
+              )}
+              {profile.style && <Badge variant="primary">{formatStyleLabel(profile.style)}</Badge>}
+            </div>
+          </>
+        ) : (
+          <Badge>Chưa thiết lập hồ sơ · Đang dùng gợi ý mặc định</Badge>
+        )
       ) : (
         <p className="text-xs text-muted" role="status">
           Đang tải hồ sơ thời trang...

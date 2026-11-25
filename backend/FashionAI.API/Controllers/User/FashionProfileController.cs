@@ -53,7 +53,7 @@ public sealed class FashionProfileController(IFashionProfileService fashionProfi
 
     private IActionResult ToActionResult<T>(FashionProfileResult<T> result)
     {
-        var response = result.Data is null
+        var response = result.StatusCode >= 400
             ? ApiResponse<T>.Fail(result.Message, result.Errors)
             : ApiResponse<T>.Ok(result.Data, result.Message);
         return StatusCode(result.StatusCode, response);

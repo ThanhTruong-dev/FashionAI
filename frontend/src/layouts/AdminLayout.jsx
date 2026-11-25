@@ -23,7 +23,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-svh bg-[#fbf8f7] font-[Arial,sans-serif] text-[13px] leading-[1.55] text-[#252424] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-[#68182c] [&_a:focus-visible]:outline-offset-3 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-[#68182c] [&_select:focus-visible]:outline-2 [&_select:focus-visible]:outline-[#68182c]">
+    <div className="min-h-svh overflow-x-clip bg-[#fbf8f7] font-[Arial,sans-serif] text-[13px] leading-[1.55] text-[#252424] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-[#68182c] [&_a:focus-visible]:outline-offset-3 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-[#68182c] [&_select:focus-visible]:outline-2 [&_select:focus-visible]:outline-[#68182c]">
       <a className="fixed -top-25 left-4 z-30 bg-white p-3 focus:top-2.5" href="#admin-content">Đến nội dung chính</a>
       <header className="sticky top-0 z-40 flex min-h-[68px] items-center gap-8 border-b border-white/12 bg-gradient-to-r from-[#3f0b19] via-[#64172b] to-[#4a0f20] px-7 py-4 text-[#faf7f2] shadow-[0_6px_20px_rgba(38,6,15,0.2)] max-[700px]:flex-wrap max-[700px]:gap-3 max-[700px]:px-[18px] max-[700px]:py-3.5">
         <Link className="whitespace-nowrap font-[Georgia,serif] text-[22px] font-bold text-[#faf7f2] [&_span]:text-[#e7d2b8]" to="/">FashionAI <span>✦</span></Link>

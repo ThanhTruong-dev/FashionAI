@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { Heart, Send } from "lucide-react";
 import Input from "../common/Input";
 import Button from "../common/Button";
+import UserAvatar from "../common/UserAvatar";
 import { useAuth } from "../../hooks/useAuth";
-import { emptyImage, isCurrentUserId } from "../../services/communityService";
+import { errorMessage } from "../../services/apiErrors";
+import { isCurrentUserId } from "../../services/communityService";
 import getCommentTime from "../../utils/getCommentTime";
 
 export default function CommentItem({
@@ -19,10 +21,12 @@ export default function CommentItem({
   const { session } = useAuth();
   const [replying, setReplying] = useState(false);
   const [replyText, setReplyText] = useState("");
+  const [replyError, setReplyError] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
   const author = creators.find((creator) => String(creator.id) === String(comment.authorId)) || {
     id: comment.authorId,
     name: comment.authorName || "Người dùng",
-    avatar: comment.authorAvatar || emptyImage,
+    avatar: comment.authorAvatar || "",
     handle: ""
   };
   const profilePath = author.id
@@ -31,13 +35,26 @@ export default function CommentItem({
       : `/profile/${author.id}`
     : null;
 
-  function submitReply(event) {
+  async function submitReply(event) {
     event.preventDefault();
+    if (replySubmitting) return;
     const text = replyText.trim();
-    if (!text) return;
-    onReply(comment.id, text);
-    setReplyText("");
-    setReplying(false);
+    if (!text) {
+      setReplyError("Nhập nội dung trả lời trước khi gửi.");
+      return;
+    }
+    setReplyError("");
+    setReplySubmitting(true);
+    try {
+      const accepted = await onReply(comment.id, text);
+      if (accepted === null) return;
+      setReplyText("");
+      setReplying(false);
+    } catch (failure) {
+      setReplyError(errorMessage(failure));
+    } finally {
+      setReplySubmitting(false);
+    }
   }
 
   const isLiked = likedCommentIds.includes(comment.id);
@@ -51,21 +68,19 @@ export default function CommentItem({
             aria-label={`Xem trang cá nhân của ${author.name}`}
             className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <img
-              src={author.avatar || emptyImage}
-              alt={author.name}
-              className="size-8 rounded-full object-cover ring-1 ring-transparent transition hover:ring-primary/40"
-              loading="lazy"
-              onError={(e) => { e.currentTarget.src = emptyImage; }}
+            <UserAvatar
+              src={author.avatar || comment.authorAvatar}
+              name={author.name}
+              className="size-8 ring-1 ring-transparent transition hover:ring-primary/40"
+              textClassName="text-[11px]"
             />
           </Link>
         ) : (
-          <img
-            src={author.avatar || emptyImage}
-            alt=""
-            className="size-8 shrink-0 rounded-full object-cover"
-            loading="lazy"
-            onError={(e) => { e.currentTarget.src = emptyImage; }}
+          <UserAvatar
+            src={author.avatar || comment.authorAvatar}
+            name={author.name}
+            className="size-8"
+            textClassName="text-[11px]"
           />
         )}
         <div className="min-w-0 flex-1">
@@ -130,16 +145,24 @@ export default function CommentItem({
               onSubmit={submitReply}
               className="mt-3 flex items-start gap-2"
             >
-              <Input
-                label={`Trả lời ${author.name}`}
-                placeholder="Viết câu trả lời…"
-                value={replyText}
-                onChange={(event) => setReplyText(event.target.value)}
-                maxLength={500}
-              />
+              <div className="min-w-0 flex-1">
+                <Input
+                  label={`Trả lời ${author.name}`}
+                  placeholder="Viết câu trả lời…"
+                  value={replyText}
+                  onChange={(event) => {
+                    setReplyText(event.target.value);
+                    if (replyError) setReplyError("");
+                  }}
+                  error={replyError}
+                  maxLength={500}
+                />
+              </div>
               <Button
                 type="submit"
                 size="sm"
+                loading={replySubmitting}
+                disabled={replySubmitting}
                 className="mt-6 shrink-0"
                 icon={<Send size={13} aria-hidden="true" />}
                 aria-label="Gửi trả lời"

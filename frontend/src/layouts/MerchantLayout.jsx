@@ -65,12 +65,12 @@ export default function MerchantLayout() {
   const bannerCopy = !isMerchantApproved ? getPendingBannerCopy(enrollment.merchantStatus) : null;
 
   return (
-    <div className="merchant-shell min-h-svh bg-cream font-sans text-ink">
+    <div className="merchant-shell min-h-svh overflow-x-clip bg-cream font-sans text-ink">
       <MerchantHeader />
       <div className="merchant-shell__body">
         <MerchantSidebar open={menuOpen} onClose={() => setMenuOpen(false)} onToggle={() => setMenuOpen((open) => !open)} />
         <main className="merchant-shell__main">
-          <div className="mx-auto max-w-[1280px]">
+          <div className="mx-auto min-w-0 max-w-[1280px]">
             {bannerCopy && (
               <div
                 role="status"

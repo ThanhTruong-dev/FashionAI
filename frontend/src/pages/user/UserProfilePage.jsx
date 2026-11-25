@@ -1,5 +1,4 @@
 import { isRealApi } from "../../config/features";
-import RecommendationFeedback from "../../components/recommendation/RecommendationFeedback";
 import { listProducts } from "../../services/products";
 import {
   getAccount,
@@ -29,45 +28,44 @@ import {
 } from "../../services/communityService";
 import { errorMessage } from "../../services/apiErrors";
 import ProfileDialog from "../../components/profile/ProfileDialog";
+import ProfileShopProductsTab from "../../components/profile/ProfileShopProductsTab";
+import { ProfilePostsTab, ProfileSavedPostsTab } from "../../components/profile/ProfilePostsTab";
+import ProfileSavedOutfitsTab from "../../components/profile/ProfileSavedOutfitsTab";
+import ProfileHistoryTab from "../../components/profile/ProfileHistoryTab";
+import {
+  ProfilePersonalTab,
+  ProfilePrivacyTab,
+  ProfileStyleTab,
+} from "../../components/profile/ProfileSettingsTabs";
+import {
+  ProfileAvatarLightbox,
+  ProfileFollowModal,
+} from "../../components/profile/ProfileFollowAndAvatarModals";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
+  Bookmark,
+  BookmarkCheck,
   Camera,
-  Check,
   CheckCircle2,
-  Download,
   Edit2,
-  ExternalLink,
-  Eye,
   Grid,
-  Heart,
   History,
-  LockKeyhole,
-  LogOut,
   RefreshCw,
   ShieldCheck,
   Store,
-  Trash2,
   UserRound,
-  X,
-  Bookmark,
-  BookmarkCheck,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
-import Card from "../../components/common/Card";
-import Input from "../../components/common/Input";
 import {
   mockFashionProfile,
   occasions as mockFashionOccasions,
   styles as mockFashionStyles,
 } from "../../mocks/recommend";
-import formatHeight from "../../utils/formatHeight";
-import formatPrice from "../../utils/formatPrice";
-import { formatOccasionLabel, formatStyleLabel } from "../../utils/fashionLabels";
-import fashionHero from "../../assets/images/hero.png";
+import { formatDateTime } from "../../utils/formatPrice";
 import {
   getSavedOutfits,
   updateSavedOutfit,
@@ -107,20 +105,7 @@ function SparkleIcon(props) {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function formatDate(value) {
-  if (!value) return "Chưa ghi nhận";
-  try {
-    const d = new Date(value);
-    if (!isNaN(d.getTime())) {
-      return new Intl.DateTimeFormat("vi-VN", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(d);
-    }
-  } catch {}
-  return value;
+  return formatDateTime(value, "Chưa ghi nhận");
 }
 
 function getProfile(session) {
@@ -386,13 +371,15 @@ export default function UserProfilePage() {
   }
 
   async function handleDeleteSavedOutfit(id) {
-    if (!window.confirm("Bạn có chắc chắn muốn xóa outfit này khỏi danh sách đã lưu?")) return;
+    if (!window.confirm("Bạn có chắc chắn muốn xóa outfit này khỏi danh sách đã lưu?")) return false;
     try {
       await deleteSavedOutfit(id);
       setSavedOutfits((prev) => prev.filter((o) => o.id !== id));
       setMessage("Đã xóa outfit thành công.");
+      return true;
     } catch (err) {
       setError(err.response?.data?.detail || err.message || "Xóa outfit thất bại.");
+      return false;
     }
   }
 
@@ -445,13 +432,16 @@ export default function UserProfilePage() {
   }, [isMerchant]);
 
   useEffect(() => {
-    if (activeTab === "saved-posts") {
-      loadSavedPosts();
-    } else if (activeTab === "saved-outfits") {
-      loadSavedOutfits();
-    } else if (activeTab === "history") {
-      loadHistory();
-    }
+    const timer = window.setTimeout(() => {
+      if (activeTab === "saved-posts") {
+        loadSavedPosts();
+      } else if (activeTab === "saved-outfits") {
+        loadSavedOutfits();
+      } else if (activeTab === "history") {
+        loadHistory();
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [activeTab]);
 
   if (!session || !draft) return <Navigate to="/login" replace />;
@@ -975,931 +965,117 @@ export default function UserProfilePage() {
         })}
       </nav>
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: SẢN PHẨM CỦA SHOP (CHỈ HIỆN VỚI NHÀ BÁN HÀNG) */}
-      {/* ========================================================================= */}
       {isMerchant && activeTab === "shop-products" && (
-        <div className="mt-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-serif text-lg font-bold text-ink">Sản phẩm của cửa hàng</h2>
-              <p className="text-xs text-muted">Hiển thị các sản phẩm bạn đang quản lý trong Studio Nhà bán hàng.</p>
-            </div>
-            <Button to="/merchant/products" size="sm" variant="outline" icon={<Store size={14} />}>
-              Quản lý trong Studio
-            </Button>
-          </div>
-
-          {shopProductsError && (
-            <div role="alert" className="mb-4 rounded-lg border border-danger/20 bg-danger/5 px-4 py-3 text-xs text-danger">
-              {shopProductsError}
-            </div>
-          )}
-
-          {loadingShopProducts ? (
-            <Card className="py-12 text-center text-xs text-muted">Đang tải sản phẩm của shop…</Card>
-          ) : shopProducts.length === 0 ? (
-            <Card className="py-12 text-center">
-              <Store size={36} className="mx-auto mb-2 text-muted/60" />
-              <h3 className="text-sm font-semibold text-ink">Chưa có sản phẩm nào</h3>
-              <p className="mx-auto mt-1 max-w-sm text-xs text-muted">
-                Thêm sản phẩm trong Studio Nhà bán hàng để hiển thị trên trang cá nhân và gắn thẻ vào bài đăng cộng đồng.
-              </p>
-              <Button to="/merchant/products" size="sm" className="mt-4">
-                Thêm sản phẩm ngay
-              </Button>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {shopProducts.map((product) => {
-                const pid = product.id ?? product.productId ?? product.product_id;
-                const img = normalizeImageUrl(
-                  product.imageUrl || product.image_url || product.images?.[0]?.imageUrl || product.images?.[0] || "",
-                );
-                const buyUrl = (product.externalUrl || product.productUrl || product.product_url || product.shopUrl || "").trim();
-                const isActive = String(product.status || "active").toLowerCase() === "active";
-                return (
-                  <article
-                    key={pid}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
-                  >
-                    <div className="relative aspect-[4/5] overflow-hidden bg-neutral-soft">
-                      <img
-                        src={img || emptyImage}
-                        alt={product.name}
-                        className="size-full object-cover transition duration-300 group-hover:scale-105"
-                        loading="lazy"
-                        onError={(e) => { e.currentTarget.src = emptyImage; }}
-                      />
-                      <span
-                        className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-semibold backdrop-blur ${
-                          isActive ? "bg-success-soft/95 text-success" : "bg-neutral-soft/95 text-muted"
-                        }`}
-                      >
-                        {isActive ? "Đang bán" : product.status || "Tạm ẩn"}
-                      </span>
-                    </div>
-                    <div className="flex flex-1 flex-col p-3">
-                      <h3 className="line-clamp-2 text-xs font-semibold text-ink">{product.name}</h3>
-                      <p className="mt-1.5 text-sm font-bold text-primary">
-                        {product.price != null ? formatPrice(product.price) : "Liên hệ"}
-                      </p>
-                      <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                        <span className="truncate text-[10px] text-muted">
-                          {product.categoryName || product.marketplace || "Kho FashionAI"}
-                        </span>
-                        {buyUrl ? (
-                          <a
-                            href={buyUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-                          >
-                            Xem <ExternalLink size={11} />
-                          </a>
-                        ) : (
-                          <Link
-                            to="/merchant/products"
-                            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-                          >
-                            Sửa
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <ProfileShopProductsTab
+          shopProducts={shopProducts}
+          loadingShopProducts={loadingShopProducts}
+          shopProductsError={shopProductsError}
+        />
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: BÀI ĐĂNG (TIKTOK STYLE GRID) */}
-      {/* ========================================================================= */}
-      {activeTab === "posts" && (
-        <div className="mt-6">
-          {userPosts.length === 0 ? (
-            <Card className="py-12 text-center">
-              <Grid size={36} className="mx-auto mb-2 text-muted/60" />
-              <h3 className="font-semibold text-sm text-ink">Chưa có bài đăng nào</h3>
-              <p className="mt-1 text-xs text-muted max-w-sm mx-auto">
-                Chia sẻ phong cách, outfit thường ngày hoặc kinh nghiệm phối đồ lên cộng đồng FashionAI.
-              </p>
-              <Button to="/community/create" size="sm" className="mt-4">
-                Tạo bài đăng đầu tiên
-              </Button>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-              {userPosts.map((post) => (
-                <Link
-                  key={post.id}
-                  to={`/community/${post.id}`}
-                  className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-line bg-neutral-soft shadow-sm"
-                >
-                  <img
-                    src={post.image || emptyImage}
-                    alt={post.title}
-                    className="size-full object-cover transition duration-300 group-hover:scale-105"
-                    onError={(e) => { e.currentTarget.src = emptyImage; }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition group-hover:opacity-100 flex flex-col justify-end p-3 text-white">
-                    <p className="truncate text-xs font-semibold">{post.title}</p>
-                    <div className="mt-1 flex items-center gap-3 text-[11px]">
-                      <span className="flex items-center gap-1">
-                        <Heart size={12} fill="white" /> {post.likeCount || 0}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {activeTab === "posts" && <ProfilePostsTab userPosts={userPosts} />}
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: BÀI VIẾT ĐÃ LƯU (TIKTOK / INSTAGRAM STYLE GRID) */}
-      {/* ========================================================================= */}
       {activeTab === "saved-posts" && (
-        <div className="mt-6">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold text-sm text-ink">Bài viết đã lưu</h3>
-              <p className="text-xs text-muted">
-                Các bài viết và outfit thời trang từ cộng đồng bạn đã lưu để xem lại sau.
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              icon={<RefreshCw size={13} className={loadingSavedPosts ? "animate-spin" : ""} />}
-              onClick={loadSavedPosts}
-              loading={loadingSavedPosts}
-            >
-              Làm mới
-            </Button>
-          </div>
-
-          {savedPostsError && (
-            <div className="mb-4 flex items-center justify-between rounded-lg bg-danger-soft p-3 text-xs text-danger">
-              <span>{savedPostsError}</span>
-              <button type="button" onClick={loadSavedPosts} className="underline font-semibold">Thử lại</button>
-            </div>
-          )}
-
-          {loadingSavedPosts && savedPosts.length === 0 ? (
-            <Card className="py-12 text-center text-xs text-muted">
-              Đang tải danh sách bài viết đã lưu từ máy chủ...
-            </Card>
-          ) : savedPosts.length === 0 ? (
-            <Card className="py-12 text-center">
-              <Bookmark size={36} className="mx-auto mb-2 text-muted/60" />
-              <h3 className="font-semibold text-sm text-ink">Chưa có bài viết đã lưu nào</h3>
-              <p className="mt-1 text-xs text-muted max-w-sm mx-auto">
-                Nhấn biểu tượng "Lưu bài viết" trên bất kỳ bài đăng nào trong cộng đồng để lưu lại tại đây.
-              </p>
-              <Button to="/community" size="sm" className="mt-4">
-                Khám phá cộng đồng
-              </Button>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-              {savedPosts.map((post) => (
-                <div
-                  key={post.id}
-                  className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-line bg-neutral-soft shadow-sm"
-                >
-                  <Link
-                    to={`/community/${post.id}`}
-                    className="absolute inset-0 size-full"
-                  >
-                    <img
-                      src={post.image || emptyImage}
-                      alt={post.title}
-                      className="size-full object-cover transition duration-300 group-hover:scale-105"
-                      onError={(e) => { e.currentTarget.src = emptyImage; }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition group-hover:opacity-100 flex flex-col justify-end p-3 text-white">
-                      <p className="truncate text-xs font-semibold">{post.title}</p>
-                      <div className="mt-1 flex items-center justify-between text-[11px]">
-                        <span className="flex items-center gap-1">
-                          <Heart size={12} fill="white" /> {post.likeCount || 0}
-                        </span>
-                        {post.authorName && (
-                          <span className="text-[10px] text-white/80 truncate max-w-[100px]">@{post.authorName}</span>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                  <button
-                    type="button"
-                    title="Bỏ lưu bài viết"
-                    onClick={(e) => handleUnsavePost(e, post.id)}
-                    className="absolute top-2 right-2 z-10 rounded-full bg-white/90 p-1.5 text-primary shadow-sm backdrop-blur transition hover:bg-white hover:scale-110 focus:outline-none"
-                  >
-                    <Bookmark size={14} fill="currentColor" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <ProfileSavedPostsTab
+          savedPosts={savedPosts}
+          loadingSavedPosts={loadingSavedPosts}
+          savedPostsError={savedPostsError}
+          onReload={loadSavedPosts}
+          onUnsavePost={handleUnsavePost}
+        />
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: OUTFITS ĐÃ LƯU */}
-      {/* ========================================================================= */}
       {activeTab === "saved-outfits" && (
-        <div className="mt-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-ink">Danh sách outfit bạn yêu thích</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<RefreshCw size={13} />}
-              onClick={loadSavedOutfits}
-              loading={loadingSavedOutfits}
-            >
-              Làm mới
-            </Button>
-          </div>
-
-          {savedOutfitsError && (
-            <div className="rounded-md border border-danger/20 bg-danger/5 p-4 text-xs text-danger flex items-center justify-between">
-              <span>{savedOutfitsError}</span>
-              <button type="button" onClick={loadSavedOutfits} className="underline font-semibold">Thử lại</button>
-            </div>
-          )}
-
-          {loadingSavedOutfits ? (
-            <Card className="p-8 text-center text-xs text-muted">
-              Đang tải danh sách outfits đã lưu từ SQL Server...
-            </Card>
-          ) : savedOutfits.length === 0 ? (
-            <Card className="p-8 text-center">
-              <Bookmark size={32} className="mx-auto text-muted mb-2" />
-              <h3 className="text-sm font-semibold text-ink">Chưa có outfit nào được lưu</h3>
-              <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                Khi trải nghiệm AI Stylist, bạn có thể nhấn "Lưu outfit" để lưu lại những bộ phối ưng ý nhất tại đây.
-              </p>
-              <Button to="/ai-stylist" size="sm" className="mt-4">
-                Đến AI Stylist để phối đồ
-              </Button>
-            </Card>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {savedOutfits.map((outfit) => {
-                const totalPrice = (outfit.items || []).reduce(
-                  (sum, i) => sum + (Number(i.price) || 0),
-                  0
-                );
-                const isRenaming = renamingOutfitId === outfit.id;
-
-                return (
-                  <Card key={outfit.id} className="p-4 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between gap-2 border-b border-divider pb-2.5">
-                        {isRenaming ? (
-                          <div className="flex items-center gap-1.5 w-full">
-                            <input
-                              type="text"
-                              value={renameText}
-                              onChange={(e) => setRenameText(e.target.value)}
-                              className="w-full text-xs font-semibold p-1 border border-primary rounded"
-                              autoFocus
-                            />
-                            <button
-                              type="button"
-                              onClick={() => handleRenameSubmit(outfit.id)}
-                              disabled={savingRename}
-                              className="text-success p-1 hover:bg-slate-100 rounded"
-                            >
-                              <Check size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setRenamingOutfitId(null)}
-                              className="text-muted p-1 hover:bg-slate-100 rounded"
-                            >
-                              <X size={14} />
-                            </button>
-                          </div>
-                        ) : (
-                          <>
-                            <h3 className="font-semibold text-sm text-ink truncate">{outfit.name}</h3>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRenamingOutfitId(outfit.id);
-                                setRenameText(outfit.name);
-                              }}
-                              className="text-muted hover:text-primary transition shrink-0 p-0.5"
-                              title="Đổi tên outfit"
-                            >
-                              <Edit2 size={13} />
-                            </button>
-                          </>
-                        )}
-                      </div>
-
-                      {outfit.notes && (
-                        <p className="mt-2 text-xs text-muted italic line-clamp-2">
-                          "{outfit.notes}"
-                        </p>
-                      )}
-
-                      <div className="mt-3 space-y-1.5">
-                        {(outfit.items || []).map((item, idx) => (
-                          <div key={item.id || idx} className="text-xs flex justify-between gap-2">
-                            <span className="text-ink truncate">{item.name}</span>
-                            <span className="text-muted shrink-0 font-medium">{formatPrice(item.price)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="mt-4 border-t border-divider pt-3 flex items-center justify-between">
-                      <div>
-                        <span className="text-[10px] text-muted block">Tổng giá trị</span>
-                        <strong className="text-sm text-primary">{formatPrice(totalPrice)}</strong>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSavedOutfit(outfit.id)}
-                        className="text-xs text-muted hover:text-danger flex items-center gap-1 transition"
-                      >
-                        <Trash2 size={13} /> Xóa
-                      </button>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <ProfileSavedOutfitsTab
+          savedOutfits={savedOutfits}
+          loadingSavedOutfits={loadingSavedOutfits}
+          savedOutfitsError={savedOutfitsError}
+          renamingOutfitId={renamingOutfitId}
+          renameText={renameText}
+          savingRename={savingRename}
+          setRenamingOutfitId={setRenamingOutfitId}
+          setRenameText={setRenameText}
+          onReload={loadSavedOutfits}
+          onRenameSubmit={handleRenameSubmit}
+          onDeleteSavedOutfit={handleDeleteSavedOutfit}
+          bodyShape={fashionDraft?.bodyShape || "hourglass"}
+          onOutfitUpdated={(updated) => {
+            setSavedOutfits((prev) =>
+              prev.map((o) =>
+                o.id === updated.id
+                  ? { ...o, name: updated.name, notes: updated.notes }
+                  : o,
+              ),
+            );
+            setMessage("Đã cập nhật outfit thành công.");
+          }}
+        />
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: LỊCH SỬ AI STYLIST */}
-      {/* ========================================================================= */}
       {activeTab === "history" && (
-        <div className="mt-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-ink">Lịch sử phân tích & gợi ý trang phục</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<RefreshCw size={13} />}
-              onClick={loadHistory}
-              loading={loadingHistory}
-            >
-              Làm mới
-            </Button>
-          </div>
-
-          {historyError && (
-            <div className="rounded-md border border-danger/20 bg-danger/5 p-4 text-xs text-danger flex items-center justify-between">
-              <span>{historyError}</span>
-              <button type="button" onClick={loadHistory} className="underline font-semibold">Thử lại</button>
-            </div>
-          )}
-
-          {loadingHistory ? (
-            <Card className="p-8 text-center text-xs text-muted">
-              Đang tải lịch sử từ SQL Server...
-            </Card>
-          ) : historyItems.length === 0 ? (
-            <Card className="p-8 text-center">
-              <History size={32} className="mx-auto text-muted mb-2" />
-              <h3 className="text-sm font-semibold text-ink">Chưa có lịch sử gợi ý</h3>
-              <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                Khi bạn hoàn tất một lần tư vấn với AI Stylist, lịch sử các gợi ý sẽ được lưu tự động tại đây.
-              </p>
-              <Button to="/ai-stylist" size="sm" className="mt-4">
-                Bắt đầu phiên AI Stylist
-              </Button>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {historyItems.map((hist) => (
-                <Card key={hist.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <strong className="text-sm font-semibold text-ink">
-                        Lần chạy #{hist.id}
-                      </strong>
-                      <Badge variant={hist.status === "completed" ? "success" : "neutral"}>
-                        {hist.status === "completed" ? "Hoàn thành" : hist.status}
-                      </Badge>
-                      {hist.body_shape && (
-                        <span className="text-[11px] font-medium text-primary bg-primary-soft px-2 py-0.5 rounded">
-                          Dáng: {hist.body_shape}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-xs text-muted">
-                      Thời điểm: {formatDate(hist.created_at)} · {hist.item_count || 0} sản phẩm gợi ý
-                    </p>
-                    {hist.preferences_summary && (
-                      <p className="mt-0.5 text-xs text-ink">
-                        Tiêu chí: {hist.preferences_summary}
-                      </p>
-                    )}
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    icon={<Eye size={13} />}
-                    onClick={() => handleViewHistoryDetail(hist.id)}
-                    loading={loadingDetail && selectedHistoryDetail?.id === hist.id}
-                  >
-                    Xem chi tiết
-                  </Button>
-                </Card>
-              ))}
-            </div>
-          )}
-
-          {selectedHistoryDetail && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-              <div className="w-full max-w-2xl rounded-lg bg-white p-6 shadow-xl max-h-[85vh] overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-divider pb-3">
-                  <div>
-                    <h3 className="text-base font-semibold text-ink">
-                      Chi tiết gợi ý AI · #{selectedHistoryDetail.id}
-                    </h3>
-                    <p className="text-xs text-muted">
-                      Tạo lúc {formatDate(selectedHistoryDetail.created_at)}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedHistoryDetail(null)}
-                    className="p-1 text-muted hover:text-ink rounded"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-
-                <div className="mt-4 space-y-3">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
-                    Danh sách sản phẩm được AI xếp hạng:
-                  </h4>
-                  {(selectedHistoryDetail.items || []).map((item, idx) => (
-                    <div key={item.item_id || idx} className="rounded-md border border-line p-3">
-                      <div>
-                        <p className="text-xs font-semibold text-ink">
-                          Top {item.rank || idx + 1}: {item.name}
-                        </p>
-                        <p className="text-[11px] text-muted">
-                          {item.category} · {item.source} · {item.price == null ? "Chưa có giá" : formatPrice(item.price)}
-                        </p>
-                        {item.reason && (
-                          <p className="mt-1 text-xs text-primary leading-relaxed">
-                            💡 {item.reason}
-                          </p>
-                        )}
-                      </div>
-                      {item.source !== "csv" && item.product_url && (
-                        <a
-                          href={item.product_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="shrink-0 text-xs text-primary hover:underline flex items-center gap-1"
-                        >
-                          Mở link <ExternalLink size={12} />
-                        </a>
-                      )}
-                      <RecommendationFeedback runId={selectedHistoryDetail.run_id} itemId={item.item_id} productName={item.name} />
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-5 text-right">
-                  <Button size="sm" onClick={() => setSelectedHistoryDetail(null)}>
-                    Đóng
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        <ProfileHistoryTab
+          historyItems={historyItems}
+          loadingHistory={loadingHistory}
+          historyError={historyError}
+          selectedHistoryDetail={selectedHistoryDetail}
+          loadingDetail={loadingDetail}
+          setSelectedHistoryDetail={setSelectedHistoryDetail}
+          onReload={loadHistory}
+          onViewDetail={handleViewHistoryDetail}
+          formatDate={formatDate}
+        />
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: GU THỜI TRANG */}
-      {/* ========================================================================= */}
       {activeTab === "style" && (
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.65fr_0.95fr]">
-          <Card className="p-4 sm:p-5">
-            <h2 className="mb-4 text-sm font-semibold text-ink">Thông số & sở thích cá nhân</h2>
-
-            <div className="grid gap-4 border-b border-line pb-4 sm:grid-cols-2">
-              <Input
-                label="Chiều cao (cm)"
-                type="number"
-                inputMode="numeric"
-                min="80"
-                max="250"
-                value={fashionDraft.height}
-                onChange={(event) =>
-                  setFashionField("height", event.target.value === "" ? "" : Number(event.target.value))
-                }
-                error={
-                  fashionDraft.height !== "" && (fashionDraft.height < 80 || fashionDraft.height > 250)
-                    ? "Nhập chiều cao từ 80–250 cm."
-                    : undefined
-                }
-              />
-              <Input
-                label="Cân nặng (kg)"
-                type="number"
-                inputMode="numeric"
-                min="20"
-                max="350"
-                value={fashionDraft.weight}
-                onChange={(event) =>
-                  setFashionField("weight", event.target.value === "" ? "" : Number(event.target.value))
-                }
-                error={
-                  fashionDraft.weight !== "" && (fashionDraft.weight < 20 || fashionDraft.weight > 350)
-                    ? "Nhập cân nặng từ 20–350 kg."
-                    : undefined
-                }
-              />
-              <p className="-mt-2 text-[10px] text-muted sm:col-span-2">
-                Mẫu gợi ý:{" "}
-                {fashionDraft.height && fashionDraft.height >= 80 && fashionDraft.height <= 250
-                  ? formatHeight(fashionDraft.height)
-                  : "—"}
-                <span className="mt-1 block">
-                  Thông số hỗ trợ AI Stylist gợi ý tỷ lệ trang phục tôn dáng.
-                </span>
-              </p>
-            </div>
-
-            <section className="border-b border-line py-4" aria-labelledby="fashion-styles-heading">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 id="fashion-styles-heading" className="text-xs font-semibold text-ink">
-                  Phong cách thẩm mỹ ưa thích
-                </h3>
-                <span className="text-[10px] text-muted">Đã chọn {fashionDraft.styles.length}/3</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {fashionStyles.map((style) => {
-                  const selected = fashionDraft.styles.includes(style);
-                  return (
-                    <button
-                      key={style}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleFashionStyle(style)}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] transition focus-visible:outline-2 focus-visible:outline-primary ${
-                        selected
-                          ? "border-primary/20 bg-primary-soft text-primary font-semibold"
-                          : "border-line bg-neutral-soft text-neutral hover:border-primary/50 hover:text-primary"
-                      }`}
-                    >
-                      <span aria-hidden="true">{selected ? "✓" : "○"}</span>
-                      {formatStyleLabel(style)}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-2.5 text-[10px] text-muted">Chọn tối đa 3 phong cách để AI tập trung gợi ý.</p>
-            </section>
-
-            <section className="border-b border-line py-4" aria-labelledby="fashion-budget-heading">
-              <h3 id="fashion-budget-heading" className="mb-3 text-xs font-semibold text-ink">
-                Ngân sách cho một outfit
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {[["budgetMin", "Từ (VNĐ)"], ["budgetMax", "Đến (VNĐ)"]].map(([field, label]) => (
-                  <Input
-                    key={field}
-                    label={label}
-                    inputMode="numeric"
-                    value={
-                      fashionDraft[field] === "" || fashionDraft[field] === null || fashionDraft[field] === undefined
-                        ? ""
-                        : focusedBudgetField === field
-                          ? String(fashionDraft[field])
-                          : formatPrice(Number(fashionDraft[field])).replace(" ₫", "")
-                    }
-                    onFocus={() => setFocusedBudgetField(field)}
-                    onBlur={() => setFocusedBudgetField((current) => (current === field ? null : current))}
-                    onChange={(event) => {
-                      const digits = event.target.value.replace(/\D/g, "");
-                      setFashionField(field, digits === "" ? "" : Number(digits));
-                    }}
-                    error={
-                      fashionDraft[field] !== "" && Number(fashionDraft[field]) < 0
-                        ? "Ngân sách không thể âm."
-                        : undefined
-                    }
-                  />
-                ))}
-              </div>
-            </section>
-
-            <fieldset className="pt-4">
-              <legend className="mb-3 text-xs font-semibold text-ink">Dịp sử dụng thường xuyên</legend>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {fashionOccasions.map((occasion) => (
-                  <label key={occasion} className="flex cursor-pointer items-center gap-2 text-[11px] text-ink">
-                    <input
-                      type="checkbox"
-                      checked={fashionDraft.occasions.includes(occasion)}
-                      onChange={() => toggleOccasion(occasion)}
-                      className="size-3.5 accent-primary"
-                    />
-                    {formatOccasionLabel(occasion)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[10px] text-muted">
-                {fashionDraft.updatedAt
-                  ? `Cập nhật gần nhất: ${formatDate(fashionDraft.updatedAt)}`
-                  : "Chưa có dữ liệu đã lưu."}
-              </p>
-              <div className="flex items-center gap-3">
-                <Button type="button" onClick={saveFashionProfile} loading={saving} disabled={!fashionDirty}>
-                  Lưu hồ sơ thời trang
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          <aside className="space-y-4">
-            <Card className="overflow-hidden p-2.5">
-              <img
-                src={draft.avatar || fashionHero}
-                alt={`Phong cách của ${draft.name}`}
-                className="aspect-[4/5] w-full rounded-md bg-neutral-soft object-cover object-center"
-                onError={(e) => { e.currentTarget.src = fashionHero; }}
-              />
-              <div className="px-2 pb-2 pt-3">
-                <h3 className="text-sm font-semibold text-ink">Gu của {draft.name}</h3>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {fashionDraft.height && fashionDraft.weight && (
-                    <Badge variant="neutral">
-                      {formatHeight(fashionDraft.height)} / {fashionDraft.weight}kg
-                    </Badge>
-                  )}
-                  {fashionDraft.styles.length ? (
-                    fashionDraft.styles.map((style) => (
-                      <Badge key={style} variant="primary">
-                        {style}
-                      </Badge>
-                    ))
-                  ) : (
-                    <span className="text-[11px] text-muted">Chưa chọn phong cách</span>
-                  )}
-                </div>
-              </div>
-            </Card>
-          </aside>
-        </div>
+        <ProfileStyleTab
+          draft={draft}
+          fashionDraft={fashionDraft}
+          fashionStyles={fashionStyles}
+          fashionOccasions={fashionOccasions}
+          focusedBudgetField={focusedBudgetField}
+          setFocusedBudgetField={setFocusedBudgetField}
+          setFashionField={setFashionField}
+          toggleFashionStyle={toggleFashionStyle}
+          toggleOccasion={toggleOccasion}
+          saveFashionProfile={saveFashionProfile}
+          saving={saving}
+          fashionDirty={fashionDirty}
+          formatDate={formatDate}
+        />
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: CHỈNH SỬA HỒ SƠ */}
-      {/* ========================================================================= */}
       {activeTab === "personal" && (
-        <form id="profile-form" onSubmit={saveProfile} className="mt-6 max-w-2xl space-y-5">
-          <Card className="p-5 sm:p-6 space-y-4">
-            <h2 className="text-sm font-semibold text-ink border-b border-line pb-3">
-              Thông tin hiển thị
-            </h2>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input
-                label="Tên hiển thị"
-                value={draft.name}
-                onChange={(event) => setField("name", event.target.value)}
-                maxLength={80}
-                autoComplete="name"
-              />
-              <Input
-                label="Tên người dùng"
-                value={draft.username}
-                onChange={(event) => setField("username", event.target.value)}
-                maxLength={24}
-                autoComplete="username"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="profile-bio" className="mb-2 block text-xs font-semibold text-ink">
-                Tiểu sử (Bio)
-              </label>
-              <textarea
-                id="profile-bio"
-                value={draft.bio}
-                onChange={(event) => setField("bio", event.target.value)}
-                maxLength={1500}
-                rows={3}
-                placeholder="Giới thiệu bản thân, phong cách thời trang bạn theo đuổi..."
-                className="w-full resize-y rounded-md border border-line bg-white px-3 py-2.5 text-xs leading-5 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
-              />
-              <p className="mt-1 text-[10px] text-muted">{draft.bio.length} / 1.500 ký tự</p>
-            </div>
-
-            <div className="border-t border-line pt-4">
-              <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draft.publicProfile}
-                  onChange={(event) => setField("publicProfile", event.target.checked)}
-                  className="mt-0.5 size-3.5 accent-primary"
-                />
-                Cho phép người dùng khác tìm thấy hồ sơ của tôi trên trang Cộng đồng
-              </label>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-3">
-              <Button type="submit" loading={saving} disabled={!dirty || readingAvatar}>
-                Lưu hồ sơ
-              </Button>
-            </div>
-          </Card>
-        </form>
+        <ProfilePersonalTab
+          draft={draft}
+          setField={setField}
+          saveProfile={saveProfile}
+          saving={saving}
+          dirty={dirty}
+          readingAvatar={readingAvatar}
+        />
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB CONTENT: CÀI ĐẶT & BẢO MẬT */}
-      {/* ========================================================================= */}
       {activeTab === "privacy" && (
-        <div className="mt-6 max-w-2xl space-y-5">
-          <Card className="p-5 sm:p-6 space-y-4">
-            <h2 className="text-sm font-semibold text-ink border-b border-line pb-3">
-              Tài khoản & Đăng nhập
-            </h2>
-
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Email tài khoản</label>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-ink">{draft.email}</p>
-                  <p className="text-[10px] text-muted">
-                    {verified ? "Đã xác minh" : "Chưa xác minh"}
-                  </p>
-                </div>
-                <Button type="button" variant="outline" size="sm" onClick={() => openModal("email")}>
-                  Thay đổi email
-                </Button>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Mật khẩu</label>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
-                <div>
-                  <p className="text-xs font-medium text-ink">••••••••••••</p>
-                  <p className="text-[10px] text-muted">
-                    Lần đổi gần nhất: {formatDate(security?.lastPasswordChangedAt || session.lastPasswordChangedAt)}
-                  </p>
-                </div>
-                <Button type="button" variant="outline" size="sm" icon={<LockKeyhole size={13} />} onClick={() => openModal("password")}>
-                  Đổi mật khẩu
-                </Button>
-              </div>
-            </div>
-
-            <div className="border-t border-line pt-4">
-              <h3 className="text-xs font-semibold text-ink mb-2">Phiên đăng nhập & Thiết bị</h3>
-              <p className="text-xs text-muted mb-3">
-                {isRealApi("ACCOUNT_API")
-                  ? `${security?.currentBrowser || "Trình duyệt hiện tại"} · ${security?.currentOperatingSystem || "Thiết bị"} · ${sessions.length} phiên hoạt động`
-                  : "Phiên hiện tại · Chrome · Windows"}
-              </p>
-              <Button type="button" variant="outline" size="sm" icon={<LogOut size={13} />} onClick={() => openModal("devices")}>
-                Đăng xuất các thiết bị khác
-              </Button>
-            </div>
-
-            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-xs font-semibold text-ink">Bản sao dữ liệu cá nhân</h3>
-                <p className="text-[11px] text-muted">Xuất toàn bộ thông tin hồ sơ và sở thích dưới dạng JSON.</p>
-              </div>
-              <Button type="button" variant="outline" size="sm" icon={<Download size={13} />} onClick={downloadProfile}>
-                Tải dữ liệu
-              </Button>
-            </div>
-
-            <div className="border-t border-line pt-4">
-              <button
-                type="button"
-                onClick={() => openModal("delete")}
-                className="inline-flex items-center gap-1.5 text-xs text-danger hover:underline font-medium"
-              >
-                <Trash2 size={13} /> Yêu cầu xóa tài khoản vĩnh viễn
-              </button>
-            </div>
-          </Card>
-        </div>
+        <ProfilePrivacyTab
+          draft={draft}
+          verified={verified}
+          security={security}
+          session={session}
+          sessions={sessions}
+          openModal={openModal}
+          downloadProfile={downloadProfile}
+          formatDate={formatDate}
+        />
       )}
 
-      {/* ========================================================================= */}
-      {/* FOLLOWERS / FOLLOWING MODAL (TIKTOK STYLE) */}
-      {/* ========================================================================= */}
-      {followModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="presentation"
-          onClick={(e) => { if (e.target === e.currentTarget) setFollowModal(null); }}
-        >
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="font-serif text-base font-bold text-ink">
-                {followModal === "followers" ? "Người theo dõi" : "Đang theo dõi"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setFollowModal(null)}
-                className="grid size-7 place-items-center rounded-full text-muted hover:bg-neutral-soft hover:text-ink"
-              >
-                <X size={16} />
-              </button>
-            </div>
+      <ProfileFollowModal
+        followModal={followModal}
+        followers={followers}
+        following={following}
+        session={session}
+        onClose={() => setFollowModal(null)}
+      />
 
-            <div className="mt-3 max-h-80 overflow-y-auto divide-y divide-line/60">
-              {followModal === "followers" ? (
-                followers.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-muted">Chưa có người theo dõi nào.</p>
-                ) : (
-                  followers.map((user) => {
-                    const uid = user.userId || user.id;
-                    return (
-                      <Link
-                        key={uid}
-                        to={isCurrentUserId(session, uid) ? "/profile" : `/profile/${uid}`}
-                        onClick={() => setFollowModal(null)}
-                        className="-mx-1.5 flex items-center gap-3 rounded-lg px-1.5 py-2.5 transition hover:bg-neutral-soft/60"
-                      >
-                        <img
-                          src={normalizeImageUrl(user.avatarUrl)}
-                          alt=""
-                          className="size-9 rounded-full object-cover"
-                          onError={(e) => { e.currentTarget.src = emptyImage; }}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-ink">
-                            {user.displayName || user.name}
-                          </p>
-                          <p className="truncate text-[11px] text-muted">
-                            @{user.username || `user${uid}`}
-                          </p>
-                        </div>
-                      </Link>
-                    );
-                  })
-                )
-              ) : following.length === 0 ? (
-                <p className="py-8 text-center text-xs text-muted">Chưa theo dõi người dùng nào.</p>
-              ) : (
-                following.map((user) => {
-                  const uid = user.userId || user.id;
-                  return (
-                    <Link
-                      key={uid}
-                      to={isCurrentUserId(session, uid) ? "/profile" : `/profile/${uid}`}
-                      onClick={() => setFollowModal(null)}
-                      className="-mx-1.5 flex items-center gap-3 rounded-lg px-1.5 py-2.5 transition hover:bg-neutral-soft/60"
-                    >
-                      <img
-                        src={normalizeImageUrl(user.avatarUrl)}
-                        alt=""
-                        className="size-9 rounded-full object-cover"
-                        onError={(e) => { e.currentTarget.src = emptyImage; }}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-ink">
-                          {user.displayName || user.name}
-                        </p>
-                        <p className="truncate text-[11px] text-muted">
-                          @{user.username || `user${uid}`}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Account Modals */}
       {modal && (
         <ProfileDialog
           live={isRealApi("ACCOUNT_API")}
@@ -1913,36 +1089,12 @@ export default function UserProfilePage() {
         />
       )}
 
-      {avatarPreviewOpen && draft.avatar && (
-        <div
-          className="fixed inset-0 z-[60] grid place-items-center bg-black/80 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setAvatarPreviewOpen(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Ảnh đại diện ${draft.name}`}
-            className="relative"
-          >
-            <button
-              type="button"
-              onClick={() => setAvatarPreviewOpen(false)}
-              aria-label="Đóng ảnh đại diện"
-              className="absolute -top-3 -right-3 grid size-9 place-items-center rounded-full bg-white text-ink shadow-lg hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-            <img
-              src={draft.avatar}
-              alt={`Ảnh đại diện ${draft.name}`}
-              className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain shadow-2xl"
-              onError={(event) => { event.currentTarget.src = emptyImage; }}
-            />
-          </section>
-        </div>
-      )}
+      <ProfileAvatarLightbox
+        open={avatarPreviewOpen}
+        avatar={draft.avatar}
+        name={draft.name}
+        onClose={() => setAvatarPreviewOpen(false)}
+      />
 
       {/* Footer link & Logout */}
       <div className="mt-8 text-right text-xs text-muted">

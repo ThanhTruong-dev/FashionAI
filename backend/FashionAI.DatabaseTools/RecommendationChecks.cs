@@ -36,7 +36,6 @@ internal static class RecommendationChecks
                 var post = new Post { User = user, Caption = "Schema verification" };
                 var comment = new Comment { Post = post, User = user, Content = "Schema verification" };
                 var postImage = new PostImage { Post = post, ImageUrl = "https://example.invalid/post.png", SortOrder = 0 };
-                var hashtag = new Hashtag { Name = suffix };
                 var report = new Report { Reporter = otherUser, Post = post, Reason = "Schema verification" };
                 var plan = new VipPlan { Name = "Schema verification", CreditsPerPeriod = 10, DurationDays = 30, DemoPrice = 0 };
                 var subscription = new VipSubscription { User = user, Plan = plan, StartsAt = DateTime.UtcNow, EndsAt = DateTime.UtcNow.AddDays(30) };
@@ -73,7 +72,7 @@ internal static class RecommendationChecks
                 var supportMessage = new MerchantSupportMessage { Ticket = supportTicket, SenderUser = user, Content = "Rolled-back support fixture" };
 
                 db.AddRange(user, otherUser, role, style, occasion, profile, merchant, category, product, external, request, run, otherRun, bothTargetsRun,
-                    internalItem, externalItem, post, comment, hashtag, report, plan, subscription, campaign, impression,
+                    internalItem, externalItem, post, comment, report, plan, subscription, campaign, impression,
                     look,
                     new CatalogLookPin { Look = look, Product = product, X = 0.5m, Y = 0.5m },
                     // Id=0 requests a generated key; never reuse or modify the seeded Id=1 settings.
@@ -91,12 +90,10 @@ internal static class RecommendationChecks
                     new PasswordResetToken { User = user, TokenHash = suffix, ExpiresAt = DateTime.UtcNow.AddMinutes(10) },
                     new FashionProfileStyle { FashionProfile = profile, Style = style },
                     new Follow { Follower = otherUser, Following = user },
-                    new PostProduct { Post = post, Product = product },
                     new PostSave { Post = post, User = user },
                     new PostLike { Post = post, User = user },
                     new CommentLike { Comment = comment, User = user },
                     postImage,
-                    new PostHashtag { Post = post, Hashtag = hashtag },
                     new ProductImage { Product = product, ImageUrl = "https://example.invalid/product.png", SortOrder = 0 },
                     new CampaignProduct { Campaign = campaign, Product = product },
                     new CampaignStyleTag { Campaign = campaign, Style = style },

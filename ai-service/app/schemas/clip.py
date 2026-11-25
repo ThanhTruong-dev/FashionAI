@@ -1,1 +1,0 @@
-# TODO: Define CLIP request and response schemas.

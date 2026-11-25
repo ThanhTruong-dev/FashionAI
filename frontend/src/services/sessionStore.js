@@ -1,4 +1,5 @@
 const KEY = "fashionai_live_session";
+const REMEMBER_EMAIL_KEY = "fashionai_remember_email";
 const CHANGED_EVENT = "fashionai-session-changed";
 
 export function resolveUploadUrl(url) {
@@ -54,11 +55,35 @@ export function clearSession() {
   notifySessionChanged();
 }
 
+export function isSessionPersistent() {
+  try {
+    return sessionStorage.getItem(KEY) === null && localStorage.getItem(KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function getRememberedEmail() {
+  try {
+    return localStorage.getItem(REMEMBER_EMAIL_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setRememberedEmail(email) {
+  if (!email) return;
+  try {
+    localStorage.setItem(REMEMBER_EMAIL_KEY, String(email).trim());
+  } catch {
+    /* Email hint is optional when storage is unavailable. */
+  }
+}
+
 export function patchSession(updates) {
   const current = readSession();
   if (!current) return null;
-  const remember = sessionStorage.getItem(KEY) === null && localStorage.getItem(KEY) !== null;
-  return writeSession({ ...current, ...updates }, remember);
+  return writeSession({ ...current, ...updates }, isSessionPersistent());
 }
 
 export function sessionFromAuthResponse(data) {

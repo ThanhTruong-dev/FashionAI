@@ -15,12 +15,7 @@ import { listSupport } from "../../services/merchantSupportService";
 import { getAllMasterData } from "../../services/masterDataService";
 import { getProductTrendSummary } from "../../services/productTrendService";
 import { isRealApi } from "../../config/features";
-
-const compactMoney = new Intl.NumberFormat("vi-VN", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-const fullInt = new Intl.NumberFormat("vi-VN");
+import { formatCompactNumber, formatNumber } from "../../utils/formatPrice";
 
 const linkPillClass =
   "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-white px-2.5 py-1 text-[10px] font-semibold text-primary transition hover:border-primary hover:bg-primary-soft";
@@ -109,7 +104,7 @@ function DonutChart({ segments, centerLabel, centerValue, ariaLabel }) {
                 <span className="truncate">{seg.label}</span>
               </span>
               <span className="shrink-0 font-semibold text-ink">
-                {seg.displayValue ?? fullInt.format(val)}
+                {seg.displayValue ?? formatNumber(val)}
                 <span className="ml-1 font-normal text-muted">({pct}%)</span>
               </span>
             </li>
@@ -137,7 +132,7 @@ function HorizontalBarGroup({ rows, maxOverride = null }) {
             <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
               <span className="truncate text-muted">{row.label}</span>
               <span className="shrink-0 font-semibold text-ink">
-                {row.displayValue ?? fullInt.format(val)}
+                {row.displayValue ?? formatNumber(val)}
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-[#f1ecea]">
@@ -177,7 +172,7 @@ function MiniRevenueBars({ points }) {
             <div
               key={p.date || idx}
               className="flex flex-1 flex-col items-center justify-end gap-0.5"
-              title={`${p.label}: VIP ${compactMoney.format(p.vip || 0)} ₫ · QC ${compactMoney.format(p.ads || 0)} ₫`}
+              title={`${p.label}: VIP ${formatCompactNumber(p.vip || 0)} ₫ · QC ${formatCompactNumber(p.ads || 0)} ₫`}
             >
               <div className="flex w-full max-w-[14px] flex-col-reverse overflow-hidden rounded-t">
                 {vipH > 0 && <div style={{ height: `${Math.max(3, vipH)}px`, backgroundColor: "#68182c" }} />}
@@ -280,12 +275,15 @@ export default function AdminDashboard() {
   }, [days, realApiActive]);
 
   useEffect(() => {
-    loadAllStats();
+    const timer = window.setTimeout(() => {
+      loadAllStats();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadAllStats]);
 
   // 1. Users & Merchants data
-  const users = rawOverview?.users || {};
-  const merchants = rawOverview?.merchants || {};
+  const users = useMemo(() => rawOverview?.users || {}, [rawOverview?.users]);
+  const merchants = useMemo(() => rawOverview?.merchants || {}, [rawOverview?.merchants]);
   const merchantSegments = useMemo(
     () => [
       { label: "Đang hoạt động", value: merchants.active_merchants || 0, color: "#10b981" },
@@ -313,13 +311,13 @@ export default function AdminDashboard() {
       {
         label: "Gói VIP & Lượt AI",
         value: vipRevenue,
-        displayValue: `${compactMoney.format(vipRevenue)} ₫`,
+        displayValue: `${formatCompactNumber(vipRevenue)} ₫`,
         color: "#68182c",
       },
       {
         label: "Quảng cáo Merchant",
         value: adRevenue,
-        displayValue: `${compactMoney.format(adRevenue)} ₫`,
+        displayValue: `${formatCompactNumber(adRevenue)} ₫`,
         color: "#bd8b59",
       },
     ],
@@ -340,8 +338,8 @@ export default function AdminDashboard() {
   );
 
   // 3. Moderation & Community
-  const moderation = rawOverview?.moderation || {};
-  const community = rawOverview?.community || {};
+  const moderation = useMemo(() => rawOverview?.moderation || {}, [rawOverview?.moderation]);
+  const community = useMemo(() => rawOverview?.community || {}, [rawOverview?.community]);
   const moderationSegments = useMemo(
     () => [
       { label: "Chờ xử lý", value: moderation.pending_reports || 0, color: "#d97706" },
@@ -390,8 +388,8 @@ export default function AdminDashboard() {
   }, [supportTickets]);
 
   // 5. Products, Campaigns & AI Sentiment
-  const products = rawOverview?.products || {};
-  const campaigns = rawOverview?.campaigns || {};
+  const products = useMemo(() => rawOverview?.products || {}, [rawOverview?.products]);
+  const campaigns = useMemo(() => rawOverview?.campaigns || {}, [rawOverview?.campaigns]);
   const campaignSegments = useMemo(
     () => [
       { label: "Đang chạy", value: campaigns.active_campaigns || 0, color: "#10b981" },
@@ -553,12 +551,12 @@ export default function AdminDashboard() {
             <DonutChart
               segments={merchantSegments}
               centerLabel="Nhà bán hàng"
-              centerValue={fullInt.format(merchants.total_merchants || 0)}
+              centerValue={formatNumber(merchants.total_merchants || 0)}
               ariaLabel="Biểu đồ phân bổ trạng thái nhà bán hàng"
             />
             <div className="border-t border-divider pt-4">
               <p className="mb-2.5 text-[10px] font-bold tracking-wider text-muted uppercase">
-                Tăng trưởng người dùng ({fullInt.format(users.total_users || 0)} tổng)
+                Tăng trưởng người dùng ({formatNumber(users.total_users || 0)} tổng)
               </p>
               <HorizontalBarGroup
                 rows={userGrowthBars}
@@ -581,7 +579,7 @@ export default function AdminDashboard() {
             <DonutChart
               segments={revenueSegments}
               centerLabel="Tổng thu"
-              centerValue={`${compactMoney.format(totalRevenue)} ₫`}
+              centerValue={`${formatCompactNumber(totalRevenue)} ₫`}
               ariaLabel="Biểu đồ cơ cấu doanh thu VIP và Quảng cáo"
             />
             <div className="border-t border-divider pt-4">
@@ -611,7 +609,7 @@ export default function AdminDashboard() {
             <DonutChart
               segments={moderationSegments}
               centerLabel="Báo cáo"
-              centerValue={fullInt.format(moderation.total_reports || 0)}
+              centerValue={formatNumber(moderation.total_reports || 0)}
               ariaLabel="Biểu đồ trạng thái báo cáo kiểm duyệt nội dung"
             />
             <div className="border-t border-divider pt-4">
@@ -636,7 +634,7 @@ export default function AdminDashboard() {
             <DonutChart
               segments={supportStatusSegments}
               centerLabel="Yêu cầu"
-              centerValue={fullInt.format(supportTickets.length)}
+              centerValue={formatNumber(supportTickets.length)}
               ariaLabel="Biểu đồ trạng thái phản hồi nhà bán hàng"
             />
             <div className="border-t border-divider pt-4">
@@ -661,7 +659,7 @@ export default function AdminDashboard() {
             <DonutChart
               segments={campaignSegments}
               centerLabel="Chiến dịch"
-              centerValue={fullInt.format(campaigns.total_campaigns || 0)}
+              centerValue={formatNumber(campaigns.total_campaigns || 0)}
               ariaLabel="Biểu đồ trạng thái chiến dịch quảng cáo"
             />
             <div className="border-t border-divider pt-4">
@@ -689,7 +687,7 @@ export default function AdminDashboard() {
                 { label: "Đang tạm ẩn", value: masterTotalInactive, color: "#94a3b8" },
               ]}
               centerLabel="Mục dữ liệu"
-              centerValue={fullInt.format(masterItems.length)}
+              centerValue={formatNumber(masterItems.length)}
               ariaLabel="Biểu đồ tỷ lệ mục Master Data đang hoạt động"
             />
             <div className="border-t border-divider pt-4">

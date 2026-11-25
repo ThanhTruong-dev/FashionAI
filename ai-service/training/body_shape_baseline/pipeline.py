@@ -44,7 +44,7 @@ DIRECTML_METADATA = {
     "source": "https://pypi.org/pypi/torch-directml/0.2.5.dev240914/json",
 }
 PROTECTED = (
-    "models/fashionnet.pt", "test_fashionnet.py", "models/products.csv", "models/product_emb.npy",
+    "models/fashionnet.pt", "app/services/fashionnet_model.py", "models/products.csv", "models/product_emb.npy",
     "weights/yolov8n-pose.pt", "weights/yolov8n-seg.pt", "app/services/pose_detector.py",
     "app/services/person_segmenter.py", "app/services/body_measurement.py", "app/services/body_outline_analyzer.py",
     "app/utils/image_utils.py", "app/utils/validators.py", "app/data_prep/roboflow_cleaning.py",

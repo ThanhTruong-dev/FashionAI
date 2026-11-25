@@ -12,31 +12,51 @@ import TransactionDetailModal from "../../components/admin/financial/Transaction
 import { financialPeriodOptions } from "../../mocks/financialAnalytics";
 import { errorMessage } from "../../services/apiErrors";
 import { exportAdminFinancialReport, getAdminFinancialAnalytics } from "../../services/adminFinancialAnalyticsService";
-
-const currency = new Intl.NumberFormat("vi-VN");
-const integer = new Intl.NumberFormat("vi-VN");
+import formatPrice, { formatNumber } from "../../utils/formatPrice";
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 const timestampFormat = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const tabs = [{ id: "finance", label: "Tổng quan tài chính" }, { id: "ctr", label: "Thống kê CTR" }];
 const transactionTypeOptions = ["Tất cả loại", "Quảng cáo", "Đăng ký VIP"];
 
 function isoDate(date) {
-  return date.toISOString().slice(0, 10);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getCurrentMonthRange(now = new Date()) {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  return {
+    start: isoDate(new Date(year, month, 1)),
+    end: isoDate(new Date(year, month + 1, 0)),
+  };
+}
+
+function getCurrentQuarterRange(now = new Date()) {
+  const year = now.getFullYear();
+  const quarterStartMonth = Math.floor(now.getMonth() / 3) * 3;
+  return {
+    start: isoDate(new Date(year, quarterStartMonth, 1)),
+    end: isoDate(new Date(year, quarterStartMonth + 3, 0)),
+  };
 }
 
 function shiftDate(value, days) {
   const date = new Date(`${value}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
-  return isoDate(date);
+  return date.toISOString().slice(0, 10);
 }
 
 function getRange(period, customStart, customEnd) {
-  const today = isoDate(new Date());
+  const now = new Date();
+  const today = isoDate(now);
   if (period === "today") return { start: today, end: today };
   if (period === "7days") return { start: shiftDate(today, -6), end: today };
-  if (period === "quarter") return { start: "2026-10-01", end: "2026-12-31" };
+  if (period === "quarter") return getCurrentQuarterRange(now);
   if (period === "custom") return { start: customStart, end: customEnd };
-  return { start: "2026-10-01", end: "2026-10-31" };
+  return getCurrentMonthRange(now);
 }
 
 function CtrComparisonChart({ points }) {
@@ -59,7 +79,7 @@ function CtrComparisonChart({ points }) {
     <AdminCard title="Lượt hiển thị & Lượt nhấp quảng cáo" action={<span className="rounded bg-primary-soft px-2 py-1 text-[9px] font-semibold text-primary">THEO NGÀY</span>}>
       <div className="mb-3 flex flex-wrap gap-4 text-[10px] text-muted"><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-primary" />Lượt hiển thị</span><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-[#bd8b59]" />Lượt nhấp quảng cáo</span></div>
       {points.length ? <div className="overflow-hidden"><svg className="block aspect-[680/250] w-full" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Biểu đồ so sánh impressions và click chuyển hướng">
-        {[0, 0.5, 1].map((ratio) => <g key={ratio}><line x1={left} y1={top + plotHeight * (1 - ratio)} x2={width - right} y2={top + plotHeight * (1 - ratio)} stroke="#e8e2df" /><text x={left - 8} y={top + plotHeight * (1 - ratio) + 4} textAnchor="end" fill="#807977" fontSize="9">{integer.format(Math.round(maxImpressions * ratio))}</text><text x={width - right + 8} y={top + plotHeight * (1 - ratio) + 4} fill="#807977" fontSize="9">{integer.format(Math.round(maxClicks * ratio))}</text></g>)}
+        {[0, 0.5, 1].map((ratio) => <g key={ratio}><line x1={left} y1={top + plotHeight * (1 - ratio)} x2={width - right} y2={top + plotHeight * (1 - ratio)} stroke="#e8e2df" /><text x={left - 8} y={top + plotHeight * (1 - ratio) + 4} textAnchor="end" fill="#807977" fontSize="9">{formatNumber(Math.round(maxImpressions * ratio))}</text><text x={width - right + 8} y={top + plotHeight * (1 - ratio) + 4} fill="#807977" fontSize="9">{formatNumber(Math.round(maxClicks * ratio))}</text></g>)}
         <path d={path("impressions", maxImpressions)} fill="none" stroke="#68182c" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         <path d={path("clicks", maxClicks)} fill="none" stroke="#bd8b59" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         {points.map((point, index) => index % labelStep === 0 || index === points.length - 1 ? <text key={point.date} x={x(index)} y={height - 12} textAnchor={index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"} fill="#696260" fontSize="9">{point.label}</text> : null)}
@@ -71,8 +91,8 @@ function CtrComparisonChart({ points }) {
 
 export default function AdminFinancialAnalyticsPage() {
   const [period, setPeriod] = useState("month");
-  const [customStart, setCustomStart] = useState("2026-10-01");
-  const [customEnd, setCustomEnd] = useState("2026-10-31");
+  const [customStart, setCustomStart] = useState(() => getCurrentMonthRange().start);
+  const [customEnd, setCustomEnd] = useState(() => getCurrentMonthRange().end);
   const [activeTab, setActiveTab] = useState("finance");
   const [transactionType, setTransactionType] = useState("");
   const [search, setSearch] = useState("");
@@ -146,7 +166,7 @@ export default function AdminFinancialAnalyticsPage() {
     { key: "id", label: "Mã giao dịch", render: (transaction) => <span className="font-medium text-ink">{transaction.id}</span> },
     { key: "revenueType", label: "Loại doanh thu", render: (transaction) => <StatusBadge tone={transaction.revenueType === "Quảng cáo" ? "primary" : "neutral"}>{transaction.revenueType}</StatusBadge> },
     { key: "payerName", label: "Người thanh toán", render: (transaction) => <span>{transaction.payerName}<small className="mt-0.5 block text-muted">{transaction.payerRole}</small></span> },
-    { key: "amount", label: "Số tiền", render: (transaction) => `${currency.format(transaction.amount)} ₫` },
+    { key: "amount", label: "Số tiền", render: (transaction) => formatPrice(transaction.amount) },
     { key: "method", label: "Phương thức" },
     { key: "status", label: "Trạng thái", render: (transaction) => <StatusBadge tone={transaction.status === "Thành công" ? "primary" : "warning"}>{transaction.status}</StatusBadge> },
     { key: "createdAt", label: "Ngày tạo", render: (transaction) => timestampFormat.format(new Date(transaction.createdAt)) },
@@ -154,9 +174,9 @@ export default function AdminFinancialAnalyticsPage() {
   ];
   const merchantColumns = [
     { key: "name", label: "Merchant" },
-    { key: "spending", label: "Chi tiêu Ads", render: (merchant) => `${currency.format(merchant.spending)} ₫` },
-    { key: "campaignCount", label: "Campaign", render: (merchant) => integer.format(merchant.campaignCount) },
-    { key: "clicks", label: "Lượt nhấp QC", render: (merchant) => integer.format(merchant.clicks) },
+    { key: "spending", label: "Chi tiêu Ads", render: (merchant) => formatPrice(merchant.spending) },
+    { key: "campaignCount", label: "Campaign", render: (merchant) => formatNumber(merchant.campaignCount) },
+    { key: "clicks", label: "Lượt nhấp QC", render: (merchant) => formatNumber(merchant.clicks) },
   ];
 
   const exportCsv = async () => {
@@ -175,15 +195,15 @@ export default function AdminFinancialAnalyticsPage() {
 
   const growthNote = growth === null ? "Chưa có dữ liệu kỳ trước để so sánh" : `${growth >= 0 ? "↗" : "↘"} ${Math.abs(growth).toFixed(1).replace(".", ",")}% so với kỳ trước`;
   const summaryCards = activeTab === "finance" ? [
-    { label: "Tổng doanh thu", value: `${currency.format(revenue)} ₫`, note: growthNote },
-    { label: "Doanh thu quảng cáo", value: `${currency.format(adRevenue)} ₫`, note: "Sponsored Ads · Giao dịch thành công" },
-    { label: "Doanh thu đăng ký VIP", value: `${currency.format(vipRevenue)} ₫`, note: `${successfulTransactions.filter((item) => item.revenueType === "Đăng ký VIP").length} lượt nâng cấp thành công` },
-    { label: "Tổng lượt click chuyển hướng", value: integer.format(affiliateClicks), note: "Lượt nhấp Mua ngay · Shopee / Lazada" },
+    { label: "Tổng doanh thu", value: formatPrice(revenue), note: growthNote },
+    { label: "Doanh thu quảng cáo", value: formatPrice(adRevenue), note: "Sponsored Ads · Giao dịch thành công" },
+    { label: "Doanh thu đăng ký VIP", value: formatPrice(vipRevenue), note: `${successfulTransactions.filter((item) => item.revenueType === "Đăng ký VIP").length} lượt nâng cấp thành công` },
+    { label: "Tổng lượt click chuyển hướng", value: formatNumber(affiliateClicks), note: "Lượt nhấp Mua ngay · Shopee / Lazada" },
   ] : [
-    { label: "Tổng lượt hiển thị", value: integer.format(totalImpressions), note: "Lượt hiển thị bài tài trợ" },
-    { label: "Lượt nhấp quảng cáo", value: integer.format(totalPpcClicks), note: "Nhấp chuyển hướng sang cửa hàng" },
+    { label: "Tổng lượt hiển thị", value: formatNumber(totalImpressions), note: "Lượt hiển thị bài tài trợ" },
+    { label: "Lượt nhấp quảng cáo", value: formatNumber(totalPpcClicks), note: "Nhấp chuyển hướng sang cửa hàng" },
     { label: "Tỷ lệ nhấp (CTR)", value: `${totalCtr.toFixed(2).replace(".", ",")}%`, note: "Lượt nhấp / tổng lượt hiển thị" },
-    { label: "Ngày có dữ liệu", value: integer.format(ctrPoints.length), note: "Dữ liệu CTR minh họa theo ngày" },
+    { label: "Ngày có dữ liệu", value: formatNumber(ctrPoints.length), note: "Dữ liệu CTR minh họa theo ngày" },
   ];
 
   const changeTab = (tabId) => {
@@ -259,8 +279,8 @@ export default function AdminFinancialAnalyticsPage() {
         <CtrComparisonChart points={ctrPoints} />
         <AdminCard title="Tóm tắt hiệu quả chuyển hướng">
           <div className="grid gap-3 text-[10px] sm:grid-cols-3">
-            <p className="rounded-md bg-cream p-3 text-muted">Hiển thị tài trợ<strong className="mt-1 block text-sm text-ink">{integer.format(totalImpressions)}</strong></p>
-            <p className="rounded-md bg-cream p-3 text-muted">Lượt nhấp quảng cáo<strong className="mt-1 block text-sm text-ink">{integer.format(totalPpcClicks)}</strong></p>
+            <p className="rounded-md bg-cream p-3 text-muted">Hiển thị tài trợ<strong className="mt-1 block text-sm text-ink">{formatNumber(totalImpressions)}</strong></p>
+            <p className="rounded-md bg-cream p-3 text-muted">Lượt nhấp quảng cáo<strong className="mt-1 block text-sm text-ink">{formatNumber(totalPpcClicks)}</strong></p>
             <p className="rounded-md bg-cream p-3 text-muted">CTR tổng<strong className="mt-1 block text-sm text-ink">{totalCtr.toFixed(2).replace(".", ",")} %</strong></p>
           </div>
           <p className="mt-3 text-[9px] leading-4 text-muted">CTR được tính bằng tổng click chuyển hướng chia cho tổng lượt hiển thị; không dùng trung bình CTR theo ngày.</p>

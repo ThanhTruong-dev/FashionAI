@@ -1,5 +1,7 @@
 import formatPrice from "../../utils/formatPrice";
-import { useMemo, useState } from "react";
+import { formatStyleLabel } from "../../utils/fashionLabels";
+import { getFashionProfile } from "../../services/recommendService";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { emptyImage, isCurrentUserId } from "../../services/communityService";
@@ -66,6 +68,54 @@ export default function CommunityPage() {
   const [activeTab, setActiveTab] = useState("for-you");
   const [selectedStyle, setSelectedStyle] = useState("");
   const [query, setQuery] = useState("");
+  const [loadedProfileState, setLoadedProfileState] = useState({ key: "", styles: [] });
+  const profileSessionKey = isLive && session ? String(session.id || session.accountId || session.email || "user") : "";
+
+  useEffect(() => {
+    if (!profileSessionKey) return undefined;
+    let active = true;
+    getFashionProfile()
+      .then((profile) => {
+        if (!active) return;
+        setLoadedProfileState({
+          key: profileSessionKey,
+          styles: Array.isArray(profile?.styles) ? profile.styles : [],
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadedProfileState({ key: profileSessionKey, styles: [] });
+      });
+    return () => { active = false; };
+  }, [profileSessionKey]);
+
+  const profileStyles = profileSessionKey && loadedProfileState.key === profileSessionKey
+    ? loadedProfileState.styles
+    : [];
+
+  const topics = useMemo(() => {
+    if (!isLive) return communityTopics;
+    const counts = new Map();
+    posts.forEach((post) => {
+      const postTime = new Date(post.createdAt || 0).getTime() || 0;
+      (post.hashtags || []).forEach((rawTag) => {
+        const tag = String(rawTag || "").trim();
+        if (!tag) return;
+        const key = tag.toLowerCase();
+        const existing = counts.get(key);
+        if (existing) {
+          existing.posts += 1;
+          if (postTime > existing.latestAt) existing.latestAt = postTime;
+        } else {
+          counts.set(key, { tag, posts: 1, latestAt: postTime });
+        }
+      });
+    });
+    return [...counts.values()]
+      .sort((a, b) => (b.posts - a.posts) || (b.latestAt - a.latestAt))
+      .slice(0, 5)
+      .map(({ tag, posts: count }) => ({ tag, posts: count }));
+  }, [isLive, posts]);
 
   const cleanQuery = useMemo(
     () => normalizeSearchText(query.trim().replace(/^#/, "")),
@@ -347,21 +397,31 @@ export default function CommunityPage() {
               <Hash size={16} className="text-primary" aria-hidden="true" />
               Chủ đề hôm nay
             </h2>
-            <div className="space-y-3">
-              {communityTopics.map((topic) => (
-                <button
-                  type="button"
-                  key={topic.tag}
-                  onClick={() => setQuery(`#${topic.tag}`)}
-                  className="block w-full text-left hover:text-primary"
-                >
-                  <span className="block text-xs font-semibold">#{topic.tag}</span>
-                  <span className="mt-0.5 block text-[11px] text-muted">
-                    {topic.posts} bài đăng
-                  </span>
-                </button>
-              ))}
-            </div>
+            {topics.length > 0 ? (
+              <div className="space-y-3">
+                {topics.map((topic) => {
+                  const active = cleanQuery === normalizeSearchText(topic.tag);
+                  return (
+                    <button
+                      type="button"
+                      key={topic.tag}
+                      onClick={() => setQuery(active ? "" : `#${topic.tag}`)}
+                      aria-pressed={active}
+                      className={`block w-full text-left transition ${active ? "text-primary" : "hover:text-primary"}`}
+                    >
+                      <span className="block text-xs font-semibold">#{topic.tag}</span>
+                      <span className="mt-0.5 block text-[11px] text-muted">
+                        {topic.posts} bài đăng
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs leading-5 text-muted">
+                Chưa có chủ đề nổi bật. Hãy thêm #hashtag khi đăng bài!
+              </p>
+            )}
           </Card>
 
           <Card className="bg-primary-soft/50 p-4">
@@ -372,10 +432,48 @@ export default function CommunityPage() {
             <p className="text-xs leading-5 text-muted">
               Gợi ý dựa trên gu bạn đã chọn và những bài viết bạn tương tác.
             </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <Badge variant="primary">Tối giản</Badge>
-              <Badge variant="neutral">Cổ điển</Badge>
-            </div>
+            {isLive ? (
+              profileStyles.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {profileStyles.map((style, index) => {
+                    const matchedStyle = communityStyles.find(
+                      (candidate) => candidate.toLowerCase() === String(style || "").trim().toLowerCase(),
+                    );
+                    const label = formatStyleLabel(style);
+                    if (matchedStyle) {
+                      const active = selectedStyle === matchedStyle;
+                      return (
+                        <button
+                          key={style}
+                          type="button"
+                          onClick={() => setSelectedStyle(active ? "" : matchedStyle)}
+                          className="rounded-full focus-visible:outline-2 focus-visible:outline-primary"
+                        >
+                          <Badge variant={active ? "primary" : "neutral"}>{label}</Badge>
+                        </button>
+                      );
+                    }
+                    return (
+                      <Badge key={style} variant={index === 0 ? "primary" : "neutral"}>
+                        {label}
+                      </Badge>
+                    );
+                  })}
+                </div>
+              ) : (
+                <Link
+                  to={session ? "/profile" : "/login"}
+                  className="mt-3 inline-block text-xs font-semibold text-primary hover:underline"
+                >
+                  {session ? "Thiết lập gu thời trang →" : "Đăng nhập để lưu gu thời trang →"}
+                </Link>
+              )
+            ) : (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <Badge variant="primary">Tối giản</Badge>
+                <Badge variant="neutral">Cổ điển</Badge>
+              </div>
+            )}
           </Card>
         </aside>
 

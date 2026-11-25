@@ -6,6 +6,7 @@ import { useAuth } from "../../hooks/useAuth";
 import Input from "../../components/common/Input";
 import AuthIntro from "../../components/auth/AuthIntro";
 import PasswordField from "../../components/common/PasswordField";
+import { getRememberedEmail } from "../../services/sessionStore";
 
 /* ─── helpers ─── */
 function validateEmail(v) {
@@ -60,17 +61,11 @@ export default function LoginPage() {
   const googleButtonRef = useRef(null);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "190727400309-l6v6off2aoeudrtueeodj62e7c1lrsbd.apps.googleusercontent.com";
 
-  const [form, setForm] = useState(() => {
-    try {
-      return {
-        email: localStorage.getItem("fashionai_remember_email") || "",
-        password: "",
-        remember: false,
-      };
-    } catch {
-      return { email: "", password: "", remember: false };
-    }
-  });
+  const [form, setForm] = useState(() => ({
+    email: getRememberedEmail(),
+    password: "",
+    remember: false,
+  }));
   const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
 

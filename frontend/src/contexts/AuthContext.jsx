@@ -1,6 +1,6 @@
 import { isRealApi } from "../config/features";
 import { loginAccount, loginWithGoogle as loginWithGoogleAccount, registerAccount } from "../services/authService";
-import { readSession, writeSession, clearSession, patchSession, sessionFromAuthResponse } from "../services/sessionStore";
+import { readSession, writeSession, clearSession, patchSession, sessionFromAuthResponse, isSessionPersistent, setRememberedEmail } from "../services/sessionStore";
 import { revokeSession } from "../services/api";
 import { getAccount, accountView, saveAccount, saveFashion } from "../services/accountService";
 import { errorMessage, fieldErrors } from "../services/apiErrors";
@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
         const next = writeSession(sessionFromAuthResponse(data), remember);
         setSession(next);
         if (remember) {
-          try { localStorage.setItem("fashionai_remember_email", email.trim()); } catch { /* Email hint is optional. */ }
+          setRememberedEmail(email);
         }
         return { ok: true, user: next };
       }
@@ -48,7 +48,7 @@ export function AuthProvider({ children }) {
       }
       const safe = setDemoSession(user);
       if (remember) {
-        try { localStorage.setItem("fashionai_remember_email", user.email); } catch { /* Storage may be unavailable. */ }
+        setRememberedEmail(user.email);
       }
       setSession(safe);
       return { ok: true, user: safe };
@@ -169,7 +169,7 @@ export function AuthProvider({ children }) {
     const previous = readSession();
     const shouldRemember = typeof remember === "boolean"
       ? remember
-      : sessionStorage.getItem("fashionai_live_session") === null && localStorage.getItem("fashionai_live_session") !== null;
+      : isSessionPersistent();
     const next = writeSession(sessionFromAuthResponse(data), shouldRemember);
     setSession(next);
     if (previous?.refreshToken && previous.refreshToken !== next.refreshToken) {

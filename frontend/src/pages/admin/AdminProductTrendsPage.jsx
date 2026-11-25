@@ -3,6 +3,7 @@ import { AlertCircle, Flame, LoaderCircle, RefreshCw, Sparkles, TriangleAlert } 
 import AdminCard from "../../components/admin/AdminCard";
 import StatCard from "../../components/admin/StatCard";
 import Button from "../../components/common/Button";
+import { formatNumber } from "../../utils/formatPrice";
 import {
   analyzeAllProductTrends,
   getProductTrendSummary,
@@ -103,7 +104,10 @@ export default function AdminProductTrendsPage() {
   }, []);
 
   useEffect(() => {
-    loadSummary();
+    const timer = window.setTimeout(() => {
+      loadSummary();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadSummary]);
 
   async function handleRunAnalysis() {
@@ -191,17 +195,17 @@ export default function AdminProductTrendsPage() {
       <section className="mb-5 grid grid-cols-3 gap-3.5 max-[750px]:grid-cols-1" aria-label="Tổng quan xu hướng AI">
         <StatCard
           label="Sản phẩm đã phân tích"
-          value={summary.total_analyzed_products.toLocaleString("vi-VN")}
+          value={formatNumber(summary.total_analyzed_products)}
           note="Tổng số sản phẩm đã chạy mô hình cảm xúc & độ hot"
         />
         <StatCard
           label="Top sản phẩm xu hướng"
-          value={summary.top_hot_products.length.toLocaleString("vi-VN")}
+          value={formatNumber(summary.top_hot_products.length)}
           note="Phản hồi tích cực & tương tác nổi bật"
         />
         <StatCard
           label="Cảnh báo phản hồi tiêu cực"
-          value={summary.negative_products.length.toLocaleString("vi-VN")}
+          value={formatNumber(summary.negative_products.length)}
           note="Sản phẩm cần nhà bán hàng / quản trị rà soát"
         />
       </section>

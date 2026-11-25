@@ -64,6 +64,8 @@ public sealed class PublicMerchantProductDto
     public string? Marketplace { get; init; }
     public string? CategoryName { get; init; }
     public string Status { get; init; } = "active";
+    public int? ActiveCampaignId { get; init; }
+    public bool IsSponsored { get; init; }
 }
 
 public sealed class PublicUserProfileDto

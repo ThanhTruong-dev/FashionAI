@@ -18,8 +18,7 @@ public sealed class ProductTrendService(AppDbContext db, HttpClient httpClient, 
             throw new UnauthorizedAccessException("You do not own this product.");
 
         var comments = await db.Comments.AsNoTracking()
-            .Where(c => !c.IsDeleted && (db.PostProducts.Any(pp => pp.PostId == c.PostId && pp.ProductId == productId) ||
-                db.PostProductTags.Any(tag => tag.PostId == c.PostId && tag.ProductId == productId)))
+            .Where(c => !c.IsDeleted && db.PostProductTags.Any(tag => tag.PostId == c.PostId && tag.ProductId == productId))
             .Select(c => c.Content).ToListAsync(cancellationToken);
 
         var feedbacks = await db.AiFeedback.AsNoTracking().Where(f => f.Item != null && f.Item.ProductId == productId)

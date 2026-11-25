@@ -11,7 +11,7 @@ export const guestOccasions = ["Đi làm", "Đi chơi", "Sự kiện", "Du lịc
 export const guestOutfits = [
   {
     id: "linen-workday",
-    image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=480&auto=format&fit=crop&q=85",
     title: "Soft tailoring cho ngày bận rộn",
     author: "Linen Studio",
     style: "Minimalist",
@@ -24,7 +24,7 @@ export const guestOutfits = [
   },
   {
     id: "cotton-weekend",
-    image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=480&auto=format&fit=crop&q=85",
     title: "Sơ mi trắng, công thức không bao giờ cũ",
     author: "Mộc Wear",
     style: "Smart casual",
@@ -37,7 +37,7 @@ export const guestOutfits = [
   },
   {
     id: "city-streetwear",
-    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=480&auto=format&fit=crop&q=85",
     title: "Một chút sắc màu cho phố cuối tuần",
     author: "Khánh Trần",
     style: "Streetwear",
@@ -50,7 +50,7 @@ export const guestOutfits = [
   },
   {
     id: "vintage-evening",
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=480&auto=format&fit=crop&q=85",
     title: "Nắng chiều và một chút vintage",
     author: "Linh Nguyễn",
     style: "Vintage",
@@ -63,7 +63,7 @@ export const guestOutfits = [
   },
   {
     id: "feminine-travel",
-    image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=480&auto=format&fit=crop&q=85",
     title: "Thảnh thơi trong bảng màu kem",
     author: "Nếp Studio",
     style: "Feminine",
@@ -76,7 +76,7 @@ export const guestOutfits = [
   },
   {
     id: "tailored-minimal",
-    image: "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=480&auto=format&fit=crop&q=85",
     title: "Tối giản nhưng luôn chỉn chu",
     author: "Linen Studio",
     style: "Minimalist",
@@ -89,7 +89,7 @@ export const guestOutfits = [
   },
   {
     id: "smart-casual-coffee",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=480&auto=format&fit=crop&q=85",
     title: "Smart casual cho buổi hẹn cà phê",
     author: "Mộc Wear",
     style: "Smart casual",
@@ -102,7 +102,7 @@ export const guestOutfits = [
   },
   {
     id: "streetwear-travel",
-    image: "https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=900&auto=format&fit=crop&q=85",
+    image: "https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=480&auto=format&fit=crop&q=85",
     title: "Thoải mái qua những ngày di chuyển",
     author: "Urban Demo",
     style: "Streetwear",

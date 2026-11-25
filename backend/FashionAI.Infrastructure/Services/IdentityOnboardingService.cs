@@ -14,7 +14,7 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
 {
     private const string ContractVersion = "studio-2026-11-22-v2";
     private const string ContractText = """
-        HỢP ĐỒNG HỢP TÁC VÀ THỎA THUẬN SỬ DỤNG STUDIO NHÀ BÁN HÀNG FASHIONAI
+        THỎA THUẬN HỢP TÁC NHÀ BÁN HÀNG FASHIONAI
         Phiên bản: studio-2026-11-22-v2 | Hiệu lực từ ngày 22/11/2026
 
         Văn bản này là thỏa thuận hợp tác điện tử giữa:
@@ -48,7 +48,7 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
         ĐIỀU 6. DỮ LIỆU, THỐNG KÊ VÀ BẢO MẬT
         6.1. Bên B có trách nhiệm bảo mật thông tin đăng nhập, mật khẩu, mã xác thực và chịu trách nhiệm đối với mọi hoạt động phát sinh từ tài khoản của mình.
         6.2. Các số liệu thống kê (lượt xem, lượt nhấp CTR, xu hướng AI) được cung cấp ở dạng tổng hợp, ẩn danh nhằm bảo vệ dữ liệu cá nhân của người dùng cuối. Bên B không được sử dụng công cụ thu thập trái phép hoặc khai thác dữ liệu ngoài phạm vi Studio.
-        6.3. FashionAI lưu giữ thông tin đăng ký, toàn văn phiên bản hợp đồng, mã kiểm chứng toàn vẹn (SHA-256), thời điểm và địa chỉ IP xác nhận làm bằng chứng điện tử hợp pháp phục vụ vận hành và đối soát.
+        6.3. FashionAI lưu giữ thông tin đăng ký, toàn văn phiên bản thỏa thuận, mã kiểm chứng toàn vẹn (SHA-256), thời điểm và địa chỉ IP xác nhận làm bằng chứng điện tử hợp pháp phục vụ vận hành và đối soát.
 
         ĐIỀU 7. KIỂM DUYỆT, XỬ LÝ VI PHẠM VÀ GIẢI QUYẾT KHIẾU NẠI
         7.1. FashionAI có quyền tạm ẩn sản phẩm, tạm dừng chiến dịch quảng cáo hoặc hạn chế/khóa quyền Studio nếu phát hiện nội dung vi phạm pháp luật, gian lận thông tin, vi phạm bản quyền hoặc có nhiều phản ánh tiêu cực xác thực gây ảnh hưởng tới người dùng.
@@ -63,7 +63,7 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
         Khi Bên B tích chọn ô "Tôi đã đọc và đồng ý" và gửi biểu mẫu đăng ký Studio, Bên B xác nhận đã đọc, hiểu rõ và đồng ý bị ràng buộc bởi toàn bộ nội dung Thỏa thuận này. Xác nhận điện tử có giá trị pháp lý theo quy định của Luật Giao dịch điện tử và được lưu trữ trong hồ sơ để tra cứu lại.
         """;
 
-    public MerchantContractDto GetContract() => new(ContractVersion, "Hợp đồng hợp tác & Thỏa thuận sử dụng Studio Nhà bán hàng", ContractText);
+    public MerchantContractDto GetContract() => new(ContractVersion, "Thỏa thuận hợp tác Nhà bán hàng FashionAI", ContractText);
 
     public async Task<LoginResult> GoogleSignInAsync(GoogleSignInRequest request, LoginSessionContext session, CancellationToken cancellationToken)
     {
@@ -147,25 +147,34 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
 
     public async Task<LoginResult> EnrollMerchantAsync(Guid userId, MerchantEnrollmentRequest request, LoginSessionContext session, CancellationToken cancellationToken)
     {
-        if (!request.AcceptContract) throw new OnboardingException(400, "Bạn cần đọc và chấp thuận hợp đồng nhà bán hàng.");
-        if (request.ContractVersion != ContractVersion) throw new OnboardingException(409, "Hợp đồng đã thay đổi. Hãy tải lại và đọc phiên bản mới.");
-        if (request.ShopName.Trim().Length < 2 || request.LegalName.Trim().Length < 2)
-            throw new OnboardingException(400, "Vui lòng điền tên cửa hàng và người đại diện hợp lệ.");
+        if (!request.AcceptContract) throw new OnboardingException(400, "Bạn cần đọc và chấp thuận thỏa thuận nhà bán hàng.");
+        if (request.ContractVersion != ContractVersion) throw new OnboardingException(409, "Thỏa thuận đã thay đổi. Hãy tải lại và đọc phiên bản mới.");
+        if (request.LegalName.Trim().Length < 2)
+            throw new OnboardingException(400, "Vui lòng điền họ tên người đại diện hợp lệ.");
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         var user = await db.Users.SingleAsync(x => x.PublicId == userId, cancellationToken);
         if (user.Status != "active") throw new OnboardingException(403, "Tài khoản không được phép đăng ký Studio.");
+        var profileDisplayName = await db.UserProfiles.AsNoTracking()
+            .Where(x => x.UserId == user.Id)
+            .Select(x => x.DisplayName)
+            .FirstOrDefaultAsync(cancellationToken);
+        var resolvedShopName = !string.IsNullOrWhiteSpace(profileDisplayName)
+            ? profileDisplayName.Trim()
+            : (!string.IsNullOrWhiteSpace(request.ShopName) ? request.ShopName.Trim() : user.Username);
+        if (resolvedShopName.Length < 2)
+            throw new OnboardingException(400, "Tên tài khoản cần có ít nhất 2 ký tự trước khi đăng ký nhà bán hàng.");
         var merchant = await db.Merchants.Where(x => x.OwnerUserId == user.Id).OrderBy(x => x.Id).FirstOrDefaultAsync(cancellationToken);
         if (merchant?.Status == "rejected") throw new OnboardingException(403, "Hồ sơ cửa hàng đang bị hạn chế. Vui lòng liên hệ hỗ trợ.");
         if (merchant is null)
         {
-            merchant = new Merchant { OwnerUserId = user.Id, ShopName = request.ShopName.Trim(), Status = "pending" };
+            merchant = new Merchant { OwnerUserId = user.Id, ShopName = resolvedShopName, Status = "pending" };
             db.Merchants.Add(merchant);
             await db.SaveChangesAsync(cancellationToken);
         }
         var accepted = await db.MerchantAgreements.AnyAsync(x => x.UserId == user.Id && x.Version == ContractVersion, cancellationToken);
         if (!accepted)
         {
-            merchant.ShopName = request.ShopName.Trim();
+            merchant.ShopName = resolvedShopName;
             db.MerchantAgreements.Add(new MerchantAgreement
             {
                 MerchantId = merchant.Id, UserId = user.Id, Version = ContractVersion,

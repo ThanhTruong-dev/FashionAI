@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, ShieldCheck, Trash2, UserPlus, X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -8,6 +8,7 @@ import AccountTable from "../../components/admin/accounts/AccountTable";
 import { LockAccountPanel, UnlockAccountPanel } from "../../components/admin/accounts/AccountActionPanels";
 import MerchantVerificationPanel from "../../components/admin/accounts/MerchantVerificationPanel";
 import { errorMessage } from "../../services/apiErrors";
+import { formatNumber } from "../../utils/formatPrice";
 import {
   changeAdminAccountStatus,
   createAdminAccount,
@@ -17,7 +18,6 @@ import {
   reviewMerchantVerification,
 } from "../../services/adminAccountsService";
 
-const formatNumber = new Intl.NumberFormat("vi-VN");
 const mapAccount = (item) => ({
   id: String(item.userId), userId: item.userId, merchantId: item.merchantId,
   name: item.displayName, email: item.email,
@@ -226,7 +226,7 @@ export default function AdminAccountsPage() {
 
   const isSuperAdmin = serverIsSuperAdmin || Boolean(session?.isSuperAdmin);
 
-  const loadAccounts = async () => {
+  const loadAccounts = useCallback(async () => {
     setLoading(true); setLoadError("");
     try {
       const data = await getAdminAccounts({
@@ -244,9 +244,9 @@ export default function AdminAccountsPage() {
       setUnlockAccountId((current) => current || items.find((item) => item.status === "Đang khóa")?.id || null);
     } catch (error) { setAccounts([]); setLoadError(errorMessage(error)); }
     finally { setLoading(false); }
-  };
+  }, [search, roleFilter, statusFilter, page]);
 
-  useEffect(() => { const timer = window.setTimeout(loadAccounts, 250); return () => window.clearTimeout(timer); }, [search, roleFilter, statusFilter, page]);
+  useEffect(() => { const timer = window.setTimeout(loadAccounts, 250); return () => window.clearTimeout(timer); }, [loadAccounts]);
 
   const filteredAccounts = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("vi-VN");
@@ -268,9 +268,9 @@ export default function AdminAccountsPage() {
   const lockAccount = accounts.find((account) => account.id === lockAccountId) || accounts.find((item) => item.role !== "SuperAdmin") || null;
   const unlockAccount = accounts.find((account) => account.id === unlockAccountId) || accounts.find((item) => item.status === "Đang khóa") || null;
   const summary = [
-    { label: "Tổng tài khoản", value: formatNumber.format(summaryData?.totalAccountsCount ?? 0), note: `${summaryData?.shopperCount ?? 0} shopper · ${summaryData?.merchantCount ?? 0} merchant · ${summaryData?.adminCount ?? 0} admin` },
-    { label: "Merchant chờ xác minh", value: formatNumber.format(summaryData?.pendingMerchantVerificationCount ?? 0), note: "Cần kiểm tra hồ sơ thương hiệu" },
-    { label: "Tài khoản đang khóa", value: formatNumber.format(summaryData?.lockedAccountsCount ?? 0), note: `${summaryData?.lockedShopperCount ?? 0} shopper · ${summaryData?.lockedMerchantCount ?? 0} merchant` },
+    { label: "Tổng tài khoản", value: formatNumber(summaryData?.totalAccountsCount ?? 0), note: `${summaryData?.shopperCount ?? 0} shopper · ${summaryData?.merchantCount ?? 0} merchant · ${summaryData?.adminCount ?? 0} admin` },
+    { label: "Merchant chờ xác minh", value: formatNumber(summaryData?.pendingMerchantVerificationCount ?? 0), note: "Cần kiểm tra hồ sơ thương hiệu" },
+    { label: "Tài khoản đang khóa", value: formatNumber(summaryData?.lockedAccountsCount ?? 0), note: `${summaryData?.lockedShopperCount ?? 0} shopper · ${summaryData?.lockedMerchantCount ?? 0} merchant` },
   ];
 
   const focusPanel = (ref, controlId) => {
@@ -419,7 +419,7 @@ export default function AdminAccountsPage() {
           <div className="rounded-md border border-dashed border-line px-4 py-8 text-center text-[11px] text-muted">Không tìm thấy tài khoản phù hợp với bộ lọc.</div>
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[9px] text-muted">
-          <p>{pageInfo.totalCount ? `${(pageInfo.page - 1) * pageInfo.pageSize + 1}–${Math.min(pageInfo.page * pageInfo.pageSize, pageInfo.totalCount)} / ${formatNumber.format(pageInfo.totalCount)}` : "0"} tài khoản</p>
+          <p>{pageInfo.totalCount ? `${(pageInfo.page - 1) * pageInfo.pageSize + 1}–${Math.min(pageInfo.page * pageInfo.pageSize, pageInfo.totalCount)} / ${formatNumber(pageInfo.totalCount)}` : "0"} tài khoản</p>
           <nav aria-label="Phân trang tài khoản" className="flex items-center gap-1"><button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Trang trước" className="rounded px-1.5 py-1 disabled:opacity-40">←</button><button type="button" aria-current="page" className="rounded bg-primary-soft px-1.5 py-1 font-semibold text-primary">{page}</button><button type="button" disabled={page * pageInfo.pageSize >= pageInfo.totalCount} onClick={() => setPage((current) => current + 1)} aria-label="Trang sau" className="rounded px-1.5 py-1 disabled:opacity-40">→</button><span className="ml-1">Trang {page}</span></nav>
         </div>
       </AdminCard>

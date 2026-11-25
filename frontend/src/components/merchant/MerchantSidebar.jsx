@@ -24,7 +24,7 @@ export default function MerchantSidebar({ open, onClose, onToggle }) {
         </nav>
         <div className="mt-auto border-t border-line py-4 text-[10px] text-muted">
           <p className="mb-3 font-medium text-ink">Studio nhà bán hàng</p>
-          <NavLink to="/profile/merchant-registration" onClick={onClose} className="text-primary hover:underline">Hồ sơ và hợp đồng nhà bán hàng</NavLink>
+          <NavLink to="/profile/merchant-registration" onClick={onClose} className="text-primary hover:underline">Hồ sơ & thỏa thuận nhà bán hàng</NavLink>
           <p className="mt-4"><a href="mailto:help@fashionai.local" className="hover:text-primary">Trung tâm trợ giúp ↗</a></p>
         </div>
       </aside>

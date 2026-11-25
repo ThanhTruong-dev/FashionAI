@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock3, Download, FileText, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Clock3, Download, ExternalLink, FileText, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { enrollMerchant, getMerchantContract, getMerchantEnrollment } from '../../services/onboardingService';
+import { enrollMerchant, getMerchantContract, getMerchantContractPdfUrl, getMerchantEnrollment } from '../../services/onboardingService';
+import { isSessionPersistent } from '../../services/sessionStore';
+import { formatDateTime } from '../../utils/formatPrice';
 import { errorMessage } from '../../services/apiErrors';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -19,7 +21,7 @@ const CONTRACT_HIGHLIGHTS = [
   },
   {
     title: 'Chứng từ điện tử minh bạch',
-    detail: 'Hệ thống lưu phiên bản hợp đồng, mã kiểm chứng SHA-256 và thời điểm giao kết.',
+    detail: 'Hệ thống lưu phiên bản thỏa thuận, mã kiểm chứng SHA-256 và thời điểm xác nhận.',
   },
 ];
 
@@ -32,7 +34,7 @@ export default function MerchantEnrollmentPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [reload, setReload] = useState(0);
-  const [form, setForm] = useState({ shopName: '', legalName: session?.name || '', contactPhone: '', acceptContract: false });
+  const [form, setForm] = useState({ legalName: session?.name || '', contactPhone: '', acceptContract: false });
   const hasMerchantRole = String(session?.role || '').trim().toLowerCase() === 'merchant';
 
   useEffect(() => {
@@ -51,25 +53,59 @@ export default function MerchantEnrollmentPage() {
     if (busy || !contract || !form.acceptContract) return;
     setBusy(true); setError('');
     try {
-      const data = await enrollMerchant({ ...form, contractVersion: contract.version });
-      let remember = false;
-      try { remember = localStorage.getItem('fashionai_live_session') !== null; } catch { /* Browser storage can be unavailable. */ }
-      acceptLogin(data, remember);
-      setStatus({ isMerchant: true, shopName: form.shopName, contractVersion: contract.version, merchantStatus: 'pending' });
+      const accountShopName = (session?.name || session?.username || '').trim();
+      const data = await enrollMerchant({ ...form, shopName: accountShopName, contractVersion: contract.version });
+      acceptLogin(data, isSessionPersistent());
+      setStatus({ isMerchant: true, shopName: accountShopName, contractVersion: contract.version, merchantStatus: 'pending' });
       setSuccess(true);
     } catch (failure) { setError(errorMessage(failure)); }
     finally { setBusy(false); }
   }
 
-  function downloadContract() {
-    if (!contract) return;
-    const url = URL.createObjectURL(new Blob([contract.content], { type: 'text/plain;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `hop-dong-nha-ban-hang-${contract.version}.txt`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  const isMobileOrWebView = useMemo(
+    () => typeof navigator !== 'undefined' && /iPad|iPhone|iPod|Android|Zalo|FBAN|FBAV|Line/i.test(navigator.userAgent),
+    [],
+  );
+
+  const parsedContractBlocks = useMemo(() => {
+    if (!contract?.content) return [];
+    return contract.content
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line =>
+        line.length > 0 &&
+        !line.toUpperCase().startsWith('THỎA THUẬN HỢP TÁC') &&
+        !line.toUpperCase().startsWith('HỢP ĐỒNG HỢP TÁC') &&
+        !line.startsWith('Phiên bản:'),
+      );
+  }, [contract]);
+
+  const effectiveShopName = (status?.shopName || session?.name || session?.username || '').trim();
+  const effectiveLegalName = (form.legalName || '').trim();
+  const effectivePhone = (form.contactPhone || '').trim();
+
+  const pdfDownloadUrl = useMemo(
+    () =>
+      getMerchantContractPdfUrl({
+        shopName: effectiveShopName,
+        legalName: effectiveLegalName,
+        contactPhone: effectivePhone,
+        download: !isMobileOrWebView,
+      }),
+    [effectiveShopName, effectiveLegalName, effectivePhone, isMobileOrWebView],
+  );
+
+  const pdfPreviewUrl = useMemo(
+    () =>
+      getMerchantContractPdfUrl({
+        shopName: effectiveShopName,
+        legalName: effectiveLegalName,
+        contactPhone: effectivePhone,
+        download: false,
+      }),
+    [effectiveShopName, effectiveLegalName, effectivePhone],
+  );
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-5 py-10">
@@ -82,7 +118,7 @@ export default function MerchantEnrollmentPage() {
         </p>
       </header>
 
-      {loading && <p role="status" className="text-sm text-muted">Đang tải thông tin hợp đồng và đăng ký…</p>}
+      {loading && <p role="status" className="text-sm text-muted">Đang tải thông tin thỏa thuận và đăng ký…</p>}
       {error && (
         <div role="alert" className="rounded-lg border border-danger/25 bg-danger/10 p-4 text-sm text-danger">
           {error}
@@ -104,7 +140,7 @@ export default function MerchantEnrollmentPage() {
             <div>
               <h2 role="status" className="font-semibold text-amber-900">Đã gửi hồ sơ đăng ký Studio — Đang chờ Admin xét duyệt</h2>
               <p className="mt-1.5 text-sm text-ink">
-                Hợp đồng điện tử của bạn đã được lưu. Trong thời gian Admin xét duyệt hồ sơ cửa hàng, bạn chưa thể thêm sản phẩm, tạo chiến dịch quảng cáo hay gắn thẻ sản phẩm của cửa hàng trên Cộng đồng.
+                Thỏa thuận hợp tác điện tử của bạn đã được lưu. Trong thời gian Admin xét duyệt hồ sơ cửa hàng, bạn chưa thể thêm sản phẩm, tạo chiến dịch quảng cáo hay gắn thẻ sản phẩm của cửa hàng trên Cộng đồng.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button to="/merchant/feedback">Gửi bổ sung / Phản hồi Admin</Button>
@@ -123,12 +159,12 @@ export default function MerchantEnrollmentPage() {
         return (
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0 flex-1">
                 <h2 className="font-semibold text-ink">Hồ sơ FashionAI Studio</h2>
                 <p className="mt-2 text-sm text-ink">Cửa hàng: <span className="font-medium">{status.shopName}</span></p>
                 <p className="mt-1 text-xs text-muted">
-                  Phiên bản hợp đồng đã ký: <span className="font-mono text-ink">{status.contractVersion}</span>
-                  {status.acceptedAt ? ` · ${new Date(status.acceptedAt).toLocaleString('vi-VN')}` : ''}
+                  Phiên bản thỏa thuận đã xác nhận: <span className="font-mono text-ink">{status.contractVersion}</span>
+                  {status.acceptedAt ? ` · ${formatDateTime(status.acceptedAt)}` : ''}
                 </p>
               </div>
               {isApproved ? (
@@ -206,23 +242,114 @@ export default function MerchantEnrollmentPage() {
             ))}
           </div>
 
-          <pre
-            className="mt-4 max-h-[28rem] overflow-y-auto whitespace-pre-wrap rounded-lg border border-line bg-cream p-5 font-sans text-[13.5px] leading-7 text-ink"
+          <div
+            className="mt-5 max-h-[34rem] overflow-y-auto rounded-xl border border-line/90 bg-[#EFEAE6] p-3 sm:p-6"
             tabIndex={0}
-            aria-label="Nội dung hợp đồng nhà bán hàng"
+            aria-label="Nội dung thỏa thuận hợp tác nhà bán hàng dạng văn bản giấy"
           >
-            {contract.content}
-          </pre>
+            <article className="mx-auto max-w-[680px] rounded-[2px] border border-[#D4D4D4] bg-white px-5 py-7 font-serif text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:px-10 sm:py-10">
+              <div className="border-b border-[#DCDCDC] pb-4 text-center">
+                <p className="text-[11px] font-bold tracking-[0.04em] uppercase sm:text-xs">
+                  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+                </p>
+                <p className="mt-0.5 text-[11px] font-bold sm:text-xs">
+                  Độc lập - Tự do - Hạnh phúc
+                </p>
+                <div className="mx-auto mt-1.5 h-[1px] w-28 bg-[#111111]" aria-hidden="true" />
+                <p className="mt-3 text-right text-[11px] italic text-[#333333]">
+                  Phiên bản: {contract.version} · Hiệu lực từ ngày 22/11/2026
+                </p>
+                <h3 className="mt-4 text-base font-bold tracking-wide text-[#111111] uppercase sm:text-lg">
+                  THỎA THUẬN HỢP TÁC
+                </h3>
+                <p className="mt-0.5 text-xs font-bold text-[#111111] uppercase sm:text-[13px]">
+                  NHÀ BÁN HÀNG FASHIONAI
+                </p>
+              </div>
 
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <button
-              type="button"
-              onClick={downloadContract}
-              className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-            >
-              <Download className="size-3.5" aria-hidden="true" />
-              Tải bản hợp đồng (.txt)
-            </button>
+              {(effectiveShopName || effectiveLegalName) && (
+                <div className="mt-4 rounded-sm border border-[#D4D4D4] bg-[#FAFAFA] px-3.5 py-2.5 font-sans text-xs leading-5 text-[#111111]">
+                  <p className="font-semibold text-[#111111]">Thông tin Bên B (Nhà bán hàng)</p>
+                  {effectiveShopName && <p className="mt-0.5">Cửa hàng: <span className="font-medium">{effectiveShopName}</span></p>}
+                  {effectiveLegalName && <p>Người đại diện: <span className="font-medium">{effectiveLegalName}</span></p>}
+                  {effectivePhone && <p>Số điện thoại: <span className="font-medium">{effectivePhone}</span></p>}
+                </div>
+              )}
+
+              <div className="mt-4 space-y-2 text-[13px] leading-6 sm:text-[13.5px] sm:leading-[1.7]">
+                {parsedContractBlocks.map((line, idx) => {
+                  if (line.toUpperCase().startsWith('ĐIỀU ')) {
+                    return (
+                      <h4 key={idx} className="pt-3 text-[13px] font-bold text-[#111111] sm:text-sm">
+                        {line}
+                      </h4>
+                    );
+                  }
+                  if (line.startsWith('- ')) {
+                    return (
+                      <p key={idx} className="pl-3 text-justify text-[#111111]">
+                        {line}
+                      </p>
+                    );
+                  }
+                  return (
+                    <p key={idx} className="text-justify text-[#111111]">
+                      {line}
+                    </p>
+                  );
+                })}
+              </div>
+
+              <div className="mt-8 grid grid-cols-2 gap-4 border-t border-dashed border-[#CCCCCC] pt-6 text-center text-xs text-[#111111]">
+                <div>
+                  <p className="font-bold uppercase">ĐẠI DIỆN BÊN A</p>
+                  <p className="mt-0.5 text-[11px] italic text-[#333333]">(Nền tảng FashionAI)</p>
+                  <div className="mx-auto mt-4 inline-block rounded-sm border border-[#111111] px-2.5 py-1 font-sans text-[10px] font-bold tracking-wider text-[#111111] uppercase">
+                    FashionAI · Đã xác thực
+                  </div>
+                </div>
+                <div>
+                  <p className="font-bold uppercase">ĐẠI DIỆN BÊN B</p>
+                  <p className="mt-0.5 text-[11px] italic text-[#333333]">(Nhà bán hàng)</p>
+                  <p className="mt-5 font-bold text-[#111111]">
+                    {effectiveLegalName || 'Ký xác nhận điện tử'}
+                  </p>
+                  <p className="text-[11px] italic text-[#333333]">
+                    {effectiveShopName || '(Qua tài khoản FashionAI)'}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-6 border-t border-[#E0E0E0] pt-3 text-center font-sans text-[10.5px] italic text-[#444444]">
+                Văn bản điện tử hợp lệ theo Luật Giao dịch điện tử · Lưu trữ mã toàn vẹn SHA-256 trên hệ thống FashionAI
+              </p>
+            </article>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={pdfDownloadUrl}
+                download={isMobileOrWebView ? undefined : `thoa-thuan-hop-tac-nha-ban-hang-${contract.version}.pdf`}
+                target={isMobileOrWebView ? '_blank' : undefined}
+                rel={isMobileOrWebView ? 'noopener noreferrer' : undefined}
+                className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary-soft/60 px-3 py-1.5 font-semibold text-primary transition hover:bg-primary-soft"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                Tải bản thỏa thuận (.pdf)
+              </a>
+              {!isMobileOrWebView && (
+                <a
+                  href={pdfPreviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-muted hover:text-primary hover:underline"
+                >
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  Xem bản PDF
+                </a>
+              )}
+            </div>
             <div className="flex items-center gap-3 text-muted">
               <Link to="/terms" target="_blank" rel="noreferrer" className="hover:text-primary hover:underline">
                 Điều khoản sử dụng
@@ -242,7 +369,9 @@ export default function MerchantEnrollmentPage() {
           <p className="mb-4 text-xs text-muted">Thông tin người đại diện và số điện thoại được dùng để xác nhận chủ thể ký kết và hỗ trợ vận hành Studio.</p>
           <form onSubmit={submit}>
             <fieldset disabled={busy} className="space-y-4">
-              <Input label="Tên cửa hàng" name="shopName" value={form.shopName} onChange={update} required minLength={2} maxLength={200} placeholder="Ví dụ: Maison Atelier Studio" />
+              <div className="rounded-lg border border-line bg-cream/60 px-3.5 py-2.5 text-xs text-muted">
+                Tên cửa hàng (dùng chung tên tài khoản): <span className="font-semibold text-ink">{session?.name || session?.username || 'Tài khoản của bạn'}</span>
+              </div>
               <Input label="Họ tên người đại diện" name="legalName" value={form.legalName} onChange={update} required minLength={2} maxLength={150} autoComplete="name" placeholder="Nhập họ tên đầy đủ theo giấy tờ tùy thân" />
               <Input label="Số điện thoại liên hệ" name="contactPhone" type="tel" value={form.contactPhone} onChange={update} required maxLength={30} autoComplete="tel" placeholder="Ví dụ: 0901 234 567" />
               <label className="flex items-start gap-3 rounded-lg border border-line bg-cream/50 p-3 text-sm leading-6">

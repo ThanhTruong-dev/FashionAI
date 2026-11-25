@@ -17,4 +17,13 @@ public sealed class PostModerationClient(HttpClient httpClient) : IPostModeratio
         var result = await response.Content.ReadFromJsonAsync<PostModerationResult>(JsonOptions, cancellationToken);
         return result ?? throw new InvalidOperationException("AI moderation returned an empty response.");
     }
+
+    public async Task<CommentModerationResult> ModerateCommentAsync(string content, CancellationToken cancellationToken)
+    {
+        var request = new CommentModerationRequest { Content = content };
+        using var response = await httpClient.PostAsJsonAsync("api/v1/ai/moderate-comment", request, JsonOptions, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<CommentModerationResult>(JsonOptions, cancellationToken);
+        return result ?? throw new InvalidOperationException("AI comment moderation returned an empty response.");
+    }
 }
