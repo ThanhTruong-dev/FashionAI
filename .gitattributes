@@ -1,3 +1,11 @@
 # The trained BodyM model locks this source file by its exact SHA-256.
 # Keep the training-time LF bytes on Windows checkouts as well.
 ai-service/training/bodym_ratio_baseline_v1/data.py text eol=lf
+
+# Exclude generated AI review/benchmark HTML reports & artifact dumps from GitHub Languages stats
+artifacts/** linguist-generated=true
+ai-service/validation/**/*.html linguist-generated=true
+ai-service/training/**/*.html linguist-generated=true
+ai-service/analysis/**/*.html linguist-generated=true
+ai-service/experiments/**/*.html linguist-generated=true
+
