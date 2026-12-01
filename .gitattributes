@@ -3,7 +3,10 @@
 ai-service/training/bodym_ratio_baseline_v1/data.py text eol=lf
 
 # Exclude generated AI review/benchmark HTML reports & artifact dumps from GitHub Languages stats
+*.html linguist-generated=true
+frontend/index.html -linguist-generated
 artifacts/** linguist-generated=true
+artifacts/*/* linguist-generated=true
 ai-service/validation/**/*.html linguist-generated=true
 ai-service/training/**/*.html linguist-generated=true
 ai-service/analysis/**/*.html linguist-generated=true
