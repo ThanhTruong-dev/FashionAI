@@ -18,6 +18,9 @@ import {
   reviewMerchantVerification,
 } from "../../services/adminAccountsService";
 
+const verificationLabels = { pending: "Chờ xét duyệt", verified: "Đã xác minh", active: "Đã xác minh", needs_more_info: "Cần bổ sung", rejected: "Bị từ chối" };
+const reviewFilters = { "Chờ xác minh": "pending", "Cần bổ sung": "needs_more_info", "Bị từ chối": "rejected" };
+
 const mapAccount = (item) => ({
   id: String(item.userId), userId: item.userId, merchantId: item.merchantId,
   name: item.displayName, email: item.email,
@@ -33,7 +36,7 @@ const mapAccount = (item) => ({
     : item.userStatus === "locked"
       ? "Đang khóa"
       : "Hoạt động",
-  verification: ({ pending: "Chờ xét duyệt", verified: "Đã xác minh", active: "Đã xác minh", needs_more_info: "Cần bổ sung", rejected: "Bị từ chối" })[item.merchantStatus] || "—",
+  verification: verificationLabels[item.merchantStatus] || "—",
   businessName: item.shopName || "—",
   registrationId: "—",
   storeUrl: "",
@@ -232,14 +235,14 @@ export default function AdminAccountsPage() {
       const data = await getAdminAccounts({
         search, role: roleFilter,
         userStatus: statusFilter === "Đang khóa" ? "locked" : statusFilter === "Hoạt động" ? "active" : undefined,
-        merchantStatus: statusFilter === "Chờ xác minh" ? "pending" : undefined, page,
+        merchantStatus: reviewFilters[statusFilter], page,
       });
       const items = (data?.items || []).map(mapAccount);
       setAccounts(items);
       setSummaryData(data?.summary || null);
       setServerIsSuperAdmin(Boolean(data?.isCurrentUserSuperAdmin));
       setPageInfo({ page: data?.page || 1, pageSize: data?.pageSize || 20, totalCount: data?.totalCount || 0 });
-      setSelection((current) => current.id ? current : { query: "", id: items.find((item) => item.role === "Merchant")?.id || null });
+      setSelection((current) => current.id ? current : { query: "", id: items.find((item) => item.merchantId)?.id || null });
       setLockAccountId((current) => current || items.find((item) => item.status !== "Đang khóa" && item.role !== "SuperAdmin" && item.role !== "Admin")?.id || null);
       setUnlockAccountId((current) => current || items.find((item) => item.status === "Đang khóa")?.id || null);
     } catch (error) { setAccounts([]); setLoadError(errorMessage(error)); }
@@ -255,11 +258,11 @@ export default function AdminAccountsPage() {
         .some((value) => value.toLocaleLowerCase("vi-VN").includes(normalizedSearch));
       return matchesSearch
         && (roleFilter === "all" || account.role === roleFilter)
-        && (statusFilter === "all" || account.status === statusFilter);
+        && (statusFilter === "all" || account.status === statusFilter || account.verification === statusFilter);
     });
   }, [accounts, roleFilter, search, statusFilter]);
 
-  const requestedMerchant = accounts.find((account) => account.role === "Merchant"
+  const requestedMerchant = accounts.find((account) => account.merchantId
     && [account.id, account.name, account.businessName].includes(merchantQuery));
   const selectedAccountId = selection.query === merchantQuery
     ? selection.id
@@ -289,7 +292,7 @@ export default function AdminAccountsPage() {
         ...item,
         merchantId: details?.merchantVerification?.merchantId ?? item.merchantId,
         businessName: details?.merchantVerification?.shopName ?? item.businessName,
-        verification: ({ pending: "Chờ xét duyệt", verified: "Đã xác minh", needs_more_info: "Cần bổ sung" })[details?.merchantVerification?.status] ?? item.verification,
+        verification: verificationLabels[details?.merchantVerification?.status] ?? item.verification,
       } : item));
     } catch (error) {
       setTableMessage(errorMessage(error));
@@ -318,6 +321,11 @@ export default function AdminAccountsPage() {
 
   const requestMoreEvidence = async (account, note) => {
     try { await reviewMerchantVerification(account.merchantId, "request_changes", note); await loadAccounts(); setTableMessage(`Đã yêu cầu bổ sung cho ${account.name}.`); return true; }
+    catch (error) { setTableMessage(errorMessage(error)); return false; }
+  };
+
+  const rejectMerchant = async (account, note) => {
+    try { await reviewMerchantVerification(account.merchantId, "reject", note); await loadAccounts(); setTableMessage(`Đã từ chối hồ sơ của ${account.name}.`); return true; }
     catch (error) { setTableMessage(errorMessage(error)); return false; }
   };
 
@@ -396,7 +404,7 @@ export default function AdminAccountsPage() {
             <option value="SuperAdmin">Super Admin</option>
           </select>
         </div>
-        <div><label htmlFor="account-status" className="mb-1.5 block text-[10px] font-semibold">Trạng thái</label><select id="account-status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="w-full cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-2 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"><option value="all">Tất cả trạng thái</option><option value="Hoạt động">Hoạt động</option><option value="Chờ xác minh">Chờ xác minh</option><option value="Đang khóa">Đang khóa</option></select></div>
+        <div><label htmlFor="account-status" className="mb-1.5 block text-[10px] font-semibold">Trạng thái</label><select id="account-status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="w-full cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-2 text-[10px] outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"><option value="all">Tất cả trạng thái</option><option value="Hoạt động">Hoạt động</option><option value="Chờ xác minh">Chờ xác minh</option><option value="Cần bổ sung">Cần bổ sung</option><option value="Bị từ chối">Bị từ chối</option><option value="Đang khóa">Đang khóa</option></select></div>
       </section>
 
       <AdminCard title="Danh sách tài khoản">
@@ -426,7 +434,7 @@ export default function AdminAccountsPage() {
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 max-[900px]:grid-cols-1">
         <div ref={verificationRef} className="min-w-0 scroll-mt-5">
-          {selectedAccount ? <MerchantVerificationPanel key={selectedAccount.id} account={selectedAccount} onApprove={approveMerchant} onRequestMore={requestMoreEvidence} /> : (
+          {selectedAccount ? <MerchantVerificationPanel key={selectedAccount.id} account={selectedAccount} onApprove={approveMerchant} onRequestMore={requestMoreEvidence} onReject={rejectMerchant} /> : (
             <AdminCard title="Hồ sơ merchant">
               <p role="status" className="text-[10px] leading-4 text-muted">Không tìm thấy hồ sơ merchant “{merchantQuery}” trong dữ liệu minh họa. Hãy chọn một tài khoản có trong danh sách để xem.</p>
             </AdminCard>

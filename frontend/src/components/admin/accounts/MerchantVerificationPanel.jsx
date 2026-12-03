@@ -2,7 +2,7 @@ import { useState } from "react";
 import AdminCard from "../AdminCard";
 import { formatDateTime } from "../../../utils/formatPrice";
 
-export default function MerchantVerificationPanel({ account, onApprove, onRequestMore }) {
+export default function MerchantVerificationPanel({ account, onApprove, onRequestMore, onReject }) {
   const [brandChecked, setBrandChecked] = useState(true);
   const [policyChecked, setPolicyChecked] = useState(true);
   const [note, setNote] = useState("");
@@ -33,7 +33,18 @@ export default function MerchantVerificationPanel({ account, onApprove, onReques
     setMessage("Đã gửi yêu cầu bổ sung hồ sơ nhà bán hàng.");
   };
 
-  if (account.role !== "Merchant" || account.status !== "Chờ xác minh") {
+  const reject = async () => {
+    if (!note.trim()) {
+      setError("Vui lòng ghi lý do từ chối hồ sơ.");
+      setMessage("");
+      return;
+    }
+    if (!await onReject(account, note.trim())) return;
+    setError("");
+    setMessage("Đã từ chối hồ sơ nhà bán hàng.");
+  };
+
+  if (!account.merchantId || account.status !== "Chờ xác minh") {
     return (
       <AdminCard title="Thông tin tài khoản đang xem">
         <dl className="grid gap-3 text-[10px] sm:grid-cols-[130px_1fr]">
@@ -72,6 +83,7 @@ export default function MerchantVerificationPanel({ account, onApprove, onReques
       {error && <p className="mb-2 text-[10px] text-danger" role="alert">{error}</p>}
       {message && <p className="mb-2 text-[10px] text-success" role="status">{message}</p>}
       <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={reject} className="rounded border border-danger px-3 py-2 text-[10px] font-semibold text-danger">Từ chối hồ sơ</button>
         <button type="button" onClick={requestMore} className="rounded-[5px] border border-line bg-white px-3 py-2 text-[10px] font-semibold hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-primary">Yêu cầu bổ sung</button>
         <button type="button" onClick={approve} className="rounded-[5px] border border-primary bg-primary px-3 py-2 text-[10px] font-semibold text-white hover:bg-[#501020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Duyệt nhà bán hàng</button>
       </div>

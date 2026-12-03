@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FashionAI.API.Controllers.Shared;
 
-[ApiController, Authorize(Roles = "Merchant,Admin")]
+[ApiController, Authorize]
 [Route("api/v1/merchant-support")]
 public sealed class MerchantSupportController(IMerchantSupportService service) : ControllerBase
 {
@@ -19,7 +19,7 @@ public sealed class MerchantSupportController(IMerchantSupportService service) :
     public Task<IActionResult> Notifications(CancellationToken ct) => RunForUser(async userId => Ok(ApiResponse<MerchantSupportNotifications>.Ok(await service.NotificationsAsync(userId, IsAdmin, ct), "Đã tải thông báo.")));
     [HttpGet("{id:int:min(1)}")]
     public Task<IActionResult> Get(int id, [FromQuery] int? beforeMessageId, CancellationToken ct) => RunForUser(async userId => Ok(ApiResponse<MerchantSupportDetail>.Ok(await service.GetAsync(userId, IsAdmin, id, beforeMessageId, ct), "Đã tải trao đổi.")));
-    [HttpPost, Authorize(Roles = "Merchant")]
+    [HttpPost, Authorize(Roles = "Shopper,Merchant")]
     public Task<IActionResult> Create(CreateMerchantSupportRequest request, CancellationToken ct) => RunForUser(async userId =>
     {
         var id = await service.CreateAsync(userId, request, ct);

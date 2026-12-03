@@ -292,7 +292,7 @@ test("Google account link sends bearer token and refreshes expired session, whil
   assert.equal(expiredEvents, 0);
 });
 
-test("AuthProvider exposes acceptLogin to persist enrolled Merchant session and revoke superseded Shopper session", async () => {
+test("AuthProvider exposes acceptLogin to persist pending applicant session and revoke superseded Shopper session", async () => {
   login(true);
   const holder = {};
   renderToStaticMarkup(
@@ -311,7 +311,7 @@ test("AuthProvider exposes acceptLogin to persist enrolled Merchant session and 
   handler = (call, response) => {
     if (call.url === "/api/v1/users/me/merchant-registration") {
       assert.equal(call.headers.authorization, "Bearer access-old");
-      reply(response, 200, authResponse({ role: "Merchant", accessToken: "merchant-access", refreshToken: "merchant-refresh" }));
+      reply(response, 200, authResponse({ role: "Shopper", accessToken: "pending-access", refreshToken: "pending-refresh" }));
       return;
     }
     if (call.url === "/api/v1/auth/logout") {
@@ -325,10 +325,10 @@ test("AuthProvider exposes acceptLogin to persist enrolled Merchant session and 
   const enrolled = await enrollMerchant({ shopName: "Studio A", legalName: "Owner A", contactPhone: "0901234567", acceptContract: true, contractVersion: "studio-2026-11-12-v1" });
   const updated = captured.acceptLogin(enrolled, localStorage.getItem(key) !== null);
   await new Promise((done) => setTimeout(done, 20));
-  assert.equal(updated.role, "merchant");
-  assert.equal(readSession().role, "merchant");
-  assert.equal(readSession().accessToken, "merchant-access");
-  assert.equal(readSession().refreshToken, "merchant-refresh");
+  assert.equal(updated.role, "shopper");
+  assert.equal(readSession().role, "shopper");
+  assert.equal(readSession().accessToken, "pending-access");
+  assert.equal(readSession().refreshToken, "pending-refresh");
   assert.ok(localStorage.getItem(key));
   assert.equal(sessionStorage.getItem(key), null);
   assert.equal(calls.filter((call) => call.url === "/api/v1/auth/logout").length, 1);

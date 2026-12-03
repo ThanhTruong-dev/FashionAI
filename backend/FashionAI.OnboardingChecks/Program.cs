@@ -15,11 +15,12 @@ if (args.Contains("--integration"))
     await SupportIntegrationChecks.RunAsync(configuration, context);
     return;
 }
+var passedChecks = 0;
 var onboarding = new IdentityOnboardingService(null!, null!, null!);
 var version = onboarding.GetContract().Version;
 await Reject(async () => await onboarding.EnrollMerchantAsync(Guid.NewGuid(), new() { AcceptContract = false }, context, default), 400);
 await Reject(async () => await onboarding.EnrollMerchantAsync(Guid.NewGuid(), new() { AcceptContract = true, ContractVersion = "old" }, context, default), 409);
-await Reject(async () => await onboarding.EnrollMerchantAsync(Guid.NewGuid(), new() { AcceptContract = true, ContractVersion = version, ShopName = " ", LegalName = "Name" }, context, default), 400);
+await Reject(async () => await onboarding.EnrollMerchantAsync(Guid.NewGuid(), new() { AcceptContract = true, ContractVersion = version, ShopName = "Studio", LegalName = " " }, context, default), 400);
 await Reject(async () => await new GoogleIdentityVerifier(configuration).VerifyAsync("untrusted-token", default), 503);
 var repository = new AuthRepositoryStub();
 var sessions = DispatchProxy.Create<IAccountManagementRepository, SessionRepositoryStub>();
@@ -36,10 +37,14 @@ Assert((session.ExpiresAt - session.CreatedAt).TotalDays == 30, "Remember-me lif
 repository.Current = repository.Current with { Status = "blocked" };
 var blocked = await auth.CreateSessionAsync(repository.Current.PublicId, context, default);
 Assert(blocked.StatusCode == 403 && blocked.Data is null, "Blocked user cannot receive Google/enrollment session.");
-Console.WriteLine("PASS: 9 onboarding/auth checks; no database or external Google account accessed.");
+Console.WriteLine($"PASS: {passedChecks} onboarding/auth checks; no database or external Google account accessed.");
 
-static void Assert(bool valid, string message) { if (!valid) throw new Exception(message); }
-static async Task Reject(Func<Task> action, int code)
+void Assert(bool valid, string message)
+{
+    if (!valid) throw new Exception(message);
+    passedChecks++;
+}
+async Task Reject(Func<Task> action, int code)
 {
     try { await action(); throw new Exception($"Expected HTTP {code} rejection."); }
     catch (OnboardingException error) { Assert(error.StatusCode == code, $"Expected HTTP {code}."); }

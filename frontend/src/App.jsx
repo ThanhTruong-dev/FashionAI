@@ -77,6 +77,7 @@ export default function App() {
                 <Route index element={<Home />} />
                 <Route path="terms" element={<LegalDocumentPage type="terms" />} />
                 <Route path="privacy" element={<LegalDocumentPage type="privacy" />} />
+                <Route path="profile/merchant-registration/support" element={<RequireAuth><MerchantFeedbackPage /></RequireAuth>} />
                 <Route path="profile/merchant-registration" element={<RequireAuth><MerchantEnrollmentPage /></RequireAuth>} />
                 <Route path="vip" element={<RequireAuth><VipPlansPage /></RequireAuth>} />
                 <Route path="vip/checkout" element={<RequireAuth><VipCheckoutPage /></RequireAuth>} />

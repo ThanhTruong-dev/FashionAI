@@ -22,11 +22,15 @@ public class CatalogController(ICatalogExperienceService service) : ControllerBa
         [FromQuery, Range(1, int.MaxValue)] int? productId, CancellationToken ct) =>
         Success(await service.SuggestAsync(query, color, productId, ct));
 
+    private int? SettingsOwnerId => User.IsInRole("Merchant")
+        ? AuthenticatedUserResolver.GetUserId(User) ?? throw new CatalogException(403, "Không xác định được chủ cửa hàng.")
+        : null;
+
     [HttpGet("settings")]
-    public async Task<IActionResult> Settings(CancellationToken ct) => Success(await service.SettingsAsync(ct));
+    public async Task<IActionResult> Settings(CancellationToken ct) => Success(await service.SettingsAsync(SettingsOwnerId, ct));
 
     [HttpPut("settings"), Authorize(Roles = "Merchant,Admin")]
-    public async Task<IActionResult> SaveSettings(StoreSettingsRequest request, CancellationToken ct) => Success(await service.SaveSettingsAsync(request, ct));
+    public async Task<IActionResult> SaveSettings(StoreSettingsRequest request, CancellationToken ct) => Success(await service.SaveSettingsAsync(SettingsOwnerId, request, ct));
 
     [HttpGet("looks")]
     public async Task<IActionResult> Looks(CancellationToken ct) => Success(await service.LooksAsync(ct));
@@ -37,7 +41,7 @@ public class CatalogController(ICatalogExperienceService service) : ControllerBa
         if (!AuthenticatedUserResolver.TryGetPublicId(User, out var userId))
             return Unauthorized(new ApiResponse<object?>(false, "Phiên đăng nhập không hợp lệ.", null));
 
-        var look = await service.SaveLookAsync(null, userId.ToString(), request, ct);
+        var look = await service.SaveLookAsync(null, userId.ToString(), User.IsInRole("Admin"), request, ct);
         return StatusCode(201, new ApiResponse<LookResponse>(true, "Đã đăng ảnh phối đồ.", look));
     }
 
@@ -47,7 +51,7 @@ public class CatalogController(ICatalogExperienceService service) : ControllerBa
         if (!AuthenticatedUserResolver.TryGetPublicId(User, out var userId))
             return Unauthorized(new ApiResponse<object?>(false, "Phiên đăng nhập không hợp lệ.", null));
 
-        return Success(await service.SaveLookAsync(id, userId.ToString(), request, ct));
+        return Success(await service.SaveLookAsync(id, userId.ToString(), User.IsInRole("Admin"), request, ct));
     }
 
     [HttpDelete("looks/{id:int:min(1)}"), Authorize(Roles = "Merchant,Admin")]

@@ -15,9 +15,8 @@ hạn thao tác ghi theo Merchant sở hữu; `MerchantId` được lấy từ t
 | --- | --- |
 | `/community/catalog` | Tìm sản phẩm, lọc tag/phong cách và mở liên kết mua hàng |
 | `/community/looks` | Xem ảnh phối đồ và các sản phẩm được ghim |
-| `/merchant/products` | Thêm, sửa, ẩn và xóa sản phẩm |
-| `/merchant/inventory` | Xem và cập nhật số lượng tồn |
-| `/merchant/data` | Quản lý danh mục, cấu hình cửa hàng và xem gợi ý |
+| `/merchant/products` | Quản lý sản phẩm, tồn kho và cấu hình riêng của cửa hàng đã duyệt |
+| `/merchant/inventory`, `/merchant/data` | Chuyển đến trang Sản phẩm |
 
 Ảnh tải lên hỗ trợ PNG, JPEG, GIF hoặc WebP, tối đa 2 MB. Ảnh và liên kết của sản phẩm
 được lưu trong `product_images`; tag, SKU, nền tảng bán hàng và thông tin Catalog mở rộng
@@ -36,7 +35,7 @@ Mọi API tiếp tục dùng response envelope `{ success, message, data, errors
 | `GET /api/v1/catalog/products` | Khám phá sản phẩm đang hiển thị |
 | `GET /api/v1/catalog/suggestions` | Gợi ý dựa trên metadata và màu |
 | `GET/POST/PUT/DELETE /api/v1/catalog/looks` | Xem và quản lý ảnh phối đồ được ghim sản phẩm |
-| `GET/PUT /api/v1/catalog/settings` | Đọc và cập nhật cấu hình Catalog |
+| `GET/PUT /api/v1/catalog/settings` | Merchant đã duyệt đọc và lưu cấu hình của cửa hàng mình. GET công khai đọc mặc định. Admin được sửa mặc định. PUT dùng `revision` để phát hiện lần ghi cũ. |
 
 Khi tạo hoặc chỉnh sửa sản phẩm, Backend lấy Merchant từ JWT, lưu sản phẩm vào `products`
 và ảnh vào `product_images`. `RecommendationProductService` đọc các sản phẩm đang hoạt động
@@ -46,7 +45,7 @@ viên gửi tới AI.
 ## Database và migration
 
 Schema Catalog hợp nhất được quản lý bởi migration `UnifyCatalogWithAppDbContext` trong
-`FashionAI.Infrastructure/Migrations`. Chỉ áp dụng migration vào database `fashionai_db`.
+`FashionAI.Infrastructure/Migrations`. Migration `ScopeMerchantStoreSettings` bổ sung khóa ngoại `merchant_id` và chỉ mục duy nhất cho cấu hình theo cửa hàng. Xem [hướng dẫn đăng ký Studio](GOOGLE_MERCHANT_SETUP_VI.md) để chạy kiểm tra trên DB cục bộ riêng.
 Các bản ghi từng lưu trong database Catalog riêng không tự được sao chép bởi migration này;
 cần xuất/nhập dữ liệu riêng nếu còn cần giữ chúng.
 
