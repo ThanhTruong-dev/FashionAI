@@ -7,6 +7,12 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
+if (args.Contains("--campaign-completion"))
+{
+    await CampaignCompletionChecks.RunAsync();
+    return;
+}
+
 var settings = Options.Create(new SePayOptions
 {
     BankCode = "VCB", AccountNumber = "0000000000", AccountName = "TEST ONLY",

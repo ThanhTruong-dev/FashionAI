@@ -8,6 +8,11 @@ namespace FashionAI.Infrastructure.Repositories;
 
 public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignRepository
 {
+    public Task<int> CompleteExpiredAsync(DateTime utcNow, CancellationToken cancellationToken) =>
+        dbContext.Campaigns
+            .Where(campaign => campaign.Status == "active" && campaign.EndAt < utcNow)
+            .ExecuteUpdateAsync(update => update.SetProperty(campaign => campaign.Status, "completed"), cancellationToken);
+
     public async Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;

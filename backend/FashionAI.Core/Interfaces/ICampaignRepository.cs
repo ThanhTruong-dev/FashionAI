@@ -4,6 +4,7 @@ namespace FashionAI.Core.Interfaces;
 
 public interface ICampaignRepository
 {
+    Task<int> CompleteExpiredAsync(DateTime utcNow, CancellationToken cancellationToken);
     Task<int?> FindMerchantIdByOwnerAsync(int userId, CancellationToken cancellationToken);
     Task<int?> FindApprovedMerchantIdByOwnerAsync(int userId, CancellationToken cancellationToken);
     Task<bool> MerchantOwnsProductsAsync(int merchantId, IReadOnlyCollection<int> productIds, CancellationToken cancellationToken);

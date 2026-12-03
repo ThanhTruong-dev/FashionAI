@@ -126,6 +126,7 @@ builder.Services.AddScoped<IAccountManagementService, AccountManagementService>(
 builder.Services.AddScoped<IFashionProfileService, FashionProfileService>();
 builder.Services.AddScoped<ICampaignRepository, CampaignRepository>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddHostedService<CampaignCompletionWorker>();
 builder.Services.AddScoped<ICampaignImageStorage, CampaignImageStorage>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IEngagementService, EngagementService>();
