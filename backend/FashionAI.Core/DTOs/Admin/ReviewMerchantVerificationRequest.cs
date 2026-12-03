@@ -5,7 +5,7 @@ namespace FashionAI.Core.DTOs.Admin;
 public sealed class ReviewMerchantVerificationRequest : IValidatableObject
 {
     [Required]
-    [RegularExpression("^(approve|request_changes)$", ErrorMessage = "Decision must be approve or request_changes.")]
+    [RegularExpression("^(approve|request_changes|reject)$", ErrorMessage = "Decision must be approve, request_changes or reject.")]
     public string Decision { get; init; } = string.Empty;
 
     [StringLength(2000)]
@@ -13,7 +13,7 @@ public sealed class ReviewMerchantVerificationRequest : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (string.Equals(Decision, "request_changes", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(Note))
-            yield return new ValidationResult("Note is required when requesting additional information.", [nameof(Note)]);
+        if ((Decision is "request_changes" or "reject") && string.IsNullOrWhiteSpace(Note))
+            yield return new ValidationResult("Note is required when rejecting or requesting additional information.", [nameof(Note)]);
     }
 }

@@ -248,7 +248,9 @@ internal static partial class FashionModelConfiguration
             entity.HasKey(x => x.Id);
             entity.Property(x => x.StoreName).HasMaxLength(150).IsRequired();
             entity.Property(x => x.Revision).IsConcurrencyToken();
-            entity.HasData(new CatalogStoreSettings());
+            entity.HasOne<Merchant>().WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasIndex(x => x.MerchantId).IsUnique();
+            entity.HasData(new CatalogStoreSettings { Id = 1 });
         });
 
         modelBuilder.Entity<ExternalProduct>(entity =>

@@ -13,8 +13,10 @@ public sealed class MerchantSupportService(AppDbContext db) : IMerchantSupportSe
     {
         var id = await db.Users.Where(x => x.PublicId == publicId && x.Status == "active").Select(x => (int?)x.Id).SingleOrDefaultAsync(ct);
         if (id is null) throw new MerchantSupportException(403, "Tài khoản không được phép sử dụng chức năng này.");
-        var role = admin ? "Admin" : "Merchant";
-        if (!await db.UserRoles.AnyAsync(x => x.UserId == id.Value && x.Role.Code == role, ct))
+        var canAccess = admin
+            ? await db.UserRoles.AnyAsync(x => x.UserId == id.Value && x.Role.Code == "Admin", ct)
+            : await db.Merchants.AnyAsync(x => x.OwnerUserId == id.Value, ct);
+        if (!canAccess)
             throw new MerchantSupportException(403, "Bạn không có quyền xem phản hồi nhà bán hàng.");
         return id.Value;
     }

@@ -33,7 +33,7 @@ public sealed class GetAdminAccountsRequest : IValidatableObject
             yield return new ValidationResult("UserStatus must be active or locked.", [nameof(UserStatus)]);
 
         if (!string.IsNullOrWhiteSpace(MerchantStatus) &&
-            !new[] { "pending", "verified", "needs_more_info" }.Contains(MerchantStatus, StringComparer.OrdinalIgnoreCase))
-            yield return new ValidationResult("MerchantStatus must be pending, verified, or needs_more_info.", [nameof(MerchantStatus)]);
+            !new[] { "pending", "verified", "needs_more_info", "rejected" }.Contains(MerchantStatus, StringComparer.OrdinalIgnoreCase))
+            yield return new ValidationResult("MerchantStatus must be pending, verified, needs_more_info, or rejected.", [nameof(MerchantStatus)]);
     }
 }

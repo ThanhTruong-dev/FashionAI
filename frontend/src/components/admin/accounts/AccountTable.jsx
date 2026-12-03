@@ -97,7 +97,7 @@ export default function AccountTable({
         }
 
         if (account.status === "Đang khóa") return <button type="button" onClick={() => onUnlock(account)} className="whitespace-nowrap text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Mở khóa →</button>;
-        if (account.role === "Merchant" && account.status === "Chờ xác minh") return <button type="button" onClick={() => onReview(account)} className="whitespace-nowrap text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Xét duyệt →</button>;
+        if (account.merchantId && account.status === "Chờ xác minh") return <button type="button" onClick={() => onReview(account)} className="whitespace-nowrap text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Xét duyệt →</button>;
         return <span className="inline-flex items-center gap-2 whitespace-nowrap"><button type="button" onClick={() => onView(account)} className="text-ink hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Xem</button><span aria-hidden="true">·</span><button type="button" onClick={() => onLock(account)} className="text-ink hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Khóa</button></span>;
       },
     },

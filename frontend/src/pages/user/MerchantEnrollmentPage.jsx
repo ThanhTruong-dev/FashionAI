@@ -56,7 +56,7 @@ export default function MerchantEnrollmentPage() {
       const accountShopName = (session?.name || session?.username || '').trim();
       const data = await enrollMerchant({ ...form, shopName: accountShopName, contractVersion: contract.version });
       acceptLogin(data, isSessionPersistent());
-      setStatus({ isMerchant: true, shopName: accountShopName, contractVersion: contract.version, merchantStatus: 'pending' });
+      setStatus({ isMerchant: false, shopName: accountShopName, contractVersion: contract.version, merchantStatus: 'pending' });
       setSuccess(true);
     } catch (failure) { setError(errorMessage(failure)); }
     finally { setBusy(false); }
@@ -143,7 +143,7 @@ export default function MerchantEnrollmentPage() {
                 Thỏa thuận hợp tác điện tử của bạn đã được lưu. Trong thời gian Admin xét duyệt hồ sơ cửa hàng, bạn chưa thể thêm sản phẩm, tạo chiến dịch quảng cáo hay gắn thẻ sản phẩm của cửa hàng trên Cộng đồng.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
-                <Button to="/merchant/feedback">Gửi bổ sung / Phản hồi Admin</Button>
+                <Button to="/profile/merchant-registration/support">Gửi bổ sung / Phản hồi Admin</Button>
                 <Button to="/" variant="outline">Tiếp tục khám phá</Button>
               </div>
             </div>
@@ -151,7 +151,7 @@ export default function MerchantEnrollmentPage() {
         </Card>
       )}
 
-      {!loading && !success && status?.isMerchant && status.contractVersion && (() => {
+      {!loading && !success && status?.merchantStatus && status.contractVersion && (() => {
         const merchantStatus = String(status.merchantStatus || 'pending').trim().toLowerCase();
         const isApproved = merchantStatus === 'verified' || merchantStatus === 'active';
         const isNeedsInfo = merchantStatus === 'needs_more_info';
@@ -180,7 +180,7 @@ export default function MerchantEnrollmentPage() {
               ) : isRejected ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
                   <AlertTriangle className="size-3.5" aria-hidden="true" />
-                  Hồ sơ bị hạn chế
+                  Hồ sơ bị từ chối
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
@@ -189,6 +189,7 @@ export default function MerchantEnrollmentPage() {
                 </span>
               )}
             </div>
+            {status.reviewNote && <p className="mt-3 text-sm">Ghi chú của Admin: {status.reviewNote}</p>}
             {!isApproved && (
               <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950">
                 {isNeedsInfo
@@ -199,20 +200,12 @@ export default function MerchantEnrollmentPage() {
               </p>
             )}
             <div className="mt-4 flex flex-wrap gap-3">
-              {hasMerchantRole ? (
-                isApproved ? (
-                  <Button to="/merchant">Mở Studio</Button>
-                ) : (
-                  <>
-                    <Button to="/merchant/feedback">Gửi phản hồi cho Admin</Button>
-                    <Button to="/merchant" variant="outline">Xem Studio (chế độ chờ duyệt)</Button>
-                  </>
-                )
-              ) : (
-                <Link className="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white" to="/login" state={{ from: '/merchant' }}>
-                  Đăng nhập lại để làm mới quyền
+              {isApproved && (hasMerchantRole ? <Button to="/merchant">Mở Studio</Button> : (
+                <Link className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white" to="/login" state={{ from: '/merchant' }}>
+                  Đăng nhập lại để mở Studio
                 </Link>
-              )}
+              ))}
+              {!isApproved && <Button to="/profile/merchant-registration/support">Gửi phản hồi cho Admin</Button>}
             </div>
           </Card>
         );

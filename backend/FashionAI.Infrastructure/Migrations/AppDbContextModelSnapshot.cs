@@ -751,6 +751,10 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasColumnName("low_stock_threshold");
 
+                    b.Property<int?>("MerchantId")
+                        .HasColumnType("int")
+                        .HasColumnName("merchant_id");
+
                     b.Property<int>("RecommendationLimit")
                         .HasColumnType("int")
                         .HasColumnName("recommendation_limit");
@@ -767,6 +771,10 @@ namespace FashionAI.Infrastructure.Migrations
                         .HasColumnName("store_name");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MerchantId")
+                        .IsUnique()
+                        .HasFilter("[merchant_id] IS NOT NULL");
 
                     b.ToTable("catalog_store_settings", "dbo");
 
@@ -3203,6 +3211,14 @@ namespace FashionAI.Infrastructure.Migrations
                     b.Navigation("Look");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("FashionAI.Core.Entities.CatalogStoreSettings", b =>
+                {
+                    b.HasOne("FashionAI.Core.Entities.Merchant", null)
+                        .WithMany()
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("FashionAI.Core.Entities.Comment", b =>

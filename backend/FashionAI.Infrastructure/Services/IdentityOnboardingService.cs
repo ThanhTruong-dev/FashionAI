@@ -142,7 +142,11 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
         if (merchant is null) return new(false, null, null, null, null);
         var agreement = await db.MerchantAgreements.AsNoTracking().Where(x => x.MerchantId == merchant.Id)
             .OrderByDescending(x => x.AcceptedAt).FirstOrDefaultAsync(cancellationToken);
-        return new(true, merchant.ShopName, agreement?.Version, agreement?.AcceptedAt, merchant.Status);
+        var reviewNote = await db.AdminModerationActions.AsNoTracking()
+            .Where(x => x.MerchantId == merchant.Id && (x.Action == "reject_merchant" || x.Action == "request_merchant_changes"))
+            .OrderByDescending(x => x.Id).Select(x => x.Reason).FirstOrDefaultAsync(cancellationToken);
+        return new(merchant.Status is "verified" or "active", merchant.ShopName, agreement?.Version, agreement?.AcceptedAt,
+            merchant.Status, merchant.Status is "rejected" or "needs_more_info" ? reviewNote : null);
     }
 
     public async Task<LoginResult> EnrollMerchantAsync(Guid userId, MerchantEnrollmentRequest request, LoginSessionContext session, CancellationToken cancellationToken)
@@ -183,11 +187,6 @@ public sealed class IdentityOnboardingService(AppDbContext db, IGoogleIdentityVe
                 AcceptedAt = DateTime.UtcNow, AcceptedIp = session.IpAddress
             });
         }
-        var roles = await db.Roles.Where(x => x.Code == "Shopper" || x.Code == "Merchant").ToListAsync(cancellationToken);
-        if (roles.Count != 2) throw new OnboardingException(503, "Vai trò hệ thống chưa được cấu hình đầy đủ.");
-        foreach (var role in roles)
-            if (!await db.UserRoles.AnyAsync(x => x.UserId == user.Id && x.RoleId == role.Id, cancellationToken))
-                db.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = role.Id });
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return await auth.CreateSessionAsync(user.PublicId, session, cancellationToken);

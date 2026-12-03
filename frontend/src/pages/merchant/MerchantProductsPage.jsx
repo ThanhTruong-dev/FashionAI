@@ -1,3 +1,4 @@
+import StoreSettingsForm from "../../components/merchant/StoreSettingsForm";
 import formatPrice from "../../utils/formatPrice";
 import MerchantFooter from "../../components/merchant/MerchantFooter";
 import { useCallback, useEffect, useState } from "react";
@@ -154,6 +155,7 @@ export default function MerchantProductsPage() {
         </Button>
       </header>
 
+      {merchantStatusLoaded && isMerchantApproved && <StoreSettingsForm />}
       {notice && <div role={notice.type === "error" ? "alert" : "status"} className={`mb-3 rounded-md px-3 py-2 text-xs ${notice.type === "success" ? "bg-success-soft text-success" : notice.type === "error" ? "bg-danger/10 text-danger" : "bg-neutral-soft text-neutral"}`}>{notice.text}</div>}
       {loadError && <div role="alert" className="mb-3 rounded-md bg-danger/10 px-3 py-2 text-xs text-danger">{loadError}</div>}
 

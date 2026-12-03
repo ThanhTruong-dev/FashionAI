@@ -257,6 +257,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     return;
                 }
 
+                if (role == "Merchant")
+                {
+                    var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                    var approved = await db.UserRoles.AnyAsync(ur => ur.UserId == user.Id && ur.Role.Code == "Merchant"
+                        && db.Merchants.Any(m => m.OwnerUserId == ur.UserId && (m.Status == "verified" || m.Status == "active")),
+                        context.HttpContext.RequestAborted);
+                    if (!approved)
+                    {
+                        context.Fail("Merchant access is no longer active.");
+                        return;
+                    }
+                }
+
                 foreach (var claim in identity.FindAll("user_id").ToArray())
                     identity.RemoveClaim(claim);
                 identity.AddClaim(new Claim("user_id", user.Id.ToString(CultureInfo.InvariantCulture)));

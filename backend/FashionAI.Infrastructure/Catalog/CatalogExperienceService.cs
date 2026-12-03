@@ -31,8 +31,11 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
 
     public async Task<SuggestionsResponse> SuggestAsync(string? query, string? color, int? productId, CancellationToken ct)
     {
-        var settings = await SettingsAsync(ct);
         var selected = productId.HasValue ? await products.GetAsync(productId.Value, ct) : null;
+        var settings = selected is null ? null : await db.Products.Where(p => p.Id == selected.Id)
+            .Join(db.CatalogStoreSettings, p => (int?)p.MerchantId, s => s.MerchantId, (p, s) => (int?)s.RecommendationLimit)
+            .FirstOrDefaultAsync(ct);
+        var limit = settings ?? (await SettingsAsync(null, ct)).RecommendationLimit;
         var words = Text(query ?? (selected is null
                 ? ""
                 : string.Join(' ', selected.Tags.Append(selected.Style).Append(selected.Category))))
@@ -64,7 +67,7 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
             })
             .OrderByDescending(product => product.Score)
             .ThenByDescending(product => product.Product.Stock > 0)
-            .Take(settings.RecommendationLimit)
+            .Take(limit)
             .ToArray();
         var tags = selected is null
             ? candidates.SelectMany(product => product.Product.Tags.Append(product.Product.Style).Append(product.Product.Category))
@@ -74,19 +77,32 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
             candidates);
     }
 
-    public async Task<StoreSettingsResponse> SettingsAsync(CancellationToken ct)
+    private async Task<CatalogStoreSettings> LoadSettingsAsync(int? ownerId, CancellationToken ct)
     {
-        var settings = await db.CatalogStoreSettings.AsNoTracking().SingleAsync(item => item.Id == 1, ct);
-        return new(settings.StoreName, settings.LowStockThreshold, settings.RecommendationLimit, settings.Revision);
+        if (ownerId is null)
+            return await db.CatalogStoreSettings.SingleAsync(s => s.Id == 1 && s.MerchantId == null, ct);
+
+        var shop = await db.Merchants.Where(m => m.OwnerUserId == ownerId && (m.Status == "verified" || m.Status == "active"))
+            .OrderBy(m => m.Id).Select(m => new { m.Id, m.ShopName }).FirstOrDefaultAsync(ct)
+            ?? throw new CatalogException(403, "Cửa hàng chưa được phê duyệt.");
+        return await db.CatalogStoreSettings.SingleOrDefaultAsync(s => s.MerchantId == shop.Id, ct)
+            ?? new CatalogStoreSettings { MerchantId = shop.Id, StoreName = shop.ShopName.Length <= 150 ? shop.ShopName : shop.ShopName[..150] };
     }
 
-    public async Task<StoreSettingsResponse> SaveSettingsAsync(StoreSettingsRequest request, CancellationToken ct)
+    private static StoreSettingsResponse ToSettings(CatalogStoreSettings s) =>
+        new(s.StoreName, s.LowStockThreshold, s.RecommendationLimit, s.Revision);
+
+    public async Task<StoreSettingsResponse> SettingsAsync(int? ownerId, CancellationToken ct) =>
+        ToSettings(await LoadSettingsAsync(ownerId, ct));
+
+    public async Task<StoreSettingsResponse> SaveSettingsAsync(int? ownerId, StoreSettingsRequest request, CancellationToken ct)
     {
-        var settings = await db.CatalogStoreSettings.SingleAsync(item => item.Id == 1, ct);
+        var settings = await LoadSettingsAsync(ownerId, ct);
         if (settings.Revision != request.Revision)
             throw new CatalogException(409, "Cấu hình đã thay đổi. Hãy tải lại dữ liệu.");
         if (string.IsNullOrWhiteSpace(request.StoreName))
             throw new CatalogException(400, "Tên cửa hàng là bắt buộc.");
+        if (settings.Id == 0) db.CatalogStoreSettings.Add(settings);
         settings.StoreName = request.StoreName.Trim();
         settings.LowStockThreshold = request.LowStockThreshold;
         settings.RecommendationLimit = request.RecommendationLimit;
@@ -99,7 +115,11 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
         {
             throw new CatalogException(409, "Cấu hình đã thay đổi. Hãy tải lại dữ liệu.");
         }
-        return await SettingsAsync(ct);
+        catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            throw new CatalogException(409, "Cấu hình đã thay đổi. Hãy tải lại dữ liệu.");
+        }
+        return ToSettings(settings);
     }
 
     private IQueryable<CatalogLook> Looks => db.CatalogLooks
@@ -123,14 +143,23 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
 
     public async Task<IReadOnlyList<LookResponse>> LooksAsync(CancellationToken ct)
     {
-        var settings = await SettingsAsync(ct);
+        var settings = await SettingsAsync(null, ct);
         var looks = await Looks.AsNoTracking().OrderByDescending(look => look.Id).Take(100).ToListAsync(ct);
         var productIds = looks.SelectMany(look => look.Pins).Select(pin => pin.ProductId).Distinct().ToArray();
         var images = await LoadImagesAsync(productIds, ct);
-        return looks.Select(look => MapLook(look, settings.StoreName, images)).ToArray();
+        var authorIds = looks.Select(l => Guid.TryParse(l.AuthorId, out var id) ? id : Guid.Empty).Distinct().ToArray();
+        var stores = await (from merchant in db.Merchants
+            where authorIds.Contains(merchant.OwnerUser.PublicId)
+            join config in db.CatalogStoreSettings on (int?)merchant.Id equals config.MerchantId into configs
+            from config in configs.DefaultIfEmpty()
+            orderby merchant.Id
+            select new { merchant.OwnerUser.PublicId, Name = config == null ? merchant.ShopName : config.StoreName }).ToListAsync(ct);
+        var names = stores.GroupBy(s => s.PublicId).ToDictionary(g => g.Key, g => g.First().Name);
+        return looks.Select(look => MapLook(look, Guid.TryParse(look.AuthorId, out var id)
+            ? names.GetValueOrDefault(id, settings.StoreName) : settings.StoreName, images)).ToArray();
     }
 
-    public async Task<LookResponse> SaveLookAsync(int? id, string authorId, SaveLookRequest request, CancellationToken ct)
+    public async Task<LookResponse> SaveLookAsync(int? id, string authorId, bool isAdmin, SaveLookRequest request, CancellationToken ct)
     {
         var look = id.HasValue
             ? await Looks.SingleOrDefaultAsync(item => item.Id == id.Value, ct)
@@ -143,11 +172,18 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
             throw new CatalogException(400, "Nhập tiêu đề và ghim mỗi sản phẩm một lần.");
 
         var ids = request.Pins.Select(pin => pin.ProductId).ToArray();
+        int? ownerId = null;
+        if (!isAdmin)
+        {
+            var publicId = Guid.Parse(authorId);
+            ownerId = await db.Merchants.Where(m => m.OwnerUser.PublicId == publicId && (m.Status == "verified" || m.Status == "active"))
+                .Select(m => (int?)m.OwnerUserId).FirstOrDefaultAsync(ct) ?? throw new CatalogException(403, "Cửa hàng chưa được duyệt.");
+        }
         var validProducts = await db.Products
             .Include(product => product.Category)
             .Include(product => product.Style)
             .Include(product => product.Merchant)
-            .Where(product => ids.Contains(product.Id) && product.Status == "active" && product.IsAvailable &&
+            .Where(product => (ownerId == null || product.Merchant.OwnerUserId == ownerId) && ids.Contains(product.Id) && product.Status == "active" && product.IsAvailable &&
                 (product.Merchant.Status == "verified" || product.Merchant.Status == "active"))
             .ToListAsync(ct);
         if (validProducts.Count != ids.Length)
@@ -179,7 +215,7 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
         if (!id.HasValue) db.CatalogLooks.Add(look);
         await db.SaveChangesAsync(ct);
         var imageMap = await LoadImagesAsync(ids, ct);
-        return MapLook(look, (await SettingsAsync(ct)).StoreName, imageMap);
+        return MapLook(look, (await SettingsAsync(ownerId, ct)).StoreName, imageMap);
     }
 
     public async Task DeleteLookAsync(int id, string authorId, CancellationToken ct)

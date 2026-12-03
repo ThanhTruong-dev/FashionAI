@@ -212,7 +212,7 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
         ReviewMerchantVerificationRequest request,
         CancellationToken cancellationToken)
     {
-        var merchant = await dbContext.Merchants.SingleOrDefaultAsync(item => item.Id == merchantId, cancellationToken);
+        var merchant = await dbContext.Merchants.AsNoTracking().SingleOrDefaultAsync(item => item.Id == merchantId, cancellationToken);
         if (merchant is null)
             return Failure<AdminModerationActionResponse>("Merchant not found.", AdminManagementError.NotFound);
 
@@ -221,9 +221,39 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
             return Failure<AdminModerationActionResponse>("Only pending merchant applications can be reviewed.", AdminManagementError.Conflict);
 
         var previousStatus = merchant.Status;
-        var decision = request.Decision.ToLowerInvariant();
-        merchant.Status = decision == "approve" ? "verified" : "needs_more_info";
-        var actionName = decision == "approve" ? "approve_merchant" : "request_merchant_changes";
+        var (newStatus, actionName) = request.Decision switch
+        {
+            "approve" => ("verified", "approve_merchant"),
+            "request_changes" => ("needs_more_info", "request_merchant_changes"),
+            "reject" => ("rejected", "reject_merchant"),
+            _ => ("", "")
+        };
+        if (newStatus == "" || (request.Decision != "approve" && string.IsNullOrWhiteSpace(request.Note)))
+            return Failure<AdminModerationActionResponse>("Quyết định hoặc ghi chú xét duyệt không hợp lệ.", AdminManagementError.Validation);
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var changed = await dbContext.Merchants.Where(x => x.Id == merchantId && x.Status == previousStatus)
+            .ExecuteUpdateAsync(update => update.SetProperty(x => x.Status, newStatus), cancellationToken);
+        if (changed == 0)
+            return Failure<AdminModerationActionResponse>("Hồ sơ đã được xét duyệt. Hãy tải lại.", AdminManagementError.Conflict);
+
+        if (request.Decision == "approve")
+        {
+            if (!await dbContext.CatalogStoreSettings.AnyAsync(s => s.MerchantId == merchant.Id, cancellationToken))
+            {
+                var defaults = await dbContext.CatalogStoreSettings.SingleAsync(s => s.Id == 1, cancellationToken);
+                dbContext.CatalogStoreSettings.Add(new CatalogStoreSettings
+                {
+                    MerchantId = merchant.Id,
+                    StoreName = merchant.ShopName.Length <= 150 ? merchant.ShopName : merchant.ShopName[..150],
+                    LowStockThreshold = defaults.LowStockThreshold,
+                    RecommendationLimit = defaults.RecommendationLimit
+                });
+            }
+            var merchantRoleId = await dbContext.Roles.Where(x => x.Code == "Merchant").Select(x => x.Id).SingleAsync(cancellationToken);
+            if (!await dbContext.UserRoles.AnyAsync(x => x.UserId == merchant.OwnerUserId && x.RoleId == merchantRoleId, cancellationToken))
+                dbContext.UserRoles.Add(new UserRole { UserId = merchant.OwnerUserId, RoleId = merchantRoleId });
+        }
         var createdAt = DateTime.UtcNow;
         var action = new AdminModerationAction
         {
@@ -237,6 +267,7 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
         dbContext.AdminModerationActions.Add(action);
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        await transaction.CommitAsync(cancellationToken);
         return Success(new AdminModerationActionResponse
         {
             ActionId = action.Id,
@@ -246,7 +277,7 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
             Action = action.Action,
             Reason = action.Reason,
             PreviousStatus = previousStatus,
-            CurrentStatus = merchant.Status,
+            CurrentStatus = newStatus,
             CreatedAt = action.CreatedAt
         });
     }

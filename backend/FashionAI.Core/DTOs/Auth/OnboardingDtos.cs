@@ -24,7 +24,8 @@ public sealed record MerchantEnrollmentStatusDto(
     string? ShopName,
     string? ContractVersion,
     DateTime? AcceptedAt,
-    string? MerchantStatus = null);
+    string? MerchantStatus = null,
+    string? ReviewNote = null);
 public sealed class OnboardingException(int statusCode, string message) : Exception(message)
 {
     public int StatusCode { get; } = statusCode;

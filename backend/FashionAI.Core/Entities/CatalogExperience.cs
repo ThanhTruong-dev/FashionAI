@@ -22,7 +22,8 @@ public class CatalogLookPin
 }
 public class CatalogStoreSettings
 {
-    public int Id { get; set; } = 1;
+    public int Id { get; set; }
+    public int? MerchantId { get; set; }
     public string StoreName { get; set; } = "Linen Studio";
     public int LowStockThreshold { get; set; } = 5;
     public int RecommendationLimit { get; set; } = 6;
