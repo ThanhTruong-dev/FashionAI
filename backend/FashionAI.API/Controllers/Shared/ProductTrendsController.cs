@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using FashionAI.API.Authorization;
 using FashionAI.Core.Contracts.ProductTrends;
 using FashionAI.Core.DTOs;
@@ -38,6 +39,17 @@ public sealed class ProductTrendsController(IProductTrendService trends) : Contr
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Summary(CancellationToken cancellationToken) =>
         Ok(ApiResponse<ProductTrendSummaryResponse>.Ok(await trends.GetSummaryAsync(cancellationToken), "Product trend summary retrieved."));
+
+    [HttpGet("analyses")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Analyses(
+        [FromQuery, StringLength(150)] string? search,
+        [FromQuery, Range(typeof(decimal), "0", "100")] decimal? minNegative,
+        [FromQuery, Range(1, 1_000_000)] int page = 1,
+        [FromQuery, Range(1, 100)] int pageSize = 20,
+        CancellationToken cancellationToken = default) =>
+        Ok(ApiResponse<ProductTrendPage>.Ok(await trends.SearchAnalysesAsync(search, minNegative, page, pageSize, cancellationToken),
+            "Product trend analyses retrieved."));
 
     [HttpGet("products")]
     [Authorize(Roles = "Merchant")]

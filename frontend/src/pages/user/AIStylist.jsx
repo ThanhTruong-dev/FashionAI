@@ -11,6 +11,14 @@ import PreferenceForm from "../../components/recommendation/PreferenceForm";
 import AiQuotaBox from "../../components/recommendation/AiQuotaBox";
 import LoadingAnalysis from "../../components/recommendation/LoadingAnalysis";
 import useGenerateRecommendations from "../../components/recommendation/useGenerateRecommendations";
+import useActiveMasterData from "../../hooks/useActiveMasterData";
+import { isRealApi } from "../../config/features";
+import { styles, occasions } from "../../mocks/recommend";
+import { formatStyleLabel, formatOccasionLabel } from "../../utils/fashionLabels";
+
+function selectedValue(options, value) {
+  return options.find((option) => option.value.toLowerCase() === value?.toLowerCase())?.value || "";
+}
 
 export default function AIStylist() {
   const location = useLocation();
@@ -33,6 +41,20 @@ export default function AIStylist() {
   const editedFieldsRef = useRef(new Set());
   const { quota } = useAiQuota();
   const { generate, loading, error } = useGenerateRecommendations();
+  const realAccount = isRealApi("ACCOUNT_API");
+  const styleData = useActiveMasterData("StyleTag", realAccount);
+  const occasionData = useActiveMasterData("Occasion", realAccount);
+  const styleOptions = realAccount
+    ? (styleData.options ?? []).map(({ displayName }) => ({ value: displayName, label: formatStyleLabel(displayName) }))
+    : styles.map((value) => ({ value, label: formatStyleLabel(value) }));
+  const occasionOptions = realAccount
+    ? (occasionData.options ?? []).map(({ code, displayName }) => ({ value: code, label: displayName }))
+    : occasions.map((value) => ({ value, label: formatOccasionLabel(value) }));
+  const resolvedValues = {
+    ...values,
+    style: styleData.options ? selectedValue(styleOptions, values.style) : values.style,
+    occasion: occasionData.options ? selectedValue(occasionOptions, values.occasion) : values.occasion,
+  };
 
   useEffect(() => {
     let active = true;
@@ -119,7 +141,7 @@ export default function AIStylist() {
     if (invalid || !profile || quota <= 0 || loading) return;
 
     const payload = {
-      ...values,
+      ...resolvedValues,
       image,
       isPrivate,
       bust: hasAllMeas ? Number(bust) : null,
@@ -189,7 +211,9 @@ export default function AIStylist() {
         <Card>
           <PreferenceForm
             profile={profile}
-            values={values}
+            values={resolvedValues}
+            styleOptions={styleOptions}
+            occasionOptions={occasionOptions}
             onChange={(key, value) => {
               editedFieldsRef.current.add(key);
               setValues((previous) => ({ ...previous, [key]: value }));
@@ -198,9 +222,9 @@ export default function AIStylist() {
             disabled={loading}
           />
           <AiQuotaBox topN={values.topN} />
-          {(error || profileError) && (
+          {(error || profileError || styleData.error || occasionData.error) && (
             <p className="mb-4 text-xs text-danger" role="alert">
-              {error || profileError}
+              {error || profileError || styleData.error || occasionData.error}
             </p>
           )}
           {quota === 0 && (

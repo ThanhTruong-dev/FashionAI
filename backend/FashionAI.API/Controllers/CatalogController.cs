@@ -35,6 +35,15 @@ public class CatalogController(ICatalogExperienceService service) : ControllerBa
     [HttpGet("looks")]
     public async Task<IActionResult> Looks(CancellationToken ct) => Success(await service.LooksAsync(ct));
 
+    [HttpGet("shops/{ownerUserId:int:min(1)}")]
+    public async Task<IActionResult> Shop(int ownerUserId, [FromQuery, Range(1, 1_000_000)] int page = 1, CancellationToken ct = default) =>
+        Success(await service.ShopAsync(ownerUserId, page, false, ct));
+
+    [HttpGet("shops/mine"), Authorize(Roles = "Merchant")]
+    public async Task<IActionResult> OwnShop([FromQuery, Range(1, 1_000_000)] int page = 1, CancellationToken ct = default) =>
+        Success(await service.ShopAsync(AuthenticatedUserResolver.GetUserId(User)
+            ?? throw new CatalogException(403, "Không xác định được chủ cửa hàng."), page, true, ct));
+
     [HttpPost("looks"), Authorize(Roles = "Merchant,Admin")]
     public async Task<IActionResult> CreateLook(SaveLookRequest request, CancellationToken ct)
     {
@@ -60,7 +69,7 @@ public class CatalogController(ICatalogExperienceService service) : ControllerBa
         if (!AuthenticatedUserResolver.TryGetPublicId(User, out var userId))
             return Unauthorized(new ApiResponse<object?>(false, "Phiên đăng nhập không hợp lệ.", null));
 
-        await service.DeleteLookAsync(id, userId.ToString(), ct);
+        await service.DeleteLookAsync(id, userId.ToString(), User.IsInRole("Admin"), ct);
         return Success<object?>(null, "Đã xóa ảnh phối đồ.");
     }
 }

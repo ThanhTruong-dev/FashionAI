@@ -8,6 +8,8 @@ export const saveStoreSettings = request => api.put('/catalog/settings', request
 export const getLooks = signal => api.get('/catalog/looks', { signal }).then(data);
 export const saveLook = (request, id) => (id ? api.put(`/catalog/looks/${id}`, request) : api.post('/catalog/looks', request)).then(data);
 export const deleteLook = id => api.delete(`/catalog/looks/${id}`);
+export const getPublicShop = (ownerId, page, signal) => api.get(`/catalog/shops/${encodeURIComponent(ownerId)}`, { params: { page }, signal }).then(data);
+export const getOwnCatalogShop = (page, signal) => api.get("/catalog/shops/mine", { params: { page }, signal }).then(data);
 export const updateStock = (id, stock, expectedStock) => api.patch(`/products/${id}/stock`, { stock, expectedStock }).then(data);
 export const saveCategory = (request, id) => (id ? api.put(`/categories/${id}`, { ...request, fashionCatalog: true }) : api.post('/categories', { ...request, fashionCatalog: true })).then(data);
 export const deleteCategory = id => api.delete(`/categories/${id}`);

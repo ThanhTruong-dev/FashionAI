@@ -4,13 +4,14 @@ import Badge from "../common/Badge";
 import Select from "../common/Select";
 import Input from "../common/Input";
 import { Link } from "react-router-dom";
-import { styles } from "../../mocks/recommend";
 import formatHeight from "../../utils/formatHeight";
 import { formatStyleLabel } from "../../utils/fashionLabels";
 
 export default function PreferenceForm({
   profile,
   values,
+  styleOptions,
+  occasionOptions,
   onChange,
   errors,
   disabled,
@@ -60,9 +61,16 @@ export default function PreferenceForm({
       <div className="mt-5 grid gap-4">
         <Select
           label="Phong cách"
-          options={styles.map((value) => ({ value, label: formatStyleLabel(value) }))}
+          options={[{ value: "", label: "Theo hồ sơ hoặc mặc định" }, ...styleOptions]}
           value={values.style}
           onChange={(event) => onChange("style", event.target.value)}
+          disabled={disabled}
+        />
+        <Select
+          label="Dịp sử dụng"
+          options={[{ value: "", label: "Theo hồ sơ hoặc mặc định" }, ...occasionOptions]}
+          value={values.occasion}
+          onChange={(event) => onChange("occasion", event.target.value)}
           disabled={disabled}
         />
         <div className="grid grid-cols-2 gap-3">

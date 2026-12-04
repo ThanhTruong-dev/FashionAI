@@ -8,11 +8,8 @@ import Card from "../common/Card";
 import Input from "../common/Input";
 import Select from "../common/Select";
 import { normalizeAppAssetUrl } from "../../services/communityService";
+import useActiveMasterData from "../../hooks/useActiveMasterData";
 
-const styles = ["Minimalist", "Smart casual", "Classic", "Casual", "Streetwear", "Office"].map((value) => ({
-  value,
-  label: formatStyleLabel(value),
-}));
 const marketplaces = ["Shopee", "Lazada", "TikTok Shop", "Khác"];
 
 function toDraft(product) {
@@ -40,6 +37,11 @@ function makeOptions(values, placeholder) {
 
 export default function MerchantProductEditor({ product, isAdding, products, categories = [], onSave, onCancel, onDelete }) {
   const [draft, setDraft] = useState(() => toDraft(product));
+  const styleData = useActiveMasterData("StyleTag");
+  const styles = (styleData.options ?? []).map(({ displayName }) => ({ value: displayName, label: displayName }));
+  if (draft.style && !styles.some(({ value }) => value === draft.style)) {
+    styles.push({ value: draft.style, label: formatStyleLabel(draft.style) });
+  }
   const [errors, setErrors] = useState({});
   const [imageError, setImageError] = useState("");
   const [readingImage, setReadingImage] = useState(false);
@@ -176,7 +178,7 @@ export default function MerchantProductEditor({ product, isAdding, products, cat
             <Input label="Mã sản phẩm (SKU) *" value={draft.sku} onChange={(event) => updateField("sku", event.target.value)} error={errors.sku} placeholder="LIN-SM-001" />
             <Input label="Giá bán (VND) *" type="number" min="1" step="1000" value={draft.price} onChange={(event) => updateField("price", event.target.value)} error={errors.price} placeholder="329000" />
             <Select label="Danh mục *" value={draft.categoryId} onChange={(event) => updateField("categoryId", event.target.value)} options={makeOptions(categories.map(c => ({ value: c.id, label: c.name })), "Chọn danh mục")} error={errors.categoryId} />
-            <Select label="Thẻ phong cách" value={draft.style} onChange={(event) => updateField("style", event.target.value)} options={makeOptions(styles, "Chọn phong cách")} error={errors.style} />
+            <Select label="Thẻ phong cách" value={draft.style} onChange={(event) => updateField("style", event.target.value)} options={makeOptions(styles, "Chọn phong cách")} error={errors.style || styleData.error} />
             <Select label="Nền tảng cửa hàng *" value={draft.marketplace} onChange={(event) => updateField("marketplace", event.target.value)} options={marketplaces} error={errors.marketplace} />
             <Select label="Trạng thái hiển thị *" value={draft.status} onChange={(event) => updateField("status", event.target.value)} options={["Đang bán", "Tạm ẩn"]} />
             <Input className="sm:col-span-2" label="URL sản phẩm *" type="url" value={draft.storeUrl} onChange={(event) => updateField("storeUrl", event.target.value)} error={errors.storeUrl} placeholder="https://shopee.vn/ten-san-pham" />

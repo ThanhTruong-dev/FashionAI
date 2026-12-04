@@ -33,6 +33,7 @@ public class CatalogException(int statusCode, string message) : Exception(messag
 }
 public interface ICatalogProductService
 {
+    Task<IReadOnlyList<CatalogProductResponse>> ListPublicByMerchantAsync(int merchantId, CancellationToken ct);
     Task<IReadOnlyList<CatalogProductResponse>> ListAsync(CancellationToken ct);
     Task<IReadOnlyList<CatalogProductResponse>> ListByMerchantAsync(int userId, CancellationToken ct);
     Task<CatalogProductResponse> GetAsync(int id, CancellationToken ct, int? viewerUserId = null);

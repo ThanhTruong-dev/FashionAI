@@ -58,6 +58,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import useActiveMasterData from "../../hooks/useActiveMasterData";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import {
@@ -76,12 +77,6 @@ import {
   getRecommendationHistoryDetail,
 } from "../../services/historyService";
 
-const fashionStyles = isRealApi("ACCOUNT_API")
-  ? ["Minimalist", "Smart Casual", "Streetwear", "Vintage", "Feminine", "Sporty", "Classic"]
-  : mockFashionStyles;
-const fashionOccasions = isRealApi("ACCOUNT_API")
-  ? ["Work", "Casual", "Event", "Travel"]
-  : mockFashionOccasions;
 const emptyFashion = { height: "", weight: "", styles: [], occasions: [], budgetMin: 0, budgetMax: 0, style: "" };
 
 const profileTabs = [
@@ -143,6 +138,9 @@ function getFashionProfile(session) {
 }
 
 export default function UserProfilePage() {
+  const realAccount = isRealApi("ACCOUNT_API");
+  const styleData = useActiveMasterData("StyleTag", realAccount);
+  const occasionData = useActiveMasterData("Occasion", realAccount);
   const { session, updateProfile, acceptAccount, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1030,8 +1028,13 @@ export default function UserProfilePage() {
         <ProfileStyleTab
           draft={draft}
           fashionDraft={fashionDraft}
-          fashionStyles={fashionStyles}
-          fashionOccasions={fashionOccasions}
+          fashionStyles={realAccount
+            ? (styleData.options ?? []).map(({ displayName }) => ({ value: displayName, label: displayName }))
+            : mockFashionStyles}
+          fashionOccasions={realAccount
+            ? (occasionData.options ?? []).map(({ code, displayName }) => ({ value: code, label: displayName }))
+            : mockFashionOccasions}
+          masterDataError={styleData.error || occasionData.error}
           focusedBudgetField={focusedBudgetField}
           setFocusedBudgetField={setFocusedBudgetField}
           setFashionField={setFashionField}

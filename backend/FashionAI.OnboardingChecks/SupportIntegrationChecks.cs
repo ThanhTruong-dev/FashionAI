@@ -141,6 +141,7 @@ internal static class SupportIntegrationChecks
             await db.ExternalLogins.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
             await db.MerchantAgreements.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
             await db.UserSessions.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
+            await db.AiCreditTransactions.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
             await db.UserRoles.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();
             await db.Merchants.Where(x => ids.Contains(x.OwnerUserId)).ExecuteDeleteAsync();
             await db.UserProfiles.Where(x => ids.Contains(x.UserId)).ExecuteDeleteAsync();

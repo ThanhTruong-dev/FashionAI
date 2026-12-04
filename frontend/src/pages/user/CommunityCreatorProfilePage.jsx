@@ -321,12 +321,11 @@ export default function CommunityCreatorProfilePage() {
                 </span>
               )}
               {isMerchant && (
-                <Badge
-                  variant="neutral"
-                  className="gap-1 border-primary/20 bg-primary-soft text-[11px] font-semibold text-primary"
-                >
-                  <Store size={12} /> {profile.shopName || "Nhà bán hàng"}
-                </Badge>
+                profile.shopName
+                  ? <Link to={`/shops/${profile.id}`} className="inline-flex items-center gap-1 rounded border border-primary/20 bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary hover:underline">
+                      <Store size={12} /> {profile.shopName}
+                    </Link>
+                  : <Badge variant="neutral">Nhà bán hàng</Badge>
               )}
             </div>
 

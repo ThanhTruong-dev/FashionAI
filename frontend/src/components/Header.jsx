@@ -66,6 +66,7 @@ export default function Header() {
         >
           {[
             ["/", "Khám phá"],
+            ["/catalog", "Sản phẩm"],
             ["/ai-stylist", "AI Stylist"],
             ["/community", "Cộng đồng"],
           ].map(([to, label]) => (

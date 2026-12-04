@@ -21,16 +21,18 @@ internal static class MerchantHttpChecks
             throw new InvalidOperationException("API must use the same isolated test database.");
 
         int calls = 0;
-        async Task<JsonNode?> Send(HttpMethod method, string path, string token, int expected, object? body = null)
+        async Task<JsonNode?> Send(HttpMethod method, string path, string? token, int expected, object? body = null)
         {
             using var request = new HttpRequestMessage(method, path);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             if (body != null) request.Content = JsonContent.Create(body);
             using var response = await http.SendAsync(request);
             if ((int)response.StatusCode != expected)
                 throw new Exception($"{method} {path}: expected {expected}, received {(int)response.StatusCode}.");
             calls++;
-            return expected == 200 ? (await response.Content.ReadFromJsonAsync<JsonNode>())?["data"] : null;
+            if (expected is not (200 or 201)) return null;
+            var payload = await response.Content.ReadFromJsonAsync<JsonNode>();
+            return payload is JsonObject responseObject && responseObject.ContainsKey("data") ? payload["data"] : payload;
         }
         async Task<string> Token(User user) => (await auth.CreateSessionAsync(user.PublicId, session, default)).Data!.AccessToken;
         static void Require(bool valid, string message) { if (!valid) throw new Exception(message); }
@@ -83,5 +85,6 @@ internal static class MerchantHttpChecks
         Require((string?)a?["storeName"] == "HTTP A" && (int?)a["lowStockThreshold"] == 2 &&
             (string?)b?["storeName"] == "HTTP B" && (int?)b["recommendationLimit"] == 8, "Settings are isolated on readback");
         Console.WriteLine($"PASS: {calls} HTTP expectations for enrollment, authorization, approval, rejection and store settings.");
+        await PartialStoriesHttpChecks.RunAsync(db, Send, owners, shops, tokenA, tokenB, admin, await Token(rejected));
     }
 }

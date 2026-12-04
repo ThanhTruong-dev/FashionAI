@@ -3,14 +3,17 @@ import { Plus } from "lucide-react";
 import AdminCard from "../../components/admin/AdminCard";
 import AdminIcon from "../../components/admin/AdminIcon";
 import Button from "../../components/common/Button";
+import Input from "../../components/common/Input";
+import Select from "../../components/common/Select";
 import MasterDataEditor from "../../components/admin/MasterDataEditor";
 import { errorMessage } from "../../services/apiErrors";
 import { createMasterData, getAllMasterData, updateMasterData, updateMasterDataStatus } from "../../services/masterDataService";
 
-const groupUnits = { styles: "thẻ", categories: "danh mục" };
+const groupUnits = { styles: "thẻ", categories: "danh mục", occasions: "dịp" };
 const groupDefinitions = [
   { key: "styles", name: "Phong cách", icon: "sparkles", groupType: "StyleTag" },
   { key: "categories", name: "Danh mục sản phẩm", icon: "tag", groupType: "ProductCategory" },
+  { key: "occasions", name: "Dịp sử dụng", icon: "calendar", groupType: "Occasion" },
 ];
 const groupTypeByKey = Object.fromEntries(groupDefinitions.map((group) => [group.key, group.groupType]));
 const keyByGroupType = Object.fromEntries(groupDefinitions.map((group) => [group.groupType, group.key]));
@@ -24,6 +27,8 @@ export default function AdminMasterDataPage() {
   const [editor, setEditor] = useState(null);
   const [notice, setNotice] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [groupFilter, setGroupFilter] = useState("");
+  const [search, setSearch] = useState("");
 
   const loadMasterData = async () => {
     setLoading(true);
@@ -60,6 +65,7 @@ export default function AdminMasterDataPage() {
 
   const currentGroup = groups.find((group) => group.key === editor?.groupKey);
   const currentItem = currentGroup?.items.find((item) => item.id === editor?.itemId);
+  const keyword = search.trim().toLocaleLowerCase("vi");
 
   const saveEntry = async (entry) => {
     const isNew = editor.kind === "new";
@@ -117,18 +123,25 @@ export default function AdminMasterDataPage() {
 
       {notice && <p role={notice.type === "error" ? "alert" : "status"} className={`mb-4 rounded-md px-3 py-2 text-[10px] ${notice.type === "success" ? "bg-success-soft text-success" : notice.type === "error" ? "bg-danger/10 text-danger" : "bg-neutral-soft text-neutral"}`}>{notice.text}</p>}
 
+      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+        <Select label="Lọc theo nhóm" value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)}
+          options={[{ value: "", label: "Tất cả nhóm" }, ...groupDefinitions.map(({ key, name }) => ({ value: key, label: name }))]} />
+        <Input label="Tìm dữ liệu nền" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+      </div>
       <section aria-label="Các nhóm Master Data" className="mb-4 grid grid-cols-2 items-start gap-4 max-[650px]:grid-cols-1">
-        {groups.map((group) => {
+        {groups.filter((group) => !groupFilter || group.key === groupFilter).map((group) => {
           const activeCount = group.items.filter((item) => item.isActive).length;
+          const visibleItems = group.items.filter((item) => [item.name, item.code, item.description]
+            .some((field) => field.toLocaleLowerCase("vi").includes(keyword)));
           return (
             <AdminCard key={group.key} title={group.name} action={<Button variant="outline" size="sm" icon={<Plus size={12} aria-hidden="true" />} className="px-2 py-1 text-[10px]" onClick={() => openNew(group.key)}>Thêm</Button>}>
               <div className="mb-3 flex items-center gap-2 text-[9px] text-muted"><AdminIcon name={group.icon} width="14" height="14" />{group.items.length} {groupUnits[group.key]} · {activeCount} đang hoạt động</div>
-              {loading ? <p className="rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">Đang tải dữ liệu nền…</p> : group.items.length ? (
+              {loading ? <p className="rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">Đang tải dữ liệu nền…</p> : visibleItems.length ? (
                 <div className="overflow-x-auto rounded-[6px] border border-line">
                   <table className="w-full min-w-[280px] border-collapse text-[9px]">
                     <thead className="bg-table text-left text-table-muted"><tr><th scope="col" className="px-2 py-2.5 font-medium">Tên hiển thị</th><th scope="col" className="px-2 py-2.5 font-medium">Mã</th><th scope="col" className="px-2 py-2.5 font-medium">Sửa</th></tr></thead>
                     <tbody>
-                      {[...group.items].sort((left, right) => left.sortOrder - right.sortOrder).map((item) => (
+                      {visibleItems.sort((left, right) => left.sortOrder - right.sortOrder).map((item) => (
                         <tr key={item.id} className={`border-t border-divider ${item.isActive ? "bg-white" : "bg-neutral-soft/50 text-muted"}`}>
                           <td className="px-2 py-2.5"><span className="block max-w-[130px] truncate">{item.name}</span>{!item.isActive && <span className="text-[8px] text-warning">Ngừng sử dụng</span>}</td>
                           <td className="px-2 py-2.5"><span className="block max-w-[100px] truncate">{item.code}</span></td>
@@ -138,7 +151,9 @@ export default function AdminMasterDataPage() {
                     </tbody>
                   </table>
                 </div>
-              ) : <p className="rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">Chưa có dữ liệu trong nhóm này.</p>}
+              ) : <p className="rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">
+                {keyword ? "Không tìm thấy dữ liệu phù hợp." : "Chưa có dữ liệu trong nhóm này."}
+              </p>}
             </AdminCard>
           );
         })}

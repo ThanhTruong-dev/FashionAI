@@ -3,17 +3,19 @@ import { AlertCircle, Flame, LoaderCircle, RefreshCw, Sparkles, TriangleAlert } 
 import AdminCard from "../../components/admin/AdminCard";
 import StatCard from "../../components/admin/StatCard";
 import Button from "../../components/common/Button";
+import Input from "../../components/common/Input";
 import { formatNumber } from "../../utils/formatPrice";
 import {
   analyzeAllProductTrends,
   getProductTrendSummary,
+  searchProductTrendAnalyses,
 } from "../../services/productTrendService";
 
-function TrendProductList({ items, tone }) {
+function TrendProductList({ items, tone, emptyMessage = "Chưa có kết quả. Nhấn “Chạy phân tích AI ngay” để cập nhật dữ liệu mới nhất." }) {
   if (!items || items.length === 0) {
     return (
       <p className="py-10 text-center text-xs text-muted">
-        Chưa có kết quả. Nhấn &ldquo;Chạy phân tích AI ngay&rdquo; để cập nhật dữ liệu mới nhất.
+        {emptyMessage}
       </p>
     );
   }
@@ -63,11 +65,70 @@ function TrendProductList({ items, tone }) {
                 <span>Tích cực: {pos}%</span>
                 <span>Tiêu cực: {neg}%</span>
               </div>
+              <p className="text-[10px] text-muted">
+                {row.analyzed_comment_count ? `${formatNumber(row.analyzed_comment_count)} bình luận đã phân tích` : "Chưa có bình luận đã phân tích"}
+              </p>
             </div>
           </div>
         );
       })}
     </div>
+  );
+}
+
+const analysisPageSize = 20;
+const emptyFilters = { search: "", minNegative: null, page: 1 };
+
+function ProductTrendSearch({ revision }) {
+  const [filters, setFilters] = useState(emptyFilters);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    searchProductTrendAnalyses({ ...filters, pageSize: analysisPageSize }, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setResult(data);
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, [filters, revision]);
+
+  function load(next) {
+    setResult(null);
+    setError("");
+    setFilters({ ...next });
+  }
+
+  return (
+    <AdminCard title="Tìm kết quả phân tích">
+      <form className="mb-4 flex flex-wrap items-end gap-3" onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const threshold = form.get("minNegative");
+        load({ search: form.get("search").trim(), minNegative: threshold === "" ? null : Number(threshold), page: 1 });
+      }} onReset={() => load(emptyFilters)}>
+        <Input label="Tên sản phẩm" name="search" type="search" maxLength={150} />
+        <Input label="Tỷ lệ tiêu cực tối thiểu (%)" name="minNegative" type="number" min={0} max={100} step="any" />
+        <Button type="submit" size="sm">Lọc kết quả</Button>
+        <Button type="reset" size="sm" variant="outline">Xóa bộ lọc</Button>
+      </form>
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+      {!result && !error && <p role="status" className="text-xs text-muted">Đang tải kết quả…</p>}
+      {result && (
+        <>
+          <p role="status" className="mb-2 text-xs text-muted">{formatNumber(result.total)} sản phẩm</p>
+          <TrendProductList items={result.items} tone="negative" emptyMessage="Không có sản phẩm phù hợp với bộ lọc." />
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button size="sm" variant="outline" disabled={filters.page === 1} onClick={() => load({ ...filters, page: filters.page - 1 })}>Trang trước</Button>
+            <span className="text-xs">Trang {filters.page}</span>
+            <Button size="sm" variant="outline" disabled={filters.page * analysisPageSize >= result.total} onClick={() => load({ ...filters, page: filters.page + 1 })}>Trang sau</Button>
+          </div>
+        </>
+      )}
+    </AdminCard>
   );
 }
 
@@ -81,10 +142,12 @@ export default function AdminProductTrendsPage() {
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
 
   const loadSummary = useCallback(async () => {
     setLoading(true);
     setError("");
+    setRevision((current) => current + 1);
     try {
       const data = await getProductTrendSummary();
       setSummary({
@@ -241,6 +304,9 @@ export default function AdminProductTrendsPage() {
             <TrendProductList items={summary.negative_products} tone="negative" />
           )}
         </AdminCard>
+      </div>
+      <div className="mt-5">
+        <ProductTrendSearch revision={revision} />
       </div>
     </div>
   );

@@ -159,6 +159,29 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
             ? names.GetValueOrDefault(id, settings.StoreName) : settings.StoreName, images)).ToArray();
     }
 
+    public async Task<CatalogShopResponse> ShopAsync(int ownerUserId, int page, bool isOwner, CancellationToken ct)
+    {
+        const int pageSize = 8;
+        var shop = await db.Merchants.AsNoTracking()
+            .Where(merchant => merchant.OwnerUserId == ownerUserId && merchant.OwnerUser.Status == "active" &&
+                (merchant.Status == "verified" || merchant.Status == "active"))
+            .OrderBy(merchant => merchant.Id)
+            .Select(merchant => new { merchant.Id, merchant.ShopName, merchant.OwnerUser.PublicId })
+            .FirstOrDefaultAsync(ct)
+            ?? throw new CatalogException(isOwner ? 403 : 404, "Không tìm thấy cửa hàng đã được duyệt.");
+
+        var storeName = await db.CatalogStoreSettings.AsNoTracking().Where(settings => settings.MerchantId == shop.Id)
+            .Select(settings => settings.StoreName).SingleOrDefaultAsync(ct) ?? shop.ShopName;
+        var authorId = shop.PublicId.ToString();
+        var looks = await Looks.AsNoTracking().Where(look => look.AuthorId == authorId)
+            .OrderByDescending(look => look.Id).Skip((page - 1) * pageSize).Take(pageSize + 1).ToListAsync(ct);
+        var pageLooks = looks.Take(pageSize).ToArray();
+        var images = await LoadImagesAsync(pageLooks.SelectMany(look => look.Pins).Select(pin => pin.ProductId), ct);
+        var shopProducts = await products.ListPublicByMerchantAsync(shop.Id, ct);
+        return new(ownerUserId, storeName, shopProducts.Where(product => !product.IsSample).ToArray(),
+            pageLooks.Select(look => MapLook(look, storeName, images)).ToArray(), looks.Count > pageSize);
+    }
+
     public async Task<LookResponse> SaveLookAsync(int? id, string authorId, bool isAdmin, SaveLookRequest request, CancellationToken ct)
     {
         var look = id.HasValue
@@ -218,8 +241,15 @@ public sealed class CatalogExperienceService(AppDbContext db, ICatalogProductSer
         return MapLook(look, (await SettingsAsync(ownerId, ct)).StoreName, imageMap);
     }
 
-    public async Task DeleteLookAsync(int id, string authorId, CancellationToken ct)
+    public async Task DeleteLookAsync(int id, string authorId, bool isAdmin, CancellationToken ct)
     {
+        if (!isAdmin)
+        {
+            var publicId = Guid.Parse(authorId);
+            if (!await db.Merchants.AnyAsync(merchant => merchant.OwnerUser.PublicId == publicId &&
+                (merchant.Status == "verified" || merchant.Status == "active"), ct))
+                throw new CatalogException(403, "Cửa hàng chưa được duyệt.");
+        }
         var look = await db.CatalogLooks.SingleOrDefaultAsync(item => item.Id == id, ct)
             ?? throw new CatalogException(404, "Không tìm thấy ảnh phối đồ.");
         if (!string.Equals(look.AuthorId, authorId, StringComparison.Ordinal))

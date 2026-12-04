@@ -24,6 +24,8 @@ public sealed record ProductTrendBatchResponse(
     [property: JsonPropertyName("analyzed_count")] int AnalyzedCount,
     [property: JsonPropertyName("items")] IReadOnlyList<ProductTrendAnalysisResult> Items);
 
+public sealed record ProductTrendPage(IReadOnlyList<ProductTrendAnalysisResult> Items, int Total);
+
 public sealed class QuickProductFeedbackRequest
 {
     [JsonPropertyName("run_id")]
@@ -60,6 +62,7 @@ public interface IProductTrendService
     Task<ProductTrendAnalysisResult> AnalyzeProductAsync(int productId, int? ownerUserId, CancellationToken cancellationToken);
     Task<ProductTrendBatchResponse> AnalyzeAllProductsAsync(CancellationToken cancellationToken);
     Task<ProductTrendSummaryResponse> GetSummaryAsync(CancellationToken cancellationToken);
+    Task<ProductTrendPage> SearchAnalysesAsync(string? search, decimal? minNegative, int page, int pageSize, CancellationToken cancellationToken);
     Task<IReadOnlyList<ProductTrendAnalysisResult>> GetMerchantProductsAsync(int ownerUserId, CancellationToken cancellationToken);
     Task<IReadOnlyDictionary<int, ProductTrendRankingData>> GetRankingDataAsync(IReadOnlyCollection<int> productIds, CancellationToken cancellationToken);
 }

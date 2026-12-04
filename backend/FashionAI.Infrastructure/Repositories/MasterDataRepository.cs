@@ -118,11 +118,11 @@ public sealed class MasterDataRepository(AppDbContext dbContext) : IMasterDataRe
             .ToListAsync(cancellationToken),
         "Occasion" => await dbContext.Occasions.AsNoTracking().Where(occasion => occasion.IsActive)
             .OrderBy(occasion => occasion.DisplayOrder).ThenBy(occasion => occasion.DisplayName)
-            .Select(occasion => new MasterDataOptionDto { GroupType = "Occasion", DisplayName = occasion.DisplayName, Code = occasion.Code, DisplayOrder = occasion.DisplayOrder })
+            .Select(occasion => new MasterDataOptionDto { Id = occasion.Id, GroupType = "Occasion", DisplayName = occasion.DisplayName, Code = occasion.Code, DisplayOrder = occasion.DisplayOrder })
             .ToListAsync(cancellationToken),
         "ProductCategory" => await dbContext.ProductCategories.AsNoTracking().Where(category => category.IsActive)
             .OrderBy(category => category.DisplayOrder).ThenBy(category => category.Name)
-            .Select(category => new MasterDataOptionDto { GroupType = "ProductCategory", DisplayName = category.Name, Code = category.Code, DisplayOrder = category.DisplayOrder })
+            .Select(category => new MasterDataOptionDto { Id = category.Id, GroupType = "ProductCategory", DisplayName = category.Name, Code = category.Code, DisplayOrder = category.DisplayOrder })
             .ToListAsync(cancellationToken),
         _ => []
     };

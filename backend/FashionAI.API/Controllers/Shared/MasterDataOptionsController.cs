@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace FashionAI.API.Controllers.Shared;
 
 [ApiController]
-[Authorize]
+[AllowAnonymous]
 [Route("api/v1/master-data")]
 public sealed class MasterDataOptionsController(IMasterDataService masterDataService) : ControllerBase
 {

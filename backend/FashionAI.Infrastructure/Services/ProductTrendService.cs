@@ -94,6 +94,27 @@ public sealed class ProductTrendService(AppDbContext db, HttpClient httpClient, 
                 x.ActionRecommendation, x.AnalyzedCommentCount, x.LastAnalyzedAt)).ToListAsync(cancellationToken);
     }
 
+    public async Task<ProductTrendPage> SearchAnalysesAsync(string? search, decimal? minNegative, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var query = db.ProductTrendAnalyses.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var keyword = search.Trim();
+            query = query.Where(item => item.Product.Name.Contains(keyword));
+        }
+        if (minNegative.HasValue)
+            query = query.Where(item => item.NegativePercentage >= minNegative.Value);
+
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.OrderByDescending(item => item.NegativePercentage).ThenBy(item => item.ProductId)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(item => new ProductTrendAnalysisResult(item.ProductId, item.Product.Name, item.SentimentStatus,
+                item.PositivePercentage, item.NegativePercentage, item.HotnessScore, item.IsHotProduct, item.SentimentModifier,
+                item.ActionRecommendation, item.AnalyzedCommentCount, item.LastAnalyzedAt))
+            .ToListAsync(cancellationToken);
+        return new(items, total);
+    }
+
     public async Task<IReadOnlyDictionary<int, ProductTrendRankingData>> GetRankingDataAsync(IReadOnlyCollection<int> productIds, CancellationToken cancellationToken)
     {
         if (productIds.Count == 0) return new Dictionary<int, ProductTrendRankingData>();

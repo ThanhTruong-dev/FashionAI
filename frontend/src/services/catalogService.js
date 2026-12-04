@@ -70,7 +70,7 @@ export const mockCatalogProducts = [
  * @param {number} [params.minPrice]
  * @param {number} [params.maxPrice]
  */
-export async function getRecommendationProducts(params = {}) {
+export async function getRecommendationProducts(params = {}, signal) {
   if (!isRealApi('CATALOG_API')) {
     // Dùng Mock Data
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -95,7 +95,7 @@ export async function getRecommendationProducts(params = {}) {
   if (params.minPrice != null) queryParams.set('min_price', params.minPrice);
   if (params.maxPrice != null) queryParams.set('max_price', params.maxPrice);
 
-  const response = await apiClient.get(`/recommendation-products?${queryParams.toString()}`);
+  const response = await apiClient.get(`/recommendation-products?${queryParams.toString()}`, { signal });
   return response.data;
 }
 

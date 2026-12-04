@@ -33,6 +33,8 @@ public class SaveLookRequest
 public record LookPinResponse(int ProductId, decimal X, decimal Y, CatalogProductResponse Product);
 public record LookResponse(int Id, string Title, string Caption, string ImageUrl, string StoreName,
     DateTime CreatedAt, IReadOnlyList<LookPinResponse> Pins);
+public record CatalogShopResponse(int OwnerUserId, string StoreName, IReadOnlyList<CatalogProductResponse> Products,
+    IReadOnlyList<LookResponse> Looks, bool HasMoreLooks);
 public interface ICatalogExperienceService
 {
     Task<IReadOnlyList<CatalogProductResponse>> DiscoverAsync(string? query, string? tag, CancellationToken ct);
@@ -40,6 +42,7 @@ public interface ICatalogExperienceService
     Task<StoreSettingsResponse> SettingsAsync(int? ownerId, CancellationToken ct);
     Task<StoreSettingsResponse> SaveSettingsAsync(int? ownerId, StoreSettingsRequest request, CancellationToken ct);
     Task<IReadOnlyList<LookResponse>> LooksAsync(CancellationToken ct);
+    Task<CatalogShopResponse> ShopAsync(int ownerUserId, int page, bool isOwner, CancellationToken ct);
     Task<LookResponse> SaveLookAsync(int? id, string authorId, bool isAdmin, SaveLookRequest request, CancellationToken ct);
-    Task DeleteLookAsync(int id, string authorId, CancellationToken ct);
+    Task DeleteLookAsync(int id, string authorId, bool isAdmin, CancellationToken ct);
 }

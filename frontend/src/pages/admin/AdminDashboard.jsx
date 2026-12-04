@@ -190,7 +190,7 @@ function MiniRevenueBars({ points }) {
 
 export default function AdminDashboard() {
   const realApiActive = isRealApi("ADMIN_DASHBOARD_API");
-  const [period, setPeriod] = useState("month");
+  const [days, setDays] = useState(30);
   const [statsData, setStatsData] = useState(() => (realApiActive ? [] : initialMockStats));
   const [rawOverview, setRawOverview] = useState(null);
   const [chartSeries, setChartSeries] = useState([]);
@@ -207,7 +207,6 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [isReal, setIsReal] = useState(realApiActive);
 
-  const days = period === "week" ? 7 : 30;
 
   const loadAllStats = useCallback(async () => {
     setLoading(true);
@@ -482,11 +481,12 @@ export default function AdminDashboard() {
             <span className="sr-only">Khoảng thời gian biểu đồ</span>
             <select
               className="cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-[7px] text-[11px] font-medium"
-              value={period}
-              onChange={(event) => setPeriod(event.target.value)}
+              value={days}
+              onChange={(event) => setDays(Number(event.target.value))}
             >
-              <option value="week">7 ngày gần nhất</option>
-              <option value="month">30 ngày gần nhất</option>
+              <option value={7}>7 ngày gần nhất</option>
+              <option value={30}>30 ngày gần nhất</option>
+              <option value={90}>90 ngày gần nhất</option>
             </select>
           </label>
         </div>
@@ -524,7 +524,7 @@ export default function AdminDashboard() {
       {/* Main Daily Multi-Series Chart */}
       <div className="mb-5">
         <AdminCard
-          title={`Biểu đồ xu hướng vận hành (${period === "week" ? "7 ngày gần nhất" : "30 ngày gần nhất"})`}
+          title={`Biểu đồ xu hướng vận hành (${days} ngày gần nhất)`}
         >
           {loading && chartSeries.length === 0 ? (
             <div className="flex h-48 items-center justify-center text-xs text-muted">

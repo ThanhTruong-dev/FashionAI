@@ -291,8 +291,11 @@ public sealed class EngagementService(
             .CountAsync(f => f.FollowerId == targetUserId, cancellationToken);
 
         IReadOnlyList<PublicMerchantProductDto> publicProducts = [];
-        if (isMerchant && merchant is not null)
+        string? storeName = null;
+        if (merchant is not null && merchant.Status is "verified" or "active")
         {
+            storeName = await dbContext.CatalogStoreSettings.AsNoTracking().Where(settings => settings.MerchantId == merchant.Id)
+                .Select(settings => settings.StoreName).SingleOrDefaultAsync(cancellationToken) ?? merchant.ShopName;
             var rawProducts = await dbContext.Products.AsNoTracking()
                 .Include(p => p.Category)
                 .Where(p => p.MerchantId == merchant.Id && p.IsAvailable && p.Status == "active")
@@ -364,7 +367,7 @@ public sealed class EngagementService(
             Bio = profile?.Bio,
             EmailVerified = user.IsEmailVerified,
             IsMerchant = isMerchant,
-            ShopName = isMerchant ? merchant?.ShopName : null,
+            ShopName = storeName,
             PostsCount = postsCount,
             FollowersCount = followersCount,
             FollowingCount = followingCount,

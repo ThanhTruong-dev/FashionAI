@@ -18,10 +18,17 @@ public sealed class CatalogProductService(AppDbContext db, string? contentRootPa
         .Include(product => product.Category)
         .Include(product => product.Style);
 
-    public async Task<IReadOnlyList<CatalogProductResponse>> ListAsync(CancellationToken ct)
+    public Task<IReadOnlyList<CatalogProductResponse>> ListAsync(CancellationToken ct) =>
+        ListPublicAsync(null, ct);
+
+    public Task<IReadOnlyList<CatalogProductResponse>> ListPublicByMerchantAsync(int merchantId, CancellationToken ct) =>
+        ListPublicAsync(merchantId, ct);
+
+    private async Task<IReadOnlyList<CatalogProductResponse>> ListPublicAsync(int? merchantId, CancellationToken ct)
     {
         var products = await CatalogProducts.AsNoTracking()
             .Where(product => product.Status == "active" && product.IsAvailable &&
+                (!merchantId.HasValue || product.MerchantId == merchantId.Value) &&
                 (product.Merchant.Status == "verified" || product.Merchant.Status == "active"))
             .OrderByDescending(product => product.Id)
             .ToListAsync(ct);

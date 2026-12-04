@@ -23,6 +23,9 @@ const CommunityPage = lazy(() => import("./pages/user/CommunityPage"));
 const CommunityPostDetail = lazy(() => import("./pages/user/CommunityPostDetail"));
 const CommunityCreatePost = lazy(() => import("./pages/user/CommunityCreatePost"));
 const CommunityCreatorProfilePage = lazy(() => import("./pages/user/CommunityCreatorProfilePage"));
+const ProductCatalogPage = lazy(() => import("./pages/user/ProductCatalogPage"));
+const PublicShopPage = lazy(() => import("./pages/user/PublicShopPage"));
+const MerchantLookbookPage = lazy(() => import("./pages/merchant/MerchantLookbookPage"));
 const VipPlansPage = lazy(() => import("./pages/user/VipPlansPage"));
 const VipCheckoutPage = lazy(() => import("./pages/user/VipCheckoutPage"));
 const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
@@ -60,6 +63,7 @@ export default function App() {
                 <Route path="data" element={<Navigate to="/merchant/products" replace />} />
                 <Route path="inventory" element={<Navigate to="/merchant/products" replace />} />
                 <Route path="products" element={<MerchantProductsPage />} />
+                <Route path="lookbook" element={<MerchantLookbookPage />} />
                 <Route path="campaigns" element={<MerchantCampaignsPage />} />
                 <Route path="feedback" element={<MerchantFeedbackPage />} />
               </Route>
@@ -75,6 +79,8 @@ export default function App() {
               </Route>
               <Route element={<UserLayout />}>
                 <Route index element={<Home />} />
+                <Route path="catalog" element={<ProductCatalogPage />} />
+                <Route path="shops/:ownerId" element={<PublicShopPage />} />
                 <Route path="terms" element={<LegalDocumentPage type="terms" />} />
                 <Route path="privacy" element={<LegalDocumentPage type="privacy" />} />
                 <Route path="profile/merchant-registration/support" element={<RequireAuth><MerchantFeedbackPage /></RequireAuth>} />

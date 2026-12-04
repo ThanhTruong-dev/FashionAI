@@ -9,11 +9,21 @@ import formatPrice from "../../utils/formatPrice";
 import { formatOccasionLabel, formatStyleLabel } from "../../utils/fashionLabels";
 import fashionHero from "../../assets/images/hero.webp";
 
+function profileChoices(options, selected, formatLabel) {
+  const active = options.map((option) => typeof option === "string"
+    ? { value: option, label: formatLabel(option) }
+    : option);
+  const keys = new Set(active.map(({ value }) => value.toLowerCase()));
+  return [...active, ...selected.filter((value) => !keys.has(value.toLowerCase()))
+    .map((value) => ({ value, label: `${formatLabel(value)} (đã lưu)` }))];
+}
+
 export function ProfileStyleTab({
   draft,
   fashionDraft,
   fashionStyles,
   fashionOccasions,
+  masterDataError,
   focusedBudgetField,
   setFocusedBudgetField,
   setFashionField,
@@ -28,6 +38,7 @@ export function ProfileStyleTab({
     <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.65fr_0.95fr]">
       <Card className="p-4 sm:p-5">
         <h2 className="mb-4 text-sm font-semibold text-ink">Thông số & sở thích cá nhân</h2>
+        {masterDataError && <p role="alert" className="mb-3 text-xs text-danger">{masterDataError}</p>}
 
         <div className="grid gap-4 border-b border-line pb-4 sm:grid-cols-2">
           <Input
@@ -81,14 +92,15 @@ export function ProfileStyleTab({
             <span className="text-[10px] text-muted">Đã chọn {fashionDraft.styles.length}/3</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {fashionStyles.map((style) => {
-              const selected = fashionDraft.styles.includes(style);
+            {profileChoices(fashionStyles, fashionDraft.styles, formatStyleLabel).map(({ value: style, label }) => {
+              const saved = fashionDraft.styles.find((value) => value.toLowerCase() === style.toLowerCase());
+              const selected = Boolean(saved);
               return (
                 <button
                   key={style}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => toggleFashionStyle(style)}
+                  onClick={() => toggleFashionStyle(saved ?? style)}
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] transition focus-visible:outline-2 focus-visible:outline-primary ${
                     selected
                       ? "border-primary/20 bg-primary-soft text-primary font-semibold"
@@ -96,7 +108,7 @@ export function ProfileStyleTab({
                   }`}
                 >
                   <span aria-hidden="true">{selected ? "✓" : "○"}</span>
-                  {formatStyleLabel(style)}
+                  {label}
                 </button>
               );
             })}
@@ -140,17 +152,20 @@ export function ProfileStyleTab({
         <fieldset className="pt-4">
           <legend className="mb-3 text-xs font-semibold text-ink">Dịp sử dụng thường xuyên</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {fashionOccasions.map((occasion) => (
+            {profileChoices(fashionOccasions, fashionDraft.occasions, formatOccasionLabel).map(({ value: occasion, label }) => {
+              const saved = fashionDraft.occasions.find((value) => value.toLowerCase() === occasion.toLowerCase());
+              return (
               <label key={occasion} className="flex cursor-pointer items-center gap-2 text-[11px] text-ink">
                 <input
                   type="checkbox"
-                  checked={fashionDraft.occasions.includes(occasion)}
-                  onChange={() => toggleOccasion(occasion)}
+                  checked={Boolean(saved)}
+                  onChange={() => toggleOccasion(saved ?? occasion)}
                   className="size-3.5 accent-primary"
                 />
-                {formatOccasionLabel(occasion)}
+                {label}
               </label>
-            ))}
+              );
+            })}
           </div>
         </fieldset>
 
