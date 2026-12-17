@@ -119,11 +119,23 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
         return activeCount == uniqueIds.Length;
     }
 
-    public async Task<CampaignResponse> CreateAsync(
+    public async Task<CampaignResponse?> CreateAsync(
         CreateCampaignRequest request,
         int merchantId,
         CancellationToken cancellationToken)
     {
+        var selectedIds = request.ProductIds.Distinct().ToArray();
+        await using var transaction = request.IsDraft
+            ? null
+            : await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await CampaignProductAvailability.LockMerchantAsync(dbContext, merchantId, cancellationToken);
+            if (await CampaignProductAvailability.HasConflictAsync(dbContext, selectedIds, null, DateTime.UtcNow,
+                cancellationToken, includePaymentReservations: true, includeRecentSubmissions: true))
+                return null;
+        }
+
         var pricing = CampaignPricing.Calculate(request.StartAt, request.EndAt, request.BoostTier);
         var campaign = new Campaign
         {
@@ -141,12 +153,14 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
         };
 
         dbContext.Campaigns.Add(campaign);
-        foreach (var productId in request.ProductIds.Distinct())
+        foreach (var productId in selectedIds)
             dbContext.CampaignProducts.Add(new CampaignProduct { Campaign = campaign, ProductId = productId });
         foreach (var styleId in request.StyleTagIds.Distinct())
             dbContext.CampaignStyleTags.Add(new CampaignStyleTag { Campaign = campaign, StyleId = styleId });
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        if (transaction is not null)
+            await transaction.CommitAsync(cancellationToken);
 
         var productIds = await dbContext.CampaignProducts
             .Where(link => link.CampaignId == campaign.Id)

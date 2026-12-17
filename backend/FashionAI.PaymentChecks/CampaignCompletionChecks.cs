@@ -46,7 +46,7 @@ internal static class CampaignCompletionChecks
         };
 
         var cutoff = DateTime.UtcNow;
-        Campaign AddCampaign(string name, string status, DateTime endAt)
+        Campaign AddCampaign(string name, string status, DateTime endAt, Product? advertisedProduct = null)
         {
             var campaign = new Campaign
             {
@@ -59,7 +59,7 @@ internal static class CampaignCompletionChecks
                 Caption = "Campaign check",
                 ImageUrl = "https://example.test/campaign.jpg"
             };
-            db.CampaignProducts.Add(new CampaignProduct { Campaign = campaign, Product = product });
+            db.CampaignProducts.Add(new CampaignProduct { Campaign = campaign, Product = advertisedProduct ?? product });
             return campaign;
         }
 
@@ -69,7 +69,8 @@ internal static class CampaignCompletionChecks
         var draft = AddCampaign("Draft", "draft", cutoff.AddHours(-1));
         var pending = AddCampaign("Pending", "pending_payment", cutoff.AddHours(-1));
         var cancelled = AddCampaign("Cancelled", "cancelled", cutoff.AddHours(-1));
-        var paymentCampaign = AddCampaign("Payment", "pending_payment", cutoff.AddSeconds(-1));
+        var paymentProduct = new Product { Merchant = merchant, Category = product.Category, Name = "Checkout product" };
+        var paymentCampaign = AddCampaign("Payment", "pending_payment", cutoff.AddHours(1), paymentProduct);
         await db.SaveChangesAsync(ct);
 
         var repository = new CampaignRepository(db);
@@ -112,6 +113,8 @@ internal static class CampaignCompletionChecks
             WebhookApiKey = new string('x', 48)
         }));
         var order = await payment.CreateCampaignPaymentAsync(owner.Id, paymentCampaign.Id, Guid.NewGuid(), ct);
+        paymentCampaign.EndAt = cutoff.AddSeconds(-1);
+        await db.SaveChangesAsync(ct);
         var transfer = new SePayWebhookRequest
         {
             Id = 1,

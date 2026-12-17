@@ -14,6 +14,7 @@ namespace FashionAI.Infrastructure.Services;
 
 public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip, IOptions<SePayOptions> options) : IPaymentService
 {
+    private const string CampaignConflictOutcome = "CampaignConflict";
     private SePayOptions Settings => options.Value;
 
     public bool AuthenticateWebhook(string authorization)
@@ -86,15 +87,6 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await AcquireLockAsync("FashionAI:payment-create", ct);
 
-        var existing = await db.PaymentOrders.SingleOrDefaultAsync(x => x.Id == requestId, ct);
-        if (existing is not null)
-        {
-            if (existing.UserId != userId || existing.PackageCode != packageCode || existing.Mode != Settings.Mode)
-                throw new PaymentException(409, "Mã yêu cầu đã được sử dụng. Vui lòng tạo đơn mới.");
-            await transaction.CommitAsync(ct);
-            return ToDto(existing);
-        }
-
         var merchant = await db.Merchants.AsNoTracking()
             .Where(m => m.OwnerUserId == userId)
             .Select(m => new { m.Id, m.Status })
@@ -104,9 +96,23 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
         if (!string.Equals(merchant.Status, "verified", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(merchant.Status, "active", StringComparison.OrdinalIgnoreCase))
             throw new PaymentException(403, "Hồ sơ nhà bán hàng của bạn đang chờ Admin xét duyệt. Bạn chưa thể thanh toán chiến dịch cho đến khi được phê duyệt.");
-        var merchantId = (int?)merchant.Id;
+        await CampaignProductAvailability.LockMerchantAsync(db, merchant.Id, ct);
 
-        var campaign = await db.Campaigns.SingleOrDefaultAsync(c => c.Id == campaignId && c.MerchantId == merchantId.Value, ct)
+        var now = DateTime.UtcNow;
+        var existing = await db.PaymentOrders.SingleOrDefaultAsync(x => x.Id == requestId, ct);
+        if (existing is not null)
+        {
+            if (existing.UserId != userId || existing.PackageCode != packageCode || existing.Mode != Settings.Mode)
+                throw new PaymentException(409, "Mã yêu cầu đã được sử dụng. Vui lòng tạo đơn mới.");
+            if (existing.Status != "Pending" || existing.ExpiresAt <= now)
+            {
+                await ThrowIfCampaignActivationConflictedAsync(existing, ct);
+                await transaction.CommitAsync(ct);
+                return ToDto(existing);
+            }
+        }
+
+        var campaign = await db.Campaigns.SingleOrDefaultAsync(c => c.Id == campaignId && c.MerchantId == merchant.Id, ct)
             ?? throw new PaymentException(404, "Không tìm thấy chiến dịch hoặc bạn không có quyền thanh toán.");
 
         if (string.Equals(campaign.Status, "active", StringComparison.OrdinalIgnoreCase))
@@ -114,6 +120,16 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
 
         if (campaign.Status is not ("draft" or "pending_payment" or "pending_review"))
             throw new PaymentException(409, "Trạng thái chiến dịch hiện không thể thanh toán.");
+        if (campaign.EndAt <= now)
+            throw new PaymentException(409, "Chiến dịch đã hết hạn. Vui lòng tạo chiến dịch với thời gian chạy mới.");
+        if (await HasCampaignProductConflictAsync(campaign, now, includePaymentReservations: true, ct))
+            throw new PaymentException(409, CampaignProductAvailability.ConflictMessage);
+
+        if (existing is not null)
+        {
+            await transaction.CommitAsync(ct);
+            return ToDto(existing);
+        }
 
         if (string.IsNullOrWhiteSpace(campaign.Caption) || string.IsNullOrWhiteSpace(campaign.ImageUrl))
             throw new PaymentException(400, "Chiến dịch cần có ảnh và chú thích trước khi thanh toán.");
@@ -138,7 +154,6 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
             await db.SaveChangesAsync(ct);
         }
 
-        var now = DateTime.UtcNow;
         var planLabel = $"Quảng cáo: {campaign.Name} ({pricing.NormalizedTier} · {pricing.Days} ngày)";
         if (planLabel.Length > 100) planLabel = planLabel[..100];
 
@@ -158,7 +173,7 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
             AccountNumber = Settings.AccountNumber,
             AccountName = Settings.AccountName,
             CreatedAt = now,
-            ExpiresAt = now.AddMinutes(30)
+            ExpiresAt = now.AddMinutes(CampaignProductAvailability.PaymentWindowMinutes)
         };
         db.PaymentOrders.Add(order);
         await db.SaveChangesAsync(ct);
@@ -170,7 +185,15 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
     {
         var order = await db.PaymentOrders.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.UserId == userId, ct)
             ?? throw new PaymentException(404, "Không tìm thấy đơn thanh toán.");
+        await ThrowIfCampaignActivationConflictedAsync(order, ct);
         return ToDto(order);
+    }
+
+    private async Task ThrowIfCampaignActivationConflictedAsync(PaymentOrder order, CancellationToken ct)
+    {
+        if (order.Status == "Paid" && order.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase) &&
+            await db.SePayTransactions.AnyAsync(tx => tx.OrderId == order.Id && tx.Outcome == CampaignConflictOutcome, ct))
+            throw new PaymentException(409, "Đã nhận tiền nhưng chiến dịch bị hủy vì sản phẩm có chiến dịch khác chưa kết thúc. Vui lòng liên hệ quản trị viên để đối soát và không chuyển khoản lại.");
     }
 
     public async Task HandleWebhookAsync(SePayWebhookRequest request, CancellationToken ct)
@@ -202,10 +225,30 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
             if (order.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase) &&
                 int.TryParse(order.PackageCode["campaign:".Length..], out var campaignId))
             {
+                var merchantId = await db.Campaigns.Where(c => c.Id == campaignId)
+                    .Select(c => (int?)c.MerchantId).SingleOrDefaultAsync(ct);
+                if (merchantId is not null)
+                    await CampaignProductAvailability.LockMerchantAsync(db, merchantId.Value, ct);
+
+                now = DateTime.UtcNow;
                 var campaign = await db.Campaigns.SingleOrDefaultAsync(c => c.Id == campaignId, ct);
                 if (campaign is not null && campaign.Status is "draft" or "pending_payment" or "pending_review")
                 {
-                    campaign.Status = campaign.EndAt <= now ? "expired" : "active";
+                    if (campaign.EndAt <= now)
+                        campaign.Status = "expired";
+                    else if (await HasCampaignProductConflictAsync(campaign, now, includePaymentReservations: false, ct))
+                    {
+                        receipt.Outcome = CampaignConflictOutcome;
+                        campaign.Status = "cancelled";
+                    }
+                    else
+                        campaign.Status = "active";
+                }
+                else if (campaign?.Status == "cancelled" &&
+                    await db.SePayTransactions.AnyAsync(tx => tx.Outcome == CampaignConflictOutcome &&
+                        tx.Order != null && tx.Order.PackageCode == order.PackageCode, ct))
+                {
+                    receipt.Outcome = CampaignConflictOutcome;
                 }
                 order.Status = "Paid";
                 order.PaidAt = now;
@@ -230,6 +273,15 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
         }
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+    }
+
+    private async Task<bool> HasCampaignProductConflictAsync(
+        Campaign campaign, DateTime utcNow, bool includePaymentReservations, CancellationToken ct)
+    {
+        var productIds = await db.CampaignProducts.Where(link => link.CampaignId == campaign.Id)
+            .Select(link => link.ProductId).ToArrayAsync(ct);
+        return await CampaignProductAvailability.HasConflictAsync(
+            db, productIds, campaign.Id, utcNow, ct, includePaymentReservations);
     }
 
     public static string GetOutcome(SePayWebhookRequest request, PaymentOrder? order)

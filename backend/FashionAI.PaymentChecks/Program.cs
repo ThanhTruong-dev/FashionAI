@@ -1,7 +1,9 @@
+using FashionAI.Core.DTOs.Campaigns;
 using FashionAI.Core.DTOs.Vip;
 using FashionAI.Core.Entities;
 using FashionAI.Core.Interfaces;
 using FashionAI.Infrastructure.Data;
+using FashionAI.Infrastructure.Repositories;
 using FashionAI.Infrastructure.Services;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +21,14 @@ var settings = Options.Create(new SePayOptions
     WebhookApiKey = new string('x', 48), Mode = "test"
 });
 var cs = Environment.GetEnvironmentVariable("PAYMENT_TEST_CONNECTION");
+var useLocalDb = args.Contains("--localdb");
+if (useLocalDb)
+{
+    if (Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") != "Development" ||
+        !string.IsNullOrWhiteSpace(cs))
+        throw new InvalidOperationException("Use --localdb only in Development without PAYMENT_TEST_CONNECTION.");
+    cs = $@"Server=(localdb)\MSSQLLocalDB;Database=fashionai_test_payments_{Guid.NewGuid():N};Integrated Security=True;TrustServerCertificate=True";
+}
 var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(cs ?? "Server=localhost;Database=fashionai_test_payments;Integrated Security=True;TrustServerCertificate=True").Options;
 AppDbContext Context() => new(options);
 SePayPaymentService Service(AppDbContext db) => new(db, new VipService(db), settings);
@@ -73,6 +83,7 @@ if (cs is null)
 }
 var connection = new SqlConnectionStringBuilder(cs);
 if (!connection.InitialCatalog.StartsWith("fashionai_test_payments_", StringComparison.Ordinal) ||
+    !(useLocalDb && connection.DataSource == @"(localdb)\MSSQLLocalDB") &&
     !new[] { "localhost", "localhost,1433", "127.0.0.1,1433", "lpc:localhost" }.Contains(connection.DataSource, StringComparer.OrdinalIgnoreCase))
     throw new InvalidOperationException("Only an isolated local fashionai_test_payments_* database is allowed.");
 await using (var db = Context())
@@ -130,6 +141,9 @@ await using (var db = Context())
     Check(await db.AiCreditTransactions.CountAsync() == 1, "late payment not automatically credited");
     Check((await Service(db).GetAsync(userId, expired.Id, default)).Status == "Expired", "expired status");
 }
+
+await CheckCampaignProductExclusivity();
+
 settings.Value.Mode = "live";
 PaymentOrderDto liveOrder;
 await using (var db = Context())
@@ -160,6 +174,103 @@ await using (var db = Context())
     Check((await Service(db).GetAsync(userId, liveOrder.Id, default)).Status == "Paid", "API-verified payment persisted");
 }
 Console.WriteLine("PASS: SQL ownership, prices, expiry, invalid transfers, concurrent delivery, API reconciliation ownership and API/webhook deduplication. Test database preserved.");
+
+async Task CheckCampaignProductExclusivity()
+{
+    int firstProductId, secondProductId, merchantId;
+    await using (var db = Context())
+    {
+        var merchant = new Merchant { OwnerUserId = userId, ShopName = "Campaign checks", Status = "verified" };
+        var category = new ProductCategory { Name = "Campaign products", Code = "campaign-check" };
+        var first = new Product { Merchant = merchant, Category = category, Name = "First product" };
+        var second = new Product { Merchant = merchant, Category = category, Name = "Second product" };
+        db.Products.AddRange(first, second);
+        await db.SaveChangesAsync();
+        (firstProductId, secondProductId, merchantId) = (first.Id, second.Id, merchant.Id);
+    }
+
+    var now = DateTime.UtcNow;
+    async Task<CampaignCreationResult> CreateCampaign(int[] products, bool draft = false)
+    {
+        await using var db = Context();
+        return await new CampaignService(new CampaignRepository(db)).CreateAsync(userId, new CreateCampaignRequest
+        {
+            CampaignName = "Boost check",
+            ProductIds = [.. products],
+            PlacementLocation = "feed",
+            StartAt = now.AddHours(1),
+            EndAt = now.AddDays(1),
+            ImageUrl = "https://example.test/image.png",
+            Caption = "Campaign check",
+            IsDraft = draft
+        }, default);
+    }
+
+    async Task<PaymentOrderDto> PayCampaign(int campaignId)
+    {
+        await using var db = Context();
+        return await Service(db).CreateCampaignPaymentAsync(userId, campaignId, Guid.NewGuid(), default);
+    }
+
+    var simultaneous = await Task.WhenAll(
+        CreateCampaign([firstProductId]),
+        CreateCampaign([firstProductId, secondProductId]));
+    Check(simultaneous.Count(result => result.IsSuccess) == 1 &&
+        simultaneous.Count(result => result.IsConflict) == 1, "one concurrent submission per product");
+    var firstCampaign = simultaneous.Single(result => result.IsSuccess).Campaign!;
+    var draft = (await CreateCampaign([firstProductId], draft: true)).Campaign!;
+    var firstQr = await PayCampaign(firstCampaign.CampaignId);
+    try
+    {
+        await PayCampaign(draft.CampaignId);
+        throw new Exception("An overlapping draft received a payment QR.");
+    }
+    catch (PaymentException error) { Check(error.StatusCode == 409, "valid QR reserves the product against another campaign"); }
+
+    await Receive(Webhook(30, firstQr.Amount, content: firstQr.Code));
+    Check((await CreateCampaign([firstProductId])).IsConflict, "paid scheduled campaign reserves product");
+
+    await using (var db = Context())
+    {
+        var existing = await db.Campaigns.SingleAsync(c => c.Id == firstCampaign.CampaignId);
+        existing.StartAt = now.AddDays(-2);
+        existing.EndAt = now.AddDays(-1);
+        await db.SaveChangesAsync();
+    }
+    var later = await CreateCampaign([firstProductId]);
+    Check(later.IsSuccess, "product is released at EndAt even when stored status is still active");
+    Check((await CreateCampaign([secondProductId])).IsSuccess, "other products remain eligible");
+
+    var oldQr = await PayCampaign(later.Campaign!.CampaignId);
+    await using (var db = Context())
+    {
+        // Simulate a pre-existing campaign with a QR issued before the guard existed.
+        var oldCampaign = new Campaign
+        {
+            MerchantId = merchantId, Name = "Legacy campaign", PlacementLocation = "feed",
+            Status = "active", StartAt = now.AddMinutes(-1), EndAt = now.AddHours(2), MaxBudget = 10000
+        };
+        db.CampaignProducts.Add(new CampaignProduct { Campaign = oldCampaign, ProductId = firstProductId });
+        await db.SaveChangesAsync();
+    }
+    await Receive(Webhook(31, oldQr.Amount, content: oldQr.Code));
+    await using (var db = Context())
+    {
+        Check(await db.Campaigns.AnyAsync(c => c.Id == later.Campaign.CampaignId && c.Status == "cancelled"),
+            "a legacy overlapping payment does not activate a second campaign");
+        Check(await db.PaymentOrders.AnyAsync(x => x.Id == oldQr.Id && x.Status == "Paid") &&
+            await db.SePayTransactions.AnyAsync(x => x.Id == 31 && x.Outcome == "CampaignConflict"),
+            "overlapping bank transfer is recorded for reconciliation");
+        try
+        {
+            await Service(db).GetAsync(userId, oldQr.Id, default);
+            throw new Exception("A blocked activation was shown as successful.");
+        }
+        catch (PaymentException error) { Check(error.StatusCode == 409, "merchant sees failed activation"); }
+    }
+    Console.WriteLine("PASS: campaign exclusivity across submission, payments, scheduled campaigns, expiry and legacy callbacks.");
+}
+
 static void Check(bool condition, string name) { if (!condition) throw new Exception("FAIL: " + name); }
 
 sealed class SePayHttpStub(string json, System.Net.HttpStatusCode status = System.Net.HttpStatusCode.OK) : HttpMessageHandler

@@ -42,6 +42,7 @@ public sealed class CampaignsController(
     [ProducesResponseType(typeof(ApiResponse<CampaignResponse>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<CampaignResponse>), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse<CampaignResponse>), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse<CampaignResponse>), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ApiResponse<CampaignResponse>>> Create(
         [FromBody] CreateCampaignRequest request,
         CancellationToken cancellationToken)
@@ -57,6 +58,7 @@ public sealed class CampaignsController(
         if (!result.IsSuccess)
         {
             var response = ApiResponse<CampaignResponse>.Fail(result.Error ?? "Campaign creation failed.", [result.Error ?? "Campaign creation failed."]);
+            if (result.IsConflict) return Conflict(response);
             return result.IsForbidden ? StatusCode(StatusCodes.Status403Forbidden, response) : BadRequest(response);
         }
 

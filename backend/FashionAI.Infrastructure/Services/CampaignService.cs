@@ -1,5 +1,6 @@
 using FashionAI.Core.DTOs.Campaigns;
 using FashionAI.Core.Interfaces;
+using FashionAI.Infrastructure.Data;
 
 namespace FashionAI.Infrastructure.Services;
 
@@ -22,6 +23,8 @@ public sealed class CampaignService(ICampaignRepository campaignRepository) : IC
             return new CampaignCreationResult(null, "StyleTagIds cannot be null.");
         if (request.StartAt == default || request.EndAt <= request.StartAt)
             return new CampaignCreationResult(null, "EndAt must be later than a valid StartAt.");
+        if (!request.IsDraft && request.EndAt <= DateTime.UtcNow)
+            return new CampaignCreationResult(null, "Ngày kết thúc chiến dịch phải ở trong tương lai.");
         if (string.IsNullOrWhiteSpace(request.BoostTier) || !new[] { "Standard", "Pro", "Premium" }.Contains(request.BoostTier, StringComparer.OrdinalIgnoreCase))
             return new CampaignCreationResult(null, "BoostTier must be Standard, Pro, or Premium.");
         if (!request.IsDraft && string.IsNullOrWhiteSpace(request.Caption))
@@ -50,7 +53,9 @@ public sealed class CampaignService(ICampaignRepository campaignRepository) : IC
             return new CampaignCreationResult(null, "One or more selected style tags are missing or inactive.");
 
         var campaign = await campaignRepository.CreateAsync(request, merchantId.Value, cancellationToken);
-        return new CampaignCreationResult(campaign, null);
+        return campaign is null
+            ? new CampaignCreationResult(null, CampaignProductAvailability.ConflictMessage, IsConflict: true)
+            : new CampaignCreationResult(campaign, null);
     }
 
     public async Task<IReadOnlyList<CampaignResponse>> GetMerchantCampaignsAsync(
