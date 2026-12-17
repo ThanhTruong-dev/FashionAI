@@ -4,6 +4,17 @@ import Button from "../common/Button";
 import Input from "../common/Input";
 import AdminCard from "./AdminCard";
 
+function ModerationFlags({ flags }) {
+  const visibleFlags = (flags ?? []).filter((flag) => flag !== "demo_review");
+  if (visibleFlags.length === 0) return null;
+
+  return (
+    <ul className="mb-2 list-inside list-disc text-xs text-danger">
+      {visibleFlags.map((flag) => <li key={flag}>{flag}</li>)}
+    </ul>
+  );
+}
+
 export default function LivePostModeration() {
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
@@ -51,7 +62,7 @@ export default function LivePostModeration() {
     </div>
     <Input label="Lý do từ chối / ghi chú" value={reason} onChange={(event) => setReason(event.target.value)} />
     {error && <p role="alert" className="my-3 text-danger">{error}</p>}{message && <p role="status" className="my-3">{message}</p>}{loading && <p role="status">Đang tải…</p>}
-    <div className="divide-y">{items.map((post) => <article key={post.postId} className="py-4"><p className="font-semibold">#{post.postId} · {post.authorName} · {post.status}</p><div className="my-2 flex flex-wrap gap-3">{(post.images || []).map((image) => <img key={image.imageId} src={image.imageUrl} alt="Ảnh bài viết cần kiểm duyệt" className="size-20 rounded object-cover" />)}</div><p className="my-2 whitespace-pre-wrap text-sm">{post.caption}</p><div className="mb-2 flex gap-2 text-xs"><span className="rounded bg-amber-50 px-2 py-1">NSFW: {(post.nsfwScore * 100).toFixed(1)}%</span><span className="rounded bg-rose-50 px-2 py-1">Toxic: {(post.toxicScore * 100).toFixed(1)}%</span></div>{post.aiModerationFlags?.length > 0 && <ul className="mb-2 list-inside list-disc text-xs text-danger">{post.aiModerationFlags.map((flag) => <li key={flag}>{flag}</li>)}</ul>}{post.moderationReason && <p className="mb-2 text-xs">Ghi chú Admin: {post.moderationReason}</p>}<div className="flex flex-wrap gap-2"><Button size="sm" disabled={loading || post.status !== "pending_review"} onClick={() => moderate(post, "approve")}>✅ Phê duyệt</Button><Button size="sm" disabled={loading || post.status !== "pending_review"} onClick={() => moderate(post, "reject")}>❌ Từ chối</Button><Button size="sm" disabled={loading || post.status !== "active"} onClick={() => moderate(post, "hide")}>Ẩn bài</Button><Button size="sm" disabled={loading || post.status !== "hidden"} onClick={() => moderate(post, "restore")}>Khôi phục</Button><Button size="sm" disabled={loading || !["active", "hidden"].includes(post.status)} onClick={() => moderate(post, "delete")}>Gỡ bài</Button></div></article>)}</div>
+    <div className="divide-y">{items.map((post) => <article key={post.postId} className="py-4"><p className="font-semibold">#{post.postId} · {post.authorName} · {post.status}</p><div className="my-2 flex flex-wrap gap-3">{(post.images || []).map((image) => <img key={image.imageId} src={image.imageUrl} alt="Ảnh bài viết cần kiểm duyệt" className="size-20 rounded object-cover" />)}</div><p className="my-2 whitespace-pre-wrap text-sm">{post.caption}</p><div className="mb-2 flex gap-2 text-xs"><span className="rounded bg-amber-50 px-2 py-1">NSFW: {(post.nsfwScore * 100).toFixed(1)}%</span><span className="rounded bg-rose-50 px-2 py-1">Toxic: {(post.toxicScore * 100).toFixed(1)}%</span></div><ModerationFlags flags={post.aiModerationFlags} />{post.moderationReason && <p className="mb-2 text-xs">Ghi chú Admin: {post.moderationReason}</p>}<div className="flex flex-wrap gap-2"><Button size="sm" disabled={loading || post.status !== "pending_review"} onClick={() => moderate(post, "approve")}>✅ Phê duyệt</Button><Button size="sm" disabled={loading || post.status !== "pending_review"} onClick={() => moderate(post, "reject")}>❌ Từ chối</Button><Button size="sm" disabled={loading || post.status !== "active"} onClick={() => moderate(post, "hide")}>Ẩn bài</Button><Button size="sm" disabled={loading || post.status !== "hidden"} onClick={() => moderate(post, "restore")}>Khôi phục</Button><Button size="sm" disabled={loading || !["active", "hidden"].includes(post.status)} onClick={() => moderate(post, "delete")}>Gỡ bài</Button></div></article>)}</div>
     {!loading && !items.length && <p className="py-4">Không có bài đăng.</p>}
     <div className="mt-3 flex gap-3"><Button disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>Trước</Button><span>Trang {page} · {total} bài</span><Button disabled={loading || page * 20 >= total} onClick={() => setPage(page + 1)}>Sau</Button></div>
   </AdminCard>;
