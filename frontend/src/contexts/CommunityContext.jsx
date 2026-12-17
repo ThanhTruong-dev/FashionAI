@@ -42,6 +42,12 @@ import {
   writeCommunityState,
 } from "../services/communityStateService";
 import { useAuth } from "../hooks/useAuth";
+import {
+  loadFirstCommunityFeedPage,
+  nextCommunityFeedPage,
+  readNextFeedPage,
+  rememberNextFeedPage,
+} from "../utils/communityFeedPage";
 const CommunityContext = createContext(null);
 
 function updateCommentTree(comments, commentId, isLiked) {
@@ -77,8 +83,7 @@ function LiveCommunityProvider({ children }) {
     [location.pathname],
   );
   const [busy, setBusy] = useState(false);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [feedPage, setFeedPage] = useState(null);
   const inFlight = useRef(false);
 
   const hasSession = Boolean(session);
@@ -106,7 +111,7 @@ function LiveCommunityProvider({ children }) {
     const isSameSession = loadedSessionKeyRef.current === sessionKey;
     loadedSessionKeyRef.current = sessionKey;
     Promise.all([
-      getPosts(),
+      loadFirstCommunityFeedPage(getPosts, readNextFeedPage(sessionKey)),
       hasSession ? getSavedPostIds().catch(() => []) : Promise.resolve([]),
       hasSession ? getMyFollowingIds(sessionAccountId).catch(() => []) : Promise.resolve([]),
     ]).then(([result, ids, following]) => {
@@ -146,10 +151,19 @@ function LiveCommunityProvider({ children }) {
           draft: null,
         };
       });
-      setPage(1); setTotal(result.totalCount); setStatus("ready");
+      const { page, pageSize, totalCount } = result;
+      setFeedPage({ page, pageSize, totalCount, pagesLoaded: 1, sessionKey });
+      setStatus("ready");
     }).catch((failure) => { if (active) { setError(errorMessage(failure)); setStatus("error"); } });
     return () => { active = false; };
   }, [hasSession, sessionAccountId, sessionKey]);
+
+  useEffect(() => {
+    if (location.pathname.replace(/\/$/, "") === "/community" && feedPage?.sessionKey === sessionKey) {
+      rememberNextFeedPage(sessionKey, nextCommunityFeedPage(feedPage));
+    }
+  }, [feedPage, location.pathname, sessionKey]);
+
   const perform = useCallback(async (task, rethrow = false, showGlobalError = true) => {
     if (inFlight.current) return null;
     inFlight.current = true; setBusy(true); setActionError("");
@@ -247,8 +261,19 @@ function LiveCommunityProvider({ children }) {
     ],
     loadPost,
     refreshFollowStatus,
-    hasMore: data.posts.length < total,
-    loadMore: () => perform(async () => { const next = await getPosts(page + 1); merge(next.items.map(postView), next.items.map((post) => creatorView(post.authorId, post.authorName, post.authorAvatar, post.authorUsername))); setPage(page + 1); setTotal(next.totalCount); }),
+    hasMore: Boolean(feedPage?.sessionKey === sessionKey &&
+      feedPage.pagesLoaded * feedPage.pageSize < feedPage.totalCount),
+    loadMore: () => perform(async () => {
+      if (feedPage?.sessionKey !== sessionKey) return;
+      const next = await getPosts(nextCommunityFeedPage(feedPage));
+      if (loadedSessionKeyRef.current !== sessionKey) return;
+      merge(
+        next.items.map(postView),
+        next.items.map((post) => creatorView(post.authorId, post.authorName, post.authorAvatar, post.authorUsername)),
+      );
+      const { page, pageSize, totalCount } = next;
+      setFeedPage({ page, pageSize, totalCount, pagesLoaded: feedPage.pagesLoaded + 1, sessionKey });
+    }),
     toggleFollow: (id) => perform(async () => {
       if (isCurrentUserId(session, id)) {
         setActionError("Bạn không thể tự theo dõi chính mình.");

@@ -132,10 +132,6 @@ export default function CommunityPage() {
       result.sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
-    } else {
-      result.sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
     }
     if (selectedStyle) {
       result = result.filter((post) => post.styles.includes(selectedStyle));
