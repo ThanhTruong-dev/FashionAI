@@ -2,7 +2,7 @@ from copy import deepcopy
 import io
 import json
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -193,6 +193,24 @@ class UnifiedApiTests(unittest.TestCase):
         detail = response.json()['detail']
         self.assertEqual(detail['code'], 'no_person')
         self.assertIn('Không phát hiện được người trong ảnh', detail['message'])
+
+    def test_crouched_image_returns_422_before_ranking(self):
+        service = Mock()
+        service.analyze.return_value = {
+            "image_processing": {"status": "input_rejected", "reasons": ["non_standing_pose"]},
+            "unknown_reasons": ["non_standing_pose"],
+        }
+        app.dependency_overrides[get_analyze_recommend_service] = lambda: service
+        with patch("app.api.routes.recommendation.recommend") as rank:
+            response = self.client.post(
+                "/v1/analyze-and-recommend",
+                files=self.files,
+                data={"products": json.dumps(mock_request()["products"])},
+            )
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertEqual(response.json()["detail"]["code"], "non_standing_pose")
+        self.assertIn("đứng thẳng", response.json()["detail"]["message"])
+        rank.assert_not_called()
 
     def test_model_errors(self):
         for exception, status in [(ModelUnavailableError('test'), 503), (RuntimeError('private-path'), 500)]:

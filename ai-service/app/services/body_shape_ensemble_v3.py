@@ -976,6 +976,7 @@ class BodyShapeMultiModalClassifierV3(BaseEstimator, ClassifierMixin):
 
 
 REJECTION_MESSAGES_VI: dict[str, str] = {
+    "non_standing_pose": "Ảnh có tư thế ngồi hoặc ngồi xổm. Vui lòng chọn ảnh đứng thẳng, thấy rõ từ vai đến qua gối.",
     "no_person": "Không phát hiện được người trong ảnh. Vui lòng tải ảnh toàn thân rõ nét của 1 người.",
     "ambiguous_people": "Phát hiện nhiều người có kích thước tương đương trong khung hình; không xác định được chủ thể chính.",
     "person_too_small": "Chủ thể trong ảnh quá nhỏ để phân tích tỷ lệ cơ thể chính xác.",
@@ -986,6 +987,48 @@ REJECTION_MESSAGES_VI: dict[str, str] = {
     "insufficient_lower_body_evidence": "Ảnh bị cắt ngang hông hoặc thiếu phần thân dưới; cần ảnh chụp tối thiểu từ vai đến qua đùi/gối.",
     "top1_not_unique": "Hai nhóm dáng người có xác suất ngang nhau; chưa đủ cơ sở chọn một dáng duy nhất.",
 }
+
+
+def _has_seated_or_crouched_pose(pose: dict[str, Any]) -> bool:
+    persons = pose.get("persons", [])
+    if not persons:
+        return False
+
+    points = {point["name"]: point for point in persons[0]["keypoints"] if point["reliable"]}
+    shoulders = [points[f"{side}_shoulder"]["y"] for side in ("left", "right") if f"{side}_shoulder" in points]
+    hips = [points[f"{side}_hip"]["y"] for side in ("left", "right") if f"{side}_hip" in points]
+    if not shoulders or not hips:
+        return False
+
+    torso_height = sum(hips) / len(hips) - sum(shoulders) / len(shoulders)
+    if torso_height <= 0:
+        return False
+
+    bent_legs = 0
+    has_clear_bend = False
+    for side in ("left", "right"):
+        hip = points.get(f"{side}_hip")
+        knee = points.get(f"{side}_knee")
+        if hip is None or knee is None:
+            continue
+
+        drop = knee["y"] - hip["y"]
+        if drop > 0.35 * torso_height:
+            # One clearly lowered knee is possible in a standing pose with the other leg bent.
+            return False
+        if drop <= 0.25 * torso_height:
+            bent_legs += 1
+            ankle = points.get(f"{side}_ankle")
+            has_clear_bend |= (
+                drop <= -0.1 * torso_height
+                or (
+                    abs(knee["x"] - hip["x"]) >= 0.35 * torso_height
+                    and ankle is not None
+                    and ankle["y"] - knee["y"] >= 0.25 * torso_height
+                )
+            )
+
+    return bent_legs == 2 or has_clear_bend
 
 
 class BodyShapeEnsembleV3:
@@ -1022,12 +1065,15 @@ class BodyShapeEnsembleV3:
             rejection_reasons.append("no_person")
         elif diag["secondary_area_ratio"] >= 0.42:
             rejection_reasons.append("ambiguous_people")
+        elif _has_seated_or_crouched_pose(diag["primary_pose"]):
+            rejection_reasons.append("non_standing_pose")
         else:
             quality = assess_rgb(img, diag["primary_pose"], diag["primary_seg"])
             q_reasons = list(quality.get("rejection_reasons", []))
             # If knees are covered by a long dress/skirt, allow when clean lower-body silhouette extends >= 0.55 * torso_h below hip
             if (
                 "insufficient_lower_body_evidence" in q_reasons
+                and diag["has_skirt_or_dress"] >= 0.15
                 and diag["lower_silhouette_in_torso_units"] >= 0.55
             ):
                 q_reasons.remove("insufficient_lower_body_evidence")

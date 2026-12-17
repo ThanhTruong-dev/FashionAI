@@ -175,6 +175,36 @@ class TestBodyShapeEnsembleV3Service(unittest.TestCase):
         self.assertEqual(res_grp["predicted_shape"], "unknown")
         self.assertIn("ambiguous_people", res_grp["unknown_reasons"])
 
+    def test_crouched_pose_is_rejected_even_with_lower_body_silhouette(self):
+        service, extractor = self._make_stub_service([0.1, 0.6, 0.1, 0.1, 0.1])
+        img, feat = _synthetic_feature_bundle(lower_sil=1.0, skirt_flare_slope=0.2)
+        points = feat["diagnostics"]["primary_pose"]["persons"][0]["keypoints"]
+        points[13].update(x=296.0, y=286.0)
+        points[14].update(x=108.0, y=292.0)
+        extractor.extract.return_value = feat
+
+        result = service.predict_image(img)
+
+        self.assertEqual(result["image_processing"]["status"], "input_rejected")
+        self.assertEqual(result["image_processing"]["reasons"], ["non_standing_pose"])
+        service.classifier.predict_proba.assert_not_called()
+
+    def test_silhouette_can_replace_hidden_knees_only_for_a_dress_or_skirt(self):
+        service, extractor = self._make_stub_service([0.1, 0.6, 0.1, 0.1, 0.1])
+        img, feat = _synthetic_feature_bundle(lower_sil=1.0)
+        points = feat["diagnostics"]["primary_pose"]["persons"][0]["keypoints"]
+        for point in points[13:]:
+            point["reliable"] = False
+        extractor.extract.return_value = feat
+
+        rejected = service.predict_image(img)
+        self.assertIn("insufficient_lower_body_evidence", rejected["image_processing"]["reasons"])
+        service.classifier.predict_proba.assert_not_called()
+
+        feat["diagnostics"]["has_skirt_or_dress"] = 0.8
+        accepted = service.predict_image(img)
+        self.assertTrue(accepted["image_processing"]["rgb_invoked"])
+
     def test_exact_tie_returns_unknown(self):
         service, extractor = self._make_stub_service([0.35, 0.35, 0.10, 0.10, 0.10])
         img, feat = _synthetic_feature_bundle()

@@ -21,6 +21,7 @@ router = APIRouter(prefix='/v1', tags=['recommendation-3.5'])
 logger = logging.getLogger(__name__)
 
 IMAGE_REJECTION_MESSAGES_VI = {
+    'non_standing_pose': 'Ảnh có tư thế ngồi hoặc ngồi xổm. Vui lòng chọn ảnh đứng thẳng, thấy rõ từ vai đến qua gối.',
     'no_person': 'Không phát hiện được người trong ảnh. Vui lòng tải ảnh toàn thân rõ nét của 1 người (hoặc xóa ảnh để tạo đề xuất theo hồ sơ).',
     'ambiguous_people': 'Phát hiện nhiều người trong ảnh; không xác định được chủ thể chính. Vui lòng tải ảnh chỉ có 1 người.',
     'segmentation_multiple_people_no_main_subject': 'Phát hiện nhiều người trong ảnh; vui lòng tải ảnh chỉ có 1 người chính.',
