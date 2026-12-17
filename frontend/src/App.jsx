@@ -25,7 +25,6 @@ const CommunityCreatePost = lazy(() => import("./pages/user/CommunityCreatePost"
 const CommunityCreatorProfilePage = lazy(() => import("./pages/user/CommunityCreatorProfilePage"));
 const ProductCatalogPage = lazy(() => import("./pages/user/ProductCatalogPage"));
 const PublicShopPage = lazy(() => import("./pages/user/PublicShopPage"));
-const MerchantLookbookPage = lazy(() => import("./pages/merchant/MerchantLookbookPage"));
 const VipPlansPage = lazy(() => import("./pages/user/VipPlansPage"));
 const VipCheckoutPage = lazy(() => import("./pages/user/VipCheckoutPage"));
 const UserProfilePage = lazy(() => import("./pages/user/UserProfilePage"));
@@ -63,7 +62,7 @@ export default function App() {
                 <Route path="data" element={<Navigate to="/merchant/products" replace />} />
                 <Route path="inventory" element={<Navigate to="/merchant/products" replace />} />
                 <Route path="products" element={<MerchantProductsPage />} />
-                <Route path="lookbook" element={<MerchantLookbookPage />} />
+                <Route path="lookbook" element={<Navigate to="/merchant/products" replace />} />
                 <Route path="campaigns" element={<MerchantCampaignsPage />} />
                 <Route path="feedback" element={<MerchantFeedbackPage />} />
               </Route>
