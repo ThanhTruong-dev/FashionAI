@@ -320,7 +320,7 @@ public sealed class EngagementService(
                          where productIds.Contains(cp.ProductId)
                                && c.Status == "active"
                                && c.StartAt <= now
-                               && c.EndAt >= now
+                               && c.EndAt > now
                          select new { cp.ProductId, CampaignId = c.Id, c.BoostTier })
                     .ToListAsync(cancellationToken);
 

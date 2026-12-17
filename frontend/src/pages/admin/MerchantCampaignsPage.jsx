@@ -7,7 +7,15 @@ import CampaignForm from "../../components/merchant/CampaignForm";
 import CampaignPaymentModal from "../../components/merchant/CampaignPaymentModal";
 import CampaignPreview from "../../components/merchant/CampaignPreview";
 import CampaignTable from "../../components/merchant/CampaignTable";
+import useLiveCampaignStatuses from "../../hooks/useLiveCampaignStatuses";
 import { calculateCampaignPrice } from "../../utils/campaignPricing";
+
+const reviewStatusLabels = {
+  active: "Đang chạy",
+  scheduled: "Đã lên lịch",
+  expired: "Đã hết hạn",
+  pending_payment: "Chờ thanh toán",
+};
 
 const initialForm = {
   name: "",
@@ -33,14 +41,11 @@ export default function MerchantCampaignsPage() {
   const [loading, setLoading] = useState(true);
   const [payingCampaign, setPayingCampaign] = useState(null);
   const formRef = useRef(null);
-  const savedCampaign = campaigns.find((campaign) => campaign.id === campaignId);
-  const reviewStatus = savedCampaign?.status === "active"
-    ? "Đang chạy"
-    : savedCampaign?.status === "pending_payment"
-      ? "Chờ thanh toán"
-      : "Bản nháp";
+  const currentCampaigns = useLiveCampaignStatuses(campaigns);
+  const savedCampaign = currentCampaigns.find((campaign) => campaign.id === campaignId);
+  const reviewStatus = reviewStatusLabels[savedCampaign?.displayStatus] || "Bản nháp";
 
-  const mapCampaign = (campaign) => ({ id: campaign.campaignId, name: campaign.campaignName, startDate: campaign.startAt, endDate: campaign.endAt, placement: campaign.placementLocation, budget: campaign.maxBudget, spentBudget: campaign.spentBudget ?? 0, boostTier: campaign.boostTier || "Standard", status: campaign.status, impressions: campaign.impressionsCount, clicks: campaign.clicksCount, ctr: `${campaign.ctr?.toFixed?.(2) ?? campaign.ctr ?? 0}%` });
+  const mapCampaign = (campaign) => ({ id: campaign.campaignId, name: campaign.campaignName, startDate: campaign.startAt, endDate: campaign.endAt, placement: campaign.placementLocation, budget: campaign.maxBudget, spentBudget: campaign.spentBudget ?? 0, boostTier: campaign.boostTier || "Standard", status: campaign.status, displayStatus: campaign.displayStatus, impressions: campaign.impressionsCount, clicks: campaign.clicksCount, ctr: `${campaign.ctr?.toFixed?.(2) ?? campaign.ctr ?? 0}%` });
   const loadCampaigns = useCallback(async () => {
     setLoading(true);
     try { setCampaigns((await getMerchantCampaigns()).map(mapCampaign)); }
@@ -132,7 +137,7 @@ export default function MerchantCampaignsPage() {
           <Plus size={14} /> Tạo chiến dịch
         </button>
       </div>
-      {loading ? <p className="mb-4 rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">Đang tải chiến dịch…</p> : <CampaignTable campaigns={campaigns} onPayCampaign={(campaign) => !isLocked && setPayingCampaign(campaign)} />}
+      {loading ? <p className="mb-4 rounded-md border border-dashed border-line px-3 py-6 text-center text-[10px] text-muted">Đang tải chiến dịch…</p> : <CampaignTable campaigns={currentCampaigns} onPayCampaign={(campaign) => !isLocked && setPayingCampaign(campaign)} />}
       {isLocked ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-6 text-center text-xs text-amber-900">
           Chức năng tạo và thanh toán chiến dịch quảng cáo tạm khóa cho đến khi Admin xét duyệt hồ sơ nhà bán hàng của bạn.

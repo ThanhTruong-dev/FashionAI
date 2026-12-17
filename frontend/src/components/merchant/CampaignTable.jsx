@@ -24,7 +24,7 @@ export default function CampaignTable({ campaigns = [], onPayCampaign }) {
               <td className="min-w-28 px-4 py-2.5"><span className="block whitespace-nowrap font-semibold text-ink">{formatPrice(campaign.budget || 0)}</span><span className="text-[9px] text-muted">Trọn gói theo ngày</span></td>
               <td className="px-4 py-2.5">{campaign.impressions} / {campaign.clicks}</td>
               <td className="px-4 py-2.5">{campaign.ctr}</td>
-              <td className="px-4 py-2.5"><CampaignStatusBadge>{campaign.status}</CampaignStatusBadge></td>
+              <td className="px-4 py-2.5"><CampaignStatusBadge>{campaign.displayStatus || campaign.status}</CampaignStatusBadge></td>
               <td className="px-4 py-2.5 text-right">
                 {canPay && onPayCampaign && (
                   <button

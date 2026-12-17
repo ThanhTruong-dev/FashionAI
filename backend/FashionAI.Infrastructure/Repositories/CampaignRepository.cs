@@ -10,8 +10,8 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
 {
     public Task<int> CompleteExpiredAsync(DateTime utcNow, CancellationToken cancellationToken) =>
         dbContext.Campaigns
-            .Where(campaign => campaign.Status == "active" && campaign.EndAt < utcNow)
-            .ExecuteUpdateAsync(update => update.SetProperty(campaign => campaign.Status, "completed"), cancellationToken);
+            .Where(campaign => campaign.Status == "active" && campaign.EndAt <= utcNow)
+            .ExecuteUpdateAsync(update => update.SetProperty(campaign => campaign.Status, "expired"), cancellationToken);
 
     public async Task<TrackCampaignClickResponse?> TrackClickAsync(int? userId, TrackCampaignClickRequest request, CancellationToken cancellationToken)
     {
@@ -62,7 +62,7 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
     {
         var query = dbContext.Campaigns.AsNoTracking()
             .Where(campaign => campaign.Status == "active" &&
-                campaign.StartAt <= now && campaign.EndAt >= now &&
+                campaign.StartAt <= now && campaign.EndAt > now &&
                 dbContext.CampaignProducts.Any(link => link.CampaignId == campaign.Id && link.ProductId == productId));
 
         if (requestedCampaignId is > 0)
@@ -177,6 +177,7 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             Caption = campaign.Caption,
             StyleTagIds = styleTagIds,
             Status = campaign.Status,
+            DisplayStatus = campaign.Status,
             ImpressionsCount = impressionsCount,
             ClicksCount = clicksCount,
             CTR = impressionsCount == 0 ? 0 : (double)clicksCount / impressionsCount * 100,
@@ -217,6 +218,7 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             .GroupBy(cc => cc.CampaignId)
             .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
 
+        var displayStatus = CampaignLifecycle.DisplayStatusAt(DateTime.UtcNow).Compile(preferInterpretation: true);
         return campaigns.Select(c =>
         {
             var impressions = impressionsByCampaign.GetValueOrDefault(c.Id, 0);
@@ -237,6 +239,7 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
                 Caption = c.Caption,
                 StyleTagIds = stylesByCampaign.GetValueOrDefault(c.Id, []),
                 Status = c.Status,
+                DisplayStatus = displayStatus(c),
                 ImpressionsCount = impressions,
                 ClicksCount = clicks,
                 CTR = impressions == 0 ? 0 : (double)clicks / impressions * 100,
@@ -285,6 +288,7 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             Caption = campaign.Caption,
             StyleTagIds = styleTagIds,
             Status = campaign.Status,
+            DisplayStatus = CampaignLifecycle.DisplayStatusAt(DateTime.UtcNow).Compile(preferInterpretation: true)(campaign),
             ImpressionsCount = impressionsCount,
             ClicksCount = clicksCount,
             CTR = impressionsCount == 0 ? 0 : (double)clicksCount / impressionsCount * 100,

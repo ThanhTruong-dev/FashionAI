@@ -205,7 +205,7 @@ public sealed partial class SePayPaymentService(AppDbContext db, IVipService vip
                 var campaign = await db.Campaigns.SingleOrDefaultAsync(c => c.Id == campaignId, ct);
                 if (campaign is not null && campaign.Status is "draft" or "pending_payment" or "pending_review")
                 {
-                    campaign.Status = "active";
+                    campaign.Status = campaign.EndAt <= now ? "expired" : "active";
                 }
                 order.Status = "Paid";
                 order.PaidAt = now;

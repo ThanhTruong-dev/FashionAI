@@ -74,20 +74,20 @@ internal static class CampaignCompletionChecks
 
         var repository = new CampaignRepository(db);
         var service = new CampaignService(repository);
-        Check(await repository.CompleteExpiredAsync(cutoff, ct) == 1, "Completed only the active campaign past its end.");
+        Check(await repository.CompleteExpiredAsync(cutoff, ct) == 2, "Expired only active campaigns at or past their end.");
         Check(await repository.CompleteExpiredAsync(cutoff, ct) == 0, "Repeated sweep made no additional changes.");
 
         async Task<string> StatusAsync(Campaign campaign) =>
             await db.Campaigns.AsNoTracking().Where(x => x.Id == campaign.Id).Select(x => x.Status).SingleAsync(ct);
 
-        Check(await StatusAsync(boundary) == "active", "Campaign remains active at its inclusive end timestamp.");
+        Check(await StatusAsync(boundary) == "expired", "Campaign expires at its end timestamp.");
         Check(await StatusAsync(current) == "active", "Campaign with time remaining stays active.");
         Check(await StatusAsync(draft) == "draft" && await StatusAsync(pending) == "pending_payment" &&
             await StatusAsync(cancelled) == "cancelled", "Draft, unpaid and cancelled campaigns keep their status.");
 
         var list = await service.GetMerchantCampaignsAsync(owner.Id, ct);
-        Check(list.Single(x => x.CampaignId == expired.Id).Status == "completed", "Merchant campaign list returns completed.");
-        Check((await service.GetCampaignByIdAsync(owner.Id, expired.Id, ct))?.Status == "completed",
+        Check(list.Single(x => x.CampaignId == expired.Id).Status == "expired", "Merchant campaign list returns expired.");
+        Check((await service.GetCampaignByIdAsync(owner.Id, expired.Id, ct))?.Status == "expired",
             "Merchant campaign details return completed.");
         Check(await service.GetCampaignByIdAsync(owner.Id + 1, expired.Id, ct) is null,
             "Another account cannot read the campaign.");
@@ -96,7 +96,7 @@ internal static class CampaignCompletionChecks
         var expiredImpression = new TrackCampaignImpressionRequest { CampaignId = expired.Id, ProductId = product.Id };
         Check(await service.TrackClickAsync(null, expiredClick, ct) is null &&
             await service.TrackImpressionAsync(null, expiredImpression, ct) is null,
-            "Completed campaign does not accept sponsored clicks or impressions.");
+            "Expired campaign does not accept sponsored clicks or impressions.");
         var activeClick = new TrackCampaignClickRequest { CampaignId = current.Id, ProductId = product.Id };
         var activeImpression = new TrackCampaignImpressionRequest { CampaignId = current.Id, ProductId = product.Id };
         Check(await service.TrackClickAsync(null, activeClick, ct) is not null &&
@@ -121,8 +121,9 @@ internal static class CampaignCompletionChecks
             Content = order.Code
         };
         await payment.HandleWebhookAsync(transfer, ct);
-        Check(await StatusAsync(paymentCampaign) == "active", "Simulated SePay confirmation still activates the campaign.");
+        Check(await StatusAsync(paymentCampaign) == "expired", "SePay confirmation after the campaign end records payment without activation.");
 
+        var startup = AddCampaign("Already expired at startup", "active", DateTime.UtcNow.AddSeconds(-1));
         var scheduled = AddCampaign("Scheduled expiry", "active", DateTime.UtcNow.AddSeconds(20));
         await db.SaveChangesAsync(ct);
 
@@ -135,14 +136,14 @@ internal static class CampaignCompletionChecks
         await worker.StartAsync(ct);
         try
         {
-            await WaitForCompletionAsync(paymentCampaign);
+            await WaitForExpirationAsync(startup);
             Check(await StatusAsync(scheduled) == "active", "Startup sweep preserves a campaign whose period is still running.");
-            Check(await StatusAsync(boundary) == "completed", "Startup sweep also catches campaigns that expired since the last sweep.");
+            Check(await StatusAsync(startup) == "expired", "Startup sweep expires a campaign already past its end.");
             await payment.HandleWebhookAsync(transfer, ct);
-            Check(await StatusAsync(paymentCampaign) == "completed", "Duplicate SePay callback does not reactivate a completed campaign.");
-            await WaitForCompletionAsync(scheduled);
-            Check((await service.GetCampaignByIdAsync(owner.Id, scheduled.Id, ct))?.Status == "completed",
-                "Periodic sweep completes the next expired campaign without a merchant request.");
+            Check(await StatusAsync(paymentCampaign) == "expired", "Duplicate SePay callback does not reactivate an expired campaign.");
+            await WaitForExpirationAsync(scheduled);
+            Check((await service.GetCampaignByIdAsync(owner.Id, scheduled.Id, ct))?.Status == "expired",
+                "Periodic sweep marks the next campaign as expired without a merchant request.");
         }
         finally
         {
@@ -151,9 +152,9 @@ internal static class CampaignCompletionChecks
 
         Console.WriteLine("PASS: campaign completion checks on isolated local SQL Server. The test database is retained.");
 
-        async Task WaitForCompletionAsync(Campaign campaign)
+        async Task WaitForExpirationAsync(Campaign campaign)
         {
-            while (await StatusAsync(campaign) != "completed")
+            while (await StatusAsync(campaign) != "expired")
                 await Task.Delay(TimeSpan.FromMilliseconds(500), ct);
         }
     }

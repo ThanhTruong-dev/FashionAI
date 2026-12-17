@@ -81,11 +81,11 @@ public class AdminDashboardService : IAdminDashboardService
         long totalCreditsUsed = creditUsages.Count > 0 ? creditUsages.Sum(c => (long)c) : 0;
 
         // 9. Campaign Metrics
-        var totalCampaigns = await _dbContext.Campaigns.CountAsync(cancellationToken);
-        var draftCampaigns = await _dbContext.Campaigns.CountAsync(c => c.Status == "draft", cancellationToken);
-        var activeCampaigns = await _dbContext.Campaigns.CountAsync(c => c.Status == "active", cancellationToken);
-        var completedCampaigns = await _dbContext.Campaigns.CountAsync(c => c.Status == "completed", cancellationToken);
-        var cancelledCampaigns = await _dbContext.Campaigns.CountAsync(c => c.Status == "cancelled", cancellationToken);
+        var campaignCounts = await _dbContext.Campaigns.AsNoTracking()
+            .Select(CampaignLifecycle.DisplayStatusAt(now))
+            .GroupBy(status => status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(group => group.Status, group => group.Count, cancellationToken);
 
         return new AdminDashboardOverviewDto
         {
@@ -143,11 +143,14 @@ public class AdminDashboardService : IAdminDashboardService
             },
             Campaigns = new CampaignMetricsDto
             {
-                TotalCampaigns = totalCampaigns,
-                DraftCampaigns = draftCampaigns,
-                ActiveCampaigns = activeCampaigns,
-                CompletedCampaigns = completedCampaigns,
-                CancelledCampaigns = cancelledCampaigns
+                TotalCampaigns = campaignCounts.Values.Sum(),
+                DraftCampaigns = campaignCounts.GetValueOrDefault("draft"),
+                PendingPaymentCampaigns = campaignCounts.GetValueOrDefault("pending_payment"),
+                ActiveCampaigns = campaignCounts.GetValueOrDefault("active"),
+                ScheduledCampaigns = campaignCounts.GetValueOrDefault("scheduled"),
+                ExpiredCampaigns = campaignCounts.GetValueOrDefault("expired"),
+                CompletedCampaigns = campaignCounts.GetValueOrDefault("completed"),
+                CancelledCampaigns = campaignCounts.GetValueOrDefault("cancelled")
             },
             GeneratedAt = now
         };

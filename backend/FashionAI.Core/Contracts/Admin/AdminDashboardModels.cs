@@ -151,8 +151,17 @@ public class CampaignMetricsDto
     [JsonPropertyName("draft_campaigns")]
     public int DraftCampaigns { get; set; }
 
+    [JsonPropertyName("pending_payment_campaigns")]
+    public int PendingPaymentCampaigns { get; set; }
+
     [JsonPropertyName("active_campaigns")]
     public int ActiveCampaigns { get; set; }
+
+    [JsonPropertyName("scheduled_campaigns")]
+    public int ScheduledCampaigns { get; set; }
+
+    [JsonPropertyName("expired_campaigns")]
+    public int ExpiredCampaigns { get; set; }
 
     [JsonPropertyName("completed_campaigns")]
     public int CompletedCampaigns { get; set; }

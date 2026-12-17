@@ -389,15 +389,19 @@ export default function AdminDashboard() {
   // 5. Products, Campaigns & AI Sentiment
   const products = useMemo(() => rawOverview?.products || {}, [rawOverview?.products]);
   const campaigns = useMemo(() => rawOverview?.campaigns || {}, [rawOverview?.campaigns]);
-  const campaignSegments = useMemo(
-    () => [
+  const campaignSegments = useMemo(() => {
+    const rows = [
       { label: "Đang chạy", value: campaigns.active_campaigns || 0, color: "#10b981" },
-      { label: "Chờ thanh toán / Nháp", value: campaigns.draft_campaigns || 0, color: "#d97706" },
+      { label: "Chờ thanh toán / Nháp", value: (campaigns.draft_campaigns || 0) + (campaigns.pending_payment_campaigns || 0), color: "#d97706" },
+      { label: "Đã lên lịch", value: campaigns.scheduled_campaigns || 0, color: "#0ea5e9" },
+      { label: "Đã hết hạn", value: campaigns.expired_campaigns || 0, color: "#bd8b59" },
       { label: "Hoàn tất", value: campaigns.completed_campaigns || 0, color: "#6366f1" },
       { label: "Đã hủy", value: campaigns.cancelled_campaigns || 0, color: "#94a3b8" },
-    ],
-    [campaigns],
-  );
+    ];
+    const other = (campaigns.total_campaigns || 0) - rows.reduce((sum, row) => sum + row.value, 0);
+    if (other > 0) rows.push({ label: "Trạng thái khác", value: other, color: "#68182c" });
+    return rows;
+  }, [campaigns]);
   const catalogAndSentimentBars = useMemo(() => {
     const hotCount = trendSummary?.top_hot_products?.length || 0;
     const negCount = trendSummary?.negative_products?.length || 0;

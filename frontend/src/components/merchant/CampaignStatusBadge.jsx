@@ -2,6 +2,8 @@ export default function CampaignStatusBadge({ children }) {
   const key = String(children || "").trim().toLowerCase();
   const labels = {
     active: "Đang chạy",
+    scheduled: "Đã lên lịch",
+    expired: "Đã hết hạn",
     running: "Đang chạy",
     "đang chạy": "Đang chạy",
     completed: "Hoàn tất",

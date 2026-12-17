@@ -351,7 +351,7 @@ public sealed class PostService(AppDbContext dbContext, IPostModerationClient mo
         var now = DateTime.UtcNow;
         var activeLinks = await (from cp in dbContext.CampaignProducts.AsNoTracking()
                                  join c in dbContext.Campaigns.AsNoTracking() on cp.CampaignId equals c.Id
-                                 where c.Status == "active" && c.StartAt <= now && c.EndAt >= now
+                                 where c.Status == "active" && c.StartAt <= now && c.EndAt > now
                                  select new { cp.ProductId, c.Id, c.BoostTier })
                                 .ToListAsync(cancellationToken);
 

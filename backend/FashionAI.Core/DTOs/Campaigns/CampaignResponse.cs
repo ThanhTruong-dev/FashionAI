@@ -16,6 +16,7 @@ public sealed class CampaignResponse
     public string Caption { get; init; } = string.Empty;
     public List<int> StyleTagIds { get; init; } = [];
     public string Status { get; init; } = string.Empty;
+    public string DisplayStatus { get; init; } = string.Empty;
     public int ImpressionsCount { get; init; }
     public int ClicksCount { get; init; }
     public double CTR { get; init; }
