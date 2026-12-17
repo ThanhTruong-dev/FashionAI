@@ -58,6 +58,9 @@ public class MerchantMetricsDto
     [JsonPropertyName("total_merchants")]
     public int TotalMerchants { get; set; }
 
+    [JsonPropertyName("merchant_accounts")]
+    public int MerchantAccounts { get; set; }
+
     [JsonPropertyName("active_merchants")]
     public int ActiveMerchants { get; set; }
 

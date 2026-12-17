@@ -75,7 +75,7 @@ public sealed class VipService(AppDbContext dbContext) : IVipService
         }).ToList();
     }
 
-    private const string ReservedReason = "Đặt trước lượt AI Stylist";
+    internal const string ReservedReason = "Đặt trước lượt AI Stylist";
     private const string UsedReason = "Sử dụng gợi ý AI Stylist";
 
     public async Task EnsureWelcomeQuotaAsync(int userId, CancellationToken cancellationToken)
@@ -115,11 +115,13 @@ public sealed class VipService(AppDbContext dbContext) : IVipService
     }
 
     public async Task FinalizeAiQuotaAsync(
-        int userId, int reservationId, int? requestId, CancellationToken cancellationToken)
+        int userId, int reservationId, int requestId, CancellationToken cancellationToken)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(requestId);
         var updated = await dbContext.AiCreditTransactions
             .Where(t => t.Id == reservationId && t.UserId == userId &&
-                        t.CreditChange == -1 && t.Reason == ReservedReason)
+                        t.CreditChange == -1 && t.Reason == ReservedReason &&
+                        dbContext.AiAnalysisRequests.Any(r => r.Id == requestId && r.UserId == userId))
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(t => t.RequestId, requestId)
                 .SetProperty(t => t.Reason, UsedReason), cancellationToken);
@@ -127,7 +129,7 @@ public sealed class VipService(AppDbContext dbContext) : IVipService
                 t => t.Id == reservationId && t.UserId == userId && t.CreditChange == -1 &&
                      t.Reason == UsedReason && t.RequestId == requestId, cancellationToken))
         {
-            throw new InvalidOperationException("AI quota reservation is no longer available.");
+            throw new InvalidOperationException("AI quota reservation or its analysis request is invalid.");
         }
     }
 

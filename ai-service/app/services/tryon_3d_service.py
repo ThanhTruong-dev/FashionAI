@@ -23,6 +23,7 @@ import os
 from pathlib import Path
 import re
 import time
+from threading import Lock
 from typing import Any
 from urllib.parse import urlparse
 
@@ -130,7 +131,7 @@ ACTIVE_SIZE = QUAD_SIZE - 2 * QUAD_PAD  # 464x464 safe interior per quadrant
 # Avatar warm porcelain skin tone matched directly to Wolf3D_Skin / Wolf3D_Head neck boundary
 AVATAR_SKIN_RGB = np.array([238.0, 176.0, 157.0], dtype=np.float32)
 
-CACHE_SCHEMA_VERSION = b"tryon3d_v3_sampled_back_measured_waist_4quad_pbr"
+CACHE_SCHEMA_VERSION = b"tryon3d_v5_silhouette_slot_strappy_dress_4quad_pbr"
 
 LOWER_KEYWORDS = (
     "lower body", "chân váy", "chan vay", "skirt", "quần", "quan ", "trousers", "pants",
@@ -296,6 +297,64 @@ def resolve_3d_category(
     if aspect_ratio_hw >= 1.65:
         return "dress"
     return "upper"
+
+
+def _refine_slot_from_cutout_silhouette(
+    alpha_u8: np.ndarray,
+    current_slot: str,
+    raw_category: str | None,
+    garment_name: str | None,
+) -> str:
+    """When category is 'auto' and garment_name has no explicit garment keyword,
+    inspect the tight cropped garment silhouette to distinguish A-line/mini dresses
+    and trousers from upper tops.
+    """
+    raw = (raw_category or "auto").strip().lower()
+    if raw in ("upper", "lower", "dress"):
+        return raw
+    text = f"{raw} {(garment_name or '').strip().lower()}"
+    if any(kw in text for kw in (*LOWER_KEYWORDS, *DRESS_KEYWORDS, *UPPER_KEYWORDS)):
+        return current_slot
+
+    mask = alpha_u8 > 95
+    ch, cw = mask.shape
+    if ch < 32 or cw < 32 or int(mask.sum()) < 200:
+        return current_slot
+
+    # 1. Check for two separate trouser legs in the lower 30% of the cutout
+    y_leg0, y_leg1 = int(0.68 * ch), int(0.94 * ch)
+    if y_leg1 > y_leg0 + 6:
+        c_strip = mask[y_leg0:y_leg1, int(0.46 * cw):max(int(0.46 * cw) + 1, int(0.54 * cw))]
+        l_strip = mask[y_leg0:y_leg1, int(0.18 * cw):max(int(0.18 * cw) + 1, int(0.42 * cw))]
+        r_strip = mask[y_leg0:y_leg1, int(0.58 * cw):max(int(0.58 * cw) + 1, int(0.82 * cw))]
+        if float(c_strip.mean()) < 0.22 and float(l_strip.mean()) > 0.38 and float(r_strip.mean()) > 0.38:
+            return "lower"
+
+    # 2. Check for A-line / flared dress silhouette (cinched waist -> wide solid skirt flare)
+    row_widths = np.zeros(ch, dtype=np.float32)
+    row_fills = np.zeros(ch, dtype=np.float32)
+    for y in range(ch):
+        xs = np.flatnonzero(mask[y])
+        if len(xs) >= 4:
+            span = float(xs[-1] - xs[0] + 1)
+            row_widths[y] = span
+            row_fills[y] = float(len(xs)) / span
+
+    w_band = row_widths[int(0.30 * ch):max(int(0.30 * ch) + 2, int(0.54 * ch))]
+    s_band = row_widths[int(0.66 * ch):max(int(0.66 * ch) + 2, int(0.90 * ch))]
+    s_fill = row_fills[int(0.66 * ch):max(int(0.66 * ch) + 2, int(0.90 * ch))]
+    if len(w_band) >= 4 and len(s_band) >= 4:
+        waist_w = float(np.percentile(w_band[w_band > 0], 25)) if (w_band > 0).any() else 0.0
+        skirt_w = float(np.percentile(s_band, 85))
+        median_fill = float(np.median(s_fill))
+        # A flared A-line dress widens >= 1.22x from waist to skirt and is solid fabric across the skirt
+        if waist_w > 0.18 * cw and skirt_w >= 1.22 * waist_w and median_fill >= 0.86:
+            return "dress"
+
+    if float(ch) / float(cw) >= 1.48 and float(np.median(s_fill)) >= 0.80:
+        return "dress"
+
+    return current_slot
 
 
 def load_garment_image_from_url(garment_image_url: str) -> Image.Image:
@@ -519,16 +578,34 @@ def _measure_sleeve_geometry(alpha: np.ndarray, slot: str) -> dict[str, Any]:
 
     cuff_y = best[1] if best is not None else None
     if cuff_y is None:
-        # Hanging sleeves on a cropped blouse can end below its central hem.
-        # Require that evidence; skirt pixels beyond shoulder columns alone
-        # must not turn a sleeveless A-line dress into a long-sleeve garment.
+        # Hanging sleeves on a blouse or cropped top can end near or below its
+        # central hem. Require that evidence; skirt pixels beyond shoulder
+        # columns alone must not turn a sleeveless A-line dress into a
+        # long-sleeve garment.
         left_rows = np.where(mask[:, :max(1, int(left))])[0]
         right_rows = np.where(mask[:, min(w - 1, int(right)):])[0]
         if len(left_rows) > 20 and len(right_rows) > 20:
             left_end = float(np.percentile(left_rows, 98))
             right_end = float(np.percentile(right_rows, 98))
-            if min(left_end, right_end) > torso_hem + 0.08 * shoulder_width:
+            hem_margin = 0.015 * shoulder_width if slot == "upper" else 0.08 * shoulder_width
+            if min(left_end, right_end) > torso_hem + hem_margin:
                 cuff_y = 0.5 * (left_end + right_end)
+            elif slot == "upper" and min(left_end, right_end) > torso_hem - 0.12 * shoulder_width:
+                # For upper tops whose long sleeves end flush with the waist hem,
+                # verify wide lateral sleeve coverage in the lower half of the top.
+                low_y0 = int(shoulder_y + 0.50 * (torso_hem - shoulder_y))
+                low_y1 = max(low_y0 + 4, int(shoulder_y + 0.90 * (torso_hem - shoulder_y)))
+                low_span = float(np.median(smooth_right[low_y0:low_y1] - smooth_left[low_y0:low_y1]))
+                if low_span >= 1.12 * shoulder_width:
+                    cuff_y = 0.5 * (left_end + right_end)
+            elif slot == "upper" and min(left_end, right_end) >= shoulder_y + 0.85 * shoulder_width:
+                # For flared/peplum/tunic long-sleeve shirts where sleeves hang straight down
+                # alongside the torso and end above the curved lower hem.
+                mid_y0 = int(shoulder_y + 0.22 * (torso_hem - shoulder_y))
+                mid_y1 = max(mid_y0 + 4, int(shoulder_y + 0.72 * (torso_hem - shoulder_y)))
+                mid_span = float(np.median(smooth_right[mid_y0:mid_y1] - smooth_left[mid_y0:mid_y1]))
+                if mid_span >= 1.08 * shoulder_width:
+                    cuff_y = 0.5 * (left_end + right_end)
     if cuff_y is None:
         return result
 
@@ -548,6 +625,10 @@ class TryOn3DService:
     """Pre-trained RMBG-1.4 + SegFormer-B2 + FashionNet 360-degree 3D Avatar PBR Texture Mapper."""
 
     MODEL_SCHEMA = "pretrained_3d_avatar_pbr_mapper"
+    _sessions: dict[Path, tuple[Any, str]] = {}
+    _session_lock = Lock()
+    _generation_lock = Lock()
+    _MEM_CACHE_LIMIT = 8
 
     def __init__(self, cache_dir: Path | None = None) -> None:
         self.rmbg_onnx_path = ROOT / "weights" / "rmbg_1_4.onnx"
@@ -556,10 +637,6 @@ class TryOn3DService:
         self.avatar_glb_path = ROOT.parent / "frontend" / "public" / "models" / "stylized_female_avatar.glb"
         self.cache_dir = cache_dir or (ROOT / "uploads" / "tryon_3d_cache")
 
-        self._rmbg_session: Any = None
-        self._rmbg_input_name: str = ""
-        self._segformer_session: Any = None
-        self._segformer_input_name: str = ""
         self._mem_cache: dict[str, dict[str, Any]] = {}
 
     def _create_ort_session(self, onnx_path: Path) -> Any | None:
@@ -570,33 +647,25 @@ class TryOn3DService:
             opts = ort.SessionOptions()
             opts.intra_op_num_threads = min(8, max(2, os.cpu_count() or 4))
             opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+            # Release large temporary inference buffers between the two models.
+            opts.enable_cpu_mem_arena = False
             return ort.InferenceSession(str(onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
         except Exception as exc:
             logger.warning("Could not load ONNX session %s: %s", onnx_path.name, exc)
             return None
 
-    def _get_rmbg_session(self) -> tuple[Any, str] | None:
-        if self._rmbg_session is not None:
-            return self._rmbg_session, self._rmbg_input_name
-        sess = self._create_ort_session(self.rmbg_onnx_path)
-        if sess is None:
-            return None
-        self._rmbg_session = sess
-        self._rmbg_input_name = sess.get_inputs()[0].name
-        return sess, self._rmbg_input_name
-
-    def _get_segformer_session(self) -> tuple[Any, str] | None:
-        if self._segformer_session is not None:
-            return self._segformer_session, self._segformer_input_name
-        sess = self._create_ort_session(self.segformer_onnx_path)
-        if sess is None:
-            return None
-        self._segformer_session = sess
-        self._segformer_input_name = sess.get_inputs()[0].name
-        return sess, self._segformer_input_name
+    def _get_session(self, path: Path) -> tuple[Any, str] | None:
+        # Publish the session and its input name together. Failed loads can be retried.
+        with self._session_lock:
+            if path not in self._sessions:
+                session = self._create_ort_session(path)
+                if session is None:
+                    return None
+                self._sessions[path] = (session, session.get_inputs()[0].name)
+            return self._sessions[path]
 
     def _run_rmbg(self, rgb_np: np.ndarray) -> np.ndarray | None:
-        pair = self._get_rmbg_session()
+        pair = self._get_session(self.rmbg_onnx_path)
         if pair is None:
             return None
         sess, in_name = pair
@@ -609,8 +678,8 @@ class TryOn3DService:
             out = (out - lo) / (hi - lo)
         return cv2.resize(out, (w, h), interpolation=cv2.INTER_LINEAR)
 
-    def _run_segformer(self, rgb_np: np.ndarray) -> np.ndarray | None:
-        pair = self._get_segformer_session()
+    def segment_clothing(self, rgb_np: np.ndarray) -> np.ndarray | None:
+        pair = self._get_session(self.segformer_onnx_path)
         if pair is None:
             return None
         sess, in_name = pair
@@ -620,10 +689,18 @@ class TryOn3DService:
         std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
         inp = ((inp - mean) / std).transpose(2, 0, 1)[None, ...]
         logits = sess.run(None, {in_name: inp})[0][0]
-        up = np.empty((logits.shape[0], h, w), dtype=np.float32)
-        for c in range(logits.shape[0]):
-            up[c] = cv2.resize(logits[c], (w, h), interpolation=cv2.INTER_LINEAR)
-        return np.argmax(up, axis=0).astype(np.uint8)
+        # Compare resized scores one class at a time. Strict comparison keeps
+        # the first class on ties, matching argmax over a full-resolution stack.
+        best = cv2.resize(logits[0], (w, h), interpolation=cv2.INTER_LINEAR)
+        candidate = np.empty_like(best)
+        wins = np.empty((h, w), dtype=bool)
+        labels = np.zeros((h, w), dtype=np.uint8)
+        for class_id in range(1, logits.shape[0]):
+            cv2.resize(logits[class_id], (w, h), dst=candidate, interpolation=cv2.INTER_LINEAR)
+            np.greater(candidate, best, out=wins)
+            np.copyto(best, candidate, where=wins)
+            np.copyto(labels, np.uint8(class_id), where=wins)
+        return labels
 
     def status(self) -> dict[str, Any]:
         has_rmbg = self.rmbg_onnx_path.is_file()
@@ -661,7 +738,7 @@ class TryOn3DService:
     ) -> tuple[np.ndarray, dict[str, Any]]:
         """Segment garment RGBA cleanly and detect collar tag / keyhole geometry."""
         h, w = g_rgb.shape[:2]
-        g_seg = self._run_segformer(g_rgb)
+        g_seg = self.segment_clothing(g_rgb)
         has_model = bool(
             g_seg is not None
             and int(np.isin(g_seg, [2, 11, 12, 13, 14, 15]).sum()) > int(0.018 * h * w)
@@ -892,7 +969,12 @@ class TryOn3DService:
                 y_c = col_top(0.47, 0.53)
                 y_r = col_top(0.58, 0.65)
                 dip = y_c - 0.5 * (y_l + y_r)
-                if "v-neck" in name_low or "v neck" in name_low or "cổ v" in name_low or dip >= 0.085:
+                top_band_fill = float(mask[:max(2, int(0.15 * ch)), :].mean())
+                is_strappy_scoop = top_band_fill < 0.26 and y_c >= 0.12 and min(y_l, y_r) <= 0.06
+                if is_strappy_scoop and "v-neck" not in name_low and "v neck" not in name_low:
+                    neckline_type = "round"
+                    neckline_depth = float(np.clip(y_c * 1.05, 0.14, 0.21))
+                elif "v-neck" in name_low or "v neck" in name_low or "cổ v" in name_low or dip >= 0.085:
                     neckline_type = "v_neck"
                     neckline_depth = float(np.clip(max(0.15, y_c), 0.13, 0.24))
                 elif dip <= 0.022 or y_c <= 0.032 or "mock" in name_low or "kiara" in name_low or "lace" in pattern_low:
@@ -907,8 +989,29 @@ class TryOn3DService:
         if slot in ("upper", "dress"):
             sleeves = _measure_sleeve_geometry(g_rgba[:, :, 3], slot)
             sleeve_type, sleeve_ratio = sleeves["type"], sleeves["ratio"]
-            if any(term in name_low for term in ("sleeveless", "hai dây", "ba lỗ", "tank")):
+            fnet_sleeve = (fnet_attrs.get("sleeve") or "").strip().lower()
+            is_explicit_sleeveless = any(
+                term in name_low for term in ("sleeveless", "hai dây", "ba lỗ", "sát nách", "cúp ngực", "tank", "camisole")
+            )
+            if is_explicit_sleeveless:
                 sleeve_type, sleeve_ratio = "sleeveless", 0.05
+            elif any(
+                term in name_low
+                for term in ("long sleeve", "long-sleeve", "dài tay", "tay dài", "hoodie", "sweater", "cardigan", "blazer", "jacket", "coat", "áo khoác", "áo len", "giữ nhiệt")
+            ):
+                if sleeve_type == "sleeveless":
+                    sleeve_type, sleeve_ratio = "long", 1.0
+            elif any(term in name_low for term in ("short sleeve", "short-sleeve", "ngắn tay", "tay ngắn", "t-shirt", "tee", "áo thun")):
+                if sleeve_type == "sleeveless":
+                    sleeve_type, sleeve_ratio = "short", 0.34
+            elif sleeve_type == "sleeveless" and slot == "upper":
+                # Fallback to FashionNet sleeve prediction when hanging sleeves blend into a flared/peplum hem
+                if "long" in fnet_sleeve:
+                    sleeve_type, sleeve_ratio = "long", 1.0
+                elif "three" in fnet_sleeve or "3/4" in fnet_sleeve:
+                    sleeve_type, sleeve_ratio = "three_quarter", 0.72
+                elif "short" in fnet_sleeve:
+                    sleeve_type, sleeve_ratio = "short", 0.34
 
         # 3. Hem style & garment length ratio
         lower_is_skirt = any(kw in name_low for kw in SKIRT_KEYWORDS) or ("skirt" in type_low)
@@ -916,7 +1019,7 @@ class TryOn3DService:
             if "maxi" in name_low or "gown" in name_low or "dài chấm gót" in name_low:
                 length_ratio = 0.88
                 hem_style = "maxi_dress"
-            elif "mini" in name_low or aspect_hw <= 1.25:
+            elif "mini" in name_low or aspect_hw <= 1.38:
                 length_ratio = 0.58
                 hem_style = "mini_dress"
             else:
@@ -1126,8 +1229,9 @@ class TryOn3DService:
                 v_hw = 0.235 * np.maximum(0.0, 1.0 - yy / depth)
                 dist = v_hw - np.abs(xx)
             else:
-                depth = float(np.clip(neckline_depth * 1.05, 0.09, 0.15))
-                rad = 1.0 - ((xx / 0.27) ** 2 + (yy / depth) ** 2)
+                depth = float(np.clip(neckline_depth * 1.05, 0.09, 0.22))
+                w_rad = 0.33 if depth >= 0.15 else 0.27
+                rad = 1.0 - ((xx / w_rad) ** 2 + (yy / depth) ** 2)
                 dist = rad * 0.08
 
             skin_w = np.clip(dist / 0.016, 0.0, 1.0) * (yy <= depth + 0.02).astype(np.float32)
@@ -1346,6 +1450,23 @@ class TryOn3DService:
         body_shape: str = "hourglass",
         fashionnet_service: Any = None,
     ) -> dict[str, Any]:
+        # Queue the memory-heavy pipeline when several 3D requests arrive together.
+        with self._generation_lock:
+            return self._generate(garment_image, category, garment_name, body_shape, fashionnet_service)
+
+    def _cache_result(self, key: str, payload: dict[str, Any]) -> None:
+        if len(self._mem_cache) >= self._MEM_CACHE_LIMIT:
+            self._mem_cache.pop(next(iter(self._mem_cache)))
+        self._mem_cache[key] = payload
+
+    def _generate(
+        self,
+        garment_image: Image.Image,
+        category: str,
+        garment_name: str,
+        body_shape: str,
+        fashionnet_service: Any,
+    ) -> dict[str, Any]:
         t0 = time.perf_counter()
         g_rgb_pil = garment_image.convert("RGB")
         # Cap oversized catalog photos cleanly while preserving fine lace/floral detail
@@ -1379,7 +1500,7 @@ class TryOn3DService:
         if disk_file.is_file():
             try:
                 disk_payload = json.loads(disk_file.read_text(encoding="utf-8"))
-                self._mem_cache[cache_hash] = disk_payload
+                self._cache_result(cache_hash, disk_payload)
                 out = dict(disk_payload)
                 out["body_shape_applied"] = norm_shape
                 out["body_morph_scales"] = BODY_SHAPE_MORPHS[norm_shape]
@@ -1409,6 +1530,9 @@ class TryOn3DService:
 
         # 2. Extract studio shadow-free garment RGBA via pre-trained BRIA RMBG-1.4 + SegFormer-B2
         g_rgba, seg_meta = self._extract_clean_garment_rgba(g_np, slot)
+        slot = _refine_slot_from_cutout_silhouette(
+            g_rgba[:, :, 3], slot, category, garment_name
+        )
         dom_rgb, sec_rgb = self._extract_palette(g_rgba)
         params = self._analyze_structural_params(g_rgba, slot, garment_name, fnet_summary, seg_meta)
 
@@ -1460,9 +1584,7 @@ class TryOn3DService:
             ],
         }
 
-        if len(self._mem_cache) >= 24:
-            self._mem_cache.pop(next(iter(self._mem_cache)))
-        self._mem_cache[cache_hash] = payload
+        self._cache_result(cache_hash, payload)
 
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)

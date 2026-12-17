@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ArrowUpRight, RefreshCw } from "lucide-react";
 import StatCard from "../../components/admin/StatCard";
@@ -7,6 +7,7 @@ import AdminChart from "../../components/admin/AdminChart";
 import Button from "../../components/common/Button";
 import { stats as initialMockStats } from "../../mocks/admin";
 import {
+  getActiveSellingProductCount,
   getAdminChartSeries,
   getAdminOverviewMetrics,
 } from "../../services/adminDashboardService";
@@ -15,7 +16,8 @@ import { listSupport } from "../../services/merchantSupportService";
 import { getAllMasterData } from "../../services/masterDataService";
 import { getProductTrendSummary } from "../../services/productTrendService";
 import { isRealApi } from "../../config/features";
-import { formatCompactNumber, formatNumber } from "../../utils/formatPrice";
+import { getCurrentMonthRange, isoDate, toFinancialUtcRange } from "../../utils/adminFinancialDates";
+import { formatNumber, formatPrice } from "../../utils/formatPrice";
 
 const linkPillClass =
   "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-white px-2.5 py-1 text-[10px] font-semibold text-primary transition hover:border-primary hover:bg-primary-soft";
@@ -27,16 +29,6 @@ const supportCategoryLabels = {
   account: "Tài khoản / Studio",
   other: "Khác",
 };
-
-function isoDate(date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function shiftDate(days) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + days);
-  return isoDate(d);
-}
 
 function DonutChart({ segments, centerLabel, centerValue, ariaLabel }) {
   const radius = 48;
@@ -85,7 +77,7 @@ function DonutChart({ segments, centerLabel, centerValue, ariaLabel }) {
         <text x="64" y="59" textAnchor="middle" fill="#807977" fontSize="8.5">
           {centerLabel}
         </text>
-        <text x="64" y="75" textAnchor="middle" fill="#252424" fontSize="13" fontWeight="700">
+        <text x="64" y="75" textAnchor="middle" fill="#252424" fontSize={String(centerValue).length > 10 ? 10 : 13} fontWeight="700">
           {centerValue}
         </text>
       </svg>
@@ -152,34 +144,35 @@ function HorizontalBarGroup({ rows, maxOverride = null }) {
 }
 
 function MiniRevenueBars({ points }) {
-  if (!points || points.length === 0) {
+  const today = isoDate(new Date());
+  const visiblePoints = (points ?? []).filter((point) => point.date.slice(0, 10) <= today).slice(-14);
+  if (visiblePoints.length === 0) {
     return (
       <div className="flex h-24 items-center justify-center rounded-lg bg-[#faf7f5] text-[11px] text-muted">
         Chưa có phát sinh doanh thu trong khoảng thời gian này.
       </div>
     );
   }
-  const maxTotal = Math.max(1, ...points.map((p) => (p.vip || 0) + (p.ads || 0)));
+  const maxTotal = Math.max(1, ...visiblePoints.map(({ vip, ads }) => vip + ads));
 
   return (
     <div>
       <div className="flex h-24 items-end gap-1 rounded-lg bg-[#faf7f5] px-2.5 pt-3 pb-2">
-        {points.slice(-14).map((p, idx) => {
-          const total = (p.vip || 0) + (p.ads || 0);
-          const vipH = Math.round(((p.vip || 0) / maxTotal) * 64);
-          const adsH = Math.round(((p.ads || 0) / maxTotal) * 64);
+        {visiblePoints.map(({ date, label, vip, ads }) => {
+          const vipHeight = Math.max(3, Math.round((vip / maxTotal) * 64));
+          const adsHeight = Math.max(3, Math.round((ads / maxTotal) * 64));
           return (
             <div
-              key={p.date || idx}
+              key={date}
               className="flex flex-1 flex-col items-center justify-end gap-0.5"
-              title={`${p.label}: VIP ${formatCompactNumber(p.vip || 0)} ₫ · QC ${formatCompactNumber(p.ads || 0)} ₫`}
+              title={`${label} · VIP ${formatPrice(vip)} · Boost ${formatPrice(ads)}`}
             >
               <div className="flex w-full max-w-[14px] flex-col-reverse overflow-hidden rounded-t">
-                {vipH > 0 && <div style={{ height: `${Math.max(3, vipH)}px`, backgroundColor: "#68182c" }} />}
-                {adsH > 0 && <div style={{ height: `${Math.max(3, adsH)}px`, backgroundColor: "#bd8b59" }} />}
-                {total === 0 && <div className="h-[3px] bg-[#e2dad6]" />}
+                {vip > 0 && <div style={{ height: `${vipHeight}px`, backgroundColor: "#68182c" }} />}
+                {ads > 0 && <div style={{ height: `${adsHeight}px`, backgroundColor: "#bd8b59" }} />}
+                {vip + ads === 0 && <div className="h-[3px] bg-[#e2dad6]" />}
               </div>
-              <span className="text-[8px] font-mono text-muted">{p.label}</span>
+              <span className="text-[8px] font-mono text-muted">{label}</span>
             </div>
           );
         })}
@@ -190,13 +183,13 @@ function MiniRevenueBars({ points }) {
 
 export default function AdminDashboard() {
   const realApiActive = isRealApi("ADMIN_DASHBOARD_API");
-  const [days, setDays] = useState(30);
+  const [period, setPeriod] = useState("month");
   const [statsData, setStatsData] = useState(() => (realApiActive ? [] : initialMockStats));
   const [rawOverview, setRawOverview] = useState(null);
   const [chartSeries, setChartSeries] = useState([]);
   const [periodDays, setPeriodDays] = useState(30);
   const [financialData, setFinancialData] = useState(null);
-  const [supportTickets, setSupportTickets] = useState([]);
+  const [supportData, setSupportData] = useState(null);
   const [masterItems, setMasterItems] = useState([]);
   const [trendSummary, setTrendSummary] = useState({
     top_hot_products: [],
@@ -206,13 +199,14 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [isReal, setIsReal] = useState(realApiActive);
+  const latestRequest = useRef(0);
 
+  const days = period === "week" ? 7 : 30;
 
   const loadAllStats = useCallback(async () => {
+    const requestId = ++latestRequest.current;
     setLoading(true);
     setError("");
-    const fromUtc = `${shiftDate(-(days - 1))}T00:00:00Z`;
-    const toUtc = `${shiftDate(1)}T00:00:00Z`;
 
     try {
       const results = await Promise.allSettled([
@@ -220,8 +214,7 @@ export default function AdminDashboard() {
         getAdminChartSeries(days),
         realApiActive
           ? getAdminFinancialAnalytics({
-              fromUtc,
-              toUtc,
+              ...toFinancialUtcRange(getCurrentMonthRange()),
               granularity: "day",
               tab: "overview",
               revenueType: "all",
@@ -229,11 +222,12 @@ export default function AdminDashboard() {
               pageSize: 1,
             })
           : Promise.resolve(null),
-        realApiActive ? listSupport(1) : Promise.resolve({ items: [] }),
+        realApiActive ? listSupport(1) : Promise.resolve(null),
         realApiActive ? getAllMasterData() : Promise.resolve({ items: [] }),
         realApiActive ? getProductTrendSummary() : Promise.resolve(null),
       ]);
 
+      if (requestId !== latestRequest.current) return;
       const [overviewRes, chartRes, finRes, supportRes, masterRes, trendRes] = results;
 
       if (overviewRes.status === "fulfilled" && overviewRes.value) {
@@ -253,13 +247,8 @@ export default function AdminDashboard() {
         setPeriodDays(chartRes.value.period_days || days);
       }
 
-      if (finRes.status === "fulfilled" && finRes.value) {
-        setFinancialData(finRes.value);
-      }
-
-      if (supportRes.status === "fulfilled" && supportRes.value) {
-        setSupportTickets(Array.isArray(supportRes.value.items) ? supportRes.value.items : []);
-      }
+      setFinancialData(finRes.status === "fulfilled" ? finRes.value : null);
+      setSupportData(supportRes.status === "fulfilled" ? supportRes.value : null);
 
       if (masterRes.status === "fulfilled" && masterRes.value) {
         setMasterItems(Array.isArray(masterRes.value.items) ? masterRes.value.items : []);
@@ -269,7 +258,7 @@ export default function AdminDashboard() {
         setTrendSummary(trendRes.value);
       }
     } finally {
-      setLoading(false);
+      if (requestId === latestRequest.current) setLoading(false);
     }
   }, [days, realApiActive]);
 
@@ -277,20 +266,25 @@ export default function AdminDashboard() {
     const timer = window.setTimeout(() => {
       loadAllStats();
     }, 0);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      latestRequest.current += 1;
+    };
   }, [loadAllStats]);
 
   // 1. Users & Merchants data
   const users = useMemo(() => rawOverview?.users || {}, [rawOverview?.users]);
   const merchants = useMemo(() => rawOverview?.merchants || {}, [rawOverview?.merchants]);
-  const merchantSegments = useMemo(
-    () => [
-      { label: "Đang hoạt động", value: merchants.active_merchants || 0, color: "#10b981" },
-      { label: "Chờ xét duyệt", value: merchants.pending_merchants || 0, color: "#d97706" },
+  const merchantSegments = useMemo(() => {
+    const rows = [
+      { label: "Đã xác minh / hoạt động", value: merchants.active_merchants || 0, color: "#10b981" },
+      { label: "Chờ xác minh", value: merchants.pending_merchants || 0, color: "#d97706" },
       { label: "Đang tạm khóa", value: merchants.suspended_merchants || 0, color: "#dc2626" },
-    ],
-    [merchants],
-  );
+    ];
+    const other = (merchants.total_merchants || 0) - rows.reduce((sum, row) => sum + row.value, 0);
+    if (other > 0) rows.push({ label: "Trạng thái khác", value: other, color: "#94a3b8" });
+    return rows;
+  }, [merchants]);
   const userGrowthBars = useMemo(
     () => [
       { label: "Đang hoạt động", value: users.active_users || 0, color: "#68182c" },
@@ -310,13 +304,13 @@ export default function AdminDashboard() {
       {
         label: "Gói VIP & Lượt AI",
         value: vipRevenue,
-        displayValue: `${formatCompactNumber(vipRevenue)} ₫`,
+        displayValue: formatPrice(vipRevenue),
         color: "#68182c",
       },
       {
         label: "Quảng cáo Merchant",
         value: adRevenue,
-        displayValue: `${formatCompactNumber(adRevenue)} ₫`,
+        displayValue: formatPrice(adRevenue),
         color: "#bd8b59",
       },
     ],
@@ -356,35 +350,27 @@ export default function AdminDashboard() {
   );
 
   // 4. Merchant Support Feedback
-  const supportStatusSegments = useMemo(() => {
-    let open = 0;
-    let answered = 0;
-    let closed = 0;
-    supportTickets.forEach((t) => {
-      const st = String(t.status || "").toLowerCase();
-      if (st === "open") open += 1;
-      else if (st === "answered") answered += 1;
-      else closed += 1;
-    });
-    return [
-      { label: "Chờ Admin trả lời", value: open, color: "#d97706" },
-      { label: "Admin đã trả lời", value: answered, color: "#6366f1" },
-      { label: "Đã đóng", value: closed, color: "#10b981" },
-    ];
-  }, [supportTickets]);
-
-  const supportCategoryBars = useMemo(() => {
-    const counts = { products: 0, campaigns: 0, payments: 0, account: 0, other: 0 };
-    supportTickets.forEach((t) => {
-      const key = counts[t.category] !== undefined ? t.category : "other";
-      counts[key] += 1;
-    });
-    return Object.entries(supportCategoryLabels).map(([key, label]) => ({
-      label,
-      value: counts[key],
-      color: key === "campaigns" || key === "payments" ? "#bd8b59" : "#68182c",
-    }));
-  }, [supportTickets]);
+  const { supportStatusSegments, supportCategoryBars } = useMemo(() => {
+    const statuses = { open: 0, in_progress: 0, resolved: 0 };
+    const categories = { products: 0, campaigns: 0, payments: 0, account: 0, other: 0 };
+    for (const entry of supportData?.counts ?? []) {
+      statuses[entry.status] += entry.count;
+      const category = Object.hasOwn(categories, entry.category) ? entry.category : "other";
+      categories[category] += entry.count;
+    }
+    return {
+      supportStatusSegments: [
+        { label: "Chưa đọc", value: statuses.open, color: "#d97706" },
+        { label: "Đang xử lý", value: statuses.in_progress, color: "#6366f1" },
+        { label: "Đã xử lý", value: statuses.resolved, color: "#10b981" },
+      ],
+      supportCategoryBars: Object.entries(supportCategoryLabels).map(([key, label]) => ({
+        label,
+        value: categories[key],
+        color: key === "campaigns" || key === "payments" ? "#bd8b59" : "#68182c",
+      })),
+    };
+  }, [supportData]);
 
   // 5. Products, Campaigns & AI Sentiment
   const products = useMemo(() => rawOverview?.products || {}, [rawOverview?.products]);
@@ -407,16 +393,9 @@ export default function AdminDashboard() {
     const negCount = trendSummary?.negative_products?.length || 0;
     return [
       {
-        label: "Sản phẩm nội bộ (đang bán)",
-        value: products.internal_active_selling ?? products.internal_products ?? 0,
-        displayValue: `${products.internal_active_selling ?? 0}/${products.internal_products ?? 0}`,
+        label: "Sản phẩm đang bán",
+        value: getActiveSellingProductCount(products),
         color: "#68182c",
-      },
-      {
-        label: "Sản phẩm sàn TMĐT",
-        value: products.external_active_selling ?? products.external_products ?? 0,
-        displayValue: `${products.external_active_selling ?? 0}/${products.external_products ?? 0}`,
-        color: "#bd8b59",
       },
       {
         label: "Sản phẩm xu hướng tích cực (AI)",
@@ -482,15 +461,14 @@ export default function AdminDashboard() {
             Làm mới
           </Button>
           <label>
-            <span className="sr-only">Khoảng thời gian biểu đồ</span>
+            <span className="sr-only">Khoảng thời gian biểu đồ vận hành</span>
             <select
               className="cursor-pointer rounded-[5px] border border-line bg-white px-2.5 py-[7px] text-[11px] font-medium"
-              value={days}
-              onChange={(event) => setDays(Number(event.target.value))}
+              value={period}
+              onChange={(event) => setPeriod(event.target.value)}
             >
-              <option value={7}>7 ngày gần nhất</option>
-              <option value={30}>30 ngày gần nhất</option>
-              <option value={90}>90 ngày gần nhất</option>
+              <option value="week">7 ngày gần nhất</option>
+              <option value="month">30 ngày gần nhất</option>
             </select>
           </label>
         </div>
@@ -528,7 +506,7 @@ export default function AdminDashboard() {
       {/* Main Daily Multi-Series Chart */}
       <div className="mb-5">
         <AdminCard
-          title={`Biểu đồ xu hướng vận hành (${days} ngày gần nhất)`}
+          title={`Biểu đồ xu hướng vận hành (${period === "week" ? "7 ngày gần nhất" : "30 ngày gần nhất"})`}
         >
           {loading && chartSeries.length === 0 ? (
             <div className="flex h-48 items-center justify-center text-xs text-muted">
@@ -554,7 +532,7 @@ export default function AdminDashboard() {
           <div className="space-y-5">
             <DonutChart
               segments={merchantSegments}
-              centerLabel="Nhà bán hàng"
+              centerLabel="Hồ sơ Merchant"
               centerValue={formatNumber(merchants.total_merchants || 0)}
               ariaLabel="Biểu đồ phân bổ trạng thái nhà bán hàng"
             />
@@ -572,7 +550,7 @@ export default function AdminDashboard() {
 
         {/* 2. Phân tích tài chính */}
         <AdminCard
-          title={`Phân tích tài chính (${days} ngày)`}
+          title="Phân tích tài chính (tháng này)"
           action={
             <Link className={linkPillClass} to="/admin/financial-analytics">
               Chi tiết <ArrowUpRight size={11} />
@@ -583,8 +561,10 @@ export default function AdminDashboard() {
             <DonutChart
               segments={revenueSegments}
               centerLabel="Tổng thu"
-              centerValue={`${formatCompactNumber(totalRevenue)} ₫`}
-              ariaLabel="Biểu đồ cơ cấu doanh thu VIP và Quảng cáo"
+              centerValue={financialData ? formatPrice(totalRevenue) : "—"}
+              ariaLabel={financialData
+                ? `Cơ cấu doanh thu VIP và quảng cáo. Tổng thu ${formatPrice(totalRevenue)}`
+                : "Biểu đồ cơ cấu doanh thu VIP và quảng cáo"}
             />
             <div className="border-t border-divider pt-4">
               <div className="mb-2 flex items-center justify-between text-[10px]">
@@ -638,7 +618,7 @@ export default function AdminDashboard() {
             <DonutChart
               segments={supportStatusSegments}
               centerLabel="Yêu cầu"
-              centerValue={formatNumber(supportTickets.length)}
+              centerValue={supportData ? formatNumber(supportData.totalCount) : "—"}
               ariaLabel="Biểu đồ trạng thái phản hồi nhà bán hàng"
             />
             <div className="border-t border-divider pt-4">

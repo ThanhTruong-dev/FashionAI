@@ -13,7 +13,7 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
 
   // Tìm giá trị max để scale chiều cao cột
   const maxVal = Math.max(
-    1,
+    0,
     ...series.map((d) =>
       Math.max(
         d.new_users || 0,
@@ -23,6 +23,7 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
       )
     )
   );
+  const barHeight = (value) => value > 0 ? Math.max(4, Math.round((value / maxVal) * 160)) : 0;
 
   return (
     <div className="min-w-0 space-y-4">
@@ -52,7 +53,7 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
           ))}
         </div>
         <span className="text-[10px] text-muted">
-          {periodDays} ngày qua · {isMock ? "Dữ liệu mẫu" : "Cập nhật trực tiếp"}
+          {periodDays} ngày qua · {isMock ? "Dữ liệu mẫu" : "Dữ liệu hệ thống"}
         </span>
       </div>
 
@@ -60,10 +61,6 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
       <div className="flex h-56 items-end gap-2 overflow-x-auto pt-6 pb-2">
         {series.map((item, idx) => {
           const dateLabel = item.date ? item.date.slice(5) : `D${idx + 1}`; // MM-DD
-          const aiHeight = Math.max(4, Math.round(((item.ai_analyses || 0) / maxVal) * 160));
-          const recHeight = Math.max(4, Math.round(((item.recommendation_runs || 0) / maxVal) * 160));
-          const userHeight = Math.max(4, Math.round(((item.new_users || 0) / maxVal) * 160));
-          const postHeight = Math.max(4, Math.round(((item.new_posts || 0) / maxVal) * 160));
           const tooltipAlign = idx < 3 ? "left-0" : idx >= series.length - 3 ? "right-0" : "left-1/2 -translate-x-1/2";
 
           return (
@@ -84,28 +81,28 @@ export default function AdminChart({ series = [], periodDays = 7, isMock = false
               <div className="flex items-end gap-0.5 w-full justify-center">
                 {(activeMetric === "all" || activeMetric === "ai_analyses") && (
                   <div
-                    style={{ height: `${aiHeight}px` }}
+                    style={{ height: `${barHeight(item.ai_analyses)}px` }}
                     className="w-1.5 rounded-t bg-primary transition hover:opacity-80"
                     title={`AI: ${item.ai_analyses || 0}`}
                   />
                 )}
                 {(activeMetric === "all" || activeMetric === "recommendation_runs") && (
                   <div
-                    style={{ height: `${recHeight}px` }}
+                    style={{ height: `${barHeight(item.recommendation_runs)}px` }}
                     className="w-1.5 rounded-t bg-emerald-500 transition hover:opacity-80"
                     title={`Gợi ý: ${item.recommendation_runs || 0}`}
                   />
                 )}
                 {(activeMetric === "all" || activeMetric === "new_users") && (
                   <div
-                    style={{ height: `${userHeight}px` }}
+                    style={{ height: `${barHeight(item.new_users)}px` }}
                     className="w-1.5 rounded-t bg-indigo-500 transition hover:opacity-80"
                     title={`User: ${item.new_users || 0}`}
                   />
                 )}
                 {(activeMetric === "all" || activeMetric === "new_posts") && (
                   <div
-                    style={{ height: `${postHeight}px` }}
+                    style={{ height: `${barHeight(item.new_posts)}px` }}
                     className="w-1.5 rounded-t bg-amber-500 transition hover:opacity-80"
                     title={`Posts: ${item.new_posts || 0}`}
                   />

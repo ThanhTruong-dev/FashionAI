@@ -28,22 +28,27 @@ public class AdminDashboardService : IAdminDashboardService
     {
         var now = DateTime.UtcNow;
         var todayUtc = now.Date;
-        var sevenDaysAgoUtc = now.AddDays(-7);
-        var thirtyDaysAgoUtc = now.AddDays(-30);
+        var tomorrowUtc = todayUtc.AddDays(1);
+        var sevenDaysStartUtc = todayUtc.AddDays(-6);
+        var thirtyDaysStartUtc = todayUtc.AddDays(-29);
 
         _logger.LogInformation("Compiling Admin Dashboard overview metrics at {Time}.", now);
 
         // 1. User Metrics
-        var totalUsers = await _dbContext.Users.CountAsync(cancellationToken);
-        var activeUsers = await _dbContext.Users.CountAsync(u => u.Status == "active", cancellationToken);
-        var newUsersToday = await _dbContext.Users.CountAsync(u => u.CreatedAt >= todayUtc, cancellationToken);
-        var newUsersLast7Days = await _dbContext.Users.CountAsync(u => u.CreatedAt >= sevenDaysAgoUtc, cancellationToken);
-        var newUsersLast30Days = await _dbContext.Users.CountAsync(u => u.CreatedAt >= thirtyDaysAgoUtc, cancellationToken);
+        var accounts = _dbContext.CurrentAccounts();
+        var totalUsers = await accounts.CountAsync(cancellationToken);
+        var activeUsers = await accounts.CountAsync(u => u.Status == "active", cancellationToken);
+        var recentAccounts = accounts.Where(u => u.CreatedAt >= thirtyDaysStartUtc && u.CreatedAt < tomorrowUtc);
+        var newUsersToday = await recentAccounts.CountAsync(u => u.CreatedAt >= todayUtc, cancellationToken);
+        var newUsersLast7Days = await recentAccounts.CountAsync(u => u.CreatedAt >= sevenDaysStartUtc, cancellationToken);
+        var newUsersLast30Days = await recentAccounts.CountAsync(cancellationToken);
 
         // 2. Merchant Metrics
         var totalMerchants = await _dbContext.Merchants.CountAsync(cancellationToken);
-        var activeMerchants = await _dbContext.Merchants.CountAsync(m => m.Status == "active", cancellationToken);
-        var pendingMerchants = await _dbContext.Merchants.CountAsync(m => m.Status == "pending", cancellationToken);
+        var merchantAccounts = await _dbContext.CountCurrentAccountsWithRoleAsync("Merchant", cancellationToken);
+        var activeMerchants = await _dbContext.Merchants.CountAsync(
+            m => m.Status == "active" || m.Status == "verified", cancellationToken);
+        var pendingMerchants = await _dbContext.MerchantApplicationsAwaitingReview().CountAsync(cancellationToken);
         var suspendedMerchants = await _dbContext.Merchants.CountAsync(m => m.Status == "suspended", cancellationToken);
 
         // 3. Product Metrics (Internal SQL Server + External Marketplace)
@@ -74,11 +79,9 @@ public class AdminDashboardService : IAdminDashboardService
 
         // 8. AI Credit Transactions
         var totalTransactions = await _dbContext.AiCreditTransactions.CountAsync(cancellationToken);
-        var creditUsages = await _dbContext.AiCreditTransactions
-            .Where(t => t.CreditChange < 0)
-            .Select(t => -t.CreditChange)
-            .ToListAsync(cancellationToken);
-        long totalCreditsUsed = creditUsages.Count > 0 ? creditUsages.Sum(c => (long)c) : 0;
+        var totalCreditsUsed = await _dbContext.AiCreditTransactions
+            .Where(t => t.CreditChange < 0 && t.Reason != VipService.ReservedReason)
+            .SumAsync(t => -(long)t.CreditChange, cancellationToken);
 
         // 9. Campaign Metrics
         var campaignCounts = await _dbContext.Campaigns.AsNoTracking()
@@ -100,6 +103,7 @@ public class AdminDashboardService : IAdminDashboardService
             Merchants = new MerchantMetricsDto
             {
                 TotalMerchants = totalMerchants,
+                MerchantAccounts = merchantAccounts,
                 ActiveMerchants = activeMerchants,
                 PendingMerchants = pendingMerchants,
                 SuspendedMerchants = suspendedMerchants
@@ -215,7 +219,7 @@ public class AdminDashboardService : IAdminDashboardService
             endDateInclusiveUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         // Group counts by calendar date (T-SQL CONVERT(date, ...))
-        var userCounts = await _dbContext.Users.AsNoTracking()
+        var userCounts = await _dbContext.CurrentAccounts()
             .Where(u => u.CreatedAt >= startDateUtc && u.CreatedAt < endDateExclusiveUtc)
             .GroupBy(u => u.CreatedAt.Date)
             .Select(g => new { Date = g.Key, Count = g.Count() })

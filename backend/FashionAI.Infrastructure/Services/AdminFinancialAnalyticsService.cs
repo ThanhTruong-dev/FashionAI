@@ -8,8 +8,14 @@ namespace FashionAI.Infrastructure.Services;
 public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepository analyticsRepository)
     : IAdminFinancialAnalyticsService
 {
-    public async Task<AdminFinancialAnalyticsResponse> GetAsync(
+    public Task<AdminFinancialAnalyticsResponse> GetAsync(
         GetAdminFinancialAnalyticsRequest request,
+        CancellationToken cancellationToken) =>
+        GetReportAsync(request, includeTransactions: true, cancellationToken);
+
+    private async Task<AdminFinancialAnalyticsResponse> GetReportAsync(
+        GetAdminFinancialAnalyticsRequest request,
+        bool includeTransactions,
         CancellationToken cancellationToken)
     {
         var fromUtc = request.FromUtc.UtcDateTime;
@@ -20,15 +26,16 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
         var dailyMetrics = await analyticsRepository.GetDailyMetricsAsync(fromUtc, toUtc, cancellationToken);
         var prevDailyMetrics = await analyticsRepository.GetDailyMetricsAsync(prevFromUtc, fromUtc, cancellationToken);
         var merchantMetrics = await analyticsRepository.GetTopMerchantMetricsAsync(fromUtc, toUtc, 10, cancellationToken);
-        var transactions = await analyticsRepository.GetTransactionsAsync(fromUtc, toUtc, request.Page, request.PageSize, cancellationToken);
+        var transactions = includeTransactions
+            ? await analyticsRepository.GetTransactionsAsync(
+                fromUtc, toUtc, request.RevenueType, request.Search, request.Page, request.PageSize, cancellationToken)
+            : new PagedResult<RevenueTransactionRowDto>();
 
         var ctrTrend = BuildCtrTrend(dailyMetrics, fromUtc, toUtc, request.Granularity);
         var impressions = dailyMetrics.Sum(item => item.ImpressionsCount);
         var clicks = dailyMetrics.Sum(item => item.PpcClicksCount);
 
         var adRevenue = dailyMetrics.Sum(item => item.AdvertisingRevenueVnd);
-        var inFeedAdRevenue = dailyMetrics.Sum(item => item.InFeedAdRevenueVnd);
-        var topNAdRevenue = dailyMetrics.Sum(item => item.TopNAiAdRevenueVnd);
         var vipRevenue = dailyMetrics.Sum(item => item.VipRevenueVnd);
         var totalRevenue = adRevenue + vipRevenue;
 
@@ -55,6 +62,7 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
                 TotalRevenueVnd = totalRevenue,
                 AdvertisingRevenueVnd = adRevenue,
                 VipSubscriptionRevenueVnd = vipRevenue,
+                PaidVipOrderCount = dailyMetrics.Sum(item => item.PaidVipOrderCount),
                 AffiliateClicksCount = clicks,
                 RevenueGrowthPercent = revenueGrowthPercent,
                 IsRevenueVerified = true
@@ -64,15 +72,9 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
             [
                 new RevenueBreakdownItemDto
                 {
-                    Source = "in_feed_native_ads",
-                    RevenueVnd = inFeedAdRevenue,
-                    SharePercent = ShareOf(inFeedAdRevenue)
-                },
-                new RevenueBreakdownItemDto
-                {
-                    Source = "top_n_ai_sponsored_boost",
-                    RevenueVnd = topNAdRevenue,
-                    SharePercent = ShareOf(topNAdRevenue)
+                    Source = "campaign_boost",
+                    RevenueVnd = adRevenue,
+                    SharePercent = ShareOf(adRevenue)
                 },
                 new RevenueBreakdownItemDto
                 {
@@ -99,7 +101,7 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
                 CampaignCount = item.CampaignCount,
                 PpcClicksCount = item.PpcClicksCount
             }).ToList(),
-            DataAvailabilityNote = "Doanh thu VIP được tổng hợp trực tiếp từ các đơn hàng PaymentOrders đã thanh toán qua SePay VietQR; doanh thu quảng cáo được tính từ lượt nhấp PPC thực tế trên CampaignClicks (1.000 ₫/click)."
+            DataAvailabilityNote = "Doanh thu quảng cáo Boost và gói VIP được tính từ các đơn tương ứng đã thanh toán. Lượt nhấp quảng cáo được ghi nhận trong thống kê CTR."
         };
     }
 
@@ -107,17 +109,21 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
         ExportAdminFinancialReportRequest request,
         CancellationToken cancellationToken)
     {
-        var analytics = await GetAsync(new GetAdminFinancialAnalyticsRequest
+        var scope = request.Scope.ToLowerInvariant();
+        var analytics = scope == "transactions" ? new AdminFinancialAnalyticsResponse() : await GetReportAsync(new GetAdminFinancialAnalyticsRequest
         {
             FromUtc = request.FromUtc,
             ToUtc = request.ToUtc,
             Granularity = "day",
-            Tab = "ctr",
-            Page = 1,
-            PageSize = 100
-        }, cancellationToken);
+            Tab = "ctr"
+        }, includeTransactions: false, cancellationToken);
 
-        var csv = BuildCsv(analytics, request.Scope);
+        var transactions = scope is "all" or "transactions"
+            ? await analyticsRepository.GetAllTransactionsAsync(
+                request.FromUtc.UtcDateTime, request.ToUtc.UtcDateTime, request.RevenueType, request.Search, cancellationToken)
+            : [];
+
+        var csv = BuildCsv(analytics, transactions, scope);
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv)).ToArray();
         return new ExportAdminFinancialReportResponse
         {
@@ -208,10 +214,13 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
         _ => date.AddDays(1)
     };
 
-    private static string BuildCsv(AdminFinancialAnalyticsResponse report, string scope)
+    private static string BuildCsv(
+        AdminFinancialAnalyticsResponse report,
+        IReadOnlyList<RevenueTransactionRowDto> transactions,
+        string scope)
     {
         var builder = new StringBuilder();
-        if (scope.Equals("all", StringComparison.OrdinalIgnoreCase))
+        if (scope == "all")
         {
             builder.AppendLine("Metric,Value");
             builder.AppendLine($"Total revenue VND,{report.Kpis.TotalRevenueVnd?.ToString(CultureInfo.InvariantCulture) ?? "N/A"}");
@@ -221,17 +230,17 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
             builder.AppendLine();
         }
 
-        if (scope.Equals("all", StringComparison.OrdinalIgnoreCase) || scope.Equals("transactions", StringComparison.OrdinalIgnoreCase))
+        if (scope is "all" or "transactions")
         {
             builder.AppendLine("TransactionCode,RevenueType,Payer,AmountVND,PaymentMethod,Status,CreatedAtUtc");
-            foreach (var tx in report.Transactions.Items)
+            foreach (var tx in transactions)
             {
                 builder.AppendLine($"{Csv(tx.TransactionCode ?? "")},{Csv(tx.RevenueType)},{Csv(tx.PayerName)},{tx.AmountVnd?.ToString(CultureInfo.InvariantCulture) ?? "0"},{Csv(tx.PaymentMethod ?? "")},{Csv(tx.Status ?? "")},{tx.CreatedAtUtc:O}");
             }
             builder.AppendLine();
         }
 
-        if (scope.Equals("all", StringComparison.OrdinalIgnoreCase) || scope.Equals("merchants", StringComparison.OrdinalIgnoreCase))
+        if (scope is "all" or "merchants")
         {
             builder.AppendLine("MerchantId,MerchantName,CampaignBudgetTotalVND,CampaignCount,PpcClicks");
             foreach (var merchant in report.TopMerchants)
@@ -239,7 +248,7 @@ public sealed class AdminFinancialAnalyticsService(IAdminFinancialAnalyticsRepos
             builder.AppendLine();
         }
 
-        if (scope.Equals("all", StringComparison.OrdinalIgnoreCase) || scope.Equals("ctr", StringComparison.OrdinalIgnoreCase))
+        if (scope is "all" or "ctr")
         {
             builder.AppendLine("PeriodStartUtc,Impressions,PpcClicks,CtrPercent");
             foreach (var point in report.CtrAnalytics?.Trend ?? [])

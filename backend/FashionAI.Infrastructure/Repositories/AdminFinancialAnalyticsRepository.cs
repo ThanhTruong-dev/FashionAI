@@ -1,4 +1,5 @@
 using FashionAI.Core.DTOs.Admin.Financial;
+using FashionAI.Core.Entities;
 using FashionAI.Core.Interfaces;
 using FashionAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -24,8 +25,7 @@ public sealed class AdminFinancialAnalyticsRepository(AppDbContext dbContext) : 
             {
                 item.OccurredAt.Year,
                 item.OccurredAt.Month,
-                item.OccurredAt.Day,
-                Placement = item.Campaign.PlacementLocation
+                item.OccurredAt.Day
             })
             .ToListAsync(cancellationToken);
 
@@ -57,9 +57,8 @@ public sealed class AdminFinancialAnalyticsRepository(AppDbContext dbContext) : 
                 ImpressionsCount = previous?.ImpressionsCount ?? 0,
                 PpcClicksCount = clickCount,
                 AdvertisingRevenueVnd = previous?.AdvertisingRevenueVnd ?? 0m,
-                InFeedAdRevenueVnd = previous?.InFeedAdRevenueVnd ?? 0m,
-                TopNAiAdRevenueVnd = previous?.TopNAiAdRevenueVnd ?? 0m,
-                VipRevenueVnd = previous?.VipRevenueVnd ?? 0m
+                VipRevenueVnd = previous?.VipRevenueVnd ?? 0m,
+                PaidVipOrderCount = previous?.PaidVipOrderCount ?? 0
             };
         }
 
@@ -67,19 +66,30 @@ public sealed class AdminFinancialAnalyticsRepository(AppDbContext dbContext) : 
         {
             var date = group.Key;
             daily.TryGetValue(date, out var previous);
-            var vipRev = group.Where(o => !o.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase)).Sum(o => o.Amount);
-            var campaignOrderRev = group.Where(o => o.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase)).Sum(o => o.Amount);
-            var inFeedShare = Math.Round(campaignOrderRev / 2m, 0, MidpointRounding.AwayFromZero);
-            var aiShare = campaignOrderRev - inFeedShare;
+            var vipRevenue = 0m;
+            var advertisingRevenue = 0m;
+            var paidVipOrderCount = 0L;
+            foreach (var order in group)
+            {
+                if (order.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase))
+                {
+                    advertisingRevenue += order.Amount;
+                }
+                else
+                {
+                    vipRevenue += order.Amount;
+                    paidVipOrderCount++;
+                }
+            }
+
             daily[date] = new AdminFinancialDailyMetrics
             {
                 PeriodStartUtc = date,
                 ImpressionsCount = previous?.ImpressionsCount ?? 0,
                 PpcClicksCount = previous?.PpcClicksCount ?? 0,
-                AdvertisingRevenueVnd = (previous?.AdvertisingRevenueVnd ?? 0m) + campaignOrderRev,
-                InFeedAdRevenueVnd = (previous?.InFeedAdRevenueVnd ?? 0m) + inFeedShare,
-                TopNAiAdRevenueVnd = (previous?.TopNAiAdRevenueVnd ?? 0m) + aiShare,
-                VipRevenueVnd = (previous?.VipRevenueVnd ?? 0m) + vipRev
+                AdvertisingRevenueVnd = advertisingRevenue,
+                VipRevenueVnd = vipRevenue,
+                PaidVipOrderCount = paidVipOrderCount
             };
         }
 
@@ -89,6 +99,8 @@ public sealed class AdminFinancialAnalyticsRepository(AppDbContext dbContext) : 
     public async Task<PagedResult<RevenueTransactionRowDto>> GetTransactionsAsync(
         DateTime fromUtc,
         DateTime toUtc,
+        string revenueType,
+        string? search,
         int page,
         int pageSize,
         CancellationToken cancellationToken)
@@ -96,8 +108,60 @@ public sealed class AdminFinancialAnalyticsRepository(AppDbContext dbContext) : 
         var safePage = Math.Max(1, page);
         var safePageSize = Math.Clamp(pageSize, 1, 100);
 
-        var rawOrders = await dbContext.PaymentOrders.AsNoTracking()
-            .Where(order => (order.PaidAt ?? order.CreatedAt) >= fromUtc && (order.PaidAt ?? order.CreatedAt) < toUtc)
+        var orders = FilterTransactions(fromUtc, toUtc, revenueType, search);
+        var total = await orders.CountAsync(cancellationToken);
+        var offset = (safePage - 1L) * safePageSize;
+        var rows = offset < total
+            ? await LoadTransactionsAsync(orders.Skip((int)offset).Take(safePageSize), cancellationToken)
+            : [];
+
+        return new PagedResult<RevenueTransactionRowDto>
+        {
+            Page = safePage,
+            PageSize = safePageSize,
+            TotalCount = total,
+            Items = rows
+        };
+    }
+
+    public Task<List<RevenueTransactionRowDto>> GetAllTransactionsAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        string revenueType,
+        string? search,
+        CancellationToken cancellationToken) =>
+        LoadTransactionsAsync(FilterTransactions(fromUtc, toUtc, revenueType, search), cancellationToken);
+
+    private IOrderedQueryable<PaymentOrder> FilterTransactions(DateTime fromUtc, DateTime toUtc, string revenueType, string? search)
+    {
+        var orders = dbContext.PaymentOrders.AsNoTracking()
+            .Where(order => (order.PaidAt ?? order.CreatedAt) >= fromUtc && (order.PaidAt ?? order.CreatedAt) < toUtc);
+
+        orders = revenueType.ToLowerInvariant() switch
+        {
+            "advertising" => orders.Where(order => order.PackageCode.ToLower().StartsWith("campaign:")),
+            "vip" => orders.Where(order => !order.PackageCode.ToLower().StartsWith("campaign:")),
+            _ => orders
+        };
+
+        var term = search?.Trim().ToLowerInvariant();
+        if (!string.IsNullOrEmpty(term))
+        {
+            orders = orders.Where(order => order.Code.ToLower().Contains(term)
+                || order.User.Username.ToLower().Contains(term)
+                || order.User.Email.ToLower().Contains(term)
+                || dbContext.UserProfiles.Any(profile =>
+                    profile.UserId == order.UserId && profile.DisplayName.ToLower().Contains(term)));
+        }
+
+        return orders.OrderByDescending(order => order.PaidAt ?? order.CreatedAt).ThenByDescending(order => order.Code);
+    }
+
+    private async Task<List<RevenueTransactionRowDto>> LoadTransactionsAsync(
+        IQueryable<PaymentOrder> orders,
+        CancellationToken cancellationToken)
+    {
+        var rawOrders = await orders
             .Select(order => new
             {
                 order.Code,
@@ -111,7 +175,7 @@ public sealed class AdminFinancialAnalyticsRepository(AppDbContext dbContext) : 
             })
             .ToListAsync(cancellationToken);
 
-        var paymentOrderRows = rawOrders.Select(order =>
+        return rawOrders.Select(order =>
         {
             var isCampaign = order.PackageCode.StartsWith("campaign:", StringComparison.OrdinalIgnoreCase);
             int? parsedCampaignId = isCampaign && int.TryParse(order.PackageCode["campaign:".Length..], out var cid) ? cid : null;
@@ -128,18 +192,6 @@ public sealed class AdminFinancialAnalyticsRepository(AppDbContext dbContext) : 
                 CampaignId = parsedCampaignId
             };
         }).ToList();
-
-        var combined = paymentOrderRows
-            .OrderByDescending(row => row.CreatedAtUtc)
-            .ToList();
-
-        return new PagedResult<RevenueTransactionRowDto>
-        {
-            Page = safePage,
-            PageSize = safePageSize,
-            TotalCount = combined.Count,
-            Items = combined.Skip((safePage - 1) * safePageSize).Take(safePageSize).ToList()
-        };
     }
 
     public async Task<List<AdminMerchantAdMetrics>> GetTopMerchantMetricsAsync(

@@ -13,8 +13,7 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
         CancellationToken cancellationToken,
         int? actorUserId = null)
     {
-        var usersQuery = dbContext.Users.AsNoTracking()
-            .Where(user => user.Status.ToLower() != "deleted");
+        var usersQuery = dbContext.CurrentAccounts();
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
@@ -107,17 +106,17 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
 
         var summary = new AdminAccountSummaryDto
         {
-            TotalAccountsCount = await dbContext.Users.CountAsync(user => user.Status.ToLower() != "deleted", cancellationToken),
-            ShopperCount = await CountUsersWithRoleAsync("Shopper", cancellationToken),
-            MerchantCount = await CountUsersWithRoleAsync("Merchant", cancellationToken),
+            TotalAccountsCount = await dbContext.CurrentAccounts().CountAsync(cancellationToken),
+            ShopperCount = await dbContext.CountCurrentAccountsWithRoleAsync("Shopper", cancellationToken),
+            MerchantCount = await dbContext.CountCurrentAccountsWithRoleAsync("Merchant", cancellationToken),
             AdminCount = await dbContext.UserRoles.AsNoTracking()
                 .Where(userRole => (userRole.Role.Code.ToLower() == "admin" || userRole.Role.Code.ToLower() == "superadmin")
                     && userRole.User.Status.ToLower() != "deleted")
                 .Select(userRole => userRole.UserId)
                 .Distinct()
                 .CountAsync(cancellationToken),
-            PendingMerchantVerificationCount = await dbContext.Merchants.CountAsync(merchant =>
-                merchant.Status.ToLower() == "pending" || merchant.Status.ToLower() == "needs_more_info", cancellationToken),
+            PendingMerchantVerificationCount = await dbContext.MerchantApplicationsAwaitingReview()
+                .CountAsync(cancellationToken),
             LockedAccountsCount = await dbContext.Users.CountAsync(user => user.Status.ToLower() == "locked", cancellationToken),
             LockedShopperCount = await dbContext.Users.CountAsync(user => user.Status.ToLower() == "locked"
                 && dbContext.UserRoles.Any(userRole => userRole.UserId == user.Id && userRole.Role.Code.ToLower() == "shopper"), cancellationToken),
@@ -503,14 +502,6 @@ public sealed class AdminAccountManagementRepository(AppDbContext dbContext) : I
             .AnyAsync(userRole => userRole.UserId == userId
                 && userRole.Role.Code.ToLower() == "superadmin"
                 && userRole.User.Status.ToLower() != "deleted", cancellationToken);
-
-    private async Task<int> CountUsersWithRoleAsync(string roleCode, CancellationToken cancellationToken) =>
-        await dbContext.UserRoles.AsNoTracking()
-            .Where(userRole => userRole.Role.Code.ToLower() == roleCode.ToLower()
-                && userRole.User.Status.ToLower() != "deleted")
-            .Select(userRole => userRole.UserId)
-            .Distinct()
-            .CountAsync(cancellationToken);
 
     private static AdminManagementOperationResult<T> Success<T>(T data) => new(data, null);
 

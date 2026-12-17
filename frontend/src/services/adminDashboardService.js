@@ -3,6 +3,11 @@ import { isRealApi } from "../config/features";
 import { stats as mockStats, reports as mockReports, merchants as mockMerchants } from "../mocks/admin";
 import { formatNumber } from "../utils/formatPrice";
 
+export function getActiveSellingProductCount(products) {
+  return products?.active_selling_products
+    ?? ((products?.internal_active_selling ?? 0) + (products?.external_active_selling ?? 0));
+}
+
 /**
  * Mock chuỗi thống kê theo ngày (dùng khi tắt Feature Flag)
  */
@@ -51,12 +56,6 @@ export async function getAdminOverviewMetrics() {
 
   const data = response.data;
 
-  const activeSellingProducts =
-    data.products?.active_selling_products ??
-    ((data.products?.internal_active_selling || 0) + (data.products?.external_active_selling || 0));
-  const totalAiRequests =
-    (data.ai_service?.total_analysis_requests || 0) + (data.ai_service?.total_recommendation_runs || 0);
-
   // Chuyển đổi dữ liệu 9 nhóm chỉ số thành các thẻ hiển thị trực quan
   const formattedStats = [
     {
@@ -65,19 +64,18 @@ export async function getAdminOverviewMetrics() {
       note: `${data.users?.active_users || 0} đang hoạt động · +${data.users?.new_users_today || 0} hôm nay`,
     },
     {
-      label: "Nhà bán hàng (Merchant)",
-      value: formatNumber(data.merchants?.total_merchants || 0),
-      note: `${data.merchants?.active_merchants || 0} hoạt động · ${data.merchants?.pending_merchants || 0} chờ duyệt`,
+      label: "Tài khoản Merchant",
+      value: formatNumber(data.merchants?.merchant_accounts ?? 0),
+      note: `${formatNumber(data.merchants?.pending_merchants ?? 0)} hồ sơ chờ xác minh`,
     },
     {
       label: "Sản phẩm đang bán",
-      value: formatNumber(activeSellingProducts),
-      note: `${data.products?.internal_products || 0} nội bộ · ${data.products?.external_products || 0} sàn TMĐT`,
+      value: formatNumber(getActiveSellingProductCount(data.products)),
     },
     {
-      label: "Lượt AI phân tích & Gợi ý",
-      value: formatNumber(totalAiRequests),
-      note: `${data.ai_service?.completed_analysis_requests || 0} hoàn thành · ${data.ai_credits?.total_credits_used || 0} lượt đã dùng`,
+      label: "Yêu cầu phân tích AI",
+      value: formatNumber(data.ai_service?.total_analysis_requests ?? 0),
+      note: `${formatNumber(data.ai_service?.completed_analysis_requests ?? 0)} hoàn thành · ${formatNumber(data.ai_credits?.total_credits_used ?? 0)} lượt quota đã dùng`,
     },
   ];
 

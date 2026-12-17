@@ -5,7 +5,7 @@ export default function StatCard({ label, value, note }) {
       <strong className="my-2 block text-[27px] leading-[1.3] font-semibold max-[450px]:text-2xl">
         {value}
       </strong>
-      <small className="block text-[10px] text-muted">{note}</small>
+      {note && <small className="block text-[10px] text-muted">{note}</small>}
     </article>
   );
 }

@@ -377,9 +377,12 @@ public sealed class AiRecommendationController(
             cancellationToken.ThrowIfCancellationRequested();
             if (IsSuccessfulRecommendation(response))
             {
+                if (requestId is not int savedRequestId)
+                    return QuotaUnavailable();
+
                 try
                 {
-                    await vipService.FinalizeAiQuotaAsync(userId, reservationId.Value, requestId, cancellationToken);
+                    await vipService.FinalizeAiQuotaAsync(userId, reservationId.Value, savedRequestId, cancellationToken);
                     finalized = true;
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
@@ -387,6 +390,9 @@ public sealed class AiRecommendationController(
                     throw new QuotaUnavailableException(exception);
                 }
             }
+            if (requestId.HasValue)
+                Response.Headers["X-Analysis-Request-Id"] = requestId.Value.ToString();
+
             result = Ok(ApiResponse<object?>.Ok(response));
         }
         catch (QuotaUnavailableException exception)
@@ -464,7 +470,7 @@ public sealed class AiRecommendationController(
 
             return await PersistHistoryAsync(userId, imagePath, preferences, filters, bodyShape: null, response, cancellationToken);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogError(exception, "Failed to persist analysis history for user {UserId}", userId);
             return null;
@@ -482,7 +488,7 @@ public sealed class AiRecommendationController(
     {
         try
         {
-            var requestId = await historyService.SaveRecommendationRunAsync(
+            return await historyService.SaveRecommendationRunAsync(
                 userId,
                 imagePath,
                 preferences,
@@ -490,10 +496,8 @@ public sealed class AiRecommendationController(
                 bodyShape,
                 response,
                 cancellationToken);
-            Response.Headers["X-Analysis-Request-Id"] = requestId.ToString();
-            return requestId;
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogError(exception, "Failed to persist recommendation history for user {UserId}", userId);
             return null;

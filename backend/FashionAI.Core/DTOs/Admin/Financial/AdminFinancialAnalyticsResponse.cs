@@ -25,6 +25,7 @@ public sealed class FinancialKpiDto
     public decimal? TotalRevenueVnd { get; init; }
     public decimal? AdvertisingRevenueVnd { get; init; }
     public decimal? VipSubscriptionRevenueVnd { get; init; }
+    public long PaidVipOrderCount { get; init; }
     public long AffiliateClicksCount { get; init; }
     public double? RevenueGrowthPercent { get; init; }
     public bool IsRevenueVerified { get; init; }
@@ -105,9 +106,8 @@ public sealed class AdminFinancialDailyMetrics
     public long ImpressionsCount { get; init; }
     public long PpcClicksCount { get; init; }
     public decimal AdvertisingRevenueVnd { get; init; }
-    public decimal InFeedAdRevenueVnd { get; init; }
-    public decimal TopNAiAdRevenueVnd { get; init; }
     public decimal VipRevenueVnd { get; init; }
+    public long PaidVipOrderCount { get; init; }
 }
 
 public sealed class AdminMerchantAdMetrics

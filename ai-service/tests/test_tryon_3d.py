@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -56,6 +57,36 @@ def _make_synthetic_garment_bytes(
 
 
 class PretrainedTryOn3DTests(unittest.TestCase):
+    def test_segmentation_matches_full_resolution_argmax(self):
+        logits = np.random.default_rng(7).standard_normal((18, 9, 7), dtype=np.float32)
+        logits[1] = logits[0]
+        image = np.zeros((111, 74, 3), dtype=np.uint8)
+        session = Mock()
+        session.run.return_value = [logits[None, ...]]
+        service = TryOn3DService()
+        with patch.object(service, "_get_session", return_value=(session, "input")):
+            labels = service.segment_clothing(image)
+
+        height, width = image.shape[:2]
+        reference = np.stack([cv2.resize(scores, (width, height), interpolation=cv2.INTER_LINEAR) for scores in logits])
+        np.testing.assert_array_equal(labels, np.argmax(reference, axis=0))
+        self.assertEqual(labels.dtype, np.uint8)
+
+    def test_disk_cache_hits_keep_the_in_memory_cache_bounded(self):
+        with tempfile.TemporaryDirectory() as tmp, Image.new("RGB", (64, 64)) as image:
+            cache_dir = Path(tmp)
+            service = TryOn3DService(cache_dir=cache_dir)
+            with patch("app.services.tryon_3d_service.hashlib.sha256") as hash_factory:
+                for index in range(service._MEM_CACHE_LIMIT + 3):
+                    key = f"demo-{index}"
+                    (cache_dir / f"{key}.json").write_text('{"category_used":"dress"}', encoding="utf-8")
+                    hash_factory.return_value.hexdigest.return_value = key
+                    self.assertEqual(service.generate(image)["category_used"], "dress")
+
+            self.assertEqual(len(service._mem_cache), service._MEM_CACHE_LIMIT)
+            self.assertNotIn("demo-0", service._mem_cache)
+            self.assertTrue((cache_dir / "demo-0.json").is_file())
+
     def test_category_resolution_supports_vi_en_and_fashionnet(self):
         self.assertEqual(resolve_3d_category("auto", "Daniela blouse", "Blouse", 1.4), "upper")
         self.assertEqual(resolve_3d_category("auto", "Teis dress", "Dress", 1.5), "dress")
